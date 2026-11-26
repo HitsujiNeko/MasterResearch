@@ -366,6 +366,26 @@ def test_highlighted_features_orders_by_base_share(tmp_path: Path) -> None:
     ]
 
 
+def test_highlighted_features_warns_unstyled(caplog: pytest.LogCaptureFixture) -> None:
+    """割合が閾値以上でも描画の設定が無い変数は、警告して「その他」に回す。"""
+    rows = [
+        {
+            "scenario": LIMITED,
+            "analysis_area": area,
+            "scale_m": scale,
+            "feature": feature,
+            "share": share,
+        }
+        for area in AREAS
+        for scale in SCALES_M
+        for feature, share in (("NDBI", 0.7), ("ROAD_DEN", 0.3))
+    ]
+    with caplog.at_level("WARNING"):
+        features = highlighted_features(pd.DataFrame(rows), LIMITED)
+    assert features == ["NDBI"]
+    assert "ROAD_DEN" in caplog.text
+
+
 class TestFigures:
     """描画関数を検証する。"""
 

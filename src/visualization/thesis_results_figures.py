@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from collections.abc import Iterable
 from pathlib import Path
 
 import matplotlib
@@ -172,6 +173,20 @@ def feature_label(column: str) -> str:
     if column not in FEATURE_LABELS:
         raise KeyError(f"変数名の対応表に無い列です: {column}（FEATURE_LABELS に追加してください）")
     return FEATURE_LABELS[column]
+
+
+def require_feature_labels(features: Iterable[str]) -> None:
+    """すべての変数に論文での呼び方があるかを確かめる。
+
+    Args:
+        features: 列名の並び。
+    Returns:
+        None
+    Raises:
+        KeyError: 対応表に無い列名がある場合（列名のまま図に残さないため）。
+    """
+    for feature in set(features):
+        feature_label(feature)
 
 
 def _require_columns(table: pd.DataFrame, columns: tuple[str, ...], source: Path) -> None:
@@ -330,7 +345,7 @@ def load_rq2_shap_shares(ranks_path: Path, stability_path: Path) -> pd.DataFrame
         feature_sets = group.groupby(keys)["feature"].apply(frozenset)
         if feature_sets.nunique() != 1:
             raise ValueError(f"{ranks_path} の {scenario} は条件によって変数の組が違います")
-    table["feature"].map(feature_label)
+    require_feature_labels(table["feature"])
     stability = stability[stability["block_size_m"] == RQ2_BLOCK_SIZE_M]
     merged = table.merge(
         stability[[*keys, "feature", "share_min", "share_max"]],
@@ -545,7 +560,8 @@ def highlighted_features(table: pd.DataFrame, scenario: str) -> list[str]:
     """割合の図で個別に描く変数を、シナリオごとに選ぶ。
 
     どれかの条件で割合が ``HIGHLIGHT_MIN_SHARE`` 以上の変数を、30 m・全域の割合の大きい順に
-    返す。描画の設定（色・マーカー）が無い変数は「その他」にまとめる。
+    返す。描画の設定（色・マーカー）が無い変数は「その他」にまとめ、その旨を警告する
+    （割合の大きい変数が黙って「その他」に入るのを防ぐため）。
 
     Args:
         table: :func:`load_rq2_shap_shares` の戻り値。
@@ -556,6 +572,14 @@ def highlighted_features(table: pd.DataFrame, scenario: str) -> list[str]:
     data = table[table["scenario"] == scenario]
     maximum = data.groupby("feature")["share"].max()
     candidates = maximum[maximum >= HIGHLIGHT_MIN_SHARE].index
+    unstyled = sorted(feature for feature in candidates if feature not in FEATURE_STYLES)
+    if unstyled:
+        logger.warning(
+            "割合が %.0f%% 以上ですが描画の設定が無いため「その他」にまとめます（%s）: %s",
+            HIGHLIGHT_MIN_SHARE * 100,
+            scenario,
+            unstyled,
+        )
     base = data[(data["analysis_area"] == ROI) & (data["scale_m"] == SCALES_M[0])]
     order = base.set_index("feature")["share"].sort_values(ascending=False).index
     return [feature for feature in order if feature in candidates and feature in FEATURE_STYLES]

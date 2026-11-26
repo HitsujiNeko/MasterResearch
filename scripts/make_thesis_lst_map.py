@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 # 観測の識別子（ファイル名の時刻）と、論文での日付の表記
@@ -84,6 +85,37 @@ def set_wgs84_crs(layer: object, crs_class: type) -> None:
     layer.setCrs(crs_class("EPSG:4326"))
 
 
+def resolve_output(output: Path | None, repo_root: Path) -> Path:
+    """出力先を決める（相対パスは実行時のカレントディレクトリではなくリポジトリのルート基準）。
+
+    Args:
+        output: 引数で指定された出力先。``None`` なら既定（``images/results/``）。
+        repo_root: リポジトリのルート。
+    Returns:
+        出力先の絶対パス。
+    """
+    path = OUTPUT_RELATIVE_PATH if output is None else output
+    return path if path.is_absolute() else repo_root / path
+
+
+def qgis_prefix_path(environ: Mapping[str, str]) -> str:
+    """QGIS の接頭辞パスを環境変数から取る。
+
+    Args:
+        environ: 環境変数。
+    Returns:
+        ``QGIS_PREFIX_PATH`` の値。
+    Raises:
+        RuntimeError: 環境変数が無い場合（QGIS 同梱の Python 以外で実行したとき）。
+    """
+    if "QGIS_PREFIX_PATH" not in environ:
+        raise RuntimeError(
+            "環境変数 QGIS_PREFIX_PATH がありません。"
+            "QGIS 同梱の Python（python-qgis-ltr.bat）で実行してください"
+        )
+    return environ["QGIS_PREFIX_PATH"]
+
+
 def main(argv: list[str]) -> int:
     """LST・ROI・都心部の範囲を読み込み、分布図を出力する。
 
@@ -108,7 +140,7 @@ def main(argv: list[str]) -> int:
         QgsVectorLayer,
     )
 
-    QgsApplication.setPrefixPath(os.environ["QGIS_PREFIX_PATH"], True)
+    QgsApplication.setPrefixPath(qgis_prefix_path(os.environ), True)
     app = QgsApplication([], False)
     app.initQgis()
     try:
@@ -140,7 +172,7 @@ def main(argv: list[str]) -> int:
             )
         )
         qf.set_raster_itemized_legend(lst)
-        output = args.output or repo_root / OUTPUT_RELATIVE_PATH
+        output = resolve_output(args.output, repo_root)
         output.parent.mkdir(parents=True, exist_ok=True)
         result = qf.build_gis_figure(
             "LST",

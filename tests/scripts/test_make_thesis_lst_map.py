@@ -99,6 +99,34 @@ class TestParseArguments:
         assert args.survey_extent == Path("extent.gpkg")
 
 
-def test_default_output_is_under_images_results() -> None:
-    """既定の出力先は論文の結果の図の置き場所である。"""
-    assert target.OUTPUT_RELATIVE_PATH.parent == Path("images") / "results"
+class TestResolveOutput:
+    """出力先の決め方を検証する。"""
+
+    def test_default_is_under_images_results(self, tmp_path: Path) -> None:
+        """省略時はリポジトリの images/results/ に出力する。"""
+        output = target.resolve_output(None, tmp_path)
+        assert output.parent == tmp_path / "images" / "results"
+
+    def test_relative_path_is_based_on_repo_root(self, tmp_path: Path) -> None:
+        """相対パスはカレントディレクトリではなくリポジトリのルートを基準にする。"""
+        assert (
+            target.resolve_output(Path("out") / "map.png", tmp_path) == tmp_path / "out" / "map.png"
+        )
+
+    def test_absolute_path_is_kept(self, tmp_path: Path) -> None:
+        """絶対パスはそのまま使う。"""
+        absolute = tmp_path / "elsewhere" / "map.png"
+        assert target.resolve_output(absolute, tmp_path / "repo") == absolute
+
+
+class TestQgisPrefixPath:
+    """QGIS の接頭辞パスの取得を検証する。"""
+
+    def test_returns_value(self) -> None:
+        """環境変数の値を返す。"""
+        assert target.qgis_prefix_path({"QGIS_PREFIX_PATH": "C:/qgis"}) == "C:/qgis"
+
+    def test_missing_variable_explains_cause(self) -> None:
+        """環境変数が無い場合は、QGIS 同梱の Python で実行するよう案内する。"""
+        with pytest.raises(RuntimeError, match="python-qgis-ltr.bat"):
+            target.qgis_prefix_path({})

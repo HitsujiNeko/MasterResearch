@@ -5,10 +5,10 @@
   - docs/02_methods/analysis_workflow.md @ de440e50e1
   - docs/03_results/rq2_scale_area_results.md @ d7189dc3a9
   - docs/03_results/survey_area_comparison_results.md @ 1a5ba8f0b4
-  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ 269d1e6d3c
+  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ 50d9ae7423
   - docs/03_results/lst_emissivity_sensitivity_results.md @ 5546885886
   - docs/03_results/observation_comparison_results.md @ 6d17528c7e
-  - docs/01_planning/urban_structure_parameters.md @ d3016a99cd
+  - docs/01_planning/urban_structure_parameters.md @ 53702d5da2
 -->
 
 ## 3.6　比較の設計
@@ -33,7 +33,7 @@ RQ3 では，衛星データのみと衛星＋公開GISデータを，30 m の�
 |------|----------------|----------------|
 | LST の放射率 | NDVI で補正しない ASTER GED v3 の放射率で LST を算出し直し，共通評価セルで分析する | NDVI が LST の算出式に入ることの影響 |
 | 分光指数 | 衛星＋公開GISデータに NDWI を加えた構成（15 変数）で，共通評価セルで衛星データのみと比べる | シナリオの差のうち，分光指数の扱いの違いによる部分 |
-| 水域の面積率 | JRC Global Surface Water から求めた値に替える | 水域のデータと定義による違い[TBD:結果] |
+| 水域の面積率 | JRC Global Surface Water から求めた値に替える | 水域のデータと定義による違い（30 m・全域のみ） |
 | 観測（季節） | 比較用の 2 観測（雨季・乾季．2.2.3 項）で同じ分析を行う | 季節による違い |
 
 : 感度分析 {#tbl:sensitivity}

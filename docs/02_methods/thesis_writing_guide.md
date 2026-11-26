@@ -1,6 +1,6 @@
 # 修士論文 執筆規約
 
-**最終更新**: 2026-11-20  
+**最終更新**: 2026-11-26  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [task-workflow.md](../../.github/task-workflow.md), [CodingRule.md](CodingRule.md), [literature_management_guide.md](../04_archive/literature_management_guide.md)  
 **前提知識**: Markdown の基本記法、コマンドラインでの Python 実行
 
@@ -210,10 +210,37 @@ $$ \mathrm{LST} = \beta_0 + \beta_1 \mathrm{NDVI} $$ {#eq:model}
 - 本文では `@fig:ラベル`・`@tbl:ラベル`・`@eq:ラベル` で参照する（「図-1」「表-1」「式(1)」と出力される）。番号を手で書かない
 - ラベルは英小文字・数字・`_` で、内容が分かる名前にする（`fig:lst_map`。`fig:1` のような番号は使わない）
 - 図のパスは `thesis/` からの相対（論文専用の図 `figures/...`）か、リポジトリルートからの相対（分析の図 `images/...`）で書く。分析の図は `images/` の正本を参照し、`thesis/figures/` に複製しない
+- 結果の章の図は `images/results/` に置き、次の 2 つのコマンドで作る（7.1 節）
 - 図の出典（他者の図を引用する場合）は題目の末尾に書く
 - 表の単位は列見出しか題目に書き、セルには数値だけを書く
 - 表の列幅は、区切り行（`|---|---|`）のダッシュの数の比で決まる（どれかの行の表示幅が 72 桁を超える表の場合。表示幅は文字数ではなく、全角文字を 2 桁、半角文字を 1 桁として数える。どの行も 72 桁以下の表は Word の自動調整になる）。列の内容に合わせてダッシュの数を変え、日付や単位つきの見出しが途中で折れないようにする
 - セルを縦に結合したい場合（同じ観測日の行をまとめる等）はグリッド表（`+---+` で罫線を描く書き方）で書く。グリッド表の列幅は罫線の文字数の比で決まる。全角文字は 2 文字分として罫線をそろえる
+
+### 7.1 結果の章の図の生成
+
+分析スクリプトが出力した図（`data/output/` の PNG）は変数名がコード上の列名のままのため、論文には載せない。結果の章の図は、保存済みの結果（CSV・JSON）だけを読んで日本語のラベルで描き直したものを使う。モデルの再学習・SHAP の再計算はしないため、図の数値は `docs/03_results/` の正本と変わらない。
+
+| 図 | 生成するもの | 出力 |
+|---|---|---|
+| RQ1 の平均絶対 SHAP、RQ2 の主指標と SHAP の割合、RQ3 のシナリオの差と補正 t 区間 | `src/visualization/thesis_results_figures.py` | `rq1_shap_importance.png`・`rq2_relative_rmse.png`・`rq2_shap_share.png`・`rq3_scenario_difference.png` |
+| 主採用の観測の LST の分布図 | `scripts/make_thesis_lst_map.py`（ヘッドレス PyQGIS） | `lst_landsat8_hanoi_20220906_032358.png` |
+
+```bash
+python -m src.visualization.thesis_results_figures
+```
+
+- 入力の既定値は、採用構成の保存済み結果（`scripts/reproducibility_targets.json` の対象と同じラン）と、RQ2・RQ3 の集計結果である。採用構成・保存済み結果が変わったら、両方の既定値をそろえて直し、図を作り直す
+- 変数の日本語名は第3章の説明変数の表の呼び方に合わせ、モジュールの `FEATURE_LABELS` に 1 か所だけ置く。対応表に無い列名があると止まる
+
+LST の分布図は QGIS 同梱の Python で作る（手順・環境変数・注意点は [qgis_figure_generation.md](qgis_figure_generation.md) の「図の生成手段」）。都心部の範囲（`data/gis/survey/hanoi_survey_extent.gpkg`）は EPSG:5897 で、OSGeo4W の QGIS では EPSG:4326 への再投影に失敗するおそれがあるため、先に conda 環境で EPSG:4326 に変換したファイル（Git 管理外の一時ファイルでよい）を渡す。
+
+```bash
+python -c "import geopandas as gpd; gpd.read_file('data/gis/survey/hanoi_survey_extent.gpkg').to_crs(4326).to_file('{一時フォルダ}/survey_extent_4326.gpkg')"
+```
+
+```powershell
+& "C:\OSGeo4W\bin\python-qgis-ltr.bat" scripts/make_thesis_lst_map.py <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg
+```
 
 ---
 

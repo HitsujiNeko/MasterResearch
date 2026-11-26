@@ -3,7 +3,7 @@
 状態: 初稿
 依拠する正本:
   - docs/03_results/satellite_only_analysis_results_cellbased.md @ b43d5bda65
-  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ 50d9ae7423
+  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d7878b36a7
   - docs/03_results/survey_area_comparison_results.md @ 1a5ba8f0b4
 -->
 
@@ -28,7 +28,7 @@
 
 ### 4.1.2　LST の分布
 
-主採用の観測の LST の分布を @fig:lst_map に示す．ROI の南部には LST の無い部分がある．ROI が 2 つの軌道にまたがり，1 つのシーンでは ROI の全体を覆えないためである（2.2.2 項）．したがって，本章の「全域」は ROI の全体ではなく，有効セルの範囲である．LST は都心部とその周辺で高く，紅河などの水域と西部の山地で低い．
+主採用の観測の LST の分布を @fig:lst_map に示す．ROI の南部には LST の無い部分がある．主採用の観測のシーンが ROI の全体を覆っていないためである（実効 ROI カバー率 93.5%．2.2.3 項）．したがって，本章の「全域」は ROI の全体ではなく，有効セルの範囲である．LST は都心部とその周辺で高く，紅河などの水域と西部の山地で低い．
 
 ![主採用の観測（2022 年 9 月 6 日）の LST．赤線は ROI，黒枠は都心部を示す](images/results/lst_landsat8_hanoi_20220906_032358.png){#fig:lst_map width=80%}
 

@@ -36,6 +36,7 @@ from src.visualization.thesis_results_figures import (
     load_rq3_intervals,
     load_shap_importance,
     main,
+    require_feature_labels,
     save_figure,
 )
 
@@ -315,6 +316,26 @@ class TestLoadRq2ShapShares:
         ranks = _shap_ranks()
         with pytest.raises(ValueError, match="複数"):
             load_rq2_shap_shares(*self._paths(tmp_path, pd.concat([ranks, ranks.head(1)])))
+
+    def test_rejects_unknown_feature(self, tmp_path: Path) -> None:
+        """対応表に無い変数がある表は例外にする（列名のまま図に残さないため）。"""
+        ranks = _shap_ranks()
+        ranks.loc[ranks["feature"] == "BUILD_COV", "feature"] = "NEW_VAR"
+        with pytest.raises(KeyError, match="NEW_VAR"):
+            load_rq2_shap_shares(*self._paths(tmp_path, ranks))
+
+
+class TestRequireFeatureLabels:
+    """変数名の対応の一括確認を検証する。"""
+
+    def test_accepts_known_features(self) -> None:
+        """すべて対応表にあれば何もしない（重複していてもよい）。"""
+        require_feature_labels(["NDBI", "LULC_BUILT_COV", "NDBI"])
+
+    def test_rejects_unknown_feature(self) -> None:
+        """1 つでも対応表に無い列名があれば例外にする。"""
+        with pytest.raises(KeyError, match="NEW_VAR"):
+            require_feature_labels(["NDBI", "NEW_VAR"])
 
 
 class TestLoadRq3Intervals:

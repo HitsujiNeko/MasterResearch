@@ -52,10 +52,13 @@ def parse_arguments(argv: list[str]) -> argparse.Namespace:
         "--survey-extent",
         type=Path,
         required=True,
-        help="EPSG:4326 に変換した都心部の範囲（ベクタ）",
+        help="EPSG:4326 に変換した都心部の範囲（ベクタ。相対パスはリポジトリのルート基準）",
     )
     parser.add_argument(
-        "--output", type=Path, default=None, help="出力先（既定は images/results/）"
+        "--output",
+        type=Path,
+        default=None,
+        help="出力先（既定は images/results/。相対パスはリポジトリのルート基準）",
     )
     return parser.parse_args(argv)
 
@@ -85,8 +88,20 @@ def set_wgs84_crs(layer: object, crs_class: type) -> None:
     layer.setCrs(crs_class("EPSG:4326"))
 
 
+def resolve_from_root(path: Path, repo_root: Path) -> Path:
+    """パスを解決する（相対パスは実行時のカレントディレクトリではなくリポジトリのルート基準）。
+
+    Args:
+        path: 引数で指定されたパス。
+        repo_root: リポジトリのルート。
+    Returns:
+        絶対パス。
+    """
+    return path if path.is_absolute() else repo_root / path
+
+
 def resolve_output(output: Path | None, repo_root: Path) -> Path:
-    """出力先を決める（相対パスは実行時のカレントディレクトリではなくリポジトリのルート基準）。
+    """出力先を決める。
 
     Args:
         output: 引数で指定された出力先。``None`` なら既定（``images/results/``）。
@@ -94,8 +109,7 @@ def resolve_output(output: Path | None, repo_root: Path) -> Path:
     Returns:
         出力先の絶対パス。
     """
-    path = OUTPUT_RELATIVE_PATH if output is None else output
-    return path if path.is_absolute() else repo_root / path
+    return resolve_from_root(OUTPUT_RELATIVE_PATH if output is None else output, repo_root)
 
 
 def qgis_prefix_path(environ: Mapping[str, str]) -> str:
@@ -130,6 +144,8 @@ def main(argv: list[str]) -> int:
     args = parse_arguments(argv)
     repo_root = args.repo_root.resolve()
     sys.path.insert(0, str(repo_root))
+    # QGIS 同梱の Python 以外で実行したときに案内を出すため、qgis.core の import より先に確かめる
+    prefix_path = qgis_prefix_path(os.environ)
 
     from qgis.core import (
         QgsApplication,
@@ -140,7 +156,7 @@ def main(argv: list[str]) -> int:
         QgsVectorLayer,
     )
 
-    QgsApplication.setPrefixPath(qgis_prefix_path(os.environ), True)
+    QgsApplication.setPrefixPath(prefix_path, True)
     app = QgsApplication([], False)
     app.initQgis()
     try:
@@ -151,7 +167,8 @@ def main(argv: list[str]) -> int:
         project = QgsProject.instance()
         lst = QgsRasterLayer(str(repo_root / LST_RELATIVE_PATH), "LST")
         roi = QgsVectorLayer(str(repo_root / ROI_RELATIVE_PATH), "ROI", "ogr")
-        survey = QgsVectorLayer(str(args.survey_extent.resolve()), SURVEY_LAYER_NAME, "ogr")
+        survey_path = resolve_from_root(args.survey_extent, repo_root)
+        survey = QgsVectorLayer(str(survey_path), SURVEY_LAYER_NAME, "ogr")
         # パスの誤りなどで無効なレイヤを渡すと原因の分かりにくい失敗になるため、先に止める
         invalid = [layer.name() for layer in (lst, roi, survey) if not layer.isValid()]
         if invalid:

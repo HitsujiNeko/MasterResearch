@@ -130,3 +130,14 @@ class TestQgisPrefixPath:
         """環境変数が無い場合は、QGIS 同梱の Python で実行するよう案内する。"""
         with pytest.raises(RuntimeError, match="python-qgis-ltr.bat"):
             target.qgis_prefix_path({})
+
+    def test_main_explains_before_importing_qgis(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """QGIS 同梱でない Python では、qgis.core の import で落ちる前に案内を出す。"""
+        monkeypatch.delenv("QGIS_PREFIX_PATH", raising=False)
+        with pytest.raises(RuntimeError, match="QGIS_PREFIX_PATH"):
+            target.main(["repo", "--survey-extent", "extent.gpkg"])
+
+
+def test_survey_extent_relative_path_is_based_on_repo_root(tmp_path: Path) -> None:
+    """都心部の範囲の相対パスも、出力先と同じくリポジトリのルートを基準にする。"""
+    assert target.resolve_from_root(Path("extent.gpkg"), tmp_path) == tmp_path / "extent.gpkg"

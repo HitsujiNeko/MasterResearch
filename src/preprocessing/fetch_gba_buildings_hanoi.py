@@ -486,7 +486,7 @@ def run(
 ) -> None:
     """取得処理全体を実行する。
 
-    1. ROI の BBOX を読み込む
+    1. ROI を読み込んで検査し、BBOX を求める（既存の出力の削除より前に行う）
     2. ROI をタイルに分割する
     3. タイルごとに WFS で建物を取得し GeoPackage に逐次書き込む
     4. Microsoft 欠落域のカバレッジ統計を算出する
@@ -506,6 +506,10 @@ def run(
         overwrite (bool): 既存ファイルを上書きするか。
         start_tile_index (int): 取得を開始するタイル番号（1 始まり）。
     """
+    # ROI が壊れているときに取得済みの出力を消してから止まらないよう、
+    # 既存の出力を削除する前に ROI を検査する
+    roi_gdf, roi_union = load_roi_geometry(roi_path)
+
     resuming = start_tile_index > 1
 
     if resuming:
@@ -525,7 +529,6 @@ def run(
         output_path.unlink()
         logger.info("既存ファイルを削除しました: %s", output_path)
 
-    roi_gdf, roi_union = load_roi_geometry(roi_path)
     # total_bounds は (minx, miny, maxx, maxy) = (min_lon, min_lat, max_lon, max_lat)
     roi_bounds = tuple(roi_gdf.total_bounds.tolist())
     logger.info("ROI BBOX (min_lon, min_lat, max_lon, max_lat): %s", roi_bounds)

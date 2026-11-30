@@ -13,10 +13,15 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import geopandas as gpd
 import pytest
+from shapely.geometry import box
 
-from src.common import config, summary
+from src.common import config, roi, summary
 from src.preprocessing import extract_geofabrik_roads_hanoi as target
+
+# ハノイ中心部付近の小さな矩形（min_lon, min_lat, max_lon, max_lat）
+ROI_BOUNDS = (105.80, 21.00, 105.82, 21.02)
 
 
 @pytest.fixture
@@ -27,7 +32,8 @@ def paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     roi_path = tmp_path / "roi.shp"
     input_pbf.parent.mkdir(parents=True)
     input_pbf.write_bytes(b"pbf")
-    roi_path.write_bytes(b"shp")
+    # 抽出の前に ROI の中身を検査するため、読み込める Shapefile を用意する
+    gpd.GeoDataFrame(geometry=[box(*ROI_BOUNDS)], crs="EPSG:4326").to_file(roi_path)
     return {
         "input_pbf": input_pbf,
         "roi_path": roi_path,
@@ -81,8 +87,9 @@ def _run(paths: dict[str, Path], overwrite: bool = False) -> None:
 class TestCommonModuleUsage:
     """共通モジュールの関数・定数を使っていることの確認。"""
 
-    def test_uses_common_save_summary(self) -> None:
-        """サマリーの保存に共通モジュールの関数を使う。"""
+    def test_uses_common_functions(self) -> None:
+        """ROI の検査とサマリーの保存に共通モジュールの関数を使う。"""
+        assert target.load_roi_geometry is roi.load_roi_geometry
         assert target.save_summary is summary.save_summary
 
     def test_default_roi_path_is_common(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -193,6 +200,25 @@ class TestRun:
         with pytest.raises(FileNotFoundError, match="OSM PBF"):
             _run(paths)
         assert executed == []
+
+    # CRS の無い ROI をわざと書き出すため、書き出し時の警告は想定どおり
+    @pytest.mark.filterwarnings("ignore:'crs' was not provided")
+    def test_roi_without_crs_keeps_existing_output_on_overwrite(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """--overwrite でも、ROI の検査で止まるときは抽出に進まず既存の出力を削除しない。"""
+        executed = _patch_gdal(monkeypatch, tmp_path, feature_count=42)
+        # フィクスチャの ROI（.prj あり）を上書きすると .prj が残りうるため、別名で書く
+        roi_without_crs = tmp_path / "roi_without_crs.shp"
+        gpd.GeoDataFrame(geometry=[box(*ROI_BOUNDS)], crs=None).to_file(roi_without_crs)
+        paths["roi_path"] = roi_without_crs
+        paths["output_path"].parent.mkdir(parents=True)
+        paths["output_path"].write_bytes(b"existing")
+
+        with pytest.raises(ValueError, match="CRSが未定義"):
+            _run(paths, overwrite=True)
+        assert executed == []
+        assert paths["output_path"].read_bytes() == b"existing"
 
     def test_nan_in_summary_stops_without_saving(
         self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path

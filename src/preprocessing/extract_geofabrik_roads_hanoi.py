@@ -17,6 +17,7 @@ from typing import Any
 from src.common.config import DEFAULT_HANOI_ROI_PATH, DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT
 from src.common.gdal_tools import find_gdal_toolset
 from src.common.log_setup import configure_logging
+from src.common.roi import load_roi_geometry
 from src.common.summary import save_summary
 
 DEFAULT_INPUT_PBF = PROJECT_ROOT / "data" / "gis" / "raw" / "vietnam-260408.osm.pbf"
@@ -193,6 +194,10 @@ def run(
 ) -> None:
     """道路抽出処理を実行する。"""
     ensure_input_files(input_pbf, roi_path)
+    # ROI が壊れているときに抽出済みの出力を消してから止まらないよう、
+    # 既存の出力を削除する前に ROI を検査する。クリップは ogr2ogr の -clipsrc に
+    # ROI のパスを渡して行うため、読み込んだジオメトリは使わない
+    load_roi_geometry(roi_path)
     ogr2ogr_path, ogrinfo_path, gdal_data_path = find_gdal_toolset()
     environment = build_gdal_environment(gdal_data_path)
 

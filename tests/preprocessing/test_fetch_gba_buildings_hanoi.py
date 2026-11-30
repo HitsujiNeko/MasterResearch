@@ -571,3 +571,34 @@ class TestOverwriteKeepsExistingOutputs:
         assert "サマリーの置き換えに失敗しました" in caplog.text
         assert "最初から" not in caplog.text
         assert "--start-tile-index" not in caplog.text
+
+    def test_sidecar_cleanup_failure_still_replaces_summary(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """本体の置き換え後に古い付随ファイルの削除で失敗しても、サマリーも置き換えて組をそろえる。
+
+        付随ファイルだけが別のアプリケーションに開かれている状況を模す。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+
+        def replace_then_fail_sidecar_cleanup(temp_path: Path, output_path: Path) -> None:
+            """本体を置き換えた後、付随ファイルの削除で失敗する。"""
+            Path(temp_path).replace(output_path)
+            raise PermissionError("付随ファイルを削除できません")
+
+        monkeypatch.setattr(target, "replace_geopackage", replace_then_fail_sidecar_cleanup)
+
+        with caplog.at_level("ERROR"), pytest.raises(PermissionError):
+            _run(paths, overwrite=True)
+
+        assert len(gpd.read_file(paths["output_path"], layer="buildings")) == TILE_COUNT
+        saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
+        assert saved["total_building_count"] == TILE_COUNT
+        assert _staged_files(paths) == []
+        assert "付随ファイル" in caplog.text
+        assert "--start-tile-index" not in caplog.text

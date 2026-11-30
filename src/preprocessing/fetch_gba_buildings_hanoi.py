@@ -521,8 +521,11 @@ def commit_staged_outputs(
 
     GeoPackage を先に置き換える。Windows で置き換えが失敗する主な原因は QGIS などが
     GeoPackage を開いていることで、先に置き換えておけば、そこで失敗しても GeoPackage と
-    サマリーの両方が古いまま残る。失敗したときは、取得し直さずに回収できるよう
+    サマリーの両方が古いまま残る。GeoPackage 側で失敗したときは、取得し直さずに回収できるよう
     一時 GeoPackage を残し、一時サマリーは消す（サマリーの置き場は git の追跡対象のため）。
+    サマリーの置き換えで失敗したときは、GeoPackage は置き換え済みで、一時サマリーは
+    改名して回収できるよう残る。GeoPackage の本体は置き換えたが古い付随ファイルの削除で
+    失敗したときは、組をそろえるためサマリーも置き換えてから例外を投げ直す。
 
     Args:
         temp_output_path: 書き出し済みの一時 GeoPackage のパス。
@@ -536,7 +539,12 @@ def commit_staged_outputs(
     try:
         replace_geopackage(temp_output_path, output_path)
     except OSError:
-        temp_summary_path.unlink(missing_ok=True)
+        if temp_output_path.exists():
+            # 本体の置き換えで失敗した（既存の組は古いまま残っている）
+            temp_summary_path.unlink(missing_ok=True)
+            raise
+        # 本体は置き換え済みで、古い付随ファイルの削除だけが失敗した
+        replace_file(temp_summary_path, summary_path)
         raise
     replace_file(temp_summary_path, summary_path)
 
@@ -647,13 +655,13 @@ def run(
             records, tile_summary = fetch_tile_records(tile_bbox, tile_index, max_count, roi_union)
 
             write_records_to_gpkg(records, temp_output_path, layer_name, append_mode)
+            # 書き込みが済んだタイルは再開の対象から外す（ここ以降の中断で
+            # 同じタイルを再び追記して建物が重複しないようにするため）
+            current_tile_index = tile_index + 1
             if records:
                 append_mode = True
             session_count += len(records)
             tile_summaries.append(tile_summary)
-            # 書き込みが済んだタイルは再開の対象から外す（ここ以降の中断で
-            # 同じタイルを再び追記して建物が重複しないようにするため）
-            current_tile_index = tile_index + 1
 
             logger.info(
                 "  → タイル %d 完了: %d 件（今回セッション累計: %d 件）",
@@ -735,7 +743,7 @@ def run(
             # サマリーと食い違うため、集計と置き換えをやり直す再開の仕方を案内する
             # （取得はし直さない）
             log_resume_hint(temp_output_path, len(tiles) + 1, "置き換え")
-        else:
+        elif temp_summary_path.exists():
             # GeoPackage は置き換え済みで、サマリーの置き換えだけが失敗した。
             # 取得し直す必要は無いため、再実行は案内しない
             logger.error(
@@ -744,6 +752,14 @@ def run(
                 output_path,
                 summary_path,
                 temp_summary_path,
+            )
+        else:
+            # GeoPackage とサマリーは置き換え済みで、古い付随ファイルの削除だけが失敗した
+            logger.error(
+                "GeoPackage とサマリーは新しい内容に置き換え済みですが、古い付随ファイル"
+                "（-wal・-shm・-journal）の削除に失敗しました: %s。"
+                "付随ファイルを開いているアプリケーションを閉じてから、付随ファイルを削除してください。",
+                output_path,
             )
         raise
 

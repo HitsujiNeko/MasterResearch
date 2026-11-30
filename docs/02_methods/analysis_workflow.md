@@ -255,7 +255,7 @@ Osborne & Alvares 2019（[S5](../04_archive/02_structured_summaries/S5_Osborne_2
 各パラメータを当該セルの周囲のリング範囲でも算出する設計案である。
 
 > **本節は今後の課題として残す未実装の設計案であり、本研究の RQ2 では扱わない**（RQ2 の比較軸はグリッド解像度と
-> 分析対象範囲。5.2節・[research_guide.md](../01_planning/research_guide.md) §4.2 第三）。以下の `_0` / `_30_60` 等のリング型
+> 分析対象範囲。5.2節・[research_positioning.md](../01_planning/research_positioning.md) §4.2 第三）。以下の `_0` / `_30_60` 等のリング型
 > サフィックスは現行の出力仕様ではない。実装済みの出力はスケール別ディレクトリに分けた
 > パラメータテーブル（列名にスケールを含まない）であり、正本は
 > [calc_urban_params_io_spec.md](calc_urban_params/calc_urban_params_io_spec.md) 6章である。
@@ -622,7 +622,7 @@ python -m src.analysis.compare_water_index_variants --evaluation-cells data/outp
 
 | 事項 | 現状 | 検討方向 |
 |------|------|---------|
-| 対象都市のROI確定 | ハノイROIは確認済み。対象はハノイ1都市に限ると決定済み（2026-10-25） | 他都市への拡張は本研究の範囲外とする（[research_guide.md](../01_planning/research_guide.md) §4.2 第四） |
+| 対象都市のROI確定 | ハノイROIは確認済み。対象はハノイ1都市に限ると決定済み（2026-10-25） | 他都市への拡張は本研究の範囲外とする（[research_positioning.md](../01_planning/research_positioning.md) §4.2 第四） |
 | LSTの日付選定 | 主採用は `2022-09-06T03:23:58`、比較用は `2023-07-07T03:23:05`・`2024-11-30T03:23:36` に確定済み（[observation_selection.md](observation_selection.md) 5章・8章） | `2024-11-30` での分析は実施済み。3 観測の比較は [observation_comparison_results.md](../03_results/observation_comparison_results.md) を正本とする |
 | 公開建物データ | GlobalBuildingAtlas を衛星＋公開GISデータのシナリオの主ソースとして採用確定・取得済み。Microsoft は保留確定 | 比較候補（Google Open Buildings / OSM）との妥当性確認をどこまで行うかを判断する |
 | 公開道路データ | OSM / Geofabrik を主ソースとして衛星＋公開GISデータのシナリオで使用済み | 道路種別と欠測率の QA を続ける |

@@ -697,7 +697,7 @@ def build_disagreement_breakdown(
                 if reference in water_side:
                     continue
                 values, counts = np.unique(classes[selected], return_counts=True)
-                for class_id, count in zip(values.tolist(), counts.tolist()):
+                for class_id, count in zip(values.tolist(), counts.tolist(), strict=True):
                     rows.append(
                         {
                             "a": key_a,

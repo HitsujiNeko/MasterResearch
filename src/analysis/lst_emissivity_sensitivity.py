@@ -204,7 +204,10 @@ def describe_values(values: np.ndarray) -> dict[str, float | int | None]:
             "std": float(np.std(values, dtype=np.float64)),
             "min": float(np.min(values)),
             "max": float(np.max(values)),
-            **{f"p{p}": float(value) for p, value in zip(DESCRIBE_PERCENTILES, percentiles)},
+            **{
+                f"p{p}": float(value)
+                for p, value in zip(DESCRIBE_PERCENTILES, percentiles, strict=True)
+            },
         }
     )
     return summary
@@ -335,7 +338,7 @@ def summarize_by_ndvi_class(
     lst_valid = delta_lst[valid]
     emissivity_valid = delta_emissivity[valid]
     rows: list[dict[str, Any]] = []
-    for index, (lower, upper) in enumerate(zip(edges[:-1], edges[1:])):
+    for index, (lower, upper) in enumerate(zip(edges[:-1], edges[1:], strict=True)):
         lower_ok = ndvi_valid >= lower if index == 0 else ndvi_valid > lower
         in_class = lower_ok & (ndvi_valid <= upper)
         lst_class = lst_valid[in_class]

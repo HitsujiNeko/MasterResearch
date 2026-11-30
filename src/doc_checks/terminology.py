@@ -94,7 +94,9 @@ def check_terminology(project_root: Path = PROJECT_ROOT) -> list[TerminologyViol
         scenario_target = not posix_path.startswith(_SCENARIO_EXCLUDED_PREFIX)
         lines = text.splitlines()
         in_code_block = _code_block_mask(lines)
-        for line_number, (line, in_block) in enumerate(zip(lines, in_code_block), start=1):
+        for line_number, (line, in_block) in enumerate(
+            zip(lines, in_code_block, strict=True), start=1
+        ):
             # コードブロック内（出力例・CLI 例）はインラインコードと同じくシナリオ名を検査しない
             check_scenario = scenario_target and not in_block
             violations.extend(

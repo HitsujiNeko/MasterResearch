@@ -75,7 +75,7 @@ class TestAnalyzeGisData:
         assert result["feature_count"] == 3
         assert result["geometry_types"] == {"Polygon": 2, "Point": 1}
         assert result["bounds"] == pytest.approx(
-            dict(zip(["minx", "miny", "maxx", "maxy"], VN2000_BOX))
+            dict(zip(["minx", "miny", "maxx", "maxy"], VN2000_BOX, strict=True))
         )
         wgs84 = result["bounds_wgs84"]
         assert 105.0 < wgs84["lon_min"] < wgs84["lon_max"] < 107.0

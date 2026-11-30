@@ -71,7 +71,7 @@ def build_class_distribution(
         int(value): 0
         for value in filled_values  # 出現しなかった無効値も 0 として残す
     }
-    for value, count in zip(values, counts):
+    for value, count in zip(values, counts, strict=True):
         class_value = int(value)
         if class_value in filled_value_counts:
             filled_value_counts[class_value] += int(count)
@@ -81,7 +81,7 @@ def build_class_distribution(
 
     classes: list[dict[str, Any]] = []
     unknown_class_values: list[int] = []
-    for value, count in zip(values, counts):
+    for value, count in zip(values, counts, strict=True):
         class_value = int(value)
         if class_value in filled_values:
             continue

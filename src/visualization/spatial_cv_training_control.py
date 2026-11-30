@@ -159,7 +159,9 @@ def plot_training_control(table: pd.DataFrame, path: Path) -> None:
             ax.set_xticklabels(
                 [
                     format_buffer_tick(buffer_m, share)
-                    for buffer_m, share in zip(ticks["matched_buffer_m"], ticks["train_share"])
+                    for buffer_m, share in zip(
+                        ticks["matched_buffer_m"], ticks["train_share"], strict=True
+                    )
                 ]
             )
             ax.tick_params(labelbottom=True)

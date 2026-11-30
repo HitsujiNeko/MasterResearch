@@ -98,7 +98,7 @@ def transform_bbox(bbox: BBox, transformer: Transformer) -> BBox:
         (bbox.maxx, bbox.miny),
         (bbox.maxx, bbox.maxy),
     ]
-    x_coords, y_coords = zip(*[transformer.transform(x, y) for x, y in corners])
+    x_coords, y_coords = zip(*[transformer.transform(x, y) for x, y in corners], strict=True)
     return BBox(min(x_coords), min(y_coords), max(x_coords), max(y_coords))
 
 

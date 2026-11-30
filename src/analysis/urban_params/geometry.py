@@ -223,7 +223,7 @@ def rasterize_max_value_field(
     out_array = np.full(out_shape, nodata, dtype=np.float32)
     chunk: list[tuple[Any, float]] = []
 
-    for geom, value in zip(sorted_geometries, sorted_values):
+    for geom, value in zip(sorted_geometries, sorted_values, strict=True):
         chunk.append((geom, float(value)))
         if len(chunk) >= chunk_size:
             rasterize(

@@ -87,7 +87,7 @@ def paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     }
 
 
-def _run(paths: dict[str, Path]) -> None:
+def _run(paths: dict[str, Path], overwrite: bool = False) -> None:
     """テスト用の引数で `run` を呼ぶ。"""
     target.run(
         roi_path=paths["roi_path"],
@@ -97,7 +97,7 @@ def _run(paths: dict[str, Path]) -> None:
         tile_size_deg=TILE_SIZE_DEG,
         max_count=100,
         limit_tiles=None,
-        overwrite=False,
+        overwrite=overwrite,
         start_tile_index=1,
     )
 
@@ -191,6 +191,21 @@ class TestRun:
         with pytest.raises(ValueError, match="CRSが未定義"):
             _run(paths)
         assert not paths["output_path"].exists()
+
+    # CRS の無い ROI をわざと書き出すため、書き出し時の警告は想定どおり
+    @pytest.mark.filterwarnings("ignore:'crs' was not provided")
+    def test_roi_without_crs_keeps_existing_output_on_overwrite(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """--overwrite でも、ROI の検査で止まるときは既存の出力を削除しない。"""
+        _write_roi(paths["roi_path"], crs=None)
+        paths["output_path"].parent.mkdir(parents=True)
+        paths["output_path"].write_bytes(b"existing")
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+
+        with pytest.raises(ValueError, match="CRSが未定義"):
+            _run(paths, overwrite=True)
+        assert paths["output_path"].read_bytes() == b"existing"
 
     def test_nan_in_summary_stops_without_saving(
         self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch

@@ -92,7 +92,12 @@ from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Any
 
 from src.common.config import PROJECT_ROOT
-from src.common.paths import prepare_output_path, to_project_relative_string
+from src.common.console import force_utf8_output
+from src.common.paths import (
+    prepare_output_path,
+    resolve_required_path,
+    to_project_relative_string,
+)
 
 EXIT_ALL_MATCH = 0
 EXIT_FAILURE = 1
@@ -986,29 +991,24 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _resolve(value: str, project_root: Path) -> Path:
-    """相対パスをプロジェクトルート基準で解決する。"""
-    path = Path(value)
-    return path if path.is_absolute() else project_root / path
-
-
 def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。終了コードはモジュールの説明を参照。"""
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            # Windows の既定コードページでも日本語の出力が化けないようにする
-            stream.reconfigure(encoding="utf-8")
+    force_utf8_output()
     args = _parse_args(argv)
     project_root = PROJECT_ROOT
     try:
         targets = select_targets(
-            load_targets(_resolve(args.config, project_root)), args.target or [], args.all
+            load_targets(resolve_required_path(args.config, project_root)),
+            args.target or [],
+            args.all,
         )
-        data_root = _resolve(args.data_root, project_root) if args.data_root else project_root
+        data_root = (
+            resolve_required_path(args.data_root, project_root) if args.data_root else project_root
+        )
         if not data_root.is_dir():
             raise ValueError(f"入力の基準ディレクトリがありません: {data_root}")
         if args.work_dir:
-            work_dir = _resolve(args.work_dir, project_root)
+            work_dir = resolve_required_path(args.work_dir, project_root)
             validate_work_dir(work_dir, project_root, data_root)
             created_temp = False
         else:
@@ -1040,7 +1040,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"再実行の出力先: {work_dir}", file=sys.stderr)
 
-    checked_at = dt.datetime.now(dt.timezone.utc)
+    checked_at = dt.datetime.now(dt.UTC)
     # 深いパスから順に置き換える（出力先は利用者のホームの下にあることが多いため）
     markdown = mask_local_paths(
         format_markdown_report(reports, checked_at),

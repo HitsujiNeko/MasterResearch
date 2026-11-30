@@ -1,7 +1,3 @@
-# 作成者: GitHub Copilot
-# 作成日: 2026-04-02
-# 概要: Landsat 8 / Landsat 9 SRから衛星指標を算出し、統計CSVとGeoTIFFを出力する。
-
 """Google Earth Engineを使用したLandsat 8 / Landsat 9衛星指標算出プログラム。
 
 本プログラムは、Landsat 8 / Landsat 9 Collection 2 Level-2（SR）を用いて
@@ -24,14 +20,8 @@
 from __future__ import annotations
 
 import logging
-import sys
 from pathlib import Path
 from typing import Any
-
-if __package__ in (None, ""):
-    project_root = Path(__file__).resolve().parents[2]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
 
 import ee
 import pandas as pd

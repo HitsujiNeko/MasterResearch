@@ -86,15 +86,15 @@ class FakeRasterLayer:
         """現在のレンダラを返す。"""
         return self._renderer
 
-    def setRenderer(self, renderer: FakePalettedRasterRenderer) -> None:  # noqa: N802
+    def setRenderer(self, renderer: FakePalettedRasterRenderer) -> None:
         """レンダラを差し替える（QGIS の API 名に合わせる）。"""
         self._renderer = renderer
 
-    def dataProvider(self) -> str:  # noqa: N802
+    def dataProvider(self) -> str:
         """データプロバイダの代わりに識別用の文字列を返す（QGIS の API 名に合わせる）。"""
         return "provider"
 
-    def triggerRepaint(self) -> None:  # noqa: N802
+    def triggerRepaint(self) -> None:
         """再描画の要求を記録する（QGIS の API 名に合わせる）。"""
         self.repainted = True
 
@@ -112,7 +112,7 @@ class FakeProject:
         """現在のプロジェクトを返す。"""
         return cls.current
 
-    def mapLayersByName(self, name: str) -> list[Any]:  # noqa: N802
+    def mapLayersByName(self, name: str) -> list[Any]:
         """名前が一致するレイヤの一覧を返す（QGIS の API 名に合わせる）。"""
         return [self.layers[name]] if name in self.layers else []
 
@@ -124,11 +124,11 @@ class _FakeGdalBand:
         self._values = values
         self._nodata = nodata
 
-    def GetNoDataValue(self) -> float | None:  # noqa: N802
+    def GetNoDataValue(self) -> float | None:
         """バンドの NoData 値を返す（GDAL の API 名に合わせる）。"""
         return self._nodata
 
-    def ReadAsArray(self) -> np.ndarray:  # noqa: N802
+    def ReadAsArray(self) -> np.ndarray:
         """画素値の配列を返す（GDAL の API 名に合わせる）。"""
         return self._values
 
@@ -139,7 +139,7 @@ class _FakeGdalDataset:
     def __init__(self, band: _FakeGdalBand) -> None:
         self._band = band
 
-    def GetRasterBand(self, index: int) -> _FakeGdalBand:  # noqa: N802
+    def GetRasterBand(self, index: int) -> _FakeGdalBand:
         """1 番目のバンドを返す（GDAL の API 名に合わせる）。"""
         assert index == 1
         return self._band

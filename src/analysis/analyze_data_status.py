@@ -6,12 +6,13 @@ GISデータとLSTデータの詳細分析スクリプト（統合版）
 import json
 import warnings
 from pathlib import Path
+from typing import Any
 
 import geopandas as gpd
 import pandas as pd
 
 
-def analyze_gis_data():
+def analyze_gis_data() -> dict[str, Any]:
     """GISデータ（gpkg）の分析"""
     merge_dir = Path("整備データ/merge")
     suffixes = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
@@ -137,7 +138,7 @@ def analyze_gis_data():
     return gis_results
 
 
-def analyze_lst_data():
+def analyze_lst_data() -> dict[str, Any]:
     """LSTデータの分析"""
     print("\n" + "=" * 80)
     print("LSTデータ分析")
@@ -222,7 +223,7 @@ def analyze_lst_data():
     return lst_results
 
 
-def main():
+def main() -> None:
     """メイン処理"""
     # 読み込むデータに由来する警告を、この分析の間だけ表示しない
     with warnings.catch_warnings():

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from src.common.config import DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT, WGS84_CRS
@@ -86,7 +86,7 @@ def validate_year(year: int) -> None:
     Raises:
         ValueError: 提供開始年より前、または未来の年を指定した場合。
     """
-    current_year = datetime.now(timezone.utc).year
+    current_year = datetime.now(UTC).year
     if year < FIRST_AVAILABLE_YEAR:
         raise ValueError(
             f"{PRODUCT_NAME} の提供は {FIRST_AVAILABLE_YEAR} 年からです（指定: {year}）。"
@@ -170,7 +170,7 @@ def run(
         headers=headers,
     )
 
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
     with tempfile.TemporaryDirectory(prefix="black_marble_convert_") as temporary_dir:
         tile_geotiff_path = Path(temporary_dir) / f"{tile.name}_{year}.tif"
         _, tile_metadata = write_tile_geotiff(tile_path, tile, tile_geotiff_path)

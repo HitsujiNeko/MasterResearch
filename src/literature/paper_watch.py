@@ -31,6 +31,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from src.common.console import force_utf8_output
 from src.common.paths import prepare_output_path, resolve_existing_path
 from src.literature import openalex
 from src.literature.openalex import Candidate
@@ -293,7 +294,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。"""
-    openalex.force_utf8_output()
+    force_utf8_output()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     args = _parse_args(argv)
     csv_path = resolve_existing_path(Path(args.csv))

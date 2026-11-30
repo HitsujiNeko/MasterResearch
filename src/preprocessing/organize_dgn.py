@@ -18,6 +18,14 @@ SUFFIXES = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
 
 
 def find_dgn_files(source_root: Path) -> Iterator[tuple[str, Path]]:
+    """領域フォルダの直下から、サフィックスごとに DGN ファイルを列挙する。
+
+    Args:
+        source_root: 領域フォルダが並ぶソースのルート。
+
+    Yields:
+        サフィックス（CS 等）と DGN ファイルのパスの組。
+    """
     for region_dir in sorted(source_root.glob("*/")):
         if not region_dir.is_dir():
             continue
@@ -28,6 +36,14 @@ def find_dgn_files(source_root: Path) -> Iterator[tuple[str, Path]]:
 
 
 def ensure_targets(target_root: Path) -> dict[str, Path]:
+    """サフィックスごとのコピー先フォルダ（``Vector_<サフィックス>``）を作成する。
+
+    Args:
+        target_root: ``Vector_*`` を作成するターゲットのルート。
+
+    Returns:
+        サフィックスからコピー先フォルダへの対応。
+    """
     targets = {}
     for suffix in SUFFIXES:
         t = target_root / f"Vector_{suffix}"
@@ -39,6 +55,15 @@ def ensure_targets(target_root: Path) -> dict[str, Path]:
 def copy_files(
     source_root: Path, target_root: Path, dry_run: bool, overwrite: bool, only_suffix: str | None
 ) -> None:
+    """DGN ファイルをサフィックスごとのフォルダへコピーし、件数を表示する。
+
+    Args:
+        source_root: 領域フォルダが並ぶソースのルート。
+        target_root: ``Vector_*`` を作成するターゲットのルート。
+        dry_run: True ならコピーせず予定のみ表示する。
+        overwrite: True なら同名ファイルを上書きする。
+        only_suffix: 指定したサフィックスのみ処理する（None ならすべて）。
+    """
     targets = ensure_targets(target_root)
     total = 0
     copied = 0
@@ -69,17 +94,18 @@ def copy_files(
 
 
 def main() -> None:
+    """コマンドライン引数を読み取り、DGN ファイルを種類別にコピーする。"""
     parser = argparse.ArgumentParser(description="DGNファイルを種類別にディレクトリへコピー")
     parser.add_argument(
         "--source",
         type=Path,
-        default=Path(r"c:\修士研究\SSD\ベクタ\NhomTL_BanDo"),
+        required=True,
         help="領域フォルダが並ぶソースのルート",
     )
     parser.add_argument(
         "--target",
         type=Path,
-        default=Path(r"c:\修士研究\整備データ"),
+        required=True,
         help="Vector_* を作成するターゲットのルート",
     )
     parser.add_argument(

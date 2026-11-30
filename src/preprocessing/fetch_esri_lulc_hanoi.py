@@ -22,7 +22,7 @@ from __future__ import annotations
 import argparse
 import logging
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -655,7 +655,7 @@ def run(
         signed_url=signed_url, bounds=roi_bounds, cache_path=cache_path
     )
 
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
     # 再投影の中間生成物はキャッシュ側へ置き、data/gis の成果物は ROI クリップ済みのみとする
     reprojected_path = cache_path.with_name(f"{cache_path.stem}_wgs84.tif")
     reproject_to_wgs84(subset_path=subset_path, output_path=reprojected_path)

@@ -209,3 +209,19 @@ class TestMain:
         target.main()
 
         assert calls == [(source, tmp_path / "out", True, True, "GT")]
+
+    @pytest.mark.parametrize("missing", ["--source", "--target"])
+    def test_requires_source_and_target(
+        self, missing: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """--source・--target は既定値を持たず、省略すると引数エラーで止まる。"""
+        options = {"--source": str(tmp_path), "--target": str(tmp_path / "out")}
+        del options[missing]
+        argv = ["organize_dgn"] + [item for pair in options.items() for item in pair]
+        monkeypatch.setattr(sys, "argv", argv)
+
+        with pytest.raises(SystemExit) as excinfo:
+            target.main()
+
+        assert excinfo.value.code == 2
+        assert not (tmp_path / "out").exists()

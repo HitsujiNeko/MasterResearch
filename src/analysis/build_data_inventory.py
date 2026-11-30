@@ -26,7 +26,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -154,7 +154,7 @@ def build_inventory_for_dir(base_dir: Path) -> list[dict[str, Any]]:
 def build_inventory() -> dict[str, Any]:
     """走査対象ディレクトリ全体のインベントリ辞書を構築する。"""
     inventory: dict[str, Any] = {
-        "generated_at": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d %H:%M:%S %z"),
+        "generated_at": datetime.now(UTC).astimezone().strftime("%Y-%m-%d %H:%M:%S %z"),
         "project_root": str(PROJECT_ROOT),
         "target_dirs": list(TARGET_DIRS),
         "files": [],

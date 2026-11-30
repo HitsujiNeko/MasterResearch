@@ -38,7 +38,7 @@ import argparse
 import logging
 import tempfile
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -345,7 +345,7 @@ def check_band_projections(projections: list[dict[str, Any]]) -> None:
     """
     reference = projections[0]
     ref_transform = reference["transform"]
-    for band, projection in zip(BAND_DEFINITIONS, projections):
+    for band, projection in zip(BAND_DEFINITIONS, projections, strict=True):
         transform = projection["transform"]
         same_crs = projection.get("crs") == reference.get("crs")
         same_pixel = np.allclose(
@@ -487,7 +487,7 @@ def process_downloaded_rasters(
 
     band_arrays: dict[str, np.ndarray] = {}
     reference = None
-    for band, source_path in zip(BAND_DEFINITIONS, source_paths):
+    for band, source_path in zip(BAND_DEFINITIONS, source_paths, strict=True):
         clipped = read_clipped_float_array(
             source_path=source_path,
             area_gdf=area_gdf,
@@ -714,7 +714,7 @@ def run(
         [image.select(index).projection().getInfo() for index in range(len(BAND_DEFINITIONS))]
     )
     region_geojson = ee.Geometry.Rectangle(list(area_bounds)).getInfo()
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
 
     with tempfile.TemporaryDirectory() as temp_dir:
         downloaded_paths: list[Path] = []

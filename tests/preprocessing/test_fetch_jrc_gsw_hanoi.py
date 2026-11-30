@@ -166,7 +166,7 @@ class _FakeValue:
     def __init__(self, value: Any) -> None:
         self.value = value
 
-    def getInfo(self) -> Any:  # noqa: N802  # GEE API 名に合わせる
+    def getInfo(self) -> Any:  # GEE API 名に合わせる
         """保持している値を返す。"""
         return self.value
 
@@ -253,7 +253,7 @@ class _ExprImage:
         """マスクの穴埋めを記録する。"""
         return _ExprImage(f"{self.expr}.unmask({value})")
 
-    def updateMask(self, mask: _ExprImage) -> _ExprImage:  # noqa: N802  # GEE API 名に合わせる
+    def updateMask(self, mask: _ExprImage) -> _ExprImage:  # GEE API 名に合わせる
         """マスクの適用を記録する。"""
         return _ExprImage(f"{self.expr}.updateMask({mask.expr})")
 
@@ -261,7 +261,7 @@ class _ExprImage:
         """比較を記録する。"""
         return _ExprImage(f"{self.expr}.gt({value})")
 
-    def And(self, other: _ExprImage) -> _ExprImage:  # noqa: N802  # GEE API 名に合わせる
+    def And(self, other: _ExprImage) -> _ExprImage:  # GEE API 名に合わせる
         """論理積を記録する。"""
         return _ExprImage(f"{self.expr}.And({other.expr})")
 

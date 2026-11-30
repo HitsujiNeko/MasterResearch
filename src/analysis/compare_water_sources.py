@@ -29,9 +29,10 @@ import argparse
 import csv
 import itertools
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -697,7 +698,7 @@ def build_disagreement_breakdown(
                 if reference in water_side:
                     continue
                 values, counts = np.unique(classes[selected], return_counts=True)
-                for class_id, count in zip(values.tolist(), counts.tolist()):
+                for class_id, count in zip(values.tolist(), counts.tolist(), strict=True):
                     rows.append(
                         {
                             "a": key_a,

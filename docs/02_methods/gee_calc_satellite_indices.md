@@ -1,6 +1,6 @@
 # gee_calc_satellite_indices.py 仕様（Landsat 8 / 9 衛星指標）
 
-**最終更新**: 2026-11-28  
+**最終更新**: 2026-11-30  
 **関連ドキュメント**:  
 
 - [analysis_workflow.md](analysis_workflow.md)  
@@ -140,7 +140,7 @@ Landsat Collection 2 Level-2 Surface Reflectance は、整数DNを以下で物�
 プロジェクトルートで実行する。
 
 ```powershell
-python src/gee/gee_calc_satellite_indices.py
+python -m src.gee.gee_calc_satellite_indices
 ```
 
 ---

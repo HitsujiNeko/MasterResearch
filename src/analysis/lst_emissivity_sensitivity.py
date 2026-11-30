@@ -43,36 +43,34 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import rasterio
+from affine import Affine
+from scipy import stats
 
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402 - バックエンド設定の後に読み込む
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-import rasterio  # noqa: E402
-from affine import Affine  # noqa: E402
-from scipy import stats  # noqa: E402
-
-from src.analysis.compare_common_evaluation import (  # noqa: E402
+from src.analysis.compare_common_evaluation import (
     load_result,
     resolve_recorded_path,
     validate_same_evaluation,
 )
-from src.common.config import PROJECT_ROOT  # noqa: E402
-from src.common.cv_paired_comparison import (  # noqa: E402
+from src.common.config import PROJECT_ROOT
+from src.common.cv_paired_comparison import (
     compute_fold_differences,
     summarize_metric_differences,
 )
-from src.common.paired_stats import build_paired_statistics  # noqa: E402
-from src.common.paths import resolve_existing_path, to_project_relative_string  # noqa: E402
-from src.common.summary import build_provenance, save_summary  # noqa: E402
-from src.gee.gee_calc_LST import build_export_description  # noqa: E402
-from src.gee.gee_export_lst_emissivity_variants import (  # noqa: E402
+from src.common.log_setup import configure_logging
+from src.common.paired_stats import build_paired_statistics
+from src.common.paths import resolve_existing_path, to_project_relative_string
+from src.common.summary import build_provenance, save_summary
+from src.gee.gee_calc_LST import build_export_description
+from src.gee.gee_export_lst_emissivity_variants import (
     DEFAULT_OUTPUT_ROOT,
     build_export_plan,
     build_observation_token,
 )
-from src.module.landsat_sensor import DEFAULT_SENSOR  # noqa: E402
+from src.module.landsat_sensor import DEFAULT_SENSOR
 
 SCRIPT_NAME = "src.analysis.lst_emissivity_sensitivity"
 LST_ROOT = Path("data") / "satellite" / "lst"
@@ -206,7 +204,10 @@ def describe_values(values: np.ndarray) -> dict[str, float | int | None]:
             "std": float(np.std(values, dtype=np.float64)),
             "min": float(np.min(values)),
             "max": float(np.max(values)),
-            **{f"p{p}": float(value) for p, value in zip(DESCRIBE_PERCENTILES, percentiles)},
+            **{
+                f"p{p}": float(value)
+                for p, value in zip(DESCRIBE_PERCENTILES, percentiles, strict=True)
+            },
         }
     )
     return summary
@@ -337,7 +338,7 @@ def summarize_by_ndvi_class(
     lst_valid = delta_lst[valid]
     emissivity_valid = delta_emissivity[valid]
     rows: list[dict[str, Any]] = []
-    for index, (lower, upper) in enumerate(zip(edges[:-1], edges[1:])):
+    for index, (lower, upper) in enumerate(zip(edges[:-1], edges[1:], strict=True)):
         lower_ok = ndvi_valid >= lower if index == 0 else ndvi_valid > lower
         in_class = lower_ok & (ndvi_valid <= upper)
         lst_class = lst_valid[in_class]
@@ -920,6 +921,10 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: コマンドライン引数（None の場合は `sys.argv` を使う）。
     """
+    configure_logging()
+    # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする。
+    # このモジュールは他の分析スクリプトからも import されるため、最上位ではなくここで設定する
+    matplotlib.use("Agg")
     args = build_argument_parser().parse_args(argv)
     token = build_observation_token(args.observation_datetime)
     if args.command == "lst-diff":

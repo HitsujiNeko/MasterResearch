@@ -42,7 +42,7 @@ from __future__ import annotations
 
 import argparse
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -796,7 +796,7 @@ def run(
         saturation_by_zone=saturation_by_zone,
         roi_path=resolved_roi_path,
         summary_path=resolved_summary_path,
-        generated_at=datetime.now(timezone.utc).isoformat(),
+        generated_at=datetime.now(UTC).isoformat(),
     )
     save_summary(summary, resolved_summary_path)
 

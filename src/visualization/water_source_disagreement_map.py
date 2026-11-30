@@ -362,7 +362,7 @@ def plot_zoom_panels(
     figure.legend(
         handles=[
             Patch(facecolor=color, edgecolor="#999999", label=label)
-            for color, label in zip(PAIR_COLORS, PAIR_LABELS)
+            for color, label in zip(PAIR_COLORS, PAIR_LABELS, strict=True)
         ],
         loc="lower center",
         ncol=len(PAIR_COLORS),

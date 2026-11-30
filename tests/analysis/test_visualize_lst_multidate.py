@@ -66,7 +66,9 @@ def test_load_mean_lsts_maps_date_to_mean(tmp_path: Path) -> None:
     """要約 CSV を、観測日から平均 LST への辞書として読む。"""
     _, summary_path = _write_inputs(tmp_path)
 
-    assert target.load_mean_lsts(summary_path) == dict(zip(DATE_LABELS, [32.3, 33.3, 34.3]))
+    assert target.load_mean_lsts(summary_path) == dict(
+        zip(DATE_LABELS, [32.3, 33.3, 34.3], strict=True)
+    )
 
 
 def test_create_violin_plot_writes_png(tmp_path: Path) -> None:

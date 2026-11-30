@@ -1548,8 +1548,6 @@ def build_dataset_provenance(
 def main() -> None:
     """Limitedシナリオの分析（cell_id結合の新経路）を実行して結果を保存する。
 
-    Args:
-        なし
     Returns:
         None
     """

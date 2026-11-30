@@ -20,18 +20,10 @@ L8 のみを処理する。センサごとにコレクションを取得し、SM
 
 """
 
-import sys
-from pathlib import Path
-
-if __package__ in (None, ""):
-    project_root = Path(__file__).resolve().parents[2]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
-
 import logging
 import re
 import warnings
-from typing import Dict, List, Tuple
+from pathlib import Path
 
 import ee
 import geopandas as gpd
@@ -54,7 +46,7 @@ from src.module.lst_smw import calculate_lst_smw
 logger = logging.getLogger(__name__)
 
 
-def load_config(csv_path: str) -> Dict:
+def load_config(csv_path: str) -> dict:
     """設定ファイル（CSV）を読み込む
 
     Args:
@@ -250,7 +242,7 @@ def calculate_lst_simple(image: ee.Image) -> ee.Image:
     return image.addBands(temp_c)
 
 
-def calculate_pixel_stats(image: ee.Image, roi: ee.Geometry) -> Dict:
+def calculate_pixel_stats(image: ee.Image, roi: ee.Geometry) -> dict:
     """ピクセル統計を計算（全体・有効ピクセル数）
 
     Args:
@@ -279,7 +271,7 @@ def calculate_pixel_stats(image: ee.Image, roi: ee.Geometry) -> Dict:
     return {"total_pixels": total_pixels.getInfo(), "valid_pixels": valid_pixels.getInfo()}
 
 
-def extract_statistics(image: ee.Image, roi: ee.Geometry) -> Dict:
+def extract_statistics(image: ee.Image, roi: ee.Geometry) -> dict:
     """温度統計値を抽出
 
     Args:
@@ -346,7 +338,7 @@ def build_export_description(
     return f"{prefix}_{get_sensor_label(sensor)}_{date_time_token}Z"
 
 
-def save_results_to_csv(results: List[Dict], output_path: str) -> None:
+def save_results_to_csv(results: list[dict], output_path: str) -> None:
     """結果をCSVファイルに保存
 
     Args:
@@ -363,7 +355,7 @@ def save_results_to_csv(results: List[Dict], output_path: str) -> None:
     logger.info(f"Results saved to {output_path}")
 
 
-def _normalize_config_value(value, default: str) -> str:
+def _normalize_config_value(value: object, default: str) -> str:
     """設定値を文字列として正規化する
 
     pandasで読み込んだNaNや空文字を安全に扱うための補助関数。
@@ -396,7 +388,7 @@ def _sanitize_drive_token(text: str) -> str:
     return normalized or "unknown"
 
 
-def build_drive_export_folder(config: Dict, date_text: str) -> str:
+def build_drive_export_folder(config: dict, date_text: str) -> str:
     """Google Driveのエクスポート先フォルダ名を構築する
 
     優先順位:
@@ -457,10 +449,10 @@ def export_to_drive(
 def process_image(
     image_sr: ee.Image,
     image_toa: ee.Image,
-    config: Dict,
+    config: dict,
     roi: ee.Geometry,
     sensor: str = DEFAULT_SENSOR,
-) -> Tuple[ee.Image, Dict]:
+) -> tuple[ee.Image, dict]:
     """画像処理（手法に応じて分岐）
 
     Args:
@@ -529,7 +521,7 @@ def process_image(
     return image, result
 
 
-def process_sensor(sensor: str, config: Dict, roi: ee.Geometry) -> Tuple[List[Dict], int]:
+def process_sensor(sensor: str, config: dict, roi: ee.Geometry) -> tuple[list[dict], int]:
     """1センサ分のコレクションを取得し、各画像のLSTを算出する
 
     Args:
@@ -585,7 +577,7 @@ def process_sensor(sensor: str, config: Dict, roi: ee.Geometry) -> Tuple[List[Di
     return results, count
 
 
-def main():
+def main() -> None:
     """メイン処理"""
     configure_logging()
     # NCEP_RE/surface_wv はGEE側で廃止予告済みだが、

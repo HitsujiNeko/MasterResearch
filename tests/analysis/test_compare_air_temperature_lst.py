@@ -7,7 +7,7 @@ ROI 統計・対比表の行の組み立てを確認する。GEE は偽のオブ
 from __future__ import annotations
 
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,7 +24,7 @@ import src.analysis.compare_air_temperature_lst as target
 from src.preprocessing.fetch_isd_hourly_hanoi import IsdStation
 from tests.helpers import write_test_raster
 
-PASS_TIME = datetime(2022, 9, 6, 3, 23, 58, tzinfo=timezone.utc)
+PASS_TIME = datetime(2022, 9, 6, 3, 23, 58, tzinfo=UTC)
 
 # テスト用ラスタの格子（EPSG:4326・0.01度・5×5画素、左上 (105.0, 21.05)）
 RASTER_ORIGIN_LON = 105.0
@@ -161,7 +161,7 @@ class TestSelectNearestIsdValue:
         assert value is not None
         assert value.temperature_c == 33
         assert value.offset_minutes == pytest.approx(6 + 2 / 60)
-        assert value.observed_at == datetime(2022, 9, 6, 3, 30, tzinfo=timezone.utc)
+        assert value.observed_at == datetime(2022, 9, 6, 3, 30, tzinfo=UTC)
 
     def test_negative_offset_when_only_before(self) -> None:
         """通過前の観測しか無ければ時刻差は負になる（3時間ごとの SYNOP を想定）。"""
@@ -175,7 +175,7 @@ class TestSelectNearestIsdValue:
 
     def test_tie_prefers_before_pass(self) -> None:
         """前後で時刻差が同じなら通過前の観測を採る。"""
-        pass_time = datetime(2022, 9, 6, 3, 15, tzinfo=timezone.utc)
+        pass_time = datetime(2022, 9, 6, 3, 15, tzinfo=UTC)
         table = self._table(["2022-09-06T03:30:00", "2022-09-06T03:00:00"], [33, 32])
         value = target.select_nearest_isd_value(table, pass_time)
         assert value is not None
@@ -183,7 +183,7 @@ class TestSelectNearestIsdValue:
 
     def test_offset_at_limit_is_kept(self) -> None:
         """通過時刻との差が許容幅ちょうど（90分）なら採る。"""
-        pass_time = datetime(2022, 9, 6, 1, 30, tzinfo=timezone.utc)
+        pass_time = datetime(2022, 9, 6, 1, 30, tzinfo=UTC)
         table = self._table(["2022-09-06T03:00:00"], [31.6])
         value = target.select_nearest_isd_value(table, pass_time)
         assert value is not None
@@ -210,32 +210,30 @@ class TestEra5Interpolation:
     def test_bracketing_hours(self) -> None:
         """03:23:58 は 03:00 と 04:00 ではさむ。"""
         before, after = target.bracketing_hours(PASS_TIME)
-        assert before == datetime(2022, 9, 6, 3, tzinfo=timezone.utc)
-        assert after == datetime(2022, 9, 6, 4, tzinfo=timezone.utc)
+        assert before == datetime(2022, 9, 6, 3, tzinfo=UTC)
+        assert after == datetime(2022, 9, 6, 4, tzinfo=UTC)
 
     def test_bracketing_hours_on_the_hour(self) -> None:
         """正時ちょうどなら、その正時と1時間後。"""
-        before, after = target.bracketing_hours(datetime(2022, 9, 6, 3, tzinfo=timezone.utc))
-        assert before == datetime(2022, 9, 6, 3, tzinfo=timezone.utc)
-        assert after == datetime(2022, 9, 6, 4, tzinfo=timezone.utc)
+        before, after = target.bracketing_hours(datetime(2022, 9, 6, 3, tzinfo=UTC))
+        assert before == datetime(2022, 9, 6, 3, tzinfo=UTC)
+        assert after == datetime(2022, 9, 6, 4, tzinfo=UTC)
 
     def test_interpolate_linear(self) -> None:
         """区間の中点・端点で正しい値になる。"""
-        t0 = datetime(2022, 9, 6, 3, tzinfo=timezone.utc)
-        t1 = datetime(2022, 9, 6, 4, tzinfo=timezone.utc)
-        mid = datetime(2022, 9, 6, 3, 30, tzinfo=timezone.utc)
+        t0 = datetime(2022, 9, 6, 3, tzinfo=UTC)
+        t1 = datetime(2022, 9, 6, 4, tzinfo=UTC)
+        mid = datetime(2022, 9, 6, 3, 30, tzinfo=UTC)
         assert target.interpolate_linear(mid, t0, 300.0, t1, 302.0) == pytest.approx(301.0)
         assert target.interpolate_linear(t0, t0, 300.0, t1, 302.0) == pytest.approx(300.0)
         assert target.interpolate_linear(t1, t0, 300.0, t1, 302.0) == pytest.approx(302.0)
 
     def test_interpolate_linear_rejects_outside(self) -> None:
         """区間の外・長さ0の区間は例外。"""
-        t0 = datetime(2022, 9, 6, 3, tzinfo=timezone.utc)
-        t1 = datetime(2022, 9, 6, 4, tzinfo=timezone.utc)
+        t0 = datetime(2022, 9, 6, 3, tzinfo=UTC)
+        t1 = datetime(2022, 9, 6, 4, tzinfo=UTC)
         with pytest.raises(ValueError, match="外"):
-            target.interpolate_linear(
-                datetime(2022, 9, 6, 5, tzinfo=timezone.utc), t0, 1.0, t1, 2.0
-            )
+            target.interpolate_linear(datetime(2022, 9, 6, 5, tzinfo=UTC), t0, 1.0, t1, 2.0)
         with pytest.raises(ValueError, match="区間"):
             target.interpolate_linear(t0, t0, 1.0, t0, 2.0)
 
@@ -266,7 +264,7 @@ class _FakeEeObject:
     def __init__(self, value: Any = None) -> None:
         self._value = value
 
-    def getInfo(self) -> Any:  # noqa: N802  GEE の API 名に合わせる
+    def getInfo(self) -> Any:
         """決めた値を返す。"""
         return self._value
 
@@ -293,7 +291,7 @@ def _install_fake_era5_ee(
             recorded["band"] = band
             return self
 
-        def reduceRegion(self, **kwargs: Any) -> SimpleNamespace:  # noqa: N802
+        def reduceRegion(self, **kwargs: Any) -> SimpleNamespace:
             recorded["reducers"].append(kwargs["reducer"])
             recorded["scales"].append(kwargs["scale"])
             geometry = kwargs["geometry"]
@@ -304,7 +302,7 @@ def _install_fake_era5_ee(
         def __init__(self, collection_id: str) -> None:
             recorded["collection_id"] = collection_id
 
-        def filterDate(self, start: Any, end: Any) -> FakeCollection:  # noqa: N802
+        def filterDate(self, start: Any, end: Any) -> FakeCollection:
             recorded["filter"] = (start, end)
             return self
 
@@ -326,7 +324,7 @@ def _install_fake_era5_ee(
             return roi_marker
 
         @staticmethod
-        def Point(coordinates: list[float]) -> tuple[float, ...]:  # noqa: N802
+        def Point(coordinates: list[float]) -> tuple[float, ...]:
             return tuple(coordinates)
 
     def fake_dictionary(values: dict) -> _FakeEeObject:
@@ -358,7 +356,7 @@ class TestFetchEra5LandValuesK:
             monkeypatch, size=1, roi_k=300.5, point_k={(105.8, 21.2): 301.0}
         )
         values = target.fetch_era5_land_values_k(
-            datetime(2022, 9, 6, 3, tzinfo=timezone.utc),
+            datetime(2022, 9, 6, 3, tzinfo=UTC),
             box(105.5, 20.8, 106.0, 21.3),
             self.STATIONS,
         )
@@ -376,7 +374,7 @@ class TestFetchEra5LandValuesK:
         _install_fake_era5_ee(monkeypatch, size=0, roi_k=None, point_k={})
         with pytest.raises(ValueError, match="見つかりません"):
             target.fetch_era5_land_values_k(
-                datetime(2022, 9, 6, 3, tzinfo=timezone.utc),
+                datetime(2022, 9, 6, 3, tzinfo=UTC),
                 box(105.5, 20.8, 106.0, 21.3),
                 self.STATIONS,
             )
@@ -488,7 +486,7 @@ class TestBuildSiteRow:
         """観測所の行は LST − 観測所の気温・LST − ERA5-Land を求め、現地時刻を UTC+7 で出す。"""
         isd_value = target.NearestIsdValue(
             temperature_c=32.0,
-            observed_at=datetime(2022, 9, 6, 3, 30, tzinfo=timezone.utc),
+            observed_at=datetime(2022, 9, 6, 3, 30, tzinfo=UTC),
             offset_minutes=6.03,
             report_type="FM-15",
         )

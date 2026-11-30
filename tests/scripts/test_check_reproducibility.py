@@ -452,6 +452,16 @@ def test_main_refuses_work_dir_inside_data_output(
     assert "data/output" in capsys.readouterr().err
 
 
+def test_main_fails_when_config_is_empty(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """設定ファイルに空文字を渡したら、例外で落ちずに終了コード1で止める。"""
+    monkeypatch.setattr(target, "PROJECT_ROOT", project)
+    exit_code = target.main(["--all", "--config", ""])
+    assert exit_code == target.EXIT_FAILURE
+    assert "パスが空" in capsys.readouterr().err
+
+
 def test_main_requires_target_selection() -> None:
     """`--target` も `--all` も無ければ引数エラーにする。"""
     with pytest.raises(SystemExit):

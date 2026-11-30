@@ -802,7 +802,7 @@ def _overlay_legend_handles(overlay: StudyAreaOverlay) -> list:
     Returns:
         ``legend`` に渡すハンドルのリスト。
     """
-    labels = dict(zip(overlay_legend_keys(overlay), overlay_legend_labels(overlay)))
+    labels = dict(zip(overlay_legend_keys(overlay), overlay_legend_labels(overlay), strict=True))
     handle_by_key = {
         "survey": lambda label: Patch(
             facecolor=SURVEY_EXTENT_COLOR, edgecolor=SURVEY_EXTENT_COLOR, alpha=0.35, label=label

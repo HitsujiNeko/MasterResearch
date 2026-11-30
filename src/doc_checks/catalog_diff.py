@@ -43,6 +43,7 @@ class CatalogDiffResult:
 
     @property
     def has_violations(self) -> bool:
+        """カタログと実ファイルの間に食い違いが 1 件でもあれば True。"""
         return bool(self.missing_from_catalog or self.missing_file)
 
 

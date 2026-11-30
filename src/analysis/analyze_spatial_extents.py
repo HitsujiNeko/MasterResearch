@@ -151,6 +151,7 @@ def read_lst_bbox_osaka_any() -> dict[str, Any] | None:
 
 
 def main() -> None:
+    """測量 GIS（merge_*.gpkg）と ROI の空間範囲を集めて JSON のレポートに書き出す。"""
     gis_dir = PROJECT_ROOT / "整備データ" / "merge"
     gpkg_paths = sorted(gis_dir.glob("merge_*.gpkg"))
     source_crs = CRS.from_epsg(5897)

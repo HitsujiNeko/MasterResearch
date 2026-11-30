@@ -50,7 +50,7 @@ class FakeBand:
         """大なり比較（真偽を0/1で持つ）。"""
         return FakeBand(self.values > self._unwrap(other), self.name, self.mask)
 
-    def updateMask(self, mask: FakeBand) -> FakeBand:  # noqa: N802 （ee APIの名称に合わせる）
+    def updateMask(self, mask: FakeBand) -> FakeBand:
         """マスクの更新（既存マスクとの論理積）。"""
         return FakeBand(self.values, self.name, self.mask & mask.values.astype(bool))
 
@@ -76,7 +76,7 @@ class FakeSourceImage:
     def __init__(self) -> None:
         self.added_bands: list[FakeBand] = []
 
-    def addBands(self, bands: list[FakeBand]) -> FakeSourceImage:  # noqa: N802 （ee APIの名称に合わせる）
+    def addBands(self, bands: list[FakeBand]) -> FakeSourceImage:
         """追加バンドを記録して自身を返す。"""
         self.added_bands = list(bands)
         return self

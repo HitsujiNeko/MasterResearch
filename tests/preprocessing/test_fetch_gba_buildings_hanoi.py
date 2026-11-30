@@ -425,6 +425,39 @@ class TestOverwriteKeepsExistingOutputs:
         assert "タイルの取得に失敗しました" in caplog.text
         assert "--start-tile-index 2" in caplog.text
 
+    def test_interrupt_after_tile_written_resumes_from_next_tile(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """タイルの書き込みが済んだ直後の中断では、次のタイルからの再開を案内する。
+
+        書き込み済みのタイルから再開すると、同じ建物を二重に追記してしまう。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+        original_info = target.logger.info
+
+        def interrupt_after_tile_2(message: str, *args: Any, **kwargs: Any) -> None:
+            """タイル 2 の完了ログ（書き込みの後）で中断する。"""
+            if message.lstrip().startswith("→ タイル") and args[0] == 2:
+                raise KeyboardInterrupt
+            original_info(message, *args, **kwargs)
+
+        monkeypatch.setattr(target.logger, "info", interrupt_after_tile_2)
+
+        with caplog.at_level("ERROR"), pytest.raises(KeyboardInterrupt):
+            _run(paths, overwrite=True)
+
+        assert "--start-tile-index 3" in caplog.text
+        # 案内どおりに再開すると、建物は重複せずにタイル数と同じ件数になる
+        monkeypatch.setattr(target.logger, "info", original_info)
+        _run(paths, overwrite=True, start_tile_index=3)
+        buildings = gpd.read_file(paths["output_path"], layer="buildings")
+        assert sorted(buildings["ogc_fid"]) == list(range(1, TILE_COUNT + 1))
+
     def test_no_records_keeps_existing_outputs(
         self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -504,3 +537,37 @@ class TestOverwriteKeepsExistingOutputs:
         assert _staged_files(paths) == ["buildings.tmp.gpkg"]
         assert "置き換えに失敗しました" in caplog.text
         assert f"--start-tile-index {TILE_COUNT + 1}" in caplog.text
+
+    def test_summary_replace_failure_does_not_suggest_refetch(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """サマリーの置き換えだけが失敗したら、取り直しではなく一時サマリーの改名を案内する。
+
+        GeoPackage は置き換え済みのため、「最初から再実行」と案内すると長時間の WFS 取得を
+        やり直させてしまう。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+        original_replace = Path.replace
+
+        def replace_failing_for_summary(self: Path, target_path: Path) -> Path:
+            """サマリー JSON の置き換えだけを失敗させる。"""
+            if Path(target_path).suffix == ".json":
+                raise PermissionError("使用中のファイルにアクセスできません")
+            return original_replace(self, target_path)
+
+        monkeypatch.setattr(Path, "replace", replace_failing_for_summary)
+
+        with caplog.at_level("ERROR"), pytest.raises(OSError, match="置き換えに失敗"):
+            _run(paths, overwrite=True)
+
+        assert len(gpd.read_file(paths["output_path"], layer="buildings")) == TILE_COUNT
+        assert paths["summary_path"].read_text(encoding="utf-8") == EXISTING_SUMMARY
+        assert _staged_files(paths) == ["summary.tmp.json"]
+        assert "サマリーの置き換えに失敗しました" in caplog.text
+        assert "最初から" not in caplog.text
+        assert "--start-tile-index" not in caplog.text

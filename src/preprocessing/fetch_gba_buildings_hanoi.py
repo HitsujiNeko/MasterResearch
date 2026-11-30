@@ -610,7 +610,8 @@ def run(
         raise FileExistsError(
             f"前回の中断で残った再開用の一時ファイルがあります: {temp_output_path}。"
             "続きから取得する場合は --start-tile-index を付け、"
-            "最初から取得し直す場合はこの一時ファイルを削除してから再実行してください。"
+            "最初から取得し直す場合はこの一時ファイルと、同じ名前に -wal・-shm・-journal の"
+            "付いた付随ファイル（あれば）を削除してから再実行してください。"
         )
     temp_summary_path.unlink(missing_ok=True)
 
@@ -650,6 +651,9 @@ def run(
                 append_mode = True
             session_count += len(records)
             tile_summaries.append(tile_summary)
+            # 書き込みが済んだタイルは再開の対象から外す（ここ以降の中断で
+            # 同じタイルを再び追記して建物が重複しないようにするため）
+            current_tile_index = tile_index + 1
 
             logger.info(
                 "  → タイル %d 完了: %d 件（今回セッション累計: %d 件）",
@@ -726,9 +730,21 @@ def run(
             summary_path=summary_path,
         )
     except OSError:
-        # 一時 GeoPackage を手で改名するとサマリーと食い違うため、集計と置き換えを
-        # やり直す再開の仕方を案内する（取得はし直さない）
-        log_resume_hint(temp_output_path, len(tiles) + 1, "置き換え")
+        if temp_output_path.exists():
+            # GeoPackage の置き換えで失敗した。一時 GeoPackage を手で改名すると
+            # サマリーと食い違うため、集計と置き換えをやり直す再開の仕方を案内する
+            # （取得はし直さない）
+            log_resume_hint(temp_output_path, len(tiles) + 1, "置き換え")
+        else:
+            # GeoPackage は置き換え済みで、サマリーの置き換えだけが失敗した。
+            # 取得し直す必要は無いため、再実行は案内しない
+            logger.error(
+                "サマリーの置き換えに失敗しました。GeoPackage は新しい内容に置き換え済みです: %s。"
+                "新しいサマリーは一時ファイルに残っているため、%s に改名してください: %s",
+                output_path,
+                summary_path,
+                temp_summary_path,
+            )
         raise
 
     logger.info("GeoPackage: %s", output_path)

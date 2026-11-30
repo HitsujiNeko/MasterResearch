@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from src.module import lst_smw
+from src.landsat import lst_smw
 
 # 参照実装（Ermida et al., 2020 の GEE コード）の SMW 係数ファイル
 REFERENCE_JS_PATH = (

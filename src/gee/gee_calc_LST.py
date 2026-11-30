@@ -33,7 +33,7 @@ from tqdm import tqdm
 
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
-from src.module.landsat_sensor import (
+from src.landsat.landsat_sensor import (
     DEFAULT_SENSOR,
     get_collection_id,
     get_sensor_label,
@@ -41,7 +41,7 @@ from src.module.landsat_sensor import (
 )
 
 # SMW手法モジュールをインポート
-from src.module.lst_smw import calculate_lst_smw
+from src.landsat.lst_smw import calculate_lst_smw
 
 logger = logging.getLogger(__name__)
 

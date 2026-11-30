@@ -47,7 +47,7 @@ from src.gee.gee_search_satellite_data import (
     export_lst_to_drive,
     get_raw_landsat_collections,
 )
-from src.module.landsat_sensor import DEFAULT_SENSOR, get_sensor_label, validate_sensor
+from src.landsat.landsat_sensor import DEFAULT_SENSOR, get_sensor_label, validate_sensor
 
 SCRIPT_NAME = "src.gee.gee_export_lst_emissivity_variants"
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "data" / "input" / "gee_calc_LST_info.csv"
@@ -69,8 +69,8 @@ EXPORT_SUMMARY_NAME = "export_tasks.json"
 EXTRA_WATCH_PATHS: tuple[str, ...] = (
     "src/gee/gee_calc_LST.py",
     "src/gee/gee_search_satellite_data.py",
-    "src/module/lst_smw.py",
-    "src/module/landsat_sensor.py",
+    "src/landsat/lst_smw.py",
+    "src/landsat/landsat_sensor.py",
 )
 
 

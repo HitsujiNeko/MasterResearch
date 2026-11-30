@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.module import landsat_sensor
+from src.landsat import landsat_sensor
 
 
 @pytest.mark.parametrize(

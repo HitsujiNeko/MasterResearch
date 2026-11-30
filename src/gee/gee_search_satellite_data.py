@@ -56,13 +56,13 @@ from src.gee.gee_calc_satellite_indices import (
     get_target_band_names,
     to_float_or_nan,
 )
-from src.module.landsat_sensor import (
+from src.landsat.landsat_sensor import (
     DEFAULT_SENSOR,
     get_collection_id,
     get_sensor_label,
     parse_sensors,
 )
-from src.module.lst_smw import calculate_lst_smw
+from src.landsat.lst_smw import calculate_lst_smw
 
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "data" / "input" / "gee_calc_LST_info.csv"
 DEFAULT_OUTPUT_CSV = PROJECT_ROOT / "data" / "output" / "gee_search_satellite_data_results.csv"

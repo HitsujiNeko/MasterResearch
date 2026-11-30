@@ -84,6 +84,7 @@ class TestRules:
         ("path", "expected"),
         [
             ("src/analysis/analysis_rq3_limited.py", "R"),
+            ("src/landsat/lst_smw.py", "R"),
             ("data/output/rq3/results.json", "R"),
             ("docs/02_methods/calc_urban_params_raster.md", "R"),
             ("docs/02_methods/qgis_mcp_usage_guide.md", "S"),

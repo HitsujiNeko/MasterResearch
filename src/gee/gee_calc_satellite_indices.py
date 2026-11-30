@@ -36,7 +36,7 @@ from src.gee.gee_calc_LST import (
     load_config,
     load_roi_from_shapefile,
 )
-from src.module.landsat_sensor import (
+from src.landsat.landsat_sensor import (
     DEFAULT_SENSOR,
     get_collection_id,
     get_sensor_label,

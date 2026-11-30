@@ -6,7 +6,7 @@
 - 処理結果レポート → [calc_LST_report.md](calc_LST_report.md)  
 - コーディング規約 → [CodingRule.md](CodingRule.md)  
 - 実装コード → [src/gee/gee_calc_LST.py](../../src/gee/gee_calc_LST.py)  
-- SMWモジュール → [src/module/lst_smw.py](../../src/module/lst_smw.py)  
+- SMWモジュール → [src/landsat/lst_smw.py](../../src/landsat/lst_smw.py)  
 - 放射率の切り替え出力 → [src/gee/gee_export_lst_emissivity_variants.py](../../src/gee/gee_export_lst_emissivity_variants.py)（8.3 参照）  
 - 採用先行研究 → [previous_studies_report.md S1](../04_archive/previous_studies_report.md)  
 - セットアップ → [setup.md](../setup.md)  
@@ -28,7 +28,7 @@ Google Earth Engine（GEE）Python APIを用いて、Landsat 8 / Landsat 9のLST
 **Ermida et al. (2020)** の SMW（Statistical Mono-Window）法である。  
 本プログラムは、その先行研究で公開されている GEE JavaScript 実装を、研究用に Python へ書き直したものである。  
 移植元は主に [`src/js/modules/Landsat_LST.js`](../../src/js/modules/Landsat_LST.js) を起点とする一連のモジュールであり、  
-Python 側では [`src/gee/gee_calc_LST.py`](../../src/gee/gee_calc_LST.py) と [`src/module/lst_smw.py`](../../src/module/lst_smw.py) に再構成している。
+Python 側では [`src/gee/gee_calc_LST.py`](../../src/gee/gee_calc_LST.py) と [`src/landsat/lst_smw.py`](../../src/landsat/lst_smw.py) に再構成している。
 
 特に SMW 手法は、以下の JavaScript モジュールを Python 関数へ対応づけて移植している。
 

@@ -277,9 +277,141 @@ class TestRun:
         _write_config(paths["config_path"], "test-project")
         _patch_gee(monkeypatch, tmp_path)
         monkeypatch.setattr(
-            target, "read_raster_summary", lambda output_path: {"statistics": {"mean": np.nan}}
+            target,
+            "read_raster_summary",
+            lambda output_path, recorded_path=None: {"statistics": {"mean": np.nan}},
         )
 
         with pytest.raises(ValueError, match="NaN"):
             _run(paths)
         assert not paths["metadata_path"].exists()
+        # GeoTIFF も一時ファイルのまま消され、出力先には何も残らない
+        assert not paths["output_path"].exists()
+        assert _staged_files(paths) == []
+
+
+EXISTING_TIF = b"existing tif"
+EXISTING_METADATA = '{"existing": true}'
+
+
+def _write_existing_outputs(paths: dict[str, Path]) -> None:
+    """取得済みの出力（GeoTIFF・メタデータ）に見立てたファイルを置く。"""
+    paths["output_path"].parent.mkdir(parents=True, exist_ok=True)
+    paths["output_path"].write_bytes(EXISTING_TIF)
+    paths["metadata_path"].write_text(EXISTING_METADATA, encoding="utf-8")
+
+
+def _assert_existing_outputs_kept(paths: dict[str, Path]) -> None:
+    """既存の出力が中身ごと残っていることを確かめる。"""
+    assert paths["output_path"].read_bytes() == EXISTING_TIF
+    assert paths["metadata_path"].read_text(encoding="utf-8") == EXISTING_METADATA
+
+
+def _staged_files(paths: dict[str, Path]) -> list[str]:
+    """出力ディレクトリに残っている一時ファイル（*.tmp.*）の名前を返す。"""
+    output_dir = paths["output_path"].parent
+    if not output_dir.exists():
+        return []
+    return sorted(path.name for path in output_dir.glob("*.tmp.*"))
+
+
+def _raise(error: BaseException) -> Any:
+    """呼ばれたら指定の例外を投げる差し替え関数を作る。"""
+
+    def fake(*args: Any, **kwargs: Any) -> None:
+        raise error
+
+    return fake
+
+
+def _clip_then_fail(**kwargs: Any) -> None:
+    """切り抜き結果を途中まで書いたところで失敗する状況を模す。"""
+    kwargs["output_path"].write_bytes(b"partial")
+    raise RuntimeError("切り抜きの途中で失敗")
+
+
+class TestOverwriteKeepsExistingOutputs:
+    """--overwrite の取得が途中で失敗しても、既存の出力が残ることの確認。"""
+
+    @pytest.mark.parametrize(
+        ("function_name", "replacement", "error_type"),
+        [
+            ("authenticate_gee", _raise(RuntimeError("GEE の認証に失敗")), RuntimeError),
+            ("download_http_content", _raise(RuntimeError("ダウンロードに失敗")), RuntimeError),
+            ("clip_raster_to_roi", _clip_then_fail, RuntimeError),
+            (
+                "read_raster_summary",
+                lambda output_path, recorded_path=None: {"statistics": {"mean": np.nan}},
+                ValueError,
+            ),
+        ],
+        ids=["authenticate", "download", "clip", "metadata_nan"],
+    )
+    def test_failure_keeps_existing_outputs_and_removes_staged_files(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        function_name: str,
+        replacement: Any,
+        error_type: type[BaseException],
+    ) -> None:
+        """認証・ダウンロード・切り抜き・メタデータ保存のどこで失敗しても、既存の出力が残る。"""
+        _write_roi(paths["roi_path"])
+        _write_config(paths["config_path"], "test-project")
+        _patch_gee(monkeypatch, tmp_path)
+        monkeypatch.setattr(target, function_name, replacement)
+        _write_existing_outputs(paths)
+
+        with pytest.raises(error_type):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == []
+
+    def test_success_replaces_existing_outputs(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """成功したら新しい出力に置き換わり、メタデータには最終の出力パスを記録する。"""
+        _write_roi(paths["roi_path"])
+        _write_config(paths["config_path"], "test-project")
+        _patch_gee(monkeypatch, tmp_path)
+        _write_existing_outputs(paths)
+        # 前回の中断で残った一時ファイルがあっても、片付けてから書く
+        target.staging_path(paths["output_path"]).write_bytes(b"stale")
+
+        _run(paths, overwrite=True)
+
+        with rasterio.open(paths["output_path"]) as src:
+            assert src.crs.to_epsg() == 4326
+        metadata = json.loads(paths["metadata_path"].read_text(encoding="utf-8"))
+        assert metadata["raster_summary"]["path"].endswith("dem.tif")
+        assert ".tmp" not in metadata["raster_summary"]["path"]
+        assert _staged_files(paths) == []
+
+    def test_replace_failure_keeps_existing_outputs_and_staged_geotiff(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """GeoTIFF の置き換えに失敗したら、既存の組を残し、一時 GeoTIFF だけを回収用に残す。
+
+        QGIS が GeoTIFF を開いたままのときに起きる状況を模す。
+        """
+        _write_roi(paths["roi_path"])
+        _write_config(paths["config_path"], "test-project")
+        _patch_gee(monkeypatch, tmp_path)
+        _write_existing_outputs(paths)
+        original_replace = Path.replace
+
+        def replace_failing_for_geotiff(self: Path, target_path: Path) -> Path:
+            """GeoTIFF の置き換えだけを失敗させる。"""
+            if Path(target_path).suffix == ".tif":
+                raise PermissionError("使用中のファイルにアクセスできません")
+            return original_replace(self, target_path)
+
+        monkeypatch.setattr(Path, "replace", replace_failing_for_geotiff)
+
+        with pytest.raises(OSError, match="他のアプリケーションで開かれていないか"):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == ["dem.tmp.tif"]

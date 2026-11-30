@@ -117,27 +117,27 @@ class TestBuildExtractCommand:
         assert "lines" in command
 
 
-class TestRemoveExistingOutput:
+class TestCheckExistingOutput:
     """既存の出力ファイルの扱い。"""
 
     def test_does_nothing_when_absent(self, tmp_path: Path) -> None:
         """出力が無ければ何もしない。"""
-        target.remove_existing_output(tmp_path / "missing.gpkg", overwrite=False)
+        target.check_existing_output(tmp_path / "missing.gpkg", overwrite=False)
 
     def test_refuses_without_overwrite(self, tmp_path: Path) -> None:
         """出力があり上書き指定が無ければ、消さずに例外にする。"""
         output_path = tmp_path / "out.gpkg"
         output_path.write_bytes(b"x")
         with pytest.raises(FileExistsError):
-            target.remove_existing_output(output_path, overwrite=False)
+            target.check_existing_output(output_path, overwrite=False)
         assert output_path.exists()
 
-    def test_deletes_with_overwrite(self, tmp_path: Path) -> None:
-        """上書き指定があれば既存の出力を消す。"""
+    def test_keeps_existing_output_with_overwrite(self, tmp_path: Path) -> None:
+        """上書き指定があっても、この段階では既存の出力を消さない（置き換えは最後に行う）。"""
         output_path = tmp_path / "out.gpkg"
         output_path.write_bytes(b"x")
-        target.remove_existing_output(output_path, overwrite=True)
-        assert not output_path.exists()
+        target.check_existing_output(output_path, overwrite=True)
+        assert output_path.read_bytes() == b"x"
 
 
 class TestExtractFeatureCount:
@@ -232,3 +232,124 @@ class TestRun:
         with pytest.raises(ValueError, match="NaN"):
             _run(paths)
         assert not paths["summary_path"].exists()
+        # GeoPackage も一時ファイルのまま消され、出力先には何も残らない
+        assert not paths["output_path"].exists()
+        assert _staged_files(paths) == []
+
+
+EXISTING_GPKG = b"existing gpkg"
+EXISTING_SUMMARY = '{"existing": true}'
+
+
+def _write_existing_outputs(paths: dict[str, Path]) -> None:
+    """抽出済みの出力（GeoPackage・サマリー）に見立てたファイルを置く。"""
+    paths["output_path"].parent.mkdir(parents=True, exist_ok=True)
+    paths["output_path"].write_bytes(EXISTING_GPKG)
+    paths["summary_path"].parent.mkdir(parents=True, exist_ok=True)
+    paths["summary_path"].write_text(EXISTING_SUMMARY, encoding="utf-8")
+
+
+def _assert_existing_outputs_kept(paths: dict[str, Path]) -> None:
+    """既存の出力が中身ごと残っていることを確かめる。"""
+    assert paths["output_path"].read_bytes() == EXISTING_GPKG
+    assert paths["summary_path"].read_text(encoding="utf-8") == EXISTING_SUMMARY
+
+
+def _staged_files(paths: dict[str, Path]) -> list[str]:
+    """出力・サマリーのディレクトリに残っている一時ファイル（*.tmp.* とその付随ファイル）の名前。"""
+    names: list[str] = []
+    for directory in {paths["output_path"].parent, paths["summary_path"].parent}:
+        if directory.exists():
+            names.extend(path.name for path in directory.glob("*.tmp.*"))
+    return sorted(names)
+
+
+def _extract_then_fail(command: list[str], environment: dict[str, str]) -> None:
+    """ogr2ogr が出力を途中まで書いたところで失敗する状況を模す。"""
+    output_path = Path(command[command.index("GPKG") + 1])
+    output_path.write_bytes(b"partial")
+    Path(f"{output_path}-journal").write_bytes(b"journal")
+    raise subprocess.CalledProcessError(1, command)
+
+
+def _count_fails(*args: Any) -> int:
+    """ogrinfo で地物数を取れない状況を模す。"""
+    raise ValueError("Feature Count を取得できませんでした")
+
+
+class TestOverwriteKeepsExistingOutputs:
+    """--overwrite の抽出が途中で失敗しても、既存の出力が残ることの確認。"""
+
+    @pytest.mark.parametrize(
+        ("function_name", "replacement", "error_type"),
+        [
+            ("run_extract_command", _extract_then_fail, subprocess.CalledProcessError),
+            ("extract_feature_count", _count_fails, ValueError),
+            ("build_summary", lambda **kwargs: {"file_size_mb": float("nan")}, ValueError),
+        ],
+        ids=["ogr2ogr", "feature_count", "summary_nan"],
+    )
+    def test_failure_keeps_existing_outputs_and_removes_staged_files(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        function_name: str,
+        replacement: Any,
+        error_type: type[BaseException],
+    ) -> None:
+        """抽出・件数の取得・サマリーの保存のどこで失敗しても、既存の出力が残る。"""
+        _patch_gdal(monkeypatch, tmp_path, feature_count=42)
+        monkeypatch.setattr(target, function_name, replacement)
+        _write_existing_outputs(paths)
+
+        with pytest.raises(error_type):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == []
+
+    def test_success_replaces_existing_outputs(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """成功したら新しい出力に置き換わり、サマリーには最終の出力パスと一時ファイルのサイズを書く。"""
+        executed = _patch_gdal(monkeypatch, tmp_path, feature_count=42)
+        _write_existing_outputs(paths)
+        # 前回の中断で残った一時ファイルがあっても、片付けてから抽出する
+        target.staging_path(paths["output_path"]).write_bytes(b"stale")
+
+        _run(paths, overwrite=True)
+
+        # ogr2ogr には一時ファイルを渡す
+        assert executed[0][executed[0].index("GPKG") + 1].endswith("roads.tmp.gpkg")
+        assert paths["output_path"].read_bytes() == b"x" * 1024
+        saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
+        assert saved["output_path"] == "roads/roads.gpkg"
+        assert saved["feature_count"] == 42
+        assert _staged_files(paths) == []
+
+    def test_replace_failure_keeps_existing_outputs_and_staged_geopackage(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """GeoPackage の置き換えに失敗したら、既存の組を残し、一時 GeoPackage だけを残す。
+
+        QGIS が GeoPackage を開いたままのときに起きる状況を模す。一時サマリーは
+        git の追跡対象のディレクトリに置かれるため消す。
+        """
+        _patch_gdal(monkeypatch, tmp_path, feature_count=42)
+        _write_existing_outputs(paths)
+        original_replace = Path.replace
+
+        def replace_failing_for_geopackage(self: Path, target_path: Path) -> Path:
+            """GeoPackage の置き換えだけを失敗させる。"""
+            if Path(target_path).suffix == ".gpkg":
+                raise PermissionError("使用中のファイルにアクセスできません")
+            return original_replace(self, target_path)
+
+        monkeypatch.setattr(Path, "replace", replace_failing_for_geopackage)
+
+        with pytest.raises(OSError, match="他のアプリケーションで開かれていないか"):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == ["roads.tmp.gpkg"]

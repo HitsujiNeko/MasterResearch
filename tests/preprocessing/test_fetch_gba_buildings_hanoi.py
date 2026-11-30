@@ -87,7 +87,7 @@ def paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Path]:
     }
 
 
-def _run(paths: dict[str, Path], overwrite: bool = False) -> None:
+def _run(paths: dict[str, Path], overwrite: bool = False, start_tile_index: int = 1) -> None:
     """テスト用の引数で `run` を呼ぶ。"""
     target.run(
         roi_path=paths["roi_path"],
@@ -98,7 +98,7 @@ def _run(paths: dict[str, Path], overwrite: bool = False) -> None:
         max_count=100,
         limit_tiles=None,
         overwrite=overwrite,
-        start_tile_index=1,
+        start_tile_index=start_tile_index,
     )
 
 
@@ -225,3 +225,380 @@ class TestRun:
         with pytest.raises(ValueError, match="NaN"):
             _run(paths)
         assert not paths["summary_path"].exists()
+        assert not paths["output_path"].exists()
+        # 全タイルを取得済みの一時 GeoPackage は、集計だけやり直せるよう残す
+        assert _staged_files(paths) == ["buildings.tmp.gpkg"]
+
+
+EXISTING_GPKG = b"existing gpkg"
+EXISTING_SUMMARY = '{"existing": true}'
+# ROI_BOUNDS を TILE_SIZE_DEG で分けたタイル数
+TILE_COUNT = 4
+
+
+def _write_existing_outputs(paths: dict[str, Path]) -> None:
+    """取得済みの出力（GeoPackage・サマリー）に見立てたファイルを置く。"""
+    paths["output_path"].parent.mkdir(parents=True, exist_ok=True)
+    paths["output_path"].write_bytes(EXISTING_GPKG)
+    paths["summary_path"].write_text(EXISTING_SUMMARY, encoding="utf-8")
+
+
+def _assert_existing_outputs_kept(paths: dict[str, Path]) -> None:
+    """既存の出力が中身ごと残っていることを確かめる。"""
+    assert paths["output_path"].read_bytes() == EXISTING_GPKG
+    assert paths["summary_path"].read_text(encoding="utf-8") == EXISTING_SUMMARY
+
+
+def _staged_files(paths: dict[str, Path]) -> list[str]:
+    """出力ディレクトリに残っている一時ファイル（*.tmp.* とその付随ファイル）の名前。"""
+    output_dir = paths["output_path"].parent
+    if not output_dir.exists():
+        return []
+    return sorted(path.name for path in output_dir.glob("*.tmp.*"))
+
+
+def _fail_at_tile(failing_tile_index: int) -> Any:
+    """指定のタイルで WFS の取得に失敗し、それより前は建物を 1 件ずつ返す差し替え関数を作る。"""
+    fetch_ok = _fake_fetch_tile_records([])
+
+    def fake(
+        tile_bbox_4326: tuple[float, float, float, float],
+        tile_index: int,
+        max_count: int,
+        roi_union: Any,
+    ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        if tile_index == failing_tile_index:
+            raise RuntimeError("WFS の取得に失敗")
+        return fetch_ok(tile_bbox_4326, tile_index, max_count, roi_union)
+
+    return fake
+
+
+def _nan_missing_stats(**kwargs: Any) -> dict[str, Any]:
+    """欠落域の統計が NaN になる状況を模す。"""
+    return {"building_count": 0, "building_area_ratio": float("nan")}
+
+
+class TestOverwriteKeepsExistingOutputs:
+    """--overwrite の取得が途中で失敗しても、既存の出力が残ることの確認。"""
+
+    def test_fetch_failure_keeps_existing_outputs_and_resumes_to_completion(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """取得の途中で失敗しても既存の出力が残り、一時ファイルから再開して完成させると置き換わる。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fail_at_tile(3))
+
+        with caplog.at_level("ERROR"), pytest.raises(RuntimeError, match="WFS"):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        # 取得済みのタイル 1・2 の建物は、再開用に一時 GeoPackage に残る
+        temp_path = target.staging_path(paths["output_path"])
+        assert len(gpd.read_file(temp_path, layer="buildings")) == 2
+        assert "--start-tile-index 3" in caplog.text
+
+        # 失敗したタイルから再開すると、一時ファイルに追記してから置き換える
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+        _run(paths, overwrite=True, start_tile_index=3)
+
+        buildings = gpd.read_file(paths["output_path"], layer="buildings")
+        assert sorted(buildings["ogc_fid"]) == list(range(1, TILE_COUNT + 1))
+        saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
+        assert saved["total_building_count"] == TILE_COUNT
+        assert saved["session_building_count"] == 2
+        assert saved["output_path"] == "out/buildings.gpkg"
+        assert _staged_files(paths) == []
+
+    def test_write_failure_before_first_write_keeps_existing_outputs(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """最初のタイルの書き込みで失敗したら、既存の出力が残り、一時ファイルも作られない。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+
+        def failing_write(*args: Any, **kwargs: Any) -> None:
+            raise OSError("ディスクに書き込めません")
+
+        monkeypatch.setattr(target, "write_records_to_gpkg", failing_write)
+
+        with pytest.raises(OSError, match="ディスク"):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == []
+
+    def test_summary_failure_keeps_existing_outputs_and_resumes_without_refetch(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """集計で失敗しても既存の出力が残り、最後のタイルの次から再開すれば集計だけやり直せる。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+        original_stats = target.compute_missing_area_stats
+        monkeypatch.setattr(target, "compute_missing_area_stats", _nan_missing_stats)
+
+        with pytest.raises(ValueError, match="NaN"):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == ["buildings.tmp.gpkg"]
+
+        called_bboxes: list[tuple[float, float, float, float]] = []
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records(called_bboxes))
+        monkeypatch.setattr(target, "compute_missing_area_stats", original_stats)
+        _run(paths, overwrite=True, start_tile_index=TILE_COUNT + 1)
+
+        assert called_bboxes == []
+        saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
+        assert saved["total_building_count"] == TILE_COUNT
+        assert _staged_files(paths) == []
+
+    def test_success_replaces_existing_outputs(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """成功したら新しい出力に置き換わり、一時ファイルは残らない。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+
+        _run(paths, overwrite=True)
+
+        assert len(gpd.read_file(paths["output_path"], layer="buildings")) == TILE_COUNT
+        saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
+        assert saved["total_building_count"] == TILE_COUNT
+        assert _staged_files(paths) == []
+
+    def test_leftover_staged_file_stops_without_resume(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """再開用の一時ファイルが残っているのに --start-tile-index が無ければ、消さずに止める。
+
+        付け忘れの 1 回の再実行で、取得済みのタイルを失わないようにする。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        target.staging_path(paths["output_path"]).write_bytes(b"partial")
+        called_bboxes: list[tuple[float, float, float, float]] = []
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records(called_bboxes))
+
+        with pytest.raises(FileExistsError, match="再開用の一時ファイル"):
+            _run(paths, overwrite=True)
+
+        assert called_bboxes == []
+        _assert_existing_outputs_kept(paths)
+        assert target.staging_path(paths["output_path"]).read_bytes() == b"partial"
+
+    def test_keyboard_interrupt_keeps_staged_file_for_resume(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """Ctrl+C で中断しても、既存の出力と再開用の一時ファイルが残り、再開の仕方を出す。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        fetch_ok = _fake_fetch_tile_records([])
+
+        def interrupt_at_tile_2(
+            tile_bbox_4326: tuple[float, float, float, float],
+            tile_index: int,
+            max_count: int,
+            roi_union: Any,
+        ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+            if tile_index == 2:
+                raise KeyboardInterrupt
+            return fetch_ok(tile_bbox_4326, tile_index, max_count, roi_union)
+
+        monkeypatch.setattr(target, "fetch_tile_records", interrupt_at_tile_2)
+
+        with caplog.at_level("ERROR"), pytest.raises(KeyboardInterrupt):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == ["buildings.tmp.gpkg"]
+        assert "タイルの取得に失敗しました" in caplog.text
+        assert "--start-tile-index 2" in caplog.text
+
+    def test_interrupt_after_tile_written_resumes_from_next_tile(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """タイルの書き込みが済んだ直後の中断では、次のタイルからの再開を案内する。
+
+        書き込み済みのタイルから再開すると、同じ建物を二重に追記してしまう。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+        original_info = target.logger.info
+
+        def interrupt_after_tile_2(message: str, *args: Any, **kwargs: Any) -> None:
+            """タイル 2 の完了ログ（書き込みの後）で中断する。"""
+            if message.lstrip().startswith("→ タイル") and args[0] == 2:
+                raise KeyboardInterrupt
+            original_info(message, *args, **kwargs)
+
+        monkeypatch.setattr(target.logger, "info", interrupt_after_tile_2)
+
+        with caplog.at_level("ERROR"), pytest.raises(KeyboardInterrupt):
+            _run(paths, overwrite=True)
+
+        assert "--start-tile-index 3" in caplog.text
+        # 案内どおりに再開すると、建物は重複せずにタイル数と同じ件数になる
+        monkeypatch.setattr(target.logger, "info", original_info)
+        _run(paths, overwrite=True, start_tile_index=3)
+        buildings = gpd.read_file(paths["output_path"], layer="buildings")
+        assert sorted(buildings["ogc_fid"]) == list(range(1, TILE_COUNT + 1))
+
+    def test_no_records_keeps_existing_outputs(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """建物が 1 件も取れなかったときは、既存の出力に触れずに終わる。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(
+            target,
+            "fetch_tile_records",
+            lambda tile_bbox, tile_index, max_count, roi_union: ([], {"tile_index": tile_index}),
+        )
+
+        _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == []
+
+    def test_resume_without_staged_file_stops(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """再開対象の一時ファイルが無ければ、既存の出力に追記せずに例外にする。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+
+        with pytest.raises(FileNotFoundError, match="再開対象の一時ファイル"):
+            _run(paths, overwrite=True, start_tile_index=3)
+
+        _assert_existing_outputs_kept(paths)
+
+    def test_resume_without_overwrite_stops_when_output_exists(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """再開でも最後に既存の出力を置き換えるため、--overwrite が無ければ例外にする。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        target.staging_path(paths["output_path"]).write_bytes(b"partial")
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+
+        with pytest.raises(FileExistsError, match="--overwrite"):
+            _run(paths, start_tile_index=3)
+
+        _assert_existing_outputs_kept(paths)
+        assert target.staging_path(paths["output_path"]).read_bytes() == b"partial"
+
+    def test_replace_failure_keeps_existing_outputs_and_staged_geopackage(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """GeoPackage の置き換えに失敗したら、既存の組を残し、一時 GeoPackage だけを残す。
+
+        QGIS が GeoPackage を開いたままのときに起きる状況を模す。一時 GeoPackage を手で
+        改名するとサマリーと食い違うため、集計と置き換えだけをやり直す再開の仕方を出す。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+        original_replace = Path.replace
+
+        def replace_failing_for_geopackage(self: Path, target_path: Path) -> Path:
+            """GeoPackage の置き換えだけを失敗させる。"""
+            if Path(target_path).suffix == ".gpkg":
+                raise PermissionError("使用中のファイルにアクセスできません")
+            return original_replace(self, target_path)
+
+        monkeypatch.setattr(Path, "replace", replace_failing_for_geopackage)
+
+        with (
+            caplog.at_level("ERROR"),
+            pytest.raises(OSError, match="他のアプリケーションで開かれていないか"),
+        ):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == ["buildings.tmp.gpkg"]
+        assert "置き換えに失敗しました" in caplog.text
+        assert f"--start-tile-index {TILE_COUNT + 1}" in caplog.text
+
+    def test_summary_replace_failure_does_not_suggest_refetch(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """サマリーの置き換えだけが失敗したら、取り直しではなく一時サマリーの改名を案内する。
+
+        GeoPackage は置き換え済みのため、「最初から再実行」と案内すると長時間の WFS 取得を
+        やり直させてしまう。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+        original_replace = Path.replace
+
+        def replace_failing_for_summary(self: Path, target_path: Path) -> Path:
+            """サマリー JSON の置き換えだけを失敗させる。"""
+            if Path(target_path).suffix == ".json":
+                raise PermissionError("使用中のファイルにアクセスできません")
+            return original_replace(self, target_path)
+
+        monkeypatch.setattr(Path, "replace", replace_failing_for_summary)
+
+        with caplog.at_level("ERROR"), pytest.raises(OSError, match="置き換えに失敗"):
+            _run(paths, overwrite=True)
+
+        assert len(gpd.read_file(paths["output_path"], layer="buildings")) == TILE_COUNT
+        assert paths["summary_path"].read_text(encoding="utf-8") == EXISTING_SUMMARY
+        assert _staged_files(paths) == ["summary.tmp.json"]
+        assert "サマリーの置き換えに失敗しました" in caplog.text
+        assert "最初から" not in caplog.text
+        assert "--start-tile-index" not in caplog.text
+
+    def test_sidecar_cleanup_failure_still_replaces_summary(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """本体の置き換え後に古い付随ファイルの削除で失敗しても、サマリーも置き換えて組をそろえる。
+
+        付随ファイルだけが別のアプリケーションに開かれている状況を模す。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
+
+        def replace_then_fail_sidecar_cleanup(temp_path: Path, output_path: Path) -> None:
+            """本体を置き換えた後、付随ファイルの削除で失敗する。"""
+            Path(temp_path).replace(output_path)
+            raise PermissionError("付随ファイルを削除できません")
+
+        monkeypatch.setattr(target, "replace_geopackage", replace_then_fail_sidecar_cleanup)
+
+        with caplog.at_level("ERROR"), pytest.raises(PermissionError):
+            _run(paths, overwrite=True)
+
+        assert len(gpd.read_file(paths["output_path"], layer="buildings")) == TILE_COUNT
+        saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
+        assert saved["total_building_count"] == TILE_COUNT
+        assert _staged_files(paths) == []
+        assert "付随ファイル" in caplog.text
+        assert "--start-tile-index" not in caplog.text

@@ -32,6 +32,7 @@ from typing import Any
 
 from src.common.config import PROJECT_ROOT
 from src.common.geo_metadata import read_raster_metadata, read_vector_metadata
+from src.common.paths import to_project_relative_string
 
 # 走査対象ディレクトリ（PROJECT_ROOT からの相対）
 TARGET_DIRS = ("data/gis", "data/satellite")
@@ -42,23 +43,6 @@ VECTOR_SUFFIXES = {".gpkg", ".shp", ".geojson", ".gml"}
 
 # 走査対象外とする拡張子（サイドカー等）
 SKIP_SUFFIXES = {".aux.xml"}
-
-
-def _relative_path(path: Path) -> str:
-    """PROJECT_ROOT 基準の相対パスを POSIX 区切りで返す。
-
-    Args:
-        path: 対象ファイルの絶対パス。
-    Returns:
-        POSIX 区切り（``/``）の相対パス文字列。PROJECT_ROOT 配下でない場合は
-        絶対パスを POSIX 区切りで返す。
-    """
-    try:
-        rel = path.relative_to(PROJECT_ROOT)
-    except ValueError:
-        # PROJECT_ROOT 外のファイルを単一指定した場合は絶対パスで返す
-        return path.as_posix()
-    return str(rel).replace("\\", "/")
 
 
 def _common_file_info(path: Path) -> dict[str, Any]:
@@ -72,7 +56,9 @@ def _common_file_info(path: Path) -> dict[str, Any]:
     stat = path.stat()
     modified = datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S")
     return {
-        "path": _relative_path(path),
+        # PROJECT_ROOT からの "/" 区切りの相対パス（PROJECT_ROOT の外なら絶対パス）。
+        # テストで差し替えた PROJECT_ROOT を使わせるため、project_root は明示して渡す
+        "path": to_project_relative_string(path, project_root=PROJECT_ROOT),
         "size_bytes": stat.st_size,
         "modified_at": modified,
     }

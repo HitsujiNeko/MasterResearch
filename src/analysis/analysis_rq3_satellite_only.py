@@ -383,8 +383,6 @@ def build_filtered_sample(
 def main() -> None:
     """衛星データのみシナリオの分析（cell_id結合の新経路）を実行して結果を保存する。
 
-    Args:
-        なし
     Returns:
         None
     """

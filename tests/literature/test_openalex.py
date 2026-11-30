@@ -7,7 +7,6 @@ inverted-index 復元・スコアリング・突合・認証パラメータ付�
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -540,25 +539,6 @@ def test_fetch_paged_truncation_warning_hides_api_key(
 def test_total_count_reads_meta_count(result: dict[str, Any], expected: int | None) -> None:
     """応答の meta.count から総件数を読み、無い・整数でない（文字列・真偽値）なら None にする。"""
     assert openalex._total_count(result) == expected
-
-
-class _RaisingReconfigure:
-    """reconfigure が例外を投げるダミーストリーム。"""
-
-    def reconfigure(self, *args: Any, **kwargs: Any) -> None:
-        raise ValueError("reconfigure unsupported")
-
-
-class _NoReconfigure:
-    """reconfigure 属性を持たないダミーストリーム。"""
-
-
-def test_force_utf8_output_swallows_stream_errors(monkeypatch: pytest.MonkeyPatch) -> None:
-    # reconfigure が ValueError/AttributeError を投げても握り潰して継続する
-    """標準出力の文字コードの切り替えに失敗しても例外を送出しない。"""
-    monkeypatch.setattr(sys, "stdout", _RaisingReconfigure())
-    monkeypatch.setattr(sys, "stderr", _NoReconfigure())
-    openalex.force_utf8_output()  # 例外を送出しないこと
 
 
 # ---------------------------------------------------------------------------

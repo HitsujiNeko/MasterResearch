@@ -22,7 +22,6 @@ import csv
 import logging
 import os
 import re
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -566,12 +565,3 @@ def write_candidates_csv(candidates: list[Candidate], output_path: Path) -> None
                     ";".join(sorted(cand.matched_keywords)),
                 ]
             )
-
-
-def force_utf8_output() -> None:
-    """標準出力・標準エラーを UTF-8 に切り替える（Windows の cp932 文字化け対策）。"""
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-        except (AttributeError, ValueError):
-            pass

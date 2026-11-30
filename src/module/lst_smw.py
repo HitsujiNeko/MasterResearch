@@ -199,7 +199,8 @@ def get_atmospheric_water_vapor(image: ee.Image, roi: ee.Geometry) -> ee.Image:
     date_end = date_start.advance(1, "day")
 
     # DateDistを計算する関数
-    def compute_date_dist(ncep_image):
+    def compute_date_dist(ncep_image: ee.Image) -> ee.Image:
+        """撮影日時と NCEP 画像の時刻差（ミリ秒）を DateDist として付与する"""
         return ncep_image.set(
             "DateDist", ee.Number(ncep_image.get("system:time_start")).subtract(date.millis()).abs()
         )
@@ -308,24 +309,24 @@ def apply_smw_algorithm(image: ee.Image, sensor: str = DEFAULT_SENSOR) -> ee.Ima
     )
 
     # ルックアップテーブルを作成
-    def get_lookup_table(fc, prop_1, prop_2):
+    def get_lookup_table(fc: ee.FeatureCollection, prop_1: str, prop_2: str) -> ee.List:
         """FeatureCollectionからルックアップテーブルを作成"""
         reducer = ee.Reducer.toList().repeat(2)
         lookup = fc.reduceColumns(reducer, [prop_1, prop_2])
         return ee.List(lookup.get("list"))
 
-    A_lookup = get_lookup_table(coeff_smw, "TPWpos", "A")
-    B_lookup = get_lookup_table(coeff_smw, "TPWpos", "B")
-    C_lookup = get_lookup_table(coeff_smw, "TPWpos", "C")
+    a_lookup = get_lookup_table(coeff_smw, "TPWpos", "A")
+    b_lookup = get_lookup_table(coeff_smw, "TPWpos", "B")
+    c_lookup = get_lookup_table(coeff_smw, "TPWpos", "C")
 
     # remap()を使ってTPWposに対応する係数を各ピクセルに適用
-    A_img = tpw_pos.remap(A_lookup.get(0), A_lookup.get(1), 0.0).resample("bilinear")
-    B_img = tpw_pos.remap(B_lookup.get(0), B_lookup.get(1), 0.0).resample("bilinear")
-    C_img = tpw_pos.remap(C_lookup.get(0), C_lookup.get(1), 0.0).resample("bilinear")
+    a_img = tpw_pos.remap(a_lookup.get(0), a_lookup.get(1), 0.0).resample("bilinear")
+    b_img = tpw_pos.remap(b_lookup.get(0), b_lookup.get(1), 0.0).resample("bilinear")
+    c_img = tpw_pos.remap(c_lookup.get(0), c_lookup.get(1), 0.0).resample("bilinear")
 
     # SMW式でLSTを計算: LST = A * Tb/ε + B/ε + C
     lst = image.expression(
-        "A*Tb1/em1 + B/em1 + C", {"A": A_img, "B": B_img, "C": C_img, "em1": em, "Tb1": bt}
+        "A*Tb1/em1 + B/em1 + C", {"A": a_img, "B": b_img, "C": c_img, "em1": em, "Tb1": bt}
     )
 
     # TPWが負の値（データなし）の場合はマスク

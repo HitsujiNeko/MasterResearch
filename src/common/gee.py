@@ -72,6 +72,7 @@ def load_gee_project_id(config_path: Path, explicit_project_id: str = "") -> str
     if not project_id or project_id == "YOUR_GCP_PROJECT_ID":
         raise ValueError(
             "GEEプロジェクトIDが取得できませんでした。"
-            "explicit_project_id を指定するか設定CSVを確認してください。"
+            f"設定CSV（{config_path}）の gee_project_id 列を確認してください"
+            "（スクリプトが引数で受け付ける場合は、IDを明示的に指定してもかまいません）。"
         )
     return project_id

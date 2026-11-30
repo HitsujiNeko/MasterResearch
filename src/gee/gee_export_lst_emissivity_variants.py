@@ -38,7 +38,7 @@ if __package__ in (None, ""):
 import ee
 
 from src.common.config import PROJECT_ROOT
-from src.common.gee import authenticate_gee
+from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path, resolve_existing_path
 from src.common.summary import build_provenance, save_summary
@@ -315,9 +315,7 @@ def load_gee_context(config_path: Path) -> tuple[dict[str, Any], ee.Geometry, Pa
         ValueError: プロジェクト ID または ROI のパスが設定されていない場合。
     """
     config = load_config(str(config_path))
-    gee_project_id = str(config.get("gee_project_id") or "").strip()
-    if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError("GCPプロジェクトIDが設定されていません。設定CSVを確認してください。")
+    gee_project_id = load_gee_project_id(config_path)
     roi_path_text = str(config.get("roi_shapefile_path") or "").strip()
     if not roi_path_text:
         raise ValueError("設定CSVに roi_shapefile_path がありません。")

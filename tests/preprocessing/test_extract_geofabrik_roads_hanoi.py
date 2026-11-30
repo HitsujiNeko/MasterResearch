@@ -179,12 +179,12 @@ class TestRun:
 
         assert len(executed) == 1
         saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
-        # パスはプロジェクトルートからの相対パス（区切り文字は OS に従う）
+        # パスはプロジェクトルートからの相対パス（区切り文字は OS によらず `/`）
         assert saved == {
-            "input_pbf": str(Path("raw/vietnam.osm.pbf")),
+            "input_pbf": "raw/vietnam.osm.pbf",
             "roi_path": "roi.shp",
-            "output_path": str(Path("roads/roads.gpkg")),
-            "summary_path": str(Path("out/summary.json")),
+            "output_path": "roads/roads.gpkg",
+            "summary_path": "out/summary.json",
             "layer_name": "roads",
             "feature_count": 42,
             "file_size_mb": 0.0,

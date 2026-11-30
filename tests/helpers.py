@@ -6,6 +6,7 @@
 - `write_test_raster`: テスト用の小さな GeoTIFF の書き出し
 - `install_fake_ee_image_collection` ほか: 取得スクリプトの `ee` の差し替え
 - `make_fake_build_target_area`: 取得範囲の組み立ての代替（下記）
+- `write_gee_config_csv`・`forbid_authenticate_gee`: gee 系スクリプトのプロジェクト ID の検査
 
 取得スクリプトはいずれも `src.common.raster_area.build_target_area` で取得範囲を
 組み立てる。テストでは実 ROI（Git 管理外の Shapefile）に依存させたくないため、
@@ -242,3 +243,45 @@ def install_fake_ee_image_collection(
     monkeypatch.setattr(ee_module, "Image", fake_image)
     monkeypatch.setattr(ee_module, "Filter", _FakeFilterFactory)
     return recorded
+
+
+# GEE 設定 CSV のプロジェクト ID として認めない値。空欄は pandas で NaN として読まれる。
+INVALID_GEE_PROJECT_IDS = ("", "YOUR_GCP_PROJECT_ID")
+
+
+def write_gee_config_csv(path: Path, gee_project_id: str) -> Path:
+    """GEE 設定 CSV（1 行）を書き出す。
+
+    gee 系スクリプトが読む列のうち、プロジェクト ID の検査までに使う列だけを持つ。
+
+    Args:
+        path: 書き出し先。
+        gee_project_id: `gee_project_id` 列の値。空文字なら空欄（読み込み時は NaN）。
+
+    Returns:
+        書き出したパス。
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        "gee_project_id,roi_shapefile_path,start_date,end_date\n"
+        f"{gee_project_id},roi.shp,2020-01-01,2020-12-31\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def forbid_authenticate_gee(monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> None:
+    """対象モジュールの `authenticate_gee` を、呼ばれたら失敗する関数に差し替える。
+
+    プロジェクト ID の検査で止まり、GEE の認証まで進まないことを確かめるために使う。
+
+    Args:
+        monkeypatch: 差し替え用のフィクスチャ。
+        module: `authenticate_gee` を import している対象のスクリプト。
+    """
+
+    def fail_if_called(project_id: str) -> None:
+        """認証まで進んだらテストを失敗させる。"""
+        raise AssertionError(f"authenticate_gee が呼ばれた: {project_id!r}")
+
+    monkeypatch.setattr(module, "authenticate_gee", fail_if_called)

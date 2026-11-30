@@ -30,6 +30,7 @@ from src.common.config import (
 )
 from src.common.http_fetch import fetch_json_with_retry
 from src.common.log_setup import configure_logging
+from src.common.paths import to_project_relative_string
 from src.common.roi import load_roi_geometry
 from src.common.summary import save_summary
 
@@ -600,9 +601,9 @@ def run(
     summary = {
         "fetch_start_utc": fetch_start.isoformat(),
         "fetch_end_utc": fetch_end.isoformat(),
-        "roi_path": str(roi_path.relative_to(PROJECT_ROOT)),
-        "output_path": str(output_path.relative_to(PROJECT_ROOT)),
-        "summary_path": str(summary_path.relative_to(PROJECT_ROOT)),
+        "roi_path": to_project_relative_string(roi_path, project_root=PROJECT_ROOT),
+        "output_path": to_project_relative_string(output_path, project_root=PROJECT_ROOT),
+        "summary_path": to_project_relative_string(summary_path, project_root=PROJECT_ROOT),
         "roi_bbox": list(roi_bounds),
         "building_bbox": building_bounds,
         "total_building_count": total_count,

@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -468,7 +469,8 @@ def build_reference_parts(default_parts: dict[str, bytes]) -> dict[str, bytes]:
     """
     parts = dict(default_parts)
 
-    def edit(name: str, func) -> None:
+    def edit(name: str, func: Callable[[str], str]) -> None:
+        """部品 ``name`` の XML を文字列として ``func`` で書き換える。"""
         parts[name] = func(parts[name].decode("utf-8")).encode("utf-8")
 
     edit("word/styles.xml", build_styles_xml)

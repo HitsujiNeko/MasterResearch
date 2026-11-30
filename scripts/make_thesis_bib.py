@@ -81,6 +81,7 @@ class BibliographyError(ValueError):
     """文献 DB・引用用書誌の問題（メッセージの一覧を持つ）。"""
 
     def __init__(self, problems: Sequence[str]) -> None:
+        """問題の一覧を保持し、改行でつないだものを例外のメッセージにする。"""
         self.problems = list(problems)
         super().__init__("\n".join(self.problems))
 

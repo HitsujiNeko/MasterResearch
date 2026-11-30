@@ -27,7 +27,7 @@ import argparse
 import csv
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -547,7 +547,7 @@ def run(
 
     summary = {
         "comparison": "GLC_FCS30D vs Esri Sentinel-2 10m Annual LULC",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "inputs": {
             "glc_raster": to_project_relative_string(glc_path),
             "esri_raster": to_project_relative_string(esri_path),

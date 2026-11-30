@@ -15,7 +15,6 @@ import argparse
 import logging
 import subprocess
 from pathlib import Path
-from typing import Set
 
 from src.common.gdal_tools import find_gdal_toolset
 from src.common.log_setup import configure_logging
@@ -62,7 +61,7 @@ def get_ogr2ogr_path() -> str:
     raise SystemExit("ogr2ogrが見つかりません。")
 
 
-def get_processed_files_from_log(log_file: Path) -> Set[str]:
+def get_processed_files_from_log(log_file: Path) -> set[str]:
     """ログファイルから処理済みファイルのリストを抽出
 
     Args:
@@ -78,7 +77,7 @@ def get_processed_files_from_log(log_file: Path) -> Set[str]:
         return processed
 
     try:
-        with open(log_file, "r", encoding="utf-8", errors="ignore") as f:
+        with open(log_file, encoding="utf-8", errors="ignore") as f:
             for line in f:
                 # "✅ 追加成功" または "✅ 初期化成功" の直前の行からファイル名を抽出
                 if "追加中" in line or "初期化" in line:
@@ -103,8 +102,8 @@ def append_remaining_files(
     suffix: str,
     output_gpkg: Path,
     ogr2ogr_path: str,
-    skip_files: Set[str],
-    processed_files: Set[str],
+    skip_files: set[str],
+    processed_files: set[str],
     timeout_seconds: int = 180,
 ) -> dict:
     """既存GPKGに残りのDGNファイルを追加
@@ -209,7 +208,7 @@ def append_remaining_files(
     return stats
 
 
-def main():
+def main() -> None:
     """メイン処理"""
     configure_logging(log_file=LOG_FILE_PATH)
     parser = argparse.ArgumentParser(description="既存GPKGに残りのDGNファイルを追加")

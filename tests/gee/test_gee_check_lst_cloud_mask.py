@@ -27,15 +27,15 @@ class _FakePixel:
     def __init__(self, value: int) -> None:
         self.value = value
 
-    def bitwiseAnd(self, other: int) -> "_FakePixel":
+    def bitwiseAnd(self, other: int) -> _FakePixel:
         """ビット単位の論理積を返す。"""
         return _FakePixel(self.value & other)
 
-    def eq(self, other: int) -> "_FakePixel":
+    def eq(self, other: int) -> _FakePixel:
         """値が等しければ 1、異なれば 0 を返す。"""
         return _FakePixel(int(self.value == other))
 
-    def And(self, other: "_FakePixel") -> "_FakePixel":
+    def And(self, other: _FakePixel) -> _FakePixel:
         """両方が真なら 1、それ以外は 0 を返す。"""
         return _FakePixel(int(bool(self.value) and bool(other.value)))
 
@@ -54,7 +54,7 @@ class _FakeImage:
         """指定したバンドの値を持つ画素を返す。"""
         return _FakePixel(self.bands[name])
 
-    def updateMask(self, mask: _FakePixel) -> "_FakeImage":
+    def updateMask(self, mask: _FakePixel) -> _FakeImage:
         """マスクを論理積で重ねた新しい画像を返す。"""
         return _FakeImage(
             self.bands["QA_PIXEL"],

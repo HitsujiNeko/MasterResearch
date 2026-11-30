@@ -36,6 +36,7 @@ _CSV_CONTENT = (
 
 @pytest.fixture()
 def csv_path(tmp_path: Path) -> Path:
+    """テスト用の文献 DB（CSV）を一時ディレクトリに書き出し、そのパスを返す。"""
     path = tmp_path / "papers_database.csv"
     path.write_text(_CSV_CONTENT, encoding="utf-8")
     return path

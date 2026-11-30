@@ -10,7 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -324,7 +324,7 @@ def test_build_provenance_schema_and_json_serializable(tmp_path: Path) -> None:
     """来歴は所定のキーを持ち、save_summary でそのまま保存できる。"""
     target = tmp_path / "input.csv"
     target.write_text("x\n", encoding="utf-8")
-    executed_at = datetime(2026, 9, 26, 12, 0, tzinfo=timezone.utc)
+    executed_at = datetime(2026, 9, 26, 12, 0, tzinfo=UTC)
 
     provenance = build_provenance(
         "src.analysis.example",

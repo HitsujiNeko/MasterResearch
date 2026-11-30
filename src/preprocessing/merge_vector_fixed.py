@@ -244,7 +244,7 @@ def merge_to_geopackage(
     return stats
 
 
-def main():
+def main() -> None:
     """メイン処理"""
     configure_logging(log_file=LOG_FILE_PATH)
     parser = argparse.ArgumentParser(

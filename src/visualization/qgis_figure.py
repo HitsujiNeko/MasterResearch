@@ -91,7 +91,10 @@ def _resolve_layer(layer: str | QgsMapLayer, project: QgsProject | None) -> QgsM
 
 
 def _set_legend_font(
-    legend: QgsLayoutItemLegend, style_enum, point_size: int, bold: bool = False
+    legend: QgsLayoutItemLegend,
+    style_enum: QgsLegendStyle.Style,
+    point_size: int,
+    bold: bool = False,
 ) -> None:
     """凡例スタイルのフォントサイズ・太字を設定する（QGIS 新旧 API 対応）。
 

@@ -17,7 +17,7 @@ import platform
 import subprocess
 import sys
 from collections.abc import Iterable, Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -347,12 +347,12 @@ def build_provenance(
         ValueError: `executed_at` がタイムゾーンを持たない場合。
     """
     if executed_at is None:
-        timestamp = datetime.now(timezone.utc)
+        timestamp = datetime.now(UTC)
     elif executed_at.tzinfo is None:
         # タイムゾーン無しの日時はUTCか現地時刻か判別できないため受け付けない
         raise ValueError("executed_at にはタイムゾーン付きの日時を指定してください。")
     else:
-        timestamp = executed_at.astimezone(timezone.utc)
+        timestamp = executed_at.astimezone(UTC)
     extra_paths = list(extra_watch_paths)
     # 重複は除く（記録する `code.watch_paths` を読みやすく保つため）
     watch_paths = list(

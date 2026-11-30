@@ -32,7 +32,7 @@ import argparse
 import logging
 import tempfile
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -557,7 +557,7 @@ def run(
         projection_info.get("transform"),
     )
 
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
     with tempfile.TemporaryDirectory(prefix="viirs_dnb_download_") as temporary_dir:
         downloaded_path = Path(temporary_dir) / f"viirs_dnb_{year}_raw.tif"
         download_gee_raster(download_url, downloaded_path, timeout=REQUEST_TIMEOUT_SECONDS)

@@ -156,7 +156,7 @@ def decode_jwt_expiry(token: str) -> dt.datetime | None:
     if isinstance(expiry, bool) or not isinstance(expiry, (int, float)):
         return None
     try:
-        return dt.datetime.fromtimestamp(expiry, tz=dt.timezone.utc)
+        return dt.datetime.fromtimestamp(expiry, tz=dt.UTC)
     except (OverflowError, OSError, ValueError):
         return None
 
@@ -752,7 +752,7 @@ def main(argv: list[str] | None = None) -> int:
     force_utf8_output()
     args = _parse_args(argv)
     environment = dict(os.environ)
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
 
     results = [
         run_check(

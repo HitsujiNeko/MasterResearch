@@ -35,7 +35,7 @@ class _FakeResponse:
         self.read_count = 0
 
     @classmethod
-    def from_json(cls, payload: dict[str, Any]) -> "_FakeResponse":
+    def from_json(cls, payload: dict[str, Any]) -> _FakeResponse:
         """辞書をJSONバイト列に変換したレスポンスを作る。
 
         Args:
@@ -46,7 +46,7 @@ class _FakeResponse:
         """
         return cls(json.dumps(payload).encode("utf-8"))
 
-    def __enter__(self) -> "_FakeResponse":
+    def __enter__(self) -> _FakeResponse:
         """`with` 文で自身を返す（urlopen のコンテキストマネージャを模す）。"""
         return self
 

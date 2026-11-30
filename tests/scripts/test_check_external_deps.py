@@ -24,7 +24,7 @@ SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "check_external_
 
 target = load_script_module(SCRIPT_PATH, "check_external_deps")
 
-NOW = dt.datetime(2026, 10, 1, 0, 0, tzinfo=dt.timezone.utc)
+NOW = dt.datetime(2026, 10, 1, 0, 0, tzinfo=dt.UTC)
 
 
 def _make_jwt(payload: dict[str, object]) -> str:

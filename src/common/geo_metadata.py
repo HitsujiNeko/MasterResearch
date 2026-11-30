@@ -53,7 +53,7 @@ class BBox:
         """
         return (self.minx, self.miny, self.maxx, self.maxy)
 
-    def union(self, other: "BBox") -> "BBox":
+    def union(self, other: BBox) -> BBox:
         """別のBBoxとの和（両方を包含する最小のBBox）を返す。
 
         Args:

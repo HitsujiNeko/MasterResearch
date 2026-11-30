@@ -28,7 +28,7 @@ import argparse
 import logging
 import math
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -507,7 +507,7 @@ def parse_pass_time(value: str) -> datetime:
     Returns:
         UTC のタイムゾーンつき datetime。
     """
-    return datetime.fromisoformat(value).replace(tzinfo=timezone.utc)
+    return datetime.fromisoformat(value).replace(tzinfo=UTC)
 
 
 def build_observation_rows(

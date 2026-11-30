@@ -28,7 +28,7 @@ import io
 import logging
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -825,7 +825,7 @@ def run(
         download_url=download_url, member_name=member_name, cache_path=cache_path
     )
 
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
     raster_profile = clip_band_to_roi(
         tile_path=tile_path,
         roi_gdf=roi_gdf,

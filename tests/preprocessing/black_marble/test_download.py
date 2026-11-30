@@ -336,7 +336,7 @@ class TestFindLicenseGate:
         class _FakeResponse:
             """成功レスポンスを模したダミー（本文は使わない）。"""
 
-            def __enter__(self) -> "_FakeResponse":
+            def __enter__(self) -> _FakeResponse:
                 """`with` 文で自身を返す。"""
                 return self
 

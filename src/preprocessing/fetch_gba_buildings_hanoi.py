@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import argparse
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -541,7 +541,7 @@ def run(
         tiles = tiles[:limit_tiles]
         logger.info("テスト用にタイルを %d 件に制限しました。", limit_tiles)
 
-    fetch_start = datetime.now(tz=timezone.utc)
+    fetch_start = datetime.now(tz=UTC)
     session_count = 0
     append_mode = resuming
     tile_summaries: list[dict[str, Any]] = []
@@ -571,7 +571,7 @@ def run(
             session_count,
         )
 
-    fetch_end = datetime.now(tz=timezone.utc)
+    fetch_end = datetime.now(tz=UTC)
 
     if not output_path.exists():
         logger.warning("取得できた建物データがありません。処理を終了します。")

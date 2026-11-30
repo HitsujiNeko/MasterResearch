@@ -248,6 +248,7 @@ class GitRepository:
     """
 
     def __init__(self, repo_root: Path) -> None:
+        """リポジトリのルートを保持し、git への問い合わせ結果のキャッシュを空にする。"""
         self.repo_root = repo_root
         self._commit_exists: dict[str, bool] = {}
         self._diff_cache: dict[tuple[str, tuple[str, ...]], list[str] | None] = {}
@@ -1352,7 +1353,7 @@ def main(argv: list[str] | None = None) -> int:
         results,
         head_commit,
         results_root_label,
-        dt.datetime.now(dt.timezone.utc),
+        dt.datetime.now(dt.UTC),
         warnings,
     )
     markdown = format_markdown_report(report)

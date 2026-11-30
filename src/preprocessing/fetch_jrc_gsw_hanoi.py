@@ -38,7 +38,7 @@ import argparse
 import logging
 import tempfile
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -714,7 +714,7 @@ def run(
         [image.select(index).projection().getInfo() for index in range(len(BAND_DEFINITIONS))]
     )
     region_geojson = ee.Geometry.Rectangle(list(area_bounds)).getInfo()
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
 
     with tempfile.TemporaryDirectory() as temp_dir:
         downloaded_paths: list[Path] = []

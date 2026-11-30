@@ -48,7 +48,7 @@ class _FakeProjectionImage:
         self.projection_info = projection_info
         self.recorded = recorded
 
-    def select(self, band: Any) -> "_FakeProjectionImage":
+    def select(self, band: Any) -> _FakeProjectionImage:
         """バンド選択の引数を記録する。"""
         self.recorded["selected_band"] = band
         return self
@@ -57,12 +57,12 @@ class _FakeProjectionImage:
         """ネイティブ投影情報を返す。"""
         return _FakeValue(self.projection_info)
 
-    def toFloat(self) -> "_FakeProjectionImage":  # noqa: N802  # GEE API 名に合わせる
+    def toFloat(self) -> _FakeProjectionImage:  # noqa: N802  # GEE API 名に合わせる
         """float 化されたことを記録する。"""
         self.recorded["to_float_called"] = True
         return self
 
-    def unmask(self, value: float) -> "_FakeProjectionImage":
+    def unmask(self, value: float) -> _FakeProjectionImage:
         """unmask に渡された値を記録する。"""
         self.recorded["unmask_value"] = value
         return self

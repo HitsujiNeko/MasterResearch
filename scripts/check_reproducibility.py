@@ -1042,7 +1042,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"再実行の出力先: {work_dir}", file=sys.stderr)
 
-    checked_at = dt.datetime.now(dt.timezone.utc)
+    checked_at = dt.datetime.now(dt.UTC)
     # 深いパスから順に置き換える（出力先は利用者のホームの下にあることが多いため）
     markdown = mask_local_paths(
         format_markdown_report(reports, checked_at),

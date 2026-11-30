@@ -559,7 +559,7 @@ def run(args: argparse.Namespace) -> list[str]:
         ValueError: 設定CSVに GCP プロジェクトID・ROI が無い場合。
     """
     config = load_config(str(args.config_path))
-    gee_project_id = load_gee_project_id(Path(args.config_path))
+    gee_project_id = load_gee_project_id(args.config_path)
     roi_path_text = str(config.get("roi_shapefile_path") or "").strip()
     if not roi_path_text:
         raise ValueError("設定CSVに roi_shapefile_path がありません。")

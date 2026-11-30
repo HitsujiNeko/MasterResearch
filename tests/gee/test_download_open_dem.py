@@ -24,7 +24,7 @@ from shapely.geometry import box
 
 from src.common import config, gee, http_fetch, roi, summary
 from src.gee import download_open_dem as target
-from tests.helpers import write_test_raster
+from tests.helpers import INVALID_GEE_PROJECT_IDS, write_test_raster
 
 # 小さな ROI（EPSG:4326）と、それを覆う合成 DEM（0.001° 格子・30×30 画素）
 ROI_BOUNDS = (105.80, 21.00, 105.82, 21.02)
@@ -212,12 +212,20 @@ class TestRun:
             _run(paths)
         assert not paths["output_path"].exists()
 
-    def test_nan_project_id_keeps_existing_outputs_on_overwrite(
-        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    @pytest.mark.parametrize("gee_project_id", INVALID_GEE_PROJECT_IDS)
+    def test_invalid_project_id_keeps_existing_outputs_on_overwrite(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        gee_project_id: str,
     ) -> None:
-        """--overwrite でも、プロジェクト ID の検査で止まるときは既存の出力を削除しない。"""
+        """--overwrite でも、プロジェクト ID の検査で止まるときは既存の出力を削除しない。
+
+        空欄（NaN）・プレースホルダの両方を確かめる。
+        """
         _write_roi(paths["roi_path"])
-        _write_config(paths["config_path"], "")
+        _write_config(paths["config_path"], gee_project_id)
         _patch_gee(monkeypatch, tmp_path)
         paths["output_path"].parent.mkdir(parents=True)
         paths["output_path"].write_bytes(b"existing tif")

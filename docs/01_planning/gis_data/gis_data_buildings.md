@@ -1,6 +1,6 @@
 # 建物データの調査・評価
 
-**最終更新**: 2026-11-20  
+**最終更新**: 2026-11-30  
 **関連ドキュメント**: [available_gis_data.md](../available_gis_data.md), [research_guide.md](../research_guide.md), [calc_urban_params_guide.md](../../02_methods/calc_urban_params_guide.md)  
 **前提知識**: RQ1-RQ3の理解、都市構造パラメータの定義、分析シナリオ（衛星データのみ／衛星＋公開GISデータ、付録の測量建物置き換え）の定義
 
@@ -436,7 +436,7 @@ WHERE d.IN_ANALYSIS_AREA = 1 AND d.LST IS NOT NULL AND d.LST_VALID_RATIO >= 0.5
 - `Microsoft` は全球対応だが、Hanoi ROI では西側欠落が確認されたため、ROI 全域の建物ゼロ値をそのまま解釈してはならない。
 - `Microsoft` の `height_m` と `confidence` は地域や更新時期によって未提供の場合があり、Hanoi ROI の今回取得結果では `-1` が入っていたため、属性値の直接利用は避ける。
 - `Google Open Buildings` は confidence 閾値により建物数と面積率が変わるため、閾値感度分析を行う。
-- `GlobalBuildingAtlas` の WFS は大量リクエスト（~1,554 タイル）時に IP レート制限（48 時間以上のブロック）が発生する場合がある。再取得が必要な場合は HuggingFace（`zhu-xlab/GBA.LoD1`、タイル `e105_n25_e110_n20`、約 1.78GB GeoJSON）によるバルクDL を使うこと。スクリプト `src/preprocessing/fetch_gba_buildings_hanoi.py` には `--start-tile-index` で途中再開機能を実装済み。
+- `GlobalBuildingAtlas` の WFS は大量リクエスト（~1,554 タイル）時に IP レート制限（48 時間以上のブロック）が発生する場合がある。再取得が必要な場合は HuggingFace（`zhu-xlab/GBA.LoD1`、タイル `e105_n25_e110_n20`、約 1.78GB GeoJSON）によるバルクDL を使うこと。スクリプト `src/preprocessing/fetch_gba_buildings_hanoi.py` には `--start-tile-index` で途中再開機能を実装済み。取得中は出力と同じフォルダの一時ファイル（`hanoi_gba_buildings.tmp.gpkg`）に書き、全タイルの取得と集計が終わってから既存の出力と置き換える。途中で失敗しても既存の出力は残り、一時ファイルは再開用に残る（再開はこの一時ファイルに追記する。既存の出力があるときは `--overwrite` も付ける）。
 - `GHSL`, `WSF`, `Google Open Buildings 2.5D Temporal` は建物ポリゴンそのものではなく、`BUILD_DEN_0` と同じ定義ではない。
 - いずれの候補も、測量データの代替真値ではなく、測量データの不足を補う補助ソースとして扱うのが安全である。
 

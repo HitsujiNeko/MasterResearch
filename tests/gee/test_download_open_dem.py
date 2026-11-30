@@ -117,7 +117,7 @@ def paths(tmp_path: Path) -> dict[str, Path]:
     }
 
 
-def _run(paths: dict[str, Path]) -> tuple[Path, Path]:
+def _run(paths: dict[str, Path], overwrite: bool = False) -> tuple[Path, Path]:
     """テスト用の引数で `run` を呼ぶ。"""
     return target.run(
         dataset_key=DATASET_KEY,
@@ -128,7 +128,7 @@ def _run(paths: dict[str, Path]) -> tuple[Path, Path]:
         gee_project_id="",
         output_crs="EPSG:4326",
         scale_m=None,
-        overwrite=False,
+        overwrite=overwrite,
     )
 
 
@@ -226,6 +226,24 @@ class TestRun:
             _run(paths)
         assert "project_id" not in calls
         assert not paths["output_path"].exists()
+
+    # CRS の無い ROI をわざと書き出すため、書き出し時の警告は想定どおり
+    @pytest.mark.filterwarnings("ignore:'crs' was not provided")
+    def test_roi_without_crs_keeps_existing_outputs_on_overwrite(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """--overwrite でも、ROI の検査で止まるときは既存の GeoTIFF・メタデータを削除しない。"""
+        _write_roi(paths["roi_path"], crs=None)
+        _write_config(paths["config_path"], "test-project")
+        _patch_gee(monkeypatch, tmp_path)
+        paths["output_path"].parent.mkdir(parents=True)
+        paths["output_path"].write_bytes(b"existing tif")
+        paths["metadata_path"].write_text("{}", encoding="utf-8")
+
+        with pytest.raises(ValueError, match="CRSが未定義"):
+            _run(paths, overwrite=True)
+        assert paths["output_path"].read_bytes() == b"existing tif"
+        assert paths["metadata_path"].read_text(encoding="utf-8") == "{}"
 
     def test_nan_in_metadata_stops_without_saving(
         self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path

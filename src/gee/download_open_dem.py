@@ -478,15 +478,16 @@ def run(
         output_path=output_path,
         metadata_path=metadata_path,
     )
+    # ROI が壊れているときに取得済みの出力を消してから止まらないよう、
+    # 既存の出力を削除する前に ROI を検査する。
+    # GEE へ送るジオメトリは build_roi_geometry で GeoDataFrame から作るため、
+    # 共通版が返す統合ジオメトリは使わない
+    roi_gdf, _ = load_roi_geometry(roi_path)
     ensure_output_paths(
         output_path=resolved_output_path,
         metadata_path=resolved_metadata_path,
         overwrite=overwrite,
     )
-
-    # GEE へ送るジオメトリは build_roi_geometry で GeoDataFrame から作るため、
-    # 共通版が返す統合ジオメトリは使わない
-    roi_gdf, _ = load_roi_geometry(roi_path)
     resolved_scale_m = scale_m or dataset_config.default_scale_m
     source_details: dict[str, Any] | None = None
 

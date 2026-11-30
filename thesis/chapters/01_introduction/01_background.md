@@ -2,7 +2,8 @@
 見出し: 1.1　研究背景
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 241bde1f37
+  - docs/01_planning/research_guide.md @ 8724a2cebf
+  - docs/01_planning/research_positioning.md @ a429f294aa
 -->
 
 ## 1.1　研究背景

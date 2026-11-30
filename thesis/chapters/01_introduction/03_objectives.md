@@ -2,7 +2,7 @@
 見出し: 1.3　研究目的
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 241bde1f37
+  - docs/01_planning/research_guide.md @ 8724a2cebf
 -->
 
 ## 1.3　研究目的

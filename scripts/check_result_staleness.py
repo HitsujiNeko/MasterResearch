@@ -119,7 +119,7 @@ from src.common.config import PROJECT_ROOT
 from src.common.console import force_utf8_output
 from src.common.paths import (
     prepare_output_path,
-    resolve_relative_to_project_root,
+    resolve_required_path,
     to_project_relative_string,
 )
 from src.common.summary import (
@@ -1285,7 +1285,7 @@ def _load_legacy_registry_for_cli(value: str | None, project_root: Path) -> dict
         if not default_path.is_file():
             return {}
         return load_legacy_registry(default_path)
-    return load_legacy_registry(resolve_relative_to_project_root(value, project_root))
+    return load_legacy_registry(resolve_required_path(value, project_root))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1293,11 +1293,13 @@ def main(argv: list[str] | None = None) -> int:
     force_utf8_output()
     args = _parse_args(argv)
     project_root = PROJECT_ROOT
-    results_root = resolve_relative_to_project_root(args.results_root, project_root)
+    try:
+        results_root = resolve_required_path(args.results_root, project_root)
+    except ValueError as exc:
+        print(f"走査先のディレクトリを指定できません: {exc}", file=sys.stderr)
+        return EXIT_FAILURE
     data_root = (
-        resolve_relative_to_project_root(args.data_root, project_root)
-        if args.data_root
-        else project_root
+        resolve_required_path(args.data_root, project_root) if args.data_root else project_root
     )
     if not results_root.is_dir():
         print(f"走査先のディレクトリがありません: {results_root}", file=sys.stderr)
@@ -1325,7 +1327,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             # 大容量の入力のハッシュ計算より先に読み、読めなければ判定せずに止める
             previous = load_previous_state(
-                resolve_relative_to_project_root(args.previous_issue_json, project_root)
+                resolve_required_path(args.previous_issue_json, project_root)
             )
         except (OSError, ValueError) as exc:
             print(f"報告 Issue を読めませんでした: {exc}", file=sys.stderr)

@@ -95,7 +95,7 @@ from src.common.config import PROJECT_ROOT
 from src.common.console import force_utf8_output
 from src.common.paths import (
     prepare_output_path,
-    resolve_relative_to_project_root,
+    resolve_required_path,
     to_project_relative_string,
 )
 
@@ -998,19 +998,17 @@ def main(argv: list[str] | None = None) -> int:
     project_root = PROJECT_ROOT
     try:
         targets = select_targets(
-            load_targets(resolve_relative_to_project_root(args.config, project_root)),
+            load_targets(resolve_required_path(args.config, project_root)),
             args.target or [],
             args.all,
         )
         data_root = (
-            resolve_relative_to_project_root(args.data_root, project_root)
-            if args.data_root
-            else project_root
+            resolve_required_path(args.data_root, project_root) if args.data_root else project_root
         )
         if not data_root.is_dir():
             raise ValueError(f"入力の基準ディレクトリがありません: {data_root}")
         if args.work_dir:
-            work_dir = resolve_relative_to_project_root(args.work_dir, project_root)
+            work_dir = resolve_required_path(args.work_dir, project_root)
             validate_work_dir(work_dir, project_root, data_root)
             created_temp = False
         else:

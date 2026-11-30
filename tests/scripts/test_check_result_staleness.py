@@ -755,6 +755,19 @@ def test_main_fails_when_results_root_missing(
     assert "走査先" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("option", ["--results-root", "--legacy-config"])
+def test_main_fails_when_path_option_is_empty(
+    option: str,
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """パスの引数に空文字を渡したら、例外で落ちずに終了コード1で止める。"""
+    monkeypatch.setattr(target, "PROJECT_ROOT", repo)
+    assert target.main([option, ""]) == 1
+    assert "パスが空" in capsys.readouterr().err
+
+
 def test_main_fails_outside_git_repository(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

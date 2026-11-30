@@ -45,7 +45,7 @@ from __future__ import annotations
 import argparse
 import logging
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -584,7 +584,7 @@ def main(argv: list[str] | None = None) -> None:
     pixel_sizes_m = {name: max(info["pixel_size_m"]) for name, info in rasters.items()}
 
     summary = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "dataset": to_project_relative_string(dataset_path),
         "layer": args.layer,
         "roi": to_project_relative_string(roi_path),

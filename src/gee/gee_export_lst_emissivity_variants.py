@@ -26,22 +26,17 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import logging
-import sys
 from pathlib import Path
 from typing import Any
-
-if __package__ in (None, ""):
-    project_root = Path(__file__).resolve().parents[2]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
 
 import ee
 
 from src.common.config import PROJECT_ROOT
+from src.common.gee import authenticate_gee, load_gee_project_id
+from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path, resolve_existing_path
 from src.common.summary import build_provenance, save_summary
 from src.gee.gee_calc_LST import (
-    authenticate_gee,
     build_export_description,
     load_config,
     load_roi_from_shapefile,
@@ -79,7 +74,6 @@ EXTRA_WATCH_PATHS: tuple[str, ...] = (
 )
 
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -315,9 +309,7 @@ def load_gee_context(config_path: Path) -> tuple[dict[str, Any], ee.Geometry, Pa
         ValueError: プロジェクト ID または ROI のパスが設定されていない場合。
     """
     config = load_config(str(config_path))
-    gee_project_id = str(config.get("gee_project_id") or "").strip()
-    if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError("GCPプロジェクトIDが設定されていません。設定CSVを確認してください。")
+    gee_project_id = load_gee_project_id(config_path)
     roi_path_text = str(config.get("roi_shapefile_path") or "").strip()
     if not roi_path_text:
         raise ValueError("設定CSVに roi_shapefile_path がありません。")
@@ -443,6 +435,7 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: コマンドライン引数（None の場合は `sys.argv` を使う）。
     """
+    configure_logging()
     args = build_argument_parser().parse_args(argv)
     output_dir = args.output_dir or DEFAULT_OUTPUT_ROOT / build_observation_token(
         args.observation_datetime

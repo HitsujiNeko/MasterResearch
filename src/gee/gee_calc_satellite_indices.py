@@ -1,7 +1,3 @@
-# 作成者: GitHub Copilot
-# 作成日: 2026-04-02
-# 概要: Landsat 8 / Landsat 9 SRから衛星指標を算出し、統計CSVとGeoTIFFを出力する。
-
 """Google Earth Engineを使用したLandsat 8 / Landsat 9衛星指標算出プログラム。
 
 本プログラムは、Landsat 8 / Landsat 9 Collection 2 Level-2（SR）を用いて
@@ -17,29 +13,24 @@
 2. 指標バンドを含むGeoTIFF（Google Driveへ出力）
 
 設計方針:
-- 認証、設定読込、ROI読込、Driveフォルダ命名は gee_calc_LST.py を再利用する
+- 設定読込、ROI読込、Driveフォルダ命名は gee_calc_LST.py を、認証は src/common/gee.py を再利用する
 - LST側の安定実装に依存しつつ、指標算出の責務のみ本ファイルに分離する
 """
 
 from __future__ import annotations
 
 import logging
-import sys
 from pathlib import Path
 from typing import Any
-
-if __package__ in (None, ""):
-    project_root = Path(__file__).resolve().parents[2]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
 
 import ee
 import pandas as pd
 from tqdm import tqdm
 
 from src.common.config import PROJECT_ROOT
+from src.common.gee import authenticate_gee, load_gee_project_id
+from src.common.log_setup import configure_logging
 from src.gee.gee_calc_LST import (
-    authenticate_gee,
     build_drive_export_folder,
     build_export_description,
     load_config,
@@ -74,7 +65,6 @@ SR_VALID_DN_MIN = 7273
 SR_VALID_DN_MAX = 43636
 
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -500,9 +490,7 @@ def run(
     """
     config = load_config(str(config_path))
 
-    gee_project_id = config.get("gee_project_id")
-    if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError("GCPプロジェクトIDが設定されていません。設定CSVを確認してください。")
+    gee_project_id = load_gee_project_id(config_path)
 
     band_names = get_target_band_names()
     logger.info("算出対象バンド: %s", ", ".join(band_names))
@@ -558,6 +546,7 @@ def main() -> None:
     Returns:
         None: run関数を実行する。
     """
+    configure_logging()
     run()
 
 

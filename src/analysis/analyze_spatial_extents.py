@@ -31,6 +31,7 @@ from pyproj import CRS, Transformer
 
 from src.common.config import PROJECT_ROOT
 from src.common.geo_metadata import BBox, bbox_from_bounds, transform_bbox
+from src.common.paths import to_project_relative_string
 
 
 def read_vector_bbox_any_layer(
@@ -69,7 +70,7 @@ def read_vector_bbox_any_layer(
         raise ValueError(f"レイヤが見つかりません: {vector_path}")
 
     return {
-        "path": str(vector_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+        "path": to_project_relative_string(vector_path, project_root=PROJECT_ROOT),
         "layers": layer_info,
         "bbox_union": union_bbox.to_list(),
         "crs_wkt": crs_wkt,
@@ -103,7 +104,7 @@ def read_roi_hanoi_bbox() -> dict[str, Any]:
         raise ValueError("ROI内に Hà Nội が見つかりませんでした")
 
     return {
-        "path": str(roi_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+        "path": to_project_relative_string(roi_path, project_root=PROJECT_ROOT),
         "filter": {"all_features": True},
         "bbox": selected_bounds.to_list(),
     }
@@ -143,13 +144,14 @@ def read_lst_bbox_osaka_any() -> dict[str, Any] | None:
         crs = str(src.crs) if src.crs is not None else None
 
     return {
-        "path": str(tif_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+        "path": to_project_relative_string(tif_path, project_root=PROJECT_ROOT),
         "bbox": [bounds.left, bounds.bottom, bounds.right, bounds.top],
         "crs": crs,
     }
 
 
 def main() -> None:
+    """測量 GIS（merge_*.gpkg）と ROI の空間範囲を集めて JSON のレポートに書き出す。"""
     gis_dir = PROJECT_ROOT / "整備データ" / "merge"
     gpkg_paths = sorted(gis_dir.glob("merge_*.gpkg"))
     source_crs = CRS.from_epsg(5897)

@@ -10,6 +10,7 @@ from src.common.paths import (
     prepare_output_path,
     resolve_existing_path,
     resolve_relative_to_project_root,
+    resolve_required_path,
     to_project_relative_string,
 )
 
@@ -41,6 +42,26 @@ def test_resolve_relative_to_project_root_does_not_check_existence(tmp_path: Pat
 
     assert result == tmp_path / "not_created_yet"
     assert not result.exists()
+
+
+def test_resolve_required_path_resolves_relative_path(tmp_path: Path) -> None:
+    """相対パス文字列は project_root を前置して絶対化する。"""
+    assert resolve_required_path("data/output", project_root=tmp_path) == (
+        tmp_path / "data" / "output"
+    )
+
+
+def test_resolve_required_path_keeps_absolute_path(tmp_path: Path) -> None:
+    """絶対パス文字列は project_root を前置せずそのまま返す。"""
+    absolute = tmp_path / "elsewhere"
+
+    assert resolve_required_path(str(absolute), project_root=tmp_path / "root") == absolute
+
+
+def test_resolve_required_path_rejects_empty_string(tmp_path: Path) -> None:
+    """空文字は誤った指定として ValueError にする（None を返さない）。"""
+    with pytest.raises(ValueError, match="パスが空"):
+        resolve_required_path("", project_root=tmp_path)
 
 
 def test_resolve_existing_path_returns_absolute_path_for_existing_file(tmp_path: Path) -> None:

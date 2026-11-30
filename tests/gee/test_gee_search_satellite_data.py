@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 
 import src.gee.gee_search_satellite_data as search
+from tests.helpers import INVALID_GEE_PROJECT_IDS, forbid_authenticate_gee, write_gee_config_csv
 
 
 def test_calculate_effective_roi_coverage_converts_units() -> None:
@@ -437,7 +438,7 @@ class FakeLstImage:
         """
         return FakeLstImage([*self.operations, "mask"])
 
-    def updateMask(self, mask: FakeLstImage) -> FakeLstImage:  # noqa: N802 - ee.Image に合わせる
+    def updateMask(self, mask: FakeLstImage) -> FakeLstImage:
         """マスクの適用を記録する。
 
         Args:
@@ -507,3 +508,16 @@ def test_build_lst_image_masks_static_emissivity_by_sr_validity(
     image = search.build_lst_image("raw", "toa_collection", "roi", use_ndvi=False)
 
     assert image.operations == ["updateMask(select:NDVI,mask)"]
+
+
+@pytest.mark.parametrize("gee_project_id", INVALID_GEE_PROJECT_IDS)
+def test_run_stops_before_authentication_without_project_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, gee_project_id: str
+) -> None:
+    """設定 CSV のプロジェクト ID が空欄（NaN）・プレースホルダなら、認証の前に止まる。"""
+    config_path = write_gee_config_csv(tmp_path / "config.csv", gee_project_id)
+    forbid_authenticate_gee(monkeypatch, search)
+
+    with pytest.raises(ValueError, match="GEEプロジェクトID"):
+        search.run(config_path=config_path, output_csv_path=tmp_path / "out.csv")
+    assert not (tmp_path / "out.csv").exists()

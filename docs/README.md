@@ -1,6 +1,6 @@
 # 📚 研究ドキュメント管理
 
-**最終更新**: 2026-11-26  
+**最終更新**: 2026-11-28  
 **管理方針**: Single Source of Truth - docs配下のファイル一覧は本README「全ドキュメントカタログ」に一本化する（変更の経緯は `git log --follow docs/README.md` で確認）
 
 > **このドキュメントの役割**  
@@ -27,6 +27,7 @@ docs/
 ├── 03_results/                   # 📊 研究結果（分析結果・学会原稿）
 │   └── limited_analysis/         # limited_analysis_results.md の分割ファイル
 └── 04_archive/                   # 📦 アーカイブ（旧結果・先行研究・文献管理）
+    ├── code/                     # 退避したコード（参照用。規約・ruff・pytest の対象外）
     ├── 01_metadata/              # 論文メタデータ（CSV）
     ├── 02_structured_summaries/  # 論文の構造化要約
     ├── 04_pdfs/                  # 論文PDF原本（Git管理外）
@@ -58,6 +59,7 @@ docs/
 |-----------|------|-----------|--------|
 | [available_gis_data.md](01_planning/available_gis_data.md) | 公開GISデータ候補の整理（インデックス） | 評価観点、採用データ一覧、結論の要点、カテゴリ別ドキュメントへのリンク | 全RQ |
 | [research_guide.md](01_planning/research_guide.md) | 研究計画書 | 研究題目、背景、RQ1-3、手法概要、期待される成果 | 全RQ |
+| [research_positioning.md](01_planning/research_positioning.md) | 研究の新規性・位置づけ（研究計画書の4章を分割） | 既往研究の整理、本研究の新規性（第一・第三・第四）とその前提（第二）、先行研究との差別化の比較表、先行研究から得られた重要知見（RQ別） | 全RQ |
 | [urban_structure_parameters.md](01_planning/urban_structure_parameters.md) | 都市構造パラメータの採否（正本） | 説明変数の採否ステータス（採用/保留/不採用）、概念定義・単位・根拠文献、採否軸と設計軸の区別、MNDWI の採用と NDWI との関係 | 全RQ |
 
 > **注記**: `gis_data/` 配下の各カテゴリ詳細ファイルは [available_gis_data.md](01_planning/available_gis_data.md) Section 4 を索引の正本とし、本表には掲載しない（check-docs-consistency のカタログ比較対象外）。
@@ -84,7 +86,7 @@ docs/
 | [qgis_data_acquisition_artifacts.md](02_methods/qgis_data_acquisition_artifacts.md) | QGIS運用ガイドライン（データ取得タスクの成果物） | データ取得タスクのスタイル成果物（.qml）の要否判定表・カテゴリ値ラスタの配色確認順序・.qgzを完了条件に含めない理由、スクリーンショット（視覚的検証記録）の構図・保存先・命名規則・統計値との役割分担。データ取得タスクで読む | `qgis/`, `images/` |
 | [claude_workflow_regression_tests.md](02_methods/claude_workflow_regression_tests.md) | Claude Code運用ルール回帰テスト項目書 | 危険操作のブロック（deny＋hook）・カスタムコマンド・承認ゲート・セッション不変条件・スキル回帰の5観点のテスト項目書（正本・再利用）と実施結果記録 | `.claude/settings.json`, `.claude/hooks/`, `.claude/commands/`, `.claude/skills/shared/` |
 | [thesis_writing_guide.md](02_methods/thesis_writing_guide.md) | 修士論文 執筆規約 | md 正本・docx 生成の位置づけ、`thesis/` のファイル構成と節ファイルのメタ情報欄、依拠する正本の追従チェック（記録と要見直しの検出）、ビルド手順と書式（reference.docx）、文体（である調・句読点「，．」）、用語統一（LST の °C・ヒートアイランドの表記・シナリオの和名・ROI と有効域の区別）、数値の有効桁、原稿の検証（表記の機械チェック・数値の正本照合・引用の原典確認）、図表・数式（pandoc-crossref）・結果の章の図の生成（`images/results/`）、引用と参考文献（S 番号での引用・本文での著者の書き方・卒業論文準拠の CSL・引用用書誌と手書きの .bib の置き場所）、未確定箇所の印（`[要出典]`・`[TBD:結果]`） | `thesis/`, `scripts/build_thesis.py`, `scripts/make_thesis_reference_docx.py`, `scripts/make_thesis_bib.py`, `scripts/make_thesis_lst_map.py`, `src/visualization/thesis_results_figures.py`, `src/doc_checks/thesis_source_tracking.py`, `src/doc_checks/thesis_notation.py`, `src/doc_checks/thesis_numbers.py` |
-| [CodingRule.md](02_methods/CodingRule.md) | コーディング規約 | PEP 8準拠（ruffで自動チェック）、型ヒント、docstring規則、命名規則、再現性確保、既存パッケージ優先の判断基準と依存追加の手順、AIエージェントの読み取り規律 | 全Pythonスクリプト・全Markdownドキュメント（AIエージェントのツール利用を含む） |
+| [CodingRule.md](02_methods/CodingRule.md) | コーディング規約 | PEP 8準拠（ruffで自動チェック）、型ヒント、docstring規則、命名規則、import 時の副作用の禁止、ログと標準出力の使い分け、CLI スクリプトの構成と雛形、文字コード・改行コード、再現性確保、既存パッケージ優先の判断基準と依存追加の手順、規約の対象外とする第三者のコード、AIエージェントの読み取り規律 | 全Pythonスクリプト（第三者のコードを除く）・全Markdownドキュメント（AIエージェントのツール利用を含む） |
 
 ### 📊 03_results - 研究結果
 
@@ -130,6 +132,7 @@ docs/
 | [claude_project_instructions.md](04_archive/claude_project_instructions.md) | Claude Projects プロジェクト指示 | claude.ai の文献調査用プロジェクトにコピペする指示文（正本） | Claude Projects セットアップ・指示変更時 |
 | [claude_project_knowledge.md](04_archive/claude_project_knowledge.md) | Claude Projects ナレッジ | 研究概要・RQ・先行研究サマリー・分析の現在地の凝縮版 | 論文追加・分析進捗時に差し替え |
 | [templates/structured_summary_template.md](04_archive/templates/structured_summary_template.md) | 論文要約テンプレート | 新規論文追加時の標準フォーマット | 論文要約作成時 |
+| `code/bs_horizon/` | 退避した BS-Horizon 系のコード | 測量由来 DEM の生成に使った Python・Fortran 一式（退避の理由は [04_archive/README.md](04_archive/README.md)） | DEM 選定の根拠の再現 |
 
 **先行研究一覧（S1-S18）**:
 

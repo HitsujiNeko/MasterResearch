@@ -27,7 +27,7 @@ import argparse
 import csv
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +39,8 @@ from rasterio.features import geometry_mask
 from rasterio.warp import reproject
 from sklearn.metrics import cohen_kappa_score
 
-from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT
+from src.common.config import DEFAULT_HANOI_ROI_PATH, DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT
+from src.common.log_setup import configure_logging
 from src.common.lulc_classes import (
     COMMON_BUILT,
     COMMON_CLASS_LABELS,
@@ -60,7 +61,7 @@ DEFAULT_GLC_PATH = (
     PROJECT_ROOT / "data" / "gis" / "lulc" / "glc_fcs30d" / "glc_fcs30d_hanoi_2022.tif"
 )
 DEFAULT_ESRI_PATH = PROJECT_ROOT / "data" / "gis" / "lulc" / "esri_10m" / "esri_lulc_hanoi_2022.tif"
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "output" / "open_gis"
+DEFAULT_OUTPUT_DIR = DEFAULT_OPEN_GIS_OUTPUT_DIR
 
 # GLC の 30m セルを何分割して Esri を評価するか（30m / 3 = 10m でネイティブ解像度に一致）
 SUBDIVISION_FACTOR = 3
@@ -69,7 +70,6 @@ SUBDIVISION_FACTOR = 3
 # `src/analysis/urban_params/params/lulc.py` と共用するため `src.common.lulc_classes`
 # へ切り出した（上記 import）。
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -547,7 +547,7 @@ def run(
 
     summary = {
         "comparison": "GLC_FCS30D vs Esri Sentinel-2 10m Annual LULC",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "inputs": {
             "glc_raster": to_project_relative_string(glc_path),
             "esri_raster": to_project_relative_string(esri_path),
@@ -629,6 +629,7 @@ def run(
 
 def main() -> None:
     """エントリーポイント。"""
+    configure_logging()
     args = parse_arguments()
     summary_path, confusion_path = run(
         glc_path=args.glc_path,

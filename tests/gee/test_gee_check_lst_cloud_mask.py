@@ -18,6 +18,7 @@ import pytest
 import src.gee.gee_check_lst_cloud_mask as check
 from src.gee.gee_calc_LST import cloud_mask
 from src.gee.gee_calc_satellite_indices import cloud_mask_sr
+from tests.helpers import INVALID_GEE_PROJECT_IDS, forbid_authenticate_gee, write_gee_config_csv
 
 
 class _FakePixel:
@@ -26,15 +27,15 @@ class _FakePixel:
     def __init__(self, value: int) -> None:
         self.value = value
 
-    def bitwiseAnd(self, other: int) -> "_FakePixel":
+    def bitwiseAnd(self, other: int) -> _FakePixel:
         """ビット単位の論理積を返す。"""
         return _FakePixel(self.value & other)
 
-    def eq(self, other: int) -> "_FakePixel":
+    def eq(self, other: int) -> _FakePixel:
         """値が等しければ 1、異なれば 0 を返す。"""
         return _FakePixel(int(self.value == other))
 
-    def And(self, other: "_FakePixel") -> "_FakePixel":
+    def And(self, other: _FakePixel) -> _FakePixel:
         """両方が真なら 1、それ以外は 0 を返す。"""
         return _FakePixel(int(bool(self.value) and bool(other.value)))
 
@@ -53,7 +54,7 @@ class _FakeImage:
         """指定したバンドの値を持つ画素を返す。"""
         return _FakePixel(self.bands[name])
 
-    def updateMask(self, mask: _FakePixel) -> "_FakeImage":
+    def updateMask(self, mask: _FakePixel) -> _FakeImage:
         """マスクを論理積で重ねた新しい画像を返す。"""
         return _FakeImage(
             self.bands["QA_PIXEL"],
@@ -427,6 +428,7 @@ def _patch_gee(monkeypatch: pytest.MonkeyPatch, failing: set[str]) -> None:
         "load_config",
         lambda _: {"gee_project_id": "test-project", "roi_shapefile_path": "roi.shp"},
     )
+    monkeypatch.setattr(check, "load_gee_project_id", lambda _: "test-project")
     monkeypatch.setattr(check, "authenticate_gee", lambda project_id: None)
     monkeypatch.setattr(check, "load_roi_from_shapefile", lambda _: object())
 
@@ -485,3 +487,21 @@ def test_main_exits_nonzero_only_when_scenes_fail(
         assert excinfo.value.code == 1
     else:
         check.main()
+
+
+@pytest.mark.parametrize("gee_project_id", INVALID_GEE_PROJECT_IDS)
+def test_run_stops_before_authentication_without_project_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, gee_project_id: str
+) -> None:
+    """設定 CSV のプロジェクト ID が空欄（NaN）・プレースホルダなら、認証の前に止まる。
+
+    集計結果の CSV も書かない。
+    """
+    args = _run_args(tmp_path, [])
+    write_gee_config_csv(args.config_path, gee_project_id)
+    forbid_authenticate_gee(monkeypatch, check)
+
+    with pytest.raises(ValueError, match="GEEプロジェクトID"):
+        check.run(args)
+    assert not args.anomaly_csv_path.exists()
+    assert not args.variant_csv_path.exists()

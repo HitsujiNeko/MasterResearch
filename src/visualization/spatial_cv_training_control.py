@@ -20,10 +20,12 @@ import argparse
 from pathlib import Path
 
 import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
 
+# 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
+# （コマンドとして実行する描画スクリプトなので、最上位で設定してよい）
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
 
 SCENARIOS = ("satellite_only", "limited")
 MODELS = ("linear", "rf")
@@ -157,7 +159,9 @@ def plot_training_control(table: pd.DataFrame, path: Path) -> None:
             ax.set_xticklabels(
                 [
                     format_buffer_tick(buffer_m, share)
-                    for buffer_m, share in zip(ticks["matched_buffer_m"], ticks["train_share"])
+                    for buffer_m, share in zip(
+                        ticks["matched_buffer_m"], ticks["train_share"], strict=True
+                    )
                 ]
             )
             ax.tick_params(labelbottom=True)

@@ -1,7 +1,3 @@
-# 作成者: Codex
-# 作成日: 2026-05-27
-# 概要: 公開DEMを取得し、ROIポリゴンで真にクリップしたGeoTIFFとメタデータを保存する。
-
 """公開DEM取得スクリプト。
 
 本スクリプトは公開DEMを取得し、指定したROIポリゴンで真にクリップした
@@ -23,7 +19,6 @@ from __future__ import annotations
 
 import argparse
 import io
-import json
 import tempfile
 import zipfile
 from dataclasses import asdict, dataclass
@@ -33,18 +28,21 @@ from typing import Any
 import ee
 import geopandas as gpd
 import numpy as np
-import pandas as pd
 import rasterio
-import requests
 from rasterio.enums import Resampling
 from rasterio.mask import mask
 from rasterio.warp import calculate_default_transform, reproject
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT
+from src.common.gee import authenticate_gee, load_gee_project_id
+from src.common.http_fetch import fetch_bytes_with_retry
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
+from src.common.roi import load_roi_geometry
+from src.common.staged_output import replace_file, staging_path
+from src.common.summary import save_summary
 
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "data" / "input" / "gee_calc_LST_info.csv"
-DEFAULT_ROI_PATH = PROJECT_ROOT / "data" / "gis" / "boundaries" / "hanoi" / "hanoi_ROI_EPSG4326.shp"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "gis" / "dem"
 REQUEST_TIMEOUT_SECONDS = 300
 CLIP_NODATA = -9999.0
@@ -177,7 +175,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--roi-path",
         type=Path,
-        default=DEFAULT_ROI_PATH,
+        default=DEFAULT_HANOI_ROI_PATH,
         help="ROIのShapefileパス。",
     )
     parser.add_argument(
@@ -246,58 +244,28 @@ def ensure_output_paths(
     metadata_path: Path,
     overwrite: bool,
 ) -> None:
-    """出力先の存在確認とディレクトリ作成を行う。"""
+    """出力先の存在確認とディレクトリ作成を行う。
+
+    既存の出力はここでは削除しない。新しい出力は一時ファイルに書き、取得・切り抜き・
+    メタデータの保存がすべて成功してから置き換えるため、途中で失敗しても既存の出力が残る。
+
+    Args:
+        output_path: 出力 GeoTIFF のパス。
+        metadata_path: メタデータ JSON のパス。
+        overwrite: 既存の出力を置き換えてよいか。
+
+    Raises:
+        FileExistsError: 出力が既に存在し、``overwrite`` が偽の場合。
+    """
     for path in (output_path, metadata_path):
-        if path.exists():
-            if not overwrite:
-                raise FileExistsError(
-                    f"出力ファイルが既に存在します: {path}。"
-                    "上書きする場合は --overwrite を指定してください。"
-                )
-            path.unlink()
+        if path.exists() and not overwrite:
+            raise FileExistsError(
+                f"出力ファイルが既に存在します: {path}。"
+                "上書きする場合は --overwrite を指定してください。"
+            )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     metadata_path.parent.mkdir(parents=True, exist_ok=True)
-
-
-def load_gee_project_id(config_path: Path, explicit_project_id: str) -> str:
-    """GEEプロジェクトIDを取得する。"""
-    if explicit_project_id.strip():
-        return explicit_project_id.strip()
-
-    if not config_path.exists():
-        raise FileNotFoundError(f"GEE設定CSVが見つかりません: {config_path}")
-
-    config_df = pd.read_csv(config_path)
-    if config_df.empty:
-        raise ValueError(f"GEE設定CSVが空です: {config_path}")
-
-    project_id = str(config_df.iloc[0].get("gee_project_id", "")).strip()
-    if not project_id or project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError(
-            "GEEプロジェクトIDが取得できませんでした。"
-            "--gee-project-id を指定するか設定CSVを確認してください。"
-        )
-    return project_id
-
-
-def initialize_gee(project_id: str) -> None:
-    """Google Earth Engine を初期化する。"""
-    ee.Initialize(project=project_id)
-
-
-def load_roi_geodataframe(roi_path: Path) -> gpd.GeoDataFrame:
-    """ROIのShapefileを読み込み、WGS84へ正規化する。"""
-    if not roi_path.exists():
-        raise FileNotFoundError(f"ROIファイルが見つかりません: {roi_path}")
-
-    roi_gdf = gpd.read_file(roi_path)
-    if roi_gdf.empty:
-        raise ValueError(f"ROIファイルに地物がありません: {roi_path}")
-    if roi_gdf.crs is None:
-        raise ValueError(f"ROIファイルのCRSが未定義です: {roi_path}")
-
-    return roi_gdf.to_crs(epsg=4326)
 
 
 def build_roi_geometry(roi_gdf: gpd.GeoDataFrame) -> tuple[ee.Geometry, dict[str, Any]]:
@@ -342,10 +310,20 @@ def build_gee_download_url(
 
 
 def download_http_content(download_url: str) -> bytes:
-    """HTTPレスポンス本文を取得する。"""
-    response = requests.get(download_url, timeout=REQUEST_TIMEOUT_SECONDS)
-    response.raise_for_status()
-    return response.content
+    """HTTPレスポンス本文をリトライ付きで取得する。
+
+    Args:
+        download_url: GEE が発行したダウンロード URL。
+
+    Returns:
+        レスポンス本文のバイト列。
+
+    Raises:
+        ValueError: URL が http/https 以外のスキームの場合。
+        RuntimeError: リトライ上限を超えてもエラーが解消しない場合、または
+            リトライしても解消しない HTTP エラー（認証・権限・不在など）が返った場合。
+    """
+    return fetch_bytes_with_retry(download_url, timeout=REQUEST_TIMEOUT_SECONDS)
 
 
 def save_downloaded_raster(response_content: bytes, output_path: Path) -> None:
@@ -435,14 +413,23 @@ def clip_raster_to_roi(
             dst.write(reprojected_array)
 
 
-def read_raster_summary(output_path: Path) -> dict[str, Any]:
-    """保存済みGeoTIFFのメタデータと基本統計を取得する。"""
+def read_raster_summary(output_path: Path, recorded_path: Path | None = None) -> dict[str, Any]:
+    """保存済みGeoTIFFのメタデータと基本統計を取得する。
+
+    Args:
+        output_path: 読み込む GeoTIFF のパス。
+        recorded_path: メタデータの ``path`` に記録するパス。一時ファイルを読んで
+            最終の出力先を記録する場合に渡す。``None`` なら ``output_path`` を記録する。
+
+    Returns:
+        CRS・解像度・範囲・基本統計などを持つ辞書。
+    """
     with rasterio.open(output_path) as src:
         masked_array = src.read(1, masked=True).astype(np.float32)
         valid_values = masked_array.compressed()
         bounds = src.bounds
         summary = {
-            "path": to_project_relative_string(output_path),
+            "path": to_project_relative_string(recorded_path or output_path),
             "crs": src.crs.to_string() if src.crs is not None else None,
             "resolution": [float(src.res[0]), float(src.res[1])],
             "width": int(src.width),
@@ -489,12 +476,44 @@ def build_metadata(
     }
 
 
-def write_metadata(metadata: dict[str, Any], metadata_path: Path) -> None:
-    """メタデータJSONを書き込む。"""
-    metadata_path.write_text(
-        json.dumps(metadata, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+def discard_staged_files(*temp_paths: Path) -> None:
+    """書きかけ・前回の残りの一時ファイルを削除する。
+
+    Args:
+        *temp_paths: 削除する一時ファイルのパス。存在しないものは無視する。
+    """
+    for temp_path in temp_paths:
+        temp_path.unlink(missing_ok=True)
+
+
+def commit_staged_outputs(
+    temp_output_path: Path,
+    output_path: Path,
+    temp_metadata_path: Path,
+    metadata_path: Path,
+) -> None:
+    """書き出し済みの一時 GeoTIFF・メタデータ JSON で出力を置き換える。
+
+    GeoTIFF を先に置き換える。Windows で置き換えが失敗する主な原因は QGIS などが
+    GeoTIFF を開いていることで、先に置き換えておけば、そこで失敗しても GeoTIFF と
+    メタデータの両方が古いまま（組が食い違わずに）残る。失敗したときは、取得し直さずに
+    回収できるよう一時 GeoTIFF を残し、一時メタデータは消す。
+
+    Args:
+        temp_output_path: 書き出し済みの一時 GeoTIFF のパス。
+        output_path: 出力 GeoTIFF のパス。
+        temp_metadata_path: 書き出し済みの一時メタデータ JSON のパス。
+        metadata_path: メタデータ JSON のパス。
+
+    Raises:
+        OSError: 置き換えに失敗した場合。
+    """
+    try:
+        replace_file(temp_output_path, output_path)
+    except OSError:
+        discard_staged_files(temp_metadata_path)
+        raise
+    replace_file(temp_metadata_path, metadata_path)
 
 
 def run(
@@ -515,58 +534,80 @@ def run(
         output_path=output_path,
         metadata_path=metadata_path,
     )
+    # ROI とプロジェクト ID の不備は、GEE へアクセスする前に検査して止める。
+    # GEE へ送るジオメトリは build_roi_geometry で GeoDataFrame から作るため、
+    # 共通版が返す統合ジオメトリは使わない
+    roi_gdf, _ = load_roi_geometry(roi_path)
+    project_id = (
+        load_gee_project_id(config_path=config_path, explicit_project_id=gee_project_id)
+        if dataset_config.source_type == "gee"
+        else ""
+    )
     ensure_output_paths(
         output_path=resolved_output_path,
         metadata_path=resolved_metadata_path,
         overwrite=overwrite,
     )
-
-    roi_gdf = load_roi_geodataframe(roi_path)
     resolved_scale_m = scale_m or dataset_config.default_scale_m
     source_details: dict[str, Any] | None = None
 
-    if dataset_config.source_type == "gee":
-        project_id = load_gee_project_id(
-            config_path=config_path, explicit_project_id=gee_project_id
-        )
-        initialize_gee(project_id=project_id)
-        roi_geometry, roi_geojson = build_roi_geometry(roi_gdf)
-        dem_image = get_dem_image(dataset_config)
-        download_url = build_gee_download_url(
-            dem_image=dem_image,
-            roi_geometry=roi_geometry,
-            roi_geojson=roi_geojson,
+    # 新しい出力は出力先と同じディレクトリの一時ファイルに書き、すべて成功してから
+    # 置き換える。前回の中断で残った一時ファイルは先に片付ける
+    temp_output_path = staging_path(resolved_output_path)
+    temp_metadata_path = staging_path(resolved_metadata_path)
+    discard_staged_files(temp_output_path, temp_metadata_path)
+    try:
+        if dataset_config.source_type == "gee":
+            authenticate_gee(project_id)
+            roi_geometry, roi_geojson = build_roi_geometry(roi_gdf)
+            dem_image = get_dem_image(dataset_config)
+            download_url = build_gee_download_url(
+                dem_image=dem_image,
+                roi_geometry=roi_geometry,
+                roi_geojson=roi_geojson,
+                output_crs=output_crs,
+                scale_m=resolved_scale_m,
+            )
+            response_content = download_http_content(download_url)
+            with tempfile.TemporaryDirectory(prefix="dem_download_") as temp_dir_text:
+                temp_dir = Path(temp_dir_text)
+                raw_raster_path = temp_dir / f"{dataset_key}_raw.tif"
+                save_downloaded_raster(response_content, raw_raster_path)
+                clip_raster_to_roi(
+                    input_raster_path=raw_raster_path,
+                    roi_gdf=roi_gdf,
+                    output_path=temp_output_path,
+                    output_crs=output_crs,
+                )
+            source_details = {"download_source": "Google Earth Engine"}
+
+        raster_summary = read_raster_summary(temp_output_path, recorded_path=resolved_output_path)
+        metadata = build_metadata(
+            dataset_config=dataset_config,
+            roi_path=roi_path,
             output_crs=output_crs,
             scale_m=resolved_scale_m,
+            raster_summary=raster_summary,
+            source_details=source_details,
         )
-        response_content = download_http_content(download_url)
-        with tempfile.TemporaryDirectory(prefix="dem_download_") as temp_dir_text:
-            temp_dir = Path(temp_dir_text)
-            raw_raster_path = temp_dir / f"{dataset_key}_raw.tif"
-            save_downloaded_raster(response_content, raw_raster_path)
-            clip_raster_to_roi(
-                input_raster_path=raw_raster_path,
-                roi_gdf=roi_gdf,
-                output_path=resolved_output_path,
-                output_crs=output_crs,
-            )
-        source_details = {"download_source": "Google Earth Engine"}
+        save_summary(metadata, temp_metadata_path)
+    except BaseException:
+        # 既存の出力には触れていないので、書きかけの一時ファイルだけを消す
+        discard_staged_files(temp_output_path, temp_metadata_path)
+        raise
 
-    raster_summary = read_raster_summary(resolved_output_path)
-    metadata = build_metadata(
-        dataset_config=dataset_config,
-        roi_path=roi_path,
-        output_crs=output_crs,
-        scale_m=resolved_scale_m,
-        raster_summary=raster_summary,
-        source_details=source_details,
+    commit_staged_outputs(
+        temp_output_path=temp_output_path,
+        output_path=resolved_output_path,
+        temp_metadata_path=temp_metadata_path,
+        metadata_path=resolved_metadata_path,
     )
-    write_metadata(metadata=metadata, metadata_path=resolved_metadata_path)
     return resolved_output_path, resolved_metadata_path
 
 
 def main() -> None:
     """エントリーポイント。"""
+    configure_logging()
     args = parse_arguments()
     output_path, metadata_path = run(
         dataset_key=args.dataset,

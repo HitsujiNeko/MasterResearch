@@ -26,23 +26,18 @@ import argparse
 import datetime as dt
 import logging
 import math
-import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any
-
-if __package__ in (None, ""):
-    project_root = Path(__file__).resolve().parents[2]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
 
 import ee
 import pandas as pd
 from tqdm import tqdm
 
 from src.common.config import PROJECT_ROOT
+from src.common.gee import authenticate_gee, load_gee_project_id
+from src.common.log_setup import configure_logging
 from src.gee.gee_calc_LST import (
-    authenticate_gee,
     build_drive_export_folder,
     build_export_description,
     calculate_pixel_stats,
@@ -75,7 +70,6 @@ DEFAULT_RANKING_CSV = PROJECT_ROOT / "data" / "output" / "gee_search_observation
 ROI_COVERAGE_TOLERANCE = 0.999999
 
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -789,9 +783,7 @@ def run(
             強制エクスポート対象の観測日時集合。
     """
     config = load_config(str(config_path))
-    gee_project_id = config.get("gee_project_id")
-    if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError("GCPプロジェクトIDが設定されていません。設定CSVを確認してください。")
+    gee_project_id = load_gee_project_id(config_path)
 
     roi_path_text = str(config.get("roi_shapefile_path") or "").strip()
     if not roi_path_text:
@@ -956,6 +948,7 @@ def run_rerank_only(
 
 def main() -> None:
     """エントリーポイント。"""
+    configure_logging()
     args = parse_arguments()
 
     if args.rerank_only:

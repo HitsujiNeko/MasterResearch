@@ -6,10 +6,13 @@ GEEへの接続を伴わずに検証するため、`ee.Image` の演算を数値
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 import src.gee.gee_calc_satellite_indices as indices
+from tests.helpers import INVALID_GEE_PROJECT_IDS, forbid_authenticate_gee, write_gee_config_csv
 
 
 class FakeBand:
@@ -47,7 +50,7 @@ class FakeBand:
         """大なり比較（真偽を0/1で持つ）。"""
         return FakeBand(self.values > self._unwrap(other), self.name, self.mask)
 
-    def updateMask(self, mask: FakeBand) -> FakeBand:  # noqa: N802 （ee APIの名称に合わせる）
+    def updateMask(self, mask: FakeBand) -> FakeBand:
         """マスクの更新（既存マスクとの論理積）。"""
         return FakeBand(self.values, self.name, self.mask & mask.values.astype(bool))
 
@@ -73,7 +76,7 @@ class FakeSourceImage:
     def __init__(self) -> None:
         self.added_bands: list[FakeBand] = []
 
-    def addBands(self, bands: list[FakeBand]) -> FakeSourceImage:  # noqa: N802 （ee APIの名称に合わせる）
+    def addBands(self, bands: list[FakeBand]) -> FakeSourceImage:
         """追加バンドを記録して自身を返す。"""
         self.added_bands = list(bands)
         return self
@@ -188,3 +191,16 @@ def test_add_indices_mndwi_stays_within_unit_range(added_bands: dict[str, FakeBa
 
     assert np.all(valid_values >= -1.0)
     assert np.all(valid_values <= 1.0)
+
+
+@pytest.mark.parametrize("gee_project_id", INVALID_GEE_PROJECT_IDS)
+def test_run_stops_before_authentication_without_project_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, gee_project_id: str
+) -> None:
+    """設定 CSV のプロジェクト ID が空欄（NaN）・プレースホルダなら、認証の前に止まる。"""
+    config_path = write_gee_config_csv(tmp_path / "config.csv", gee_project_id)
+    forbid_authenticate_gee(monkeypatch, indices)
+
+    with pytest.raises(ValueError, match="GEEプロジェクトID"):
+        indices.run(config_path=config_path, output_csv_path=tmp_path / "out.csv")
+    assert not (tmp_path / "out.csv").exists()

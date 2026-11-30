@@ -20,18 +20,10 @@ L8 のみを処理する。センサごとにコレクションを取得し、SM
 
 """
 
-import sys
-from pathlib import Path
-
-if __package__ in (None, ""):
-    project_root = Path(__file__).resolve().parents[2]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
-
 import logging
 import re
 import warnings
-from typing import Dict, List, Tuple
+from pathlib import Path
 
 import ee
 import geopandas as gpd
@@ -39,6 +31,8 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
+from src.common.gee import authenticate_gee, load_gee_project_id
+from src.common.log_setup import configure_logging
 from src.module.landsat_sensor import (
     DEFAULT_SENSOR,
     get_collection_id,
@@ -49,44 +43,10 @@ from src.module.landsat_sensor import (
 # SMW手法モジュールをインポート
 from src.module.lst_smw import calculate_lst_smw
 
-# ログ設定
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
-# NCEP_RE/surface_wv はGEE側で廃止予告済みだが、
-# SMW法の既存再現性確保のため現時点では継続利用する。
-# 実行時ログを過度に汚さないよう、当該警告のみ抑制する。
-warnings.filterwarnings(
-    "ignore",
-    message=r"[\s\S]*Attention required for NCEP_RE/surface_wv![\s\S]*",
-    category=DeprecationWarning,
-    module=r"ee\.deprecation",
-)
 
-
-def authenticate_gee(project_id: str = None) -> None:
-    """Google Earth Engineの認証と初期化
-
-    Args:
-        project_id: Google Cloud Platform プロジェクトID
-
-    初回実行時はブラウザで認証が必要
-    """
-    try:
-        ee.Initialize(project=project_id)
-        logger.info(f"GEEはすでに認証されています (プロジェクト: {project_id})")
-    except Exception:
-        logger.info("GEEを認証しています...")
-        try:
-            ee.Authenticate()
-            ee.Initialize(project=project_id)
-            logger.info(f"GEE認証に成功しました (プロジェクト: {project_id})")
-        except Exception as e:
-            logger.error(f"GEE認証エラー: {e}")
-            raise
-
-
-def load_config(csv_path: str) -> Dict:
+def load_config(csv_path: str) -> dict:
     """設定ファイル（CSV）を読み込む
 
     Args:
@@ -156,51 +116,6 @@ def load_roi_from_shapefile(shapefile_path: str) -> ee.Geometry:
             logger.info("ROIの読み込み完了（複数地物を統合, 件数: %s）", len(boundary_df))
 
         ee_geom = ee.Geometry(roi_geom.__geo_interface__)
-        return ee_geom
-    except Exception as e:
-        logger.error(f" ROIの読み込みに失敗しました: {e}")
-        raise
-
-
-def load_roi_from_shapefile_jp(shapefile_path: str) -> ee.Geometry:
-    """ShapefileからROIを読み込み、GEE用のGeometryに変換
-    この関数は、再利用性が低いです（特定の形式のShapefileに依存しているため）。
-    大阪府のROIを抽出するように設計されています。
-    国土数値情報ダウンロードサービスの行政区域データを想定。
-
-
-    Args:
-        shapefile_path: Shapefileのパス
-
-    Returns:
-        ee.Geometry.Polygon
-
-    Raises:
-        FileNotFoundError: Shapefileが存在しない場合
-    """
-    shp_path = Path(shapefile_path)
-    if not shp_path.exists():
-        raise FileNotFoundError(f"Shapefileが存在しません: {shapefile_path}")
-
-    try:
-        # Shapefileを読み込み
-        boundary_df = gpd.read_file(shapefile_path)
-
-        # WGS84（EPSG:4326）に変換
-        # （Google Earth Engineは内部的にWGS84（EPSG:4326）の経度・緯度を使用するため）
-        if boundary_df.crs.to_epsg() != 4326:
-            boundary_df = boundary_df.to_crs(epsg=4326)
-            logger.info("ROIをEPSG:4326に再投影しました")
-
-        # 'N03_001'カラムで'大阪府'をフィルタリングし、全てのジオメトリを結合
-        osaka_df = boundary_df[boundary_df["N03_001"] == "大阪府"]
-        if osaka_df.empty:
-            raise ValueError("Shapefileに大阪府のデータが見つかりませんでした")
-        # 全てのジオメトリを結合（MultiPolygonも含めて大阪府全体）
-        osaka_geom = osaka_df.geometry.unary_union
-        # GEE用のGeometryに変換（__geo_interface__を使用）
-        ee_geom = ee.Geometry(osaka_geom.__geo_interface__)
-        logger.info(f"ROIの読み込み完了（大阪府全体, ポリゴン数: {len(osaka_df)}）")
         return ee_geom
     except Exception as e:
         logger.error(f" ROIの読み込みに失敗しました: {e}")
@@ -327,7 +242,7 @@ def calculate_lst_simple(image: ee.Image) -> ee.Image:
     return image.addBands(temp_c)
 
 
-def calculate_pixel_stats(image: ee.Image, roi: ee.Geometry) -> Dict:
+def calculate_pixel_stats(image: ee.Image, roi: ee.Geometry) -> dict:
     """ピクセル統計を計算（全体・有効ピクセル数）
 
     Args:
@@ -356,7 +271,7 @@ def calculate_pixel_stats(image: ee.Image, roi: ee.Geometry) -> Dict:
     return {"total_pixels": total_pixels.getInfo(), "valid_pixels": valid_pixels.getInfo()}
 
 
-def extract_statistics(image: ee.Image, roi: ee.Geometry) -> Dict:
+def extract_statistics(image: ee.Image, roi: ee.Geometry) -> dict:
     """温度統計値を抽出
 
     Args:
@@ -423,7 +338,7 @@ def build_export_description(
     return f"{prefix}_{get_sensor_label(sensor)}_{date_time_token}Z"
 
 
-def save_results_to_csv(results: List[Dict], output_path: str) -> None:
+def save_results_to_csv(results: list[dict], output_path: str) -> None:
     """結果をCSVファイルに保存
 
     Args:
@@ -440,7 +355,7 @@ def save_results_to_csv(results: List[Dict], output_path: str) -> None:
     logger.info(f"Results saved to {output_path}")
 
 
-def _normalize_config_value(value, default: str) -> str:
+def _normalize_config_value(value: object, default: str) -> str:
     """設定値を文字列として正規化する
 
     pandasで読み込んだNaNや空文字を安全に扱うための補助関数。
@@ -473,7 +388,7 @@ def _sanitize_drive_token(text: str) -> str:
     return normalized or "unknown"
 
 
-def build_drive_export_folder(config: Dict, date_text: str) -> str:
+def build_drive_export_folder(config: dict, date_text: str) -> str:
     """Google Driveのエクスポート先フォルダ名を構築する
 
     優先順位:
@@ -534,10 +449,10 @@ def export_to_drive(
 def process_image(
     image_sr: ee.Image,
     image_toa: ee.Image,
-    config: Dict,
+    config: dict,
     roi: ee.Geometry,
     sensor: str = DEFAULT_SENSOR,
-) -> Tuple[ee.Image, Dict]:
+) -> tuple[ee.Image, dict]:
     """画像処理（手法に応じて分岐）
 
     Args:
@@ -606,7 +521,7 @@ def process_image(
     return image, result
 
 
-def process_sensor(sensor: str, config: Dict, roi: ee.Geometry) -> Tuple[List[Dict], int]:
+def process_sensor(sensor: str, config: dict, roi: ee.Geometry) -> tuple[list[dict], int]:
     """1センサ分のコレクションを取得し、各画像のLSTを算出する
 
     Args:
@@ -662,8 +577,18 @@ def process_sensor(sensor: str, config: Dict, roi: ee.Geometry) -> Tuple[List[Di
     return results, count
 
 
-def main():
+def main() -> None:
     """メイン処理"""
+    configure_logging()
+    # NCEP_RE/surface_wv はGEE側で廃止予告済みだが、
+    # SMW法の既存再現性確保のため現時点では継続利用する。
+    # 実行時ログを過度に汚さないよう、当該警告のみ抑制する。
+    warnings.filterwarnings(
+        "ignore",
+        message=r"[\s\S]*Attention required for NCEP_RE/surface_wv![\s\S]*",
+        category=DeprecationWarning,
+        module=r"ee\.deprecation",
+    )
     try:
         # 設定ファイル読み込み
         logger.info("LST計算プログラムを開始します...")
@@ -671,12 +596,7 @@ def main():
         config = load_config(config_path)
 
         # GEE認証
-        gee_project_id = config.get("gee_project_id")
-        if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-            logger.error(
-                "GCPプロジェクトIDが設定されていません。configファイルを確認してください。"
-            )
-            return
+        gee_project_id = load_gee_project_id(Path(config_path))
         authenticate_gee(gee_project_id)
 
         # ROI読み込み

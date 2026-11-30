@@ -26,11 +26,9 @@ from __future__ import annotations
 import argparse
 import io
 import logging
-import time
-import urllib.error
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -42,11 +40,17 @@ from rasterio.mask import mask
 
 from src.common.config import (
     DEFAULT_HANOI_ROI_PATH,
+    DEFAULT_OPEN_GIS_OUTPUT_DIR,
     LANDSAT_OBSERVATION_YEAR,
     PROJECT_ROOT,
     WGS84_CRS,
 )
-from src.common.http_fetch import fetch_json_with_retry
+from src.common.http_fetch import (
+    UnexpectedStatusError,
+    fetch_bytes_with_retry,
+    fetch_json_with_retry,
+)
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.raster_classes import build_class_distribution
 from src.common.roi import load_roi_geometry
@@ -54,7 +58,7 @@ from src.common.summary import save_summary
 
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "gis" / "lulc" / "glc_fcs30d"
 DEFAULT_CACHE_DIR = DEFAULT_OUTPUT_DIR / "_cache"
-DEFAULT_SUMMARY_DIR = PROJECT_ROOT / "data" / "output" / "open_gis"
+DEFAULT_SUMMARY_DIR = DEFAULT_OPEN_GIS_OUTPUT_DIR
 
 # Zenodo のレコード ID（v2）。初版は 8239305 だが、こちらが最新版。
 DEFAULT_ZENODO_RECORD_ID = "15063683"
@@ -122,7 +126,6 @@ DOWNLOAD_CHUNK_BYTES = 8 * 1024 * 1024
 MAX_RETRY_COUNT = 3
 RETRY_WAIT_SECONDS = 10
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -205,12 +208,14 @@ class HttpRangeReader(io.RawIOBase):
             retry_wait_seconds (int): リトライ待機秒数の起点。
 
         Raises:
-            ValueError: url が http/https 以外のスキームの場合。
+            ValueError: url が https 以外のスキームの場合。Range 取得はヘッダーを
+                付けるため、`fetch_bytes_with_retry` の規則で https に限られる。
+                読み取りの段階で初めて失敗しないよう、ここで先に弾く。
             RuntimeError: Content-Length を取得できない場合、または
                 サーバーが Range リクエストに対応していない場合。
         """
-        if not url.startswith(("http://", "https://")):
-            raise ValueError(f"許可されていない URL スキームです: {url}")
+        if not url.startswith("https://"):
+            raise ValueError(f"許可されていない URL スキームです（https のみ）: {url}")
 
         self.url = url
         self.timeout = timeout
@@ -279,8 +284,9 @@ class HttpRangeReader(io.RawIOBase):
             bytes: 読み取ったバイト列。
 
         Raises:
-            RuntimeError: サーバーが部分応答（206）を返さない場合、または
-                リトライ上限を超えても読み取れない場合。
+            RuntimeError: サーバーが部分応答（206）を返さない場合、リトライ上限を
+                超えても読み取れない場合、またはリトライしても解消しない HTTP エラー
+                （404 など）が返った場合。
         """
         if size is None or size < 0:
             size = self.size - self._position
@@ -288,43 +294,29 @@ class HttpRangeReader(io.RawIOBase):
             return b""
 
         end_position = min(self._position + size, self.size) - 1
-        request = urllib.request.Request(
-            self.url,
-            headers={"Range": f"bytes={self._position}-{end_position}"},
-        )
-
-        last_error: Exception | None = None
-        for attempt in range(1, self.max_retry_count + 2):
-            try:
-                with urllib.request.urlopen(request, timeout=self.timeout) as response:
-                    if response.status != 206:
-                        raise RuntimeError(
-                            "サーバーが Range リクエストに対応していません"
-                            f"（status={response.status}）: {self.url}"
-                        )
-                    data = response.read()
-            except (urllib.error.URLError, TimeoutError, OSError) as error:
-                last_error = error
-                if attempt > self.max_retry_count:
-                    break
-                logger.warning(
-                    "Range 取得に失敗しました（試行 %d/%d、範囲 %d-%d）: %s",
-                    attempt,
-                    self.max_retry_count,
-                    self._position,
-                    end_position,
-                    error,
-                )
-                time.sleep(self.retry_wait_seconds)
-                continue
-
-            self.request_count += 1
-            self._position += len(data)
-            return data
-
-        raise RuntimeError(
-            f"Range 取得が{self.max_retry_count}回リトライしても失敗しました: {last_error}"
-        ) from last_error
+        # 部分応答（206）以外は Range を無視した応答のため、本文を読まずに失敗させる
+        try:
+            data = fetch_bytes_with_retry(
+                self.url,
+                timeout=self.timeout,
+                max_retry_count=self.max_retry_count,
+                retry_wait_seconds=self.retry_wait_seconds,
+                headers={"Range": f"bytes={self._position}-{end_position}"},
+                expected_status=206,
+            )
+        except UnexpectedStatusError as error:
+            raise RuntimeError(
+                f"サーバーが Range リクエストに対応していません"
+                f"（範囲 {self._position}-{end_position}）: {error}"
+            ) from error
+        except RuntimeError as error:
+            # どの範囲で止まったかを残す（再開・原因の切り分けの手がかりにする）
+            raise RuntimeError(
+                f"Range 取得に失敗しました（範囲 {self._position}-{end_position}）: {error}"
+            ) from error
+        self.request_count += 1
+        self._position += len(data)
+        return data
 
     def readall(self) -> bytes:
         """現在位置から末尾まで読み取る。"""
@@ -833,7 +825,7 @@ def run(
         download_url=download_url, member_name=member_name, cache_path=cache_path
     )
 
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
     raster_profile = clip_band_to_roi(
         tile_path=tile_path,
         roi_gdf=roi_gdf,
@@ -905,6 +897,7 @@ def run(
 
 def main() -> None:
     """エントリーポイント。"""
+    configure_logging()
     args = parse_arguments()
     output_path, summary_path = run(
         roi_path=args.roi_path,

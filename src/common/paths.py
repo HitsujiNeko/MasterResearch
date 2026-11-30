@@ -43,6 +43,30 @@ def resolve_relative_to_project_root(value: str, project_root: Path = PROJECT_RO
     return path if path.is_absolute() else (project_root / path)
 
 
+def resolve_required_path(value: str, project_root: Path = PROJECT_ROOT) -> Path:
+    """必ず指定が必要なパス文字列を、プロジェクトルート基準で絶対化する。
+
+    ``resolve_relative_to_project_root()`` と同じ解決を行い、空文字は「未指定」ではなく
+    誤った指定として ``ValueError`` にする。CLI の引数に空文字を渡したときに、
+    呼び出し側の ``except ValueError`` で利用者向けのメッセージにして止められるようにする。
+    ``project_root`` の既定値の注意点は ``resolve_relative_to_project_root()`` と同じ。
+
+    Args:
+        value: CLI引数などで受け取ったパス文字列。
+        project_root: 相対パスの基準ディレクトリ。
+
+    Returns:
+        絶対化した ``Path``（存在確認はしない）。
+
+    Raises:
+        ValueError: ``value`` が空文字の場合。
+    """
+    resolved = resolve_relative_to_project_root(value, project_root)
+    if resolved is None:
+        raise ValueError("パスが空です。ファイルまたはディレクトリのパスを指定してください。")
+    return resolved
+
+
 def resolve_existing_path(path: Path, project_root: Path = PROJECT_ROOT) -> Path:
     """相対パスをプロジェクトルート基準で解決し、存在確認を行う。
 

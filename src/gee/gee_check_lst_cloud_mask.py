@@ -20,24 +20,18 @@ LST を計算）と同じ値になる。
 対象シーンは既存の探索結果 CSV とランキング CSV から選ぶ（既定: LST 最小値が閾値未満の
 観測、ランキング上位 20 件、採用観測）。`--scene-indices` で個別に指定することもできる。
 
-依存: earthengine-api, pandas, `src.gee.gee_calc_LST`, `src.module.lst_smw`
+依存: earthengine-api, pandas, `src.common.gee`, `src.gee.gee_calc_LST`, `src.module.lst_smw`
 """
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-if __package__ in (None, ""):
-    project_root = Path(__file__).resolve().parents[2]
-    if str(project_root) not in sys.path:
-        sys.path.insert(0, str(project_root))
-
 import argparse
 import logging
 import math
+import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import ee
@@ -45,8 +39,9 @@ import pandas as pd
 from tqdm import tqdm
 
 from src.common.config import PROJECT_ROOT
+from src.common.gee import authenticate_gee, load_gee_project_id
+from src.common.log_setup import configure_logging
 from src.gee.gee_calc_LST import (
-    authenticate_gee,
     get_matching_toa_image,
     load_config,
     load_roi_from_shapefile,
@@ -90,7 +85,6 @@ CONFIDENCE_LEVELS = (0, 1, 2, 3)
 
 SCENE_ID_PREFIX_TO_SENSOR = {"LC08": "L8", "LC09": "L9"}
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -559,9 +553,7 @@ def run(args: argparse.Namespace) -> list[str]:
         ValueError: 設定CSVに GCP プロジェクトID・ROI が無い場合。
     """
     config = load_config(str(args.config_path))
-    gee_project_id = config.get("gee_project_id")
-    if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError("GCPプロジェクトIDが設定されていません。設定CSVを確認してください。")
+    gee_project_id = load_gee_project_id(args.config_path)
     roi_path_text = str(config.get("roi_shapefile_path") or "").strip()
     if not roi_path_text:
         raise ValueError("設定CSVに roi_shapefile_path がありません。")
@@ -624,6 +616,7 @@ def main() -> None:
     集計に失敗したシーンが 1 件でもあれば、結果の欠落を呼び出し元が検知できるよう
     終了コード 1 で終了する。
     """
+    configure_logging()
     failures = run(parse_arguments())
     if failures:
         sys.exit(1)

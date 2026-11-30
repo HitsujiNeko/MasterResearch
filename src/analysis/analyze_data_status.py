@@ -6,14 +6,13 @@ GISデータとLSTデータの詳細分析スクリプト（統合版）
 import json
 import warnings
 from pathlib import Path
+from typing import Any
 
 import geopandas as gpd
 import pandas as pd
 
-warnings.filterwarnings("ignore")
 
-
-def analyze_gis_data():
+def analyze_gis_data() -> dict[str, Any]:
     """GISデータ（gpkg）の分析"""
     merge_dir = Path("整備データ/merge")
     suffixes = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
@@ -139,7 +138,7 @@ def analyze_gis_data():
     return gis_results
 
 
-def analyze_lst_data():
+def analyze_lst_data() -> dict[str, Any]:
     """LSTデータの分析"""
     print("\n" + "=" * 80)
     print("LSTデータ分析")
@@ -224,29 +223,32 @@ def analyze_lst_data():
     return lst_results
 
 
-def main():
+def main() -> None:
     """メイン処理"""
-    print("データ整備状況分析")
-    print()
+    # 読み込むデータに由来する警告を、この分析の間だけ表示しない
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        print("データ整備状況分析")
+        print()
 
-    # GISデータ分析
-    gis_results = analyze_gis_data()
+        # GISデータ分析
+        gis_results = analyze_gis_data()
 
-    # LSTデータ分析
-    lst_results = analyze_lst_data()
+        # LSTデータ分析
+        lst_results = analyze_lst_data()
 
-    # 結果を保存
-    output_file = Path("data/output/data_preparation_analysis.json")
-    output_file.parent.mkdir(parents=True, exist_ok=True)
+        # 結果を保存
+        output_file = Path("data/output/data_preparation_analysis.json")
+        output_file.parent.mkdir(parents=True, exist_ok=True)
 
-    combined = {"gis_data": gis_results, "lst_data": lst_results}
+        combined = {"gis_data": gis_results, "lst_data": lst_results}
 
-    with open(output_file, "w", encoding="utf-8") as f:
-        json.dump(combined, f, ensure_ascii=False, indent=2)
+        with open(output_file, "w", encoding="utf-8") as f:
+            json.dump(combined, f, ensure_ascii=False, indent=2)
 
-    print(f"\n{'=' * 80}")
-    print(f"分析完了！結果を {output_file} に保存しました")
-    print("=" * 80)
+        print(f"\n{'=' * 80}")
+        print(f"分析完了！結果を {output_file} に保存しました")
+        print("=" * 80)
 
 
 if __name__ == "__main__":

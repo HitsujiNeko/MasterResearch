@@ -11,12 +11,8 @@ Microsoft データ欠落域（105.29–105.47°E）でのカバレッジ確認�
 from __future__ import annotations
 
 import argparse
-import json
 import logging
-import time
-import urllib.error
-import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,13 +22,22 @@ from shapely.geometry import box, shape
 from shapely.ops import unary_union
 from shapely.validation import make_valid
 
-from src.common.config import PROJECT_ROOT
-
-DEFAULT_ROI_PATH = PROJECT_ROOT / "data" / "gis" / "boundaries" / "hanoi" / "hanoi_ROI_EPSG4326.shp"
-DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "data" / "gis" / "buildings" / "hanoi_gba_buildings.gpkg"
-DEFAULT_SUMMARY_PATH = (
-    PROJECT_ROOT / "data" / "output" / "open_gis" / "hanoi_gba_buildings_summary.json"
+from src.common.config import (
+    DEFAULT_HANOI_ROI_PATH,
+    DEFAULT_OPEN_GIS_OUTPUT_DIR,
+    HANOI_UTM_CRS,
+    PROJECT_ROOT,
 )
+from src.common.geopackage import replace_geopackage
+from src.common.http_fetch import fetch_json_with_retry
+from src.common.log_setup import configure_logging
+from src.common.paths import to_project_relative_string
+from src.common.roi import load_roi_geometry
+from src.common.staged_output import replace_file, staging_path
+from src.common.summary import save_summary
+
+DEFAULT_OUTPUT_PATH = PROJECT_ROOT / "data" / "gis" / "buildings" / "hanoi_gba_buildings.gpkg"
+DEFAULT_SUMMARY_PATH = DEFAULT_OPEN_GIS_OUTPUT_DIR / "hanoi_gba_buildings_summary.json"
 
 WFS_ENDPOINT = "https://tubvsig-so2sat-vm1.srv.mwn.de/geoserver/ows"
 WFS_LAYER = "global3D:lod1_global"
@@ -45,21 +50,10 @@ DEFAULT_TILE_SIZE_DEG = 0.1  # タイル 1 辺のサイズ（度）。0.1° ≈ 
 DEFAULT_MAX_COUNT = 50000  # タイルあたりの最大取得件数（超過時に警告を出す）
 DEFAULT_LAYER_NAME = "buildings"
 REQUEST_TIMEOUT_SECONDS = 120
-MAX_RETRY_COUNT = 3
-RETRY_WAIT_SECONDS = 10
-
-# HTTP 429（レート制限）専用のリトライ設定。
-# このサーバーは Express 製のレート制限ミドルウェアを持ち Retry-After を返さないため、
-# 指数バックオフで長めに待機する（60秒 → 120秒 → … 最大 16 分、計 6 回）。
-RATE_LIMIT_MAX_RETRY_COUNT = 6
-RATE_LIMIT_BASE_WAIT_SECONDS = 60
 
 # Microsoft データで建物欠落が確認されている経度範囲
 MICROSOFT_MISSING_WEST = 105.29
 MICROSOFT_MISSING_EAST = 105.47
-
-# ハノイ周辺の UTM 投影（面積計算用）
-HANOI_UTM_CRS = "EPSG:32648"  # UTM Zone 48N
 
 # WFS レイヤーのネイティブ CRS（GetCapabilities で確認済み）
 WFS_NATIVE_CRS = "EPSG:3857"
@@ -68,7 +62,6 @@ WFS_NATIVE_CRS = "EPSG:3857"
 _TRANSFORMER_4326_TO_3857 = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
 
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -84,7 +77,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--roi-path",
         type=Path,
-        default=DEFAULT_ROI_PATH,
+        default=DEFAULT_HANOI_ROI_PATH,
         help="ROI の Shapefile パス。",
     )
     parser.add_argument(
@@ -125,7 +118,10 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="既存の出力ファイルを上書きする。",
+        help=(
+            "既存の出力ファイルを上書きする（取得と集計がすべて成功してから置き換える）。"
+            "--start-tile-index で再開する場合も、既存の出力があれば必要。"
+        ),
     )
     parser.add_argument(
         "--start-tile-index",
@@ -133,41 +129,12 @@ def parse_arguments() -> argparse.Namespace:
         default=1,
         help=(
             "再開する場合の開始タイル番号（1 始まり）。"
-            "1 より大きい値を指定すると既存の出力ファイルに追記し、"
-            "それより前のタイルはスキップする（中断からの再開用）。"
+            "1 より大きい値を指定すると、中断した取得の一時ファイル（出力名に .tmp の付いた"
+            " GeoPackage）に追記し、それより前のタイルはスキップする（中断からの再開用）。"
+            "--roi-path・--tile-size・--limit-tiles は中断した取得とそろえること。"
         ),
     )
     return parser.parse_args()
-
-
-def load_roi_geometry(
-    roi_path: Path,
-) -> tuple[tuple[float, float, float, float], Any]:
-    """ROI を読み込み、EPSG:4326 の BBOX とユニオンジオメトリを返す。
-
-    Args:
-        roi_path (Path): ROI の Shapefile パス。
-
-    Returns:
-        tuple:
-            - roi_bounds (tuple[float, float, float, float]):
-              (min_lon, min_lat, max_lon, max_lat) in EPSG:4326。
-            - roi_union (Any): ROI の統合ジオメトリ（EPSG:4326）。
-    """
-    if not roi_path.exists():
-        raise FileNotFoundError(f"ROI ファイルが見つかりません: {roi_path}")
-
-    roi_gdf = gpd.read_file(roi_path).to_crs(epsg=4326)
-    if roi_gdf.empty:
-        raise ValueError(f"ROI に地物がありません: {roi_path}")
-
-    roi_union = roi_gdf.geometry.union_all()
-    if not roi_union.is_valid:
-        roi_union = make_valid(roi_union)
-
-    # total_bounds は (minx, miny, maxx, maxy) = (min_lon, min_lat, max_lon, max_lat)
-    roi_bounds = tuple(roi_gdf.total_bounds.tolist())
-    return roi_bounds, roi_union
 
 
 def generate_tiles(
@@ -263,11 +230,9 @@ def build_wfs_url(
 def fetch_wfs_page(url: str, timeout: int) -> tuple[list[dict[str, Any]], int]:
     """WFS から 1 ページ分の地物を取得する。
 
-    通常のエラー（接続エラー・429 以外の HTTP エラー）は MAX_RETRY_COUNT 回まで
-    RETRY_WAIT_SECONDS 秒間隔でリトライする。
-    HTTP 429（レート制限）はサーバーが Retry-After を返さないため、
-    RATE_LIMIT_BASE_WAIT_SECONDS 秒を起点とした指数バックオフで
-    RATE_LIMIT_MAX_RETRY_COUNT 回までリトライする（通常リトライとは別枠）。
+    リトライは `fetch_json_with_retry` の既定に従う。このサーバーは HTTP 429
+    （レート制限）で Retry-After を返さないが、既定の 429 の扱い（指数バックオフで
+    長めに待つ）がそれに合っているため、回数・待機秒数は指定しない。
 
     Args:
         url (str): WFS GetFeature リクエスト URL。
@@ -279,64 +244,15 @@ def fetch_wfs_page(url: str, timeout: int) -> tuple[list[dict[str, Any]], int]:
             - number_matched (int): サーバー側の総件数（-1 = 不明）。
 
     Raises:
-        RuntimeError: リトライ上限を超えてもエラーが解消しない場合。
+        ValueError: url が http/https 以外のスキームの場合。
+        RuntimeError: リトライ上限を超えてもエラーが解消しない場合、または
+            リトライしても解消しない HTTP エラー（認証・権限・不在など）が返った場合。
+        json.JSONDecodeError: 応答が JSON として読めない場合。
     """
-    last_error: Exception | None = None
-    generic_attempt = 0
-    rate_limit_attempt = 0
-
-    while True:
-        try:
-            with urllib.request.urlopen(url, timeout=timeout) as response:
-                data = json.loads(response.read().decode("utf-8"))
-            features = data.get("features") or []
-            number_matched = int(data.get("numberMatched", -1))
-            return features, number_matched
-        except urllib.error.HTTPError as exc:
-            last_error = exc
-
-            if exc.code == 429:
-                rate_limit_attempt += 1
-                if rate_limit_attempt > RATE_LIMIT_MAX_RETRY_COUNT:
-                    raise RuntimeError(
-                        f"WFS レート制限（429）が {RATE_LIMIT_MAX_RETRY_COUNT} 回"
-                        f"解消しませんでした: {exc}"
-                    ) from exc
-                wait_seconds = RATE_LIMIT_BASE_WAIT_SECONDS * (2 ** (rate_limit_attempt - 1))
-                logger.warning(
-                    "WFS レート制限 429（リトライ %d/%d）。%d 秒待機します…",
-                    rate_limit_attempt,
-                    RATE_LIMIT_MAX_RETRY_COUNT,
-                    wait_seconds,
-                )
-                time.sleep(wait_seconds)
-                continue
-
-            generic_attempt += 1
-            logger.warning(
-                "WFS HTTP エラー %d（試行 %d/%d）: %s",
-                exc.code,
-                generic_attempt,
-                MAX_RETRY_COUNT,
-                url[:120],
-            )
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            last_error = exc
-            generic_attempt += 1
-            logger.warning(
-                "WFS 接続エラー（試行 %d/%d）: %s",
-                generic_attempt,
-                MAX_RETRY_COUNT,
-                exc,
-            )
-
-        if generic_attempt >= MAX_RETRY_COUNT:
-            raise RuntimeError(
-                f"WFS リクエストが {MAX_RETRY_COUNT} 回失敗しました: {last_error}"
-            ) from last_error
-
-        logger.info("%d 秒後にリトライします…", RETRY_WAIT_SECONDS)
-        time.sleep(RETRY_WAIT_SECONDS)
+    data = fetch_json_with_retry(url, timeout=timeout)
+    features = data.get("features") or []
+    number_matched = int(data.get("numberMatched", -1))
+    return features, number_matched
 
 
 def _clip_to_roi(geom: Any, roi_union: Any) -> Any | None:
@@ -564,18 +480,73 @@ def compute_missing_area_stats(
     }
 
 
-def save_summary(summary: dict[str, Any], summary_path: Path) -> None:
-    """サマリー JSON を保存する。
+def log_resume_hint(temp_output_path: Path, resume_tile_index: int, failed_stage: str) -> None:
+    """失敗したときに、一時ファイルの所在と再開の仕方をログに出す。
+
+    WFS からの取得は長時間かかるため、取得済みのタイルは一時 GeoPackage に残し、
+    ``--start-tile-index`` で続きから再開できるようにする。既存の出力は置き換えて
+    いないため、失敗しても残っている。
 
     Args:
-        summary (dict[str, Any]): 保存内容。
-        summary_path (Path): 保存先パス。
+        temp_output_path: 一時 GeoPackage のパス。
+        resume_tile_index: 再開に使うタイル番号（1 始まり）。全タイルを取得済みなら
+            タイル数＋1 を渡す（取得し直さずに集計と置き換えだけをやり直せる）。
+        failed_stage: 失敗した工程の名前（例: ``タイルの取得``・``集計``・``置き換え``）。
     """
-    summary_path.parent.mkdir(parents=True, exist_ok=True)
-    summary_path.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
-        encoding="utf-8",
+    if not temp_output_path.exists():
+        logger.error(
+            "%sに失敗しました。建物を書き込んだ一時ファイルがまだ無いため、"
+            "--start-tile-index を付けずに最初から再実行してください。",
+            failed_stage,
+        )
+        return
+    logger.error(
+        "%sに失敗しました。取得済みのタイルは一時ファイルに残しています: %s。"
+        "続きから実行するには --start-tile-index %d を付けて再実行してください"
+        "（--roi-path・--tile-size・--limit-tiles は今回とそろえ、既存の出力があれば"
+        " --overwrite も付けてください）。",
+        failed_stage,
+        temp_output_path,
+        resume_tile_index,
     )
+
+
+def commit_staged_outputs(
+    temp_output_path: Path,
+    output_path: Path,
+    temp_summary_path: Path,
+    summary_path: Path,
+) -> None:
+    """書き出し済みの一時 GeoPackage・サマリー JSON で出力を置き換える。
+
+    GeoPackage を先に置き換える。Windows で置き換えが失敗する主な原因は QGIS などが
+    GeoPackage を開いていることで、先に置き換えておけば、そこで失敗しても GeoPackage と
+    サマリーの両方が古いまま残る。GeoPackage 側で失敗したときは、取得し直さずに回収できるよう
+    一時 GeoPackage を残し、一時サマリーは消す（サマリーの置き場は git の追跡対象のため）。
+    サマリーの置き換えで失敗したときは、GeoPackage は置き換え済みで、一時サマリーは
+    改名して回収できるよう残る。GeoPackage の本体は置き換えたが古い付随ファイルの削除で
+    失敗したときは、組をそろえるためサマリーも置き換えてから例外を投げ直す。
+
+    Args:
+        temp_output_path: 書き出し済みの一時 GeoPackage のパス。
+        output_path: 出力 GeoPackage のパス。
+        temp_summary_path: 書き出し済みの一時サマリー JSON のパス。
+        summary_path: サマリー JSON のパス。
+
+    Raises:
+        OSError: 置き換えに失敗した場合。
+    """
+    try:
+        replace_geopackage(temp_output_path, output_path)
+    except OSError:
+        if temp_output_path.exists():
+            # 本体の置き換えで失敗した（既存の組は古いまま残っている）
+            temp_summary_path.unlink(missing_ok=True)
+            raise
+        # 本体は置き換え済みで、古い付随ファイルの削除だけが失敗した
+        replace_file(temp_summary_path, summary_path)
+        raise
+    replace_file(temp_summary_path, summary_path)
 
 
 def run(
@@ -591,14 +562,19 @@ def run(
 ) -> None:
     """取得処理全体を実行する。
 
-    1. ROI の BBOX を読み込む
+    1. ROI を読み込んで検査し、BBOX を求める
     2. ROI をタイルに分割する
-    3. タイルごとに WFS で建物を取得し GeoPackage に逐次書き込む
+    3. タイルごとに WFS で建物を取得し、一時 GeoPackage に逐次書き込む
     4. Microsoft 欠落域のカバレッジ統計を算出する
-    5. サマリー JSON を保存する
+    5. サマリー JSON を一時ファイルに保存する
+    6. 一時 GeoPackage → 一時サマリーの順に、出力を置き換える
+
+    既存の出力は最後に置き換えるまで触れないため、途中で失敗しても残る。
 
     start_tile_index が 1 より大きい場合は中断からの再開とみなし、
-    既存の出力ファイルに追記する（それより前のタイルはスキップする）。
+    中断した取得の一時 GeoPackage に追記する（それより前のタイルはスキップする）。
+    取得の途中で失敗したときは、再開できるよう一時 GeoPackage を残す。再開でないのに
+    一時 GeoPackage が残っているときは、取得済みのタイルを消さないよう例外にする。
 
     Args:
         roi_path (Path): ROI の Shapefile パス。
@@ -611,26 +587,44 @@ def run(
         overwrite (bool): 既存ファイルを上書きするか。
         start_tile_index (int): 取得を開始するタイル番号（1 始まり）。
     """
+    # ROI が壊れているときは、WFS へアクセスする前に止める
+    roi_gdf, roi_union = load_roi_geometry(roi_path)
+
     resuming = start_tile_index > 1
+    # 新しい出力は出力先と同じディレクトリの一時ファイルに書き、すべて成功してから置き換える
+    temp_output_path = staging_path(output_path)
+    temp_summary_path = staging_path(summary_path)
 
-    if resuming:
-        if not output_path.exists():
-            raise FileNotFoundError(f"再開対象の出力ファイルが見つかりません: {output_path}")
-        logger.info(
-            "タイル %d から再開します（既存ファイルに追記）: %s",
-            start_tile_index,
-            output_path,
+    # 既存の出力は最後に置き換えるため、再開時も --overwrite が要る
+    if output_path.exists() and not overwrite:
+        raise FileExistsError(
+            f"出力ファイルが既に存在します: {output_path}。"
+            "上書きする場合は --overwrite を付けてください。"
         )
-    elif output_path.exists():
-        if not overwrite:
-            raise FileExistsError(
-                f"出力ファイルが既に存在します: {output_path}。"
-                "上書きする場合は --overwrite を付けてください。"
+    if resuming:
+        if not temp_output_path.exists():
+            raise FileNotFoundError(
+                f"再開対象の一時ファイルが見つかりません: {temp_output_path}。"
+                "最初から取得する場合は --start-tile-index を外してください。"
             )
-        output_path.unlink()
-        logger.info("既存ファイルを削除しました: %s", output_path)
+        logger.info(
+            "タイル %d から再開します（一時ファイルに追記）: %s",
+            start_tile_index,
+            temp_output_path,
+        )
+    elif temp_output_path.exists():
+        # 前回の中断で残った一時ファイルは、取得済みのタイルを持つ再開用のもの。
+        # --start-tile-index の付け忘れで消さないよう、自動では削除せずに止める
+        raise FileExistsError(
+            f"前回の中断で残った再開用の一時ファイルがあります: {temp_output_path}。"
+            "続きから取得する場合は --start-tile-index を付け、"
+            "最初から取得し直す場合はこの一時ファイルと、同じ名前に -wal・-shm・-journal の"
+            "付いた付随ファイル（あれば）を削除してから再実行してください。"
+        )
+    temp_summary_path.unlink(missing_ok=True)
 
-    roi_bounds, roi_union = load_roi_geometry(roi_path)
+    # total_bounds は (minx, miny, maxx, maxy) = (min_lon, min_lat, max_lon, max_lat)
+    roi_bounds = tuple(roi_gdf.total_bounds.tolist())
     logger.info("ROI BBOX (min_lon, min_lat, max_lon, max_lat): %s", roi_bounds)
 
     tiles = generate_tiles(roi_bounds, tile_size_deg)
@@ -640,85 +634,134 @@ def run(
         tiles = tiles[:limit_tiles]
         logger.info("テスト用にタイルを %d 件に制限しました。", limit_tiles)
 
-    fetch_start = datetime.now(tz=timezone.utc)
+    fetch_start = datetime.now(tz=UTC)
     session_count = 0
     append_mode = resuming
     tile_summaries: list[dict[str, Any]] = []
 
-    for tile_index, tile_bbox in enumerate(tiles, start=1):
-        if tile_index < start_tile_index:
-            continue
+    current_tile_index = start_tile_index
+    try:
+        for tile_index, tile_bbox in enumerate(tiles, start=1):
+            if tile_index < start_tile_index:
+                continue
+            current_tile_index = tile_index
 
-        logger.info(
-            "タイル %d/%d 取得中: bbox=%s",
-            tile_index,
-            len(tiles),
-            tile_bbox,
-        )
-        records, tile_summary = fetch_tile_records(tile_bbox, tile_index, max_count, roi_union)
+            logger.info(
+                "タイル %d/%d 取得中: bbox=%s",
+                tile_index,
+                len(tiles),
+                tile_bbox,
+            )
+            records, tile_summary = fetch_tile_records(tile_bbox, tile_index, max_count, roi_union)
 
-        write_records_to_gpkg(records, output_path, layer_name, append_mode)
-        if records:
-            append_mode = True
-        session_count += len(records)
-        tile_summaries.append(tile_summary)
+            write_records_to_gpkg(records, temp_output_path, layer_name, append_mode)
+            # 書き込みが済んだタイルは再開の対象から外す（ここ以降の中断で
+            # 同じタイルを再び追記して建物が重複しないようにするため）
+            current_tile_index = tile_index + 1
+            if records:
+                append_mode = True
+            session_count += len(records)
+            tile_summaries.append(tile_summary)
 
-        logger.info(
-            "  → タイル %d 完了: %d 件（今回セッション累計: %d 件）",
-            tile_index,
-            len(records),
-            session_count,
-        )
+            logger.info(
+                "  → タイル %d 完了: %d 件（今回セッション累計: %d 件）",
+                tile_index,
+                len(records),
+                session_count,
+            )
+    except BaseException:
+        log_resume_hint(temp_output_path, current_tile_index, "タイルの取得")
+        raise
 
-    fetch_end = datetime.now(tz=timezone.utc)
+    fetch_end = datetime.now(tz=UTC)
 
-    if not output_path.exists():
-        logger.warning("取得できた建物データがありません。処理を終了します。")
+    if not temp_output_path.exists():
+        logger.warning("取得できた建物データがありません。既存の出力は変更せずに終了します。")
         return
 
     logger.info("今回セッションの取得完了: %d 件", session_count)
 
-    # Microsoft 欠落域のカバレッジ確認
-    logger.info(
-        "Microsoft 欠落域 (%.2f–%.2f°E) のカバレッジを確認中…",
-        MICROSOFT_MISSING_WEST,
-        MICROSOFT_MISSING_EAST,
-    )
-    missing_stats = compute_missing_area_stats(
-        gpkg_path=output_path,
-        layer_name=layer_name,
-        west_lon=MICROSOFT_MISSING_WEST,
-        east_lon=MICROSOFT_MISSING_EAST,
-        roi_bounds=roi_bounds,
-    )
+    try:
+        # Microsoft 欠落域のカバレッジ確認
+        logger.info(
+            "Microsoft 欠落域 (%.2f–%.2f°E) のカバレッジを確認中…",
+            MICROSOFT_MISSING_WEST,
+            MICROSOFT_MISSING_EAST,
+        )
+        missing_stats = compute_missing_area_stats(
+            gpkg_path=temp_output_path,
+            layer_name=layer_name,
+            west_lon=MICROSOFT_MISSING_WEST,
+            east_lon=MICROSOFT_MISSING_EAST,
+            roi_bounds=roi_bounds,
+        )
 
-    # 保存した建物全体の BBOX・件数を確認する（再開時も含めた累積の真値）
-    gdf_check = gpd.read_file(output_path, layer=layer_name)
-    building_bounds = gdf_check.total_bounds.tolist()
-    total_count = int(len(gdf_check))
+        # 保存した建物全体の BBOX・件数を確認する（再開時も含めた累積の真値）
+        gdf_check = gpd.read_file(temp_output_path, layer=layer_name)
+        building_bounds = gdf_check.total_bounds.tolist()
+        total_count = int(len(gdf_check))
 
-    summary = {
-        "fetch_start_utc": fetch_start.isoformat(),
-        "fetch_end_utc": fetch_end.isoformat(),
-        "roi_path": str(roi_path.relative_to(PROJECT_ROOT)),
-        "output_path": str(output_path.relative_to(PROJECT_ROOT)),
-        "summary_path": str(summary_path.relative_to(PROJECT_ROOT)),
-        "roi_bbox": list(roi_bounds),
-        "building_bbox": building_bounds,
-        "total_building_count": total_count,
-        "session_building_count": session_count,
-        "start_tile_index": start_tile_index,
-        "tile_size_deg": tile_size_deg,
-        "tile_count": len(tiles),
-        "limit_tiles_applied": limit_tiles,
-        "wfs_endpoint": WFS_ENDPOINT,
-        "wfs_layer": WFS_LAYER,
-        "wfs_native_crs": WFS_NATIVE_CRS,
-        "max_count_per_tile": max_count,
-        "tile_summaries": tile_summaries,
-        "microsoft_missing_area_coverage": missing_stats,
-    }
-    save_summary(summary, summary_path)
+        # パスは一時ファイルではなく、置き換え後の出力先を記録する
+        summary = {
+            "fetch_start_utc": fetch_start.isoformat(),
+            "fetch_end_utc": fetch_end.isoformat(),
+            "roi_path": to_project_relative_string(roi_path, project_root=PROJECT_ROOT),
+            "output_path": to_project_relative_string(output_path, project_root=PROJECT_ROOT),
+            "summary_path": to_project_relative_string(summary_path, project_root=PROJECT_ROOT),
+            "roi_bbox": list(roi_bounds),
+            "building_bbox": building_bounds,
+            "total_building_count": total_count,
+            "session_building_count": session_count,
+            "start_tile_index": start_tile_index,
+            "tile_size_deg": tile_size_deg,
+            "tile_count": len(tiles),
+            "limit_tiles_applied": limit_tiles,
+            "wfs_endpoint": WFS_ENDPOINT,
+            "wfs_layer": WFS_LAYER,
+            "wfs_native_crs": WFS_NATIVE_CRS,
+            "max_count_per_tile": max_count,
+            "tile_summaries": tile_summaries,
+            "microsoft_missing_area_coverage": missing_stats,
+        }
+        save_summary(summary, temp_summary_path)
+    except BaseException:
+        temp_summary_path.unlink(missing_ok=True)
+        # 全タイルの取得は済んでいるため、最後のタイルの次から再開すれば集計だけやり直せる
+        log_resume_hint(temp_output_path, len(tiles) + 1, "集計")
+        raise
+
+    try:
+        commit_staged_outputs(
+            temp_output_path=temp_output_path,
+            output_path=output_path,
+            temp_summary_path=temp_summary_path,
+            summary_path=summary_path,
+        )
+    except OSError:
+        if temp_output_path.exists():
+            # GeoPackage の置き換えで失敗した。一時 GeoPackage を手で改名すると
+            # サマリーと食い違うため、集計と置き換えをやり直す再開の仕方を案内する
+            # （取得はし直さない）
+            log_resume_hint(temp_output_path, len(tiles) + 1, "置き換え")
+        elif temp_summary_path.exists():
+            # GeoPackage は置き換え済みで、サマリーの置き換えだけが失敗した。
+            # 取得し直す必要は無いため、再実行は案内しない
+            logger.error(
+                "サマリーの置き換えに失敗しました。GeoPackage は新しい内容に置き換え済みです: %s。"
+                "新しいサマリーは一時ファイルに残っているため、%s に改名してください: %s",
+                output_path,
+                summary_path,
+                temp_summary_path,
+            )
+        else:
+            # GeoPackage とサマリーは置き換え済みで、古い付随ファイルの削除だけが失敗した
+            logger.error(
+                "GeoPackage とサマリーは新しい内容に置き換え済みですが、古い付随ファイル"
+                "（-wal・-shm・-journal）の削除に失敗しました: %s。"
+                "付随ファイルを開いているアプリケーションを閉じてから、付随ファイルを削除してください。",
+                output_path,
+            )
+        raise
 
     logger.info("GeoPackage: %s", output_path)
     logger.info("Summary JSON: %s", summary_path)
@@ -732,6 +775,7 @@ def run(
 
 def main() -> None:
     """エントリーポイント。"""
+    configure_logging()
     args = parse_arguments()
     run(
         roi_path=args.roi_path,

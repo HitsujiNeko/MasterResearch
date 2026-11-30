@@ -38,7 +38,7 @@ import argparse
 import logging
 import tempfile
 from dataclasses import dataclass
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -47,9 +47,10 @@ import geopandas as gpd
 import numpy as np
 import rasterio
 
-from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT
+from src.common.config import DEFAULT_HANOI_ROI_PATH, DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.gee_raster import build_native_download_url, download_gee_raster
+from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path, to_project_relative_string
 from src.common.raster_area import (
     DEFAULT_RASTER_NODATA,
@@ -64,7 +65,7 @@ SCRIPT_NAME = "src.preprocessing.fetch_jrc_gsw_hanoi"
 
 DEFAULT_GEE_CONFIG_PATH = PROJECT_ROOT / "data" / "input" / "gee_calc_LST_info.csv"
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "gis" / "water" / "jrc_gsw"
-DEFAULT_SUMMARY_DIR = PROJECT_ROOT / "data" / "output" / "open_gis"
+DEFAULT_SUMMARY_DIR = DEFAULT_OPEN_GIS_OUTPUT_DIR
 
 DATASET_NAME = "JRC Global Surface Water"
 DATASET_VERSION = "v1.4"
@@ -99,7 +100,6 @@ OCCURRENCE_SUMMARY_THRESHOLDS: tuple[int, ...] = (25, 50, 75, 90)
 
 REQUEST_TIMEOUT_SECONDS = 300
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
@@ -345,7 +345,7 @@ def check_band_projections(projections: list[dict[str, Any]]) -> None:
     """
     reference = projections[0]
     ref_transform = reference["transform"]
-    for band, projection in zip(BAND_DEFINITIONS, projections):
+    for band, projection in zip(BAND_DEFINITIONS, projections, strict=True):
         transform = projection["transform"]
         same_crs = projection.get("crs") == reference.get("crs")
         same_pixel = np.allclose(
@@ -487,7 +487,7 @@ def process_downloaded_rasters(
 
     band_arrays: dict[str, np.ndarray] = {}
     reference = None
-    for band, source_path in zip(BAND_DEFINITIONS, source_paths):
+    for band, source_path in zip(BAND_DEFINITIONS, source_paths, strict=True):
         clipped = read_clipped_float_array(
             source_path=source_path,
             area_gdf=area_gdf,
@@ -714,7 +714,7 @@ def run(
         [image.select(index).projection().getInfo() for index in range(len(BAND_DEFINITIONS))]
     )
     region_geojson = ee.Geometry.Rectangle(list(area_bounds)).getInfo()
-    retrieved_at = datetime.now(timezone.utc).isoformat()
+    retrieved_at = datetime.now(UTC).isoformat()
 
     with tempfile.TemporaryDirectory() as temp_dir:
         downloaded_paths: list[Path] = []
@@ -793,6 +793,7 @@ def log_summary(band_stats: dict[str, Any], covers_area: bool) -> None:
 
 def main() -> None:
     """エントリーポイント。"""
+    configure_logging()
     args = parse_arguments()
     output_path, summary_path = run(
         target_date=args.target_date,

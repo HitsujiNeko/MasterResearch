@@ -1,10 +1,27 @@
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["*.md"]
+# 退避したコード（docs/04_archive/code/）は参照用に保管するもので、規約の対象外とする。
+# 第三者のコード（src/js/。CodingRule.md 12.1）も規約の対象外とする。
+extend-exclude = ["*.md", "docs/04_archive/code", "src/js"]
+# pre-commit は変更したファイル名を直接渡すため、明示的に渡されたファイルにも除外を効かせる。
+force-exclude = true
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "W"]
+# D1: docstring の有無 / ANN: 型ヒントの有無 / N: 命名規則 / UP: 新しい書き方（PEP 585 等）/
+# B905: zip() の strict の指定（長さが違うと黙って切り詰めるのを防ぐ）
+select = ["E", "F", "I", "W", "D1", "ANN", "N", "UP", "B905"]
+# Any の使用は許容する（外部ライブラリの戻り値など、型を絞れない場面があるため）
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+# テストには型ヒント・パッケージと __init__ の docstring を求めない（test_ 関数・fixture などの
+# docstring は求める）。N802 は外部ライブラリ（GEE・GDAL・QGIS など）の API 名
+# （bitwiseAnd・GetRasterBand 等）に合わせた偽オブジェクトのメソッド名のため
+"tests/**" = ["ANN", "D104", "D107", "N802"]
+# モジュール名に大文字を含むが、改名は参照箇所が多いためフォルダ構成の見直しで扱う
+"src/gee/gee_calc_LST.py" = ["N999"]
+"tests/gee/test_gee_calc_LST.py" = ["N999"]
 
 [tool.ruff.format]
 quote-style = "double"

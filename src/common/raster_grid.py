@@ -49,7 +49,7 @@ def compute_cell_area_km2(transform: Affine, height: int, width: int) -> np.ndar
 
     cell_areas_km2 = np.empty((height, 1), dtype=np.float64)
     for row_index, (top_latitude, bottom_latitude) in enumerate(
-        zip(top_latitudes, bottom_latitudes)
+        zip(top_latitudes, bottom_latitudes, strict=True)
     ):
         longitudes = [0.0, pixel_width_deg, pixel_width_deg, 0.0]
         latitudes = [top_latitude, top_latitude, bottom_latitude, bottom_latitude]

@@ -9,30 +9,19 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
 import subprocess
-import sys
 from pathlib import Path
-from types import ModuleType
 
 import pytest
 
 from src.common.summary import describe_code_files
+from tests.helpers import load_script_module
 
 SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "check_result_staleness.py"
 
 
-def _load_target() -> ModuleType:
-    """対象スクリプトをモジュールとして読み込む。"""
-    spec = importlib.util.spec_from_file_location("check_result_staleness", SCRIPT_PATH)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-target = _load_target()
+target = load_script_module(SCRIPT_PATH, "check_result_staleness")
 
 SCRIPT_MODULE = "src.analysis.run_model"
 INPUT_REL = "data/output/datasets/dataset.gpkg"
@@ -764,6 +753,19 @@ def test_main_fails_when_results_root_missing(
     monkeypatch.setattr(target, "PROJECT_ROOT", repo)
     assert target.main(["--results-root", "no_such_dir"]) == 1
     assert "走査先" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("option", ["--results-root", "--legacy-config"])
+def test_main_fails_when_path_option_is_empty(
+    option: str,
+    repo: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """パスの引数に空文字を渡したら、例外で落ちずに終了コード1で止める。"""
+    monkeypatch.setattr(target, "PROJECT_ROOT", repo)
+    assert target.main([option, ""]) == 1
+    assert "パスが空" in capsys.readouterr().err
 
 
 def test_main_fails_outside_git_repository(

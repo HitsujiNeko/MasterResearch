@@ -53,7 +53,7 @@ class BBox:
         """
         return (self.minx, self.miny, self.maxx, self.maxy)
 
-    def union(self, other: "BBox") -> "BBox":
+    def union(self, other: BBox) -> BBox:
         """別のBBoxとの和（両方を包含する最小のBBox）を返す。
 
         Args:
@@ -98,7 +98,7 @@ def transform_bbox(bbox: BBox, transformer: Transformer) -> BBox:
         (bbox.maxx, bbox.miny),
         (bbox.maxx, bbox.maxy),
     ]
-    x_coords, y_coords = zip(*[transformer.transform(x, y) for x, y in corners])
+    x_coords, y_coords = zip(*[transformer.transform(x, y) for x, y in corners], strict=True)
     return BBox(min(x_coords), min(y_coords), max(x_coords), max(y_coords))
 
 

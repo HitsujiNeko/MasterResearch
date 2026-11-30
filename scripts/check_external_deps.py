@@ -45,6 +45,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from src.common.config import PROJECT_ROOT
+from src.common.console import force_utf8_output
 from src.common.env_file import DEFAULT_ENV_FILE_PATH, resolve_secret
 
 # 判定結果の区分
@@ -155,7 +156,7 @@ def decode_jwt_expiry(token: str) -> dt.datetime | None:
     if isinstance(expiry, bool) or not isinstance(expiry, (int, float)):
         return None
     try:
-        return dt.datetime.fromtimestamp(expiry, tz=dt.timezone.utc)
+        return dt.datetime.fromtimestamp(expiry, tz=dt.UTC)
     except (OverflowError, OSError, ValueError):
         return None
 
@@ -748,14 +749,10 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。問題があれば 1、無ければ 0 を返す。"""
-    for stream in (sys.stdout, sys.stderr):
-        try:
-            stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
-        except (AttributeError, ValueError):
-            pass
+    force_utf8_output()
     args = _parse_args(argv)
     environment = dict(os.environ)
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
 
     results = [
         run_check(

@@ -415,13 +415,13 @@ def build_shap_importance_figure(tables: dict[str, pd.DataFrame]) -> Figure:
         sharex=True,
         gridspec_kw={"height_ratios": heights},
     )
-    for ax, scenario in zip(axes, SCENARIOS):
+    for ax, scenario in zip(axes, SCENARIOS, strict=True):
         table = tables[scenario]
         positions = range(len(table))
         ax.barh(positions, table["mean_abs_shap"], color=BAR_COLOR, height=0.6)
         ax.set_yticks(list(positions), table["label"])
         ax.invert_yaxis()
-        for position, value in zip(positions, table["mean_abs_shap"]):
+        for position, value in zip(positions, table["mean_abs_shap"], strict=True):
             ax.text(value, position, f" {value:.2f}", va="center", fontsize=8)
         ax.set_title(SCENARIO_LABELS[scenario], fontsize=10, loc="left")
         ax.grid(axis="x", alpha=0.3)
@@ -690,7 +690,7 @@ def build_scenario_difference_figure(table: pd.DataFrame) -> Figure:
     """
     fig, axes = plt.subplots(1, len(RQ3_PANELS), figsize=(7.2, 3.6))
     offsets = {"rf": -0.12, "linear": 0.12}
-    for ax, (_, title, metrics) in zip(axes, RQ3_PANELS):
+    for ax, (_, title, metrics) in zip(axes, RQ3_PANELS, strict=True):
         for metric in metrics:
             model = metric.split("_")[0]
             color, marker, _ = MODEL_STYLES[model]

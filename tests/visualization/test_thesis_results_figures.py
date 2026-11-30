@@ -106,7 +106,9 @@ def _shap_ranks() -> pd.DataFrame:
             total = sum(shares)
             for area in AREAS:
                 for scale in SCALES_M:
-                    for rank, (feature, share) in enumerate(zip(features, shares), start=1):
+                    for rank, (feature, share) in enumerate(
+                        zip(features, shares, strict=True), start=1
+                    ):
                         rows.append(
                             {
                                 "scenario": scenario,

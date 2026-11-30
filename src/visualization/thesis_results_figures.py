@@ -29,17 +29,14 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
+from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
 
-matplotlib.use("Agg")
-
-import matplotlib.pyplot as plt  # noqa: E402  # バックエンド指定の後に読み込む
-import pandas as pd  # noqa: E402
-from matplotlib.figure import Figure  # noqa: E402
-from matplotlib.lines import Line2D  # noqa: E402
-
-from src.common.config import PROJECT_ROOT  # noqa: E402
-from src.common.paths import prepare_output_path  # noqa: E402
-from src.visualization.water_source_disagreement_map import configure_japanese_font  # noqa: E402
+from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.paths import prepare_output_path
+from src.visualization.water_source_disagreement_map import configure_japanese_font
 
 logger = logging.getLogger(__name__)
 
@@ -120,23 +117,26 @@ DEFAULT_OUTPUT_DIR = Path("images") / "results"
 DEFAULT_SHAP_CSVS = {
     SATELLITE_ONLY: OUTPUT_ROOT
     / "satellite_only_cellbased"
-    / "20220906_032358"
-    / "dataset_satellite_only_20220906_032358_hanoi_30m_shap_importance.csv",
+    / PRIMARY_OBSERVATION_ID
+    / f"dataset_satellite_only_{PRIMARY_OBSERVATION_ID}_hanoi_30m_shap_importance.csv",
     LIMITED: OUTPUT_ROOT
     / "limited"
-    / "20220906_032358"
-    / "dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_shap_importance.csv",
+    / PRIMARY_OBSERVATION_ID
+    / (
+        f"dataset_limited_{PRIMARY_OBSERVATION_ID}"
+        "_hanoi_30m_both_bh_mean_wi_none_shap_importance.csv"
+    ),
 }
-RQ2_SUMMARY_DIR = OUTPUT_ROOT / "rq2_scale_area" / "20220906_032358"
+RQ2_SUMMARY_DIR = OUTPUT_ROOT / "rq2_scale_area" / PRIMARY_OBSERVATION_ID
 DEFAULT_RQ2_RUNS_CSV = RQ2_SUMMARY_DIR / "rq2_runs.csv"
 DEFAULT_RQ2_SHAP_RANKS_CSV = RQ2_SUMMARY_DIR / "rq2_shap_ranks.csv"
 DEFAULT_RQ2_STABILITY_CSV = RQ2_SUMMARY_DIR / "rq2_rank_stability_features.csv"
 REPEATED_COMPARISON_NAME = "repeated_comparison_evaluation_cells_seed42_results.json"
 DEFAULT_RQ3_REPEATED_JSONS = {
-    ROI: OUTPUT_ROOT / "common_evaluation" / "20220906_032358" / REPEATED_COMPARISON_NAME,
+    ROI: OUTPUT_ROOT / "common_evaluation" / PRIMARY_OBSERVATION_ID / REPEATED_COMPARISON_NAME,
     SURVEY: OUTPUT_ROOT
     / "common_evaluation"
-    / "20220906_032358_area_survey"
+    / f"{PRIMARY_OBSERVATION_ID}_area_survey"
     / REPEATED_COMPARISON_NAME,
 }
 # RQ3 の図に載せる指標（R² と RMSE は単位が違うため別の軸に描く）
@@ -787,6 +787,9 @@ def main(argv: list[str] | None = None) -> list[Path]:
         保存した図のパス。
     """
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+    # 画面の無い環境でも描画できるようにする。テストからも import されるモジュールのため、
+    # 最上位ではなく main() の中で設定する（CodingRule.md 5.2）
+    matplotlib.use("Agg")
     args = parse_arguments(argv)
     logger.info("和文フォント: %s", configure_fonts())
     output_dir = args.output_dir

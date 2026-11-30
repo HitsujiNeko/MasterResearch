@@ -9,40 +9,49 @@
 古く、QGIS で EPSG:5897 から EPSG:4326 へ再投影すると失敗またはずれるおそれがあるため、
 都心部の範囲は conda 環境で EPSG:4326 に変換したファイルを ``--survey-extent`` に渡す。
 
-実行例（PowerShell。<repo_root> はリポジトリのルート）::
+QGIS 同梱の Python は ``PYTHONPATH`` を空にするため、リポジトリのルートで ``-m`` を付けて
+実行する（``-m`` によりカレントディレクトリが import の探索先に入り、``src`` を import できる）。
 
-    & "C:\\OSGeo4W\\bin\\python-qgis-ltr.bat" scripts/make_thesis_lst_map.py <repo_root> \\
+実行例（PowerShell。リポジトリのルートで実行する。<repo_root> はリポジトリのルート）::
+
+    & "C:\\OSGeo4W\\bin\\python-qgis-ltr.bat" -m scripts.make_thesis_lst_map <repo_root> \\
         --survey-extent <EPSG:4326 の都心部の範囲>
 """
 
 from __future__ import annotations
 
 import argparse
+import logging
 import os
-import sys
 from collections.abc import Mapping
 from pathlib import Path
 
-# 観測の識別子（ファイル名の時刻）と、論文での日付の表記
-OBSERVATION_ID = "20220906_032358"
+from src.common.config import PRIMARY_OBSERVATION_ID
+from src.common.log_setup import configure_logging
+
+logger = logging.getLogger(__name__)
+
+# 論文での主採用の観測の日付の表記
 OBSERVATION_LABEL = "2022-09-06"
 LST_RELATIVE_PATH = (
-    Path("data") / "satellite" / "lst" / "2022" / "LST_Landsat8_20220906_032358Z.tif"
+    Path("data") / "satellite" / "lst" / "2022" / f"LST_Landsat8_{PRIMARY_OBSERVATION_ID}Z.tif"
 )
 ROI_RELATIVE_PATH = Path("data") / "gis" / "boundaries" / "hanoi" / "hanoi_ROI_EPSG4326.shp"
 STYLE_RELATIVE_PATH = Path("qgis") / "styles" / "lst_colorramp.qml"
-OUTPUT_RELATIVE_PATH = Path("images") / "results" / f"lst_landsat8_hanoi_{OBSERVATION_ID}.png"
+OUTPUT_RELATIVE_PATH = (
+    Path("images") / "results" / f"lst_landsat8_hanoi_{PRIMARY_OBSERVATION_ID}.png"
+)
 SURVEY_LAYER_NAME = "都心部（測量 GIS の有効域）"
 # 都心部の範囲の線の色（LST の色の段階と紛れない黒）と太さ（mm）
 SURVEY_OUTLINE_COLOR = "0,0,0,255"
 SURVEY_OUTLINE_WIDTH = "0.5"
 
 
-def parse_arguments(argv: list[str]) -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
 
     Args:
-        argv: 引数のリスト（スクリプト名を除く）。
+        argv: 引数のリスト（スクリプト名を除く）。``None`` ならコマンドラインの引数を使う。
     Returns:
         解析済み引数。
     """
@@ -130,20 +139,20 @@ def qgis_prefix_path(environ: Mapping[str, str]) -> str:
     return environ["QGIS_PREFIX_PATH"]
 
 
-def main(argv: list[str]) -> int:
+def main(argv: list[str] | None = None) -> int:
     """LST・ROI・都心部の範囲を読み込み、分布図を出力する。
 
     Args:
-        argv: 引数のリスト（スクリプト名を除く）。
+        argv: 引数のリスト（スクリプト名を除く）。``None`` ならコマンドラインの引数を使う。
     Returns:
         終了コード（成功で 0）。
     Raises:
         ValueError: レイヤを読み込めない場合、都心部の範囲が EPSG:4326 でない場合。
         RuntimeError: 図の書き出しに失敗した場合。
     """
+    configure_logging()
     args = parse_arguments(argv)
     repo_root = args.repo_root.resolve()
-    sys.path.insert(0, str(repo_root))
     # QGIS 同梱の Python 以外で実行したときに案内を出すため、qgis.core の import より先に確かめる
     prefix_path = qgis_prefix_path(os.environ)
 
@@ -163,7 +172,8 @@ def main(argv: list[str]) -> int:
         from src.visualization import figure_layout as fl
         from src.visualization import qgis_figure as qf
 
-        print(f"読み込んだ図モジュール: {qf.__file__}")
+        # worktree で作業中に本体の src を読んでいないかを確かめられるよう、場所を記録する
+        logger.info("読み込んだ図モジュール: %s", qf.__file__)
         project = QgsProject.instance()
         lst = QgsRasterLayer(str(repo_root / LST_RELATIVE_PATH), "LST")
         roi = QgsVectorLayer(str(repo_root / ROI_RELATIVE_PATH), "ROI", "ogr")
@@ -199,13 +209,13 @@ def main(argv: list[str]) -> int:
             legend_kind=fl.LEGEND_ITEMS,
             overlay_layer_names=[SURVEY_LAYER_NAME],
         )
-        print(result)
         if not result.get("ok"):
             raise RuntimeError(f"図の書き出しに失敗しました: {result}")
+        print(f"図を書き出しました: {output}")
     finally:
         app.exitQgis()
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    raise SystemExit(main())

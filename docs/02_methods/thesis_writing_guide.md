@@ -1,6 +1,6 @@
 # 修士論文 執筆規約
 
-**最終更新**: 2026-11-26  
+**最終更新**: 2026-11-30  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [task-workflow.md](../../.github/task-workflow.md), [CodingRule.md](CodingRule.md), [literature_management_guide.md](../04_archive/literature_management_guide.md)  
 **前提知識**: Markdown の基本記法、コマンドラインでの Python 実行
 
@@ -232,14 +232,14 @@ python -m src.visualization.thesis_results_figures
 - 入力の既定値は、採用構成の保存済み結果（`scripts/reproducibility_targets.json` の対象と同じラン）と、RQ2・RQ3 の集計結果である。採用構成・保存済み結果が変わったら、両方の既定値をそろえて直し、図を作り直す
 - 変数の日本語名は第3章の説明変数の表の呼び方に合わせ、モジュールの `FEATURE_LABELS` に 1 か所だけ置く。対応表に無い列名があると止まる
 
-LST の分布図は QGIS 同梱の Python で作る（手順・環境変数・注意点は [qgis_figure_generation.md](qgis_figure_generation.md) の「図の生成手段」）。都心部の範囲（`data/gis/survey/hanoi_survey_extent.gpkg`）は EPSG:5897 で、OSGeo4W の QGIS では EPSG:4326 への再投影に失敗するおそれがあるため、先に conda 環境で EPSG:4326 に変換したファイル（Git 管理外の一時ファイルでよい）を渡す。
+LST の分布図は QGIS 同梱の Python で作る（手順・環境変数・注意点は [qgis_figure_generation.md](qgis_figure_generation.md) の「図の生成手段」）。都心部の範囲（`data/gis/survey/hanoi_survey_extent.gpkg`）は EPSG:5897 で、OSGeo4W の QGIS では EPSG:4326 への再投影に失敗するおそれがあるため、先に conda 環境で EPSG:4326 に変換したファイル（Git 管理外の一時ファイルでよい）を渡す。ランナーは `src` を import するため、リポジトリのルートで `-m` を付けて実行する（QGIS 同梱の Python は `PYTHONPATH` を空にするため、`-m` でカレントディレクトリを import の探索先に入れる）。
 
 ```bash
 python -c "import geopandas as gpd; gpd.read_file('data/gis/survey/hanoi_survey_extent.gpkg').to_crs(4326).to_file('{一時フォルダ}/survey_extent_4326.gpkg')"
 ```
 
 ```powershell
-& "C:\OSGeo4W\bin\python-qgis-ltr.bat" scripts/make_thesis_lst_map.py <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg
+& "C:\OSGeo4W\bin\python-qgis-ltr.bat" -m scripts.make_thesis_lst_map <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg
 ```
 
 ---

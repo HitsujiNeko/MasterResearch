@@ -362,10 +362,9 @@ class TestOverwriteKeepsExistingOutputs:
     def test_success_replaces_existing_outputs(
         self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """成功したら新しい出力に置き換わる。最初からの取得では前回の一時ファイルを片付ける。"""
+        """成功したら新しい出力に置き換わり、一時ファイルは残らない。"""
         _write_roi(paths["roi_path"])
         _write_existing_outputs(paths)
-        target.staging_path(paths["output_path"]).write_bytes(b"stale")
         monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records([]))
 
         _run(paths, overwrite=True)
@@ -374,6 +373,57 @@ class TestOverwriteKeepsExistingOutputs:
         saved = json.loads(paths["summary_path"].read_text(encoding="utf-8"))
         assert saved["total_building_count"] == TILE_COUNT
         assert _staged_files(paths) == []
+
+    def test_leftover_staged_file_stops_without_resume(
+        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """再開用の一時ファイルが残っているのに --start-tile-index が無ければ、消さずに止める。
+
+        付け忘れの 1 回の再実行で、取得済みのタイルを失わないようにする。
+        """
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        target.staging_path(paths["output_path"]).write_bytes(b"partial")
+        called_bboxes: list[tuple[float, float, float, float]] = []
+        monkeypatch.setattr(target, "fetch_tile_records", _fake_fetch_tile_records(called_bboxes))
+
+        with pytest.raises(FileExistsError, match="再開用の一時ファイル"):
+            _run(paths, overwrite=True)
+
+        assert called_bboxes == []
+        _assert_existing_outputs_kept(paths)
+        assert target.staging_path(paths["output_path"]).read_bytes() == b"partial"
+
+    def test_keyboard_interrupt_keeps_staged_file_for_resume(
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """Ctrl+C で中断しても、既存の出力と再開用の一時ファイルが残り、再開の仕方を出す。"""
+        _write_roi(paths["roi_path"])
+        _write_existing_outputs(paths)
+        fetch_ok = _fake_fetch_tile_records([])
+
+        def interrupt_at_tile_2(
+            tile_bbox_4326: tuple[float, float, float, float],
+            tile_index: int,
+            max_count: int,
+            roi_union: Any,
+        ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+            if tile_index == 2:
+                raise KeyboardInterrupt
+            return fetch_ok(tile_bbox_4326, tile_index, max_count, roi_union)
+
+        monkeypatch.setattr(target, "fetch_tile_records", interrupt_at_tile_2)
+
+        with caplog.at_level("ERROR"), pytest.raises(KeyboardInterrupt):
+            _run(paths, overwrite=True)
+
+        _assert_existing_outputs_kept(paths)
+        assert _staged_files(paths) == ["buildings.tmp.gpkg"]
+        assert "タイルの取得に失敗しました" in caplog.text
+        assert "--start-tile-index 2" in caplog.text
 
     def test_no_records_keeps_existing_outputs(
         self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
@@ -421,11 +471,15 @@ class TestOverwriteKeepsExistingOutputs:
         assert target.staging_path(paths["output_path"]).read_bytes() == b"partial"
 
     def test_replace_failure_keeps_existing_outputs_and_staged_geopackage(
-        self, paths: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+        self,
+        paths: dict[str, Path],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """GeoPackage の置き換えに失敗したら、既存の組を残し、一時 GeoPackage だけを残す。
 
-        QGIS が GeoPackage を開いたままのときに起きる状況を模す。
+        QGIS が GeoPackage を開いたままのときに起きる状況を模す。一時 GeoPackage を手で
+        改名するとサマリーと食い違うため、集計と置き換えだけをやり直す再開の仕方を出す。
         """
         _write_roi(paths["roi_path"])
         _write_existing_outputs(paths)
@@ -440,8 +494,13 @@ class TestOverwriteKeepsExistingOutputs:
 
         monkeypatch.setattr(Path, "replace", replace_failing_for_geopackage)
 
-        with pytest.raises(OSError, match="他のアプリケーションで開かれていないか"):
+        with (
+            caplog.at_level("ERROR"),
+            pytest.raises(OSError, match="他のアプリケーションで開かれていないか"),
+        ):
             _run(paths, overwrite=True)
 
         _assert_existing_outputs_kept(paths)
         assert _staged_files(paths) == ["buildings.tmp.gpkg"]
+        assert "置き換えに失敗しました" in caplog.text
+        assert f"--start-tile-index {TILE_COUNT + 1}" in caplog.text

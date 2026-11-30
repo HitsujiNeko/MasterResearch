@@ -28,7 +28,7 @@ from src.common.config import (
     HANOI_UTM_CRS,
     PROJECT_ROOT,
 )
-from src.common.geopackage import remove_geopackage, replace_geopackage
+from src.common.geopackage import replace_geopackage
 from src.common.http_fetch import fetch_json_with_retry
 from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
@@ -118,7 +118,10 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        help="既存の出力ファイルを上書きする。",
+        help=(
+            "既存の出力ファイルを上書きする（取得と集計がすべて成功してから置き換える）。"
+            "--start-tile-index で再開する場合も、既存の出力があれば必要。"
+        ),
     )
     parser.add_argument(
         "--start-tile-index",
@@ -128,6 +131,7 @@ def parse_arguments() -> argparse.Namespace:
             "再開する場合の開始タイル番号（1 始まり）。"
             "1 より大きい値を指定すると、中断した取得の一時ファイル（出力名に .tmp の付いた"
             " GeoPackage）に追記し、それより前のタイルはスキップする（中断からの再開用）。"
+            "--roi-path・--tile-size・--limit-tiles は中断した取得とそろえること。"
         ),
     )
     return parser.parse_args()
@@ -476,7 +480,7 @@ def compute_missing_area_stats(
     }
 
 
-def log_resume_hint(temp_output_path: Path, resume_tile_index: int) -> None:
+def log_resume_hint(temp_output_path: Path, resume_tile_index: int, failed_stage: str) -> None:
     """失敗したときに、一時ファイルの所在と再開の仕方をログに出す。
 
     WFS からの取得は長時間かかるため、取得済みのタイルは一時 GeoPackage に残し、
@@ -485,17 +489,23 @@ def log_resume_hint(temp_output_path: Path, resume_tile_index: int) -> None:
 
     Args:
         temp_output_path: 一時 GeoPackage のパス。
-        resume_tile_index: 再開に使うタイル番号（1 始まり）。
+        resume_tile_index: 再開に使うタイル番号（1 始まり）。全タイルを取得済みなら
+            タイル数＋1 を渡す（取得し直さずに集計と置き換えだけをやり直せる）。
+        failed_stage: 失敗した工程の名前（例: ``タイルの取得``・``集計``・``置き換え``）。
     """
     if not temp_output_path.exists():
         logger.error(
-            "取得に失敗しました。一時ファイルはまだ作られていないため、最初から再実行してください。"
+            "%sに失敗しました。建物を書き込んだ一時ファイルがまだ無いため、"
+            "--start-tile-index を付けずに最初から再実行してください。",
+            failed_stage,
         )
         return
     logger.error(
-        "取得に失敗しました。取得済みのタイルは一時ファイルに残しています: %s。"
-        "続きから取得するには --start-tile-index %d を付けて再実行してください"
-        "（既存の出力があれば --overwrite も必要です）。",
+        "%sに失敗しました。取得済みのタイルは一時ファイルに残しています: %s。"
+        "続きから実行するには --start-tile-index %d を付けて再実行してください"
+        "（--roi-path・--tile-size・--limit-tiles は今回とそろえ、既存の出力があれば"
+        " --overwrite も付けてください）。",
+        failed_stage,
         temp_output_path,
         resume_tile_index,
     )
@@ -555,7 +565,8 @@ def run(
 
     start_tile_index が 1 より大きい場合は中断からの再開とみなし、
     中断した取得の一時 GeoPackage に追記する（それより前のタイルはスキップする）。
-    取得の途中で失敗したときは、再開できるよう一時 GeoPackage を残す。
+    取得の途中で失敗したときは、再開できるよう一時 GeoPackage を残す。再開でないのに
+    一時 GeoPackage が残っているときは、取得済みのタイルを消さないよう例外にする。
 
     Args:
         roi_path (Path): ROI の Shapefile パス。
@@ -594,9 +605,13 @@ def run(
             temp_output_path,
         )
     elif temp_output_path.exists():
-        # 最初から取得し直すため、前回の中断で残った一時ファイルは片付ける
-        remove_geopackage(temp_output_path)
-        logger.warning("前回の中断で残った一時ファイルを削除しました: %s", temp_output_path)
+        # 前回の中断で残った一時ファイルは、取得済みのタイルを持つ再開用のもの。
+        # --start-tile-index の付け忘れで消さないよう、自動では削除せずに止める
+        raise FileExistsError(
+            f"前回の中断で残った再開用の一時ファイルがあります: {temp_output_path}。"
+            "続きから取得する場合は --start-tile-index を付け、"
+            "最初から取得し直す場合はこの一時ファイルを削除してから再実行してください。"
+        )
     temp_summary_path.unlink(missing_ok=True)
 
     # total_bounds は (minx, miny, maxx, maxy) = (min_lon, min_lat, max_lon, max_lat)
@@ -643,7 +658,7 @@ def run(
                 session_count,
             )
     except BaseException:
-        log_resume_hint(temp_output_path, current_tile_index)
+        log_resume_hint(temp_output_path, current_tile_index, "タイルの取得")
         raise
 
     fetch_end = datetime.now(tz=UTC)
@@ -700,15 +715,21 @@ def run(
     except BaseException:
         temp_summary_path.unlink(missing_ok=True)
         # 全タイルの取得は済んでいるため、最後のタイルの次から再開すれば集計だけやり直せる
-        log_resume_hint(temp_output_path, len(tiles) + 1)
+        log_resume_hint(temp_output_path, len(tiles) + 1, "集計")
         raise
 
-    commit_staged_outputs(
-        temp_output_path=temp_output_path,
-        output_path=output_path,
-        temp_summary_path=temp_summary_path,
-        summary_path=summary_path,
-    )
+    try:
+        commit_staged_outputs(
+            temp_output_path=temp_output_path,
+            output_path=output_path,
+            temp_summary_path=temp_summary_path,
+            summary_path=summary_path,
+        )
+    except OSError:
+        # 一時 GeoPackage を手で改名するとサマリーと食い違うため、集計と置き換えを
+        # やり直す再開の仕方を案内する（取得はし直さない）
+        log_resume_hint(temp_output_path, len(tiles) + 1, "置き換え")
+        raise
 
     logger.info("GeoPackage: %s", output_path)
     logger.info("Summary JSON: %s", summary_path)

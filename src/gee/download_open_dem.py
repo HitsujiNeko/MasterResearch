@@ -483,6 +483,13 @@ def run(
     # GEE へ送るジオメトリは build_roi_geometry で GeoDataFrame から作るため、
     # 共通版が返す統合ジオメトリは使わない
     roi_gdf, _ = load_roi_geometry(roi_path)
+    # プロジェクト ID が設定 CSV で空欄・プレースホルダのときも、取得済みの出力を
+    # 消してから止まらないよう、削除の前に取得する
+    project_id = (
+        load_gee_project_id(config_path=config_path, explicit_project_id=gee_project_id)
+        if dataset_config.source_type == "gee"
+        else ""
+    )
     ensure_output_paths(
         output_path=resolved_output_path,
         metadata_path=resolved_metadata_path,
@@ -492,9 +499,6 @@ def run(
     source_details: dict[str, Any] | None = None
 
     if dataset_config.source_type == "gee":
-        project_id = load_gee_project_id(
-            config_path=config_path, explicit_project_id=gee_project_id
-        )
         authenticate_gee(project_id)
         roi_geometry, roi_geojson = build_roi_geometry(roi_gdf)
         dem_image = get_dem_image(dataset_config)

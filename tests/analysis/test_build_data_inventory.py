@@ -53,12 +53,13 @@ def test_build_inventory_collects_raster_and_vector(fake_root: Path) -> None:
     raster = by_kind["raster"]
     assert raster["crs"] == "EPSG:3857"
     assert raster["band_count"] == 1
-    assert raster["path"].startswith("data/satellite/")
+    # path は PROJECT_ROOT からの相対パスで、区切りは OS によらず "/"
+    assert raster["path"] == "data/satellite/lst/lst_sample.tif"
     assert raster["size_bytes"] > 0
 
     vector = by_kind["vector"]
     assert vector["layers"][0]["feature_count"] == 1
-    assert vector["path"].startswith("data/gis/")
+    assert vector["path"] == "data/gis/boundaries/roi.gpkg"
 
 
 def test_build_inventory_skips_aux_and_unknown(fake_root: Path) -> None:
@@ -103,7 +104,23 @@ def test_inspect_file_returns_metadata_for_vector(
     assert entry["kind"] == "vector"
     assert entry["crs"] == "EPSG:4326"
     assert entry["layers"][0]["feature_count"] == 1
-    assert entry["path"].startswith("data/gis/")
+    assert entry["path"] == "data/gis/boundaries/roi.gpkg"
+
+
+def test_inspect_file_outside_project_root_returns_absolute_posix_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PROJECT_ROOT の外にあるファイルの path は、"/" 区切りの絶対パスになる。"""
+    project_root = tmp_path / "project"
+    project_root.mkdir()
+    monkeypatch.setattr(inv, "PROJECT_ROOT", project_root)
+    vector = tmp_path / "outside" / "roi.gpkg"
+    _write_vector(vector)
+
+    entry = inv.inspect_file(vector)
+
+    assert entry is not None
+    assert entry["path"] == vector.resolve().as_posix()
 
 
 def test_inspect_file_returns_none_for_unknown_suffix(tmp_path: Path) -> None:
@@ -127,8 +144,25 @@ def test_main_single_file_prints_json(
     payload = json.loads(capsys.readouterr().out)
     assert payload["kind"] == "vector"
     assert payload["layers"][0]["feature_count"] == 1
+    assert payload["path"] == "data/gis/boundaries/roi.gpkg"
     # 単一ファイルモードではインベントリJSONを生成しない
     assert not (tmp_path / "data" / "output" / "data_inventory.json").exists()
+
+
+def test_main_single_file_relative_path_is_project_relative(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """--path に相対パスを渡しても、path は PROJECT_ROOT からの "/" 区切りの相対パスになる。"""
+    monkeypatch.setattr(inv, "PROJECT_ROOT", tmp_path)
+    _write_vector(tmp_path / "data" / "gis" / "boundaries" / "roi.gpkg")
+    # 相対パスはカレントディレクトリ基準で解決されるため、PROJECT_ROOT に移動しておく
+    monkeypatch.chdir(tmp_path)
+
+    exit_code = inv.main(["--path", "data/gis/boundaries/roi.gpkg"])
+
+    assert exit_code == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["path"] == "data/gis/boundaries/roi.gpkg"
 
 
 def test_main_single_file_missing_returns_2(

@@ -2,7 +2,7 @@
 見出し: 1.4　研究課題
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 4243166f7d
+  - docs/01_planning/research_guide.md @ 6fdaafb572
   - docs/01_planning/research_positioning.md @ 6cd497f8f7
 -->
 

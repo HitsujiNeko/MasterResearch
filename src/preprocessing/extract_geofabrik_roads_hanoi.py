@@ -17,6 +17,7 @@ from typing import Any
 from src.common.config import DEFAULT_HANOI_ROI_PATH, DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT
 from src.common.gdal_tools import find_gdal_toolset
 from src.common.log_setup import configure_logging
+from src.common.paths import to_project_relative_string
 from src.common.roi import load_roi_geometry
 from src.common.summary import save_summary
 
@@ -174,10 +175,10 @@ def build_summary(
     """出力サマリーを組み立てる。"""
     file_size_mb = round(output_path.stat().st_size / (1024 * 1024), 2)
     return {
-        "input_pbf": str(input_pbf.relative_to(PROJECT_ROOT)),
-        "roi_path": str(roi_path.relative_to(PROJECT_ROOT)),
-        "output_path": str(output_path.relative_to(PROJECT_ROOT)),
-        "summary_path": str(summary_path.relative_to(PROJECT_ROOT)),
+        "input_pbf": to_project_relative_string(input_pbf, project_root=PROJECT_ROOT),
+        "roi_path": to_project_relative_string(roi_path, project_root=PROJECT_ROOT),
+        "output_path": to_project_relative_string(output_path, project_root=PROJECT_ROOT),
+        "summary_path": to_project_relative_string(summary_path, project_root=PROJECT_ROOT),
         "layer_name": layer_name,
         "feature_count": feature_count,
         "file_size_mb": file_size_mb,

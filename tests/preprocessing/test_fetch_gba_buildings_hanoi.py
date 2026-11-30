@@ -167,7 +167,10 @@ class TestRun:
         assert saved["tile_count"] == len(called_bboxes) == 4
         assert saved["total_building_count"] == 4
         assert saved["session_building_count"] == 4
+        # パスはプロジェクトルートからの相対パス（区切り文字は OS によらず `/`）
         assert saved["roi_path"] == "roi.shp"
+        assert saved["output_path"] == "out/buildings.gpkg"
+        assert saved["summary_path"] == "out/summary.json"
         # ROI は Microsoft 欠落域（105.29–105.47°E）の外にある
         assert saved["microsoft_missing_area_coverage"]["building_count"] == 0
 

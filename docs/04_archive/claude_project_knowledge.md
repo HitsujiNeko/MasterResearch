@@ -1,7 +1,7 @@
 # Claude Projects ナレッジ（アップロード用）
 
 **最終更新**: 2026-11-16  
-**関連ドキュメント**: [claude_project_instructions.md](claude_project_instructions.md), [research_guide.md](../01_planning/research_guide.md), [previous_studies_report.md](previous_studies_report.md)
+**関連ドキュメント**: [claude_project_instructions.md](claude_project_instructions.md), [research_guide.md](../01_planning/research_guide.md), [research_positioning.md](../01_planning/research_positioning.md), [previous_studies_report.md](previous_studies_report.md)
 
 > **このファイルの役割**  
 > claude.ai の Claude Projects（文献調査用プロジェクト）の「ナレッジ」にこのファイルをアップロードし、研究の全体像を常時参照させる。  

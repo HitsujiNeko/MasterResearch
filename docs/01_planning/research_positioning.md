@@ -4,7 +4,7 @@
 **関連ドキュメント**: [research_guide.md](research_guide.md)（研究計画書。分割元）, [previous_studies_report.md](../04_archive/previous_studies_report.md), [urban_structure_parameters.md](urban_structure_parameters.md), [analysis_workflow.md](../02_methods/analysis_workflow.md)  
 **前提知識**: RQ1〜3 の定義（[research_guide.md](research_guide.md) 3.2節）、都市構造パラメータの定義（[research_guide.md](research_guide.md) 5.3節）、データシナリオの呼び名（[CLAUDE.md](../../CLAUDE.md) 最小用語集）
 
-> 本ファイルは [research_guide.md](research_guide.md) の4章を分割したものである。章・節番号は分割前のまま変えていない。本文中の節番号だけの参照（例「§5.3」）は research_guide.md の節を、上付き番号の文献（例 <sup>[5]</sup>）は research_guide.md 8章の参考文献を指す。
+> 本ファイルは [research_guide.md](research_guide.md) の4章を分割したものである。章・節番号は分割前のまま変えていない。本文中の節番号だけの参照のうち、§4.1〜§4.4 は本ファイルの節を、それ以外（例「§5.3」）は research_guide.md の節を指す。上付き番号の文献（例 <sup>[5]</sup>）は research_guide.md 8章の参考文献を指す。S番号の文献について述べた節番号（例「3.3節の記載」）は、その文献の原典の節である。
 
 ---
 

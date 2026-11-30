@@ -53,6 +53,7 @@ from src.common.analysis_plots import (
     save_spatial_cv_plot,
 )
 from src.common.analysis_runs import (
+    RandomSplitResult,
     build_plot_label,
     run_random_split_models,
     run_spatial_cv_models,
@@ -60,6 +61,7 @@ from src.common.analysis_runs import (
 )
 from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
 from src.common.evaluation_cells import (
+    EvaluationSet,
     build_evaluation_record,
     evaluation_input_paths,
     load_evaluation_set_for_run,
@@ -1545,15 +1547,40 @@ def build_dataset_provenance(
     )
 
 
-def main() -> None:
-    """Limitedシナリオの分析（cell_id結合の新経路）を実行して結果を保存する。
+@dataclass(frozen=True)
+class RunSetup:
+    """prepare_run の戻り値（データを読む前に決まる、実行ごとの設定）。
 
-    Returns:
-        None
+    Attributes:
+        feature_columns: 指定から組み立てた説明変数の列（分散0の列を除く前）。
+        filter_columns: 非NULLを要求する列（`resolve_filter_columns` の戻り値）。
+        required_mask_columns: `== 1` を要求する品質列（`resolve_required_mask_columns`
+            の戻り値）。
+        output_stem: 出力ファイル名の共通部分（評価セルを使う場合はその印を含む）。
+        plot_label: 図に添えるラベル（`build_plot_label` の戻り値）。
+        evaluation_set: 評価セル（使わない場合は None）。
     """
-    # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
-    matplotlib.use("Agg")
-    args = parse_arguments()
+
+    feature_columns: list[str]
+    filter_columns: list[str]
+    required_mask_columns: tuple[str, ...]
+    output_stem: str
+    plot_label: str
+    evaluation_set: EvaluationSet | None
+
+
+def prepare_run(args: argparse.Namespace) -> RunSetup:
+    """出力先を用意し、データを読む前に決まる列・出力名・評価セルを組み立てる。
+
+    `args.dataset_path`・`args.output_dir` を絶対パスに置き換え、出力先を作る
+    （`args` を書き換える副作用がある）。重いデータの読込より前に、スケールと
+    データセットの一致・評価セルと引数の一致を確かめ、不一致なら早く失敗させる。
+
+    Args:
+        args: `parse_arguments` の戻り値。
+    Returns:
+        `RunSetup`。
+    """
     args.dataset_path = args.dataset_path.resolve()
     args.output_dir = args.output_dir.resolve()
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -1582,18 +1609,63 @@ def main() -> None:
     required_mask_columns = resolve_required_mask_columns(
         args.population_source, args.analysis_area, args.require_valid_gis_mask
     )
+    return RunSetup(
+        feature_columns=feature_columns,
+        filter_columns=filter_columns,
+        required_mask_columns=required_mask_columns,
+        output_stem=output_stem,
+        plot_label=plot_label,
+        evaluation_set=evaluation_set,
+    )
+
+
+@dataclass(frozen=True)
+class AnalysisSample:
+    """build_analysis_sample の戻り値（学習・診断に使う分析サンプルと、その作り方の記録）。
+
+    Attributes:
+        filtered: `build_filtered_sample` の戻り値（母数・補完件数・フィルタ脱落）。
+            `filtered.sampled` は主成分列を足す前のサンプルであり、学習・診断には
+            `sampled` を使う。
+        sampled: 分析サンプル（主成分列を足した後）。
+        model_feature_columns: モデルへ投入する列（分散0の列を除いた後）。
+        dropped_constant_features: 分散0のため除いた列。
+        building_height_pc1: 建物高さの主成分の記録（主成分化しない場合は None）。
+        vegetation_water_pc1: 植生・水指数の主成分の記録（主成分化しない場合は None）。
+    """
+
+    filtered: FilteredSampleResult
+    sampled: pd.DataFrame
+    model_feature_columns: list[str]
+    dropped_constant_features: list[str]
+    building_height_pc1: dict[str, object] | None
+    vegetation_water_pc1: dict[str, object] | None
+
+
+def build_analysis_sample(args: argparse.Namespace, setup: RunSetup) -> AnalysisSample:
+    """データセットを読み、フィルタ・サンプリング・主成分列の追加・定数列の除外を行う。
+
+    Args:
+        args: `prepare_run` を通した後の CLI 引数。
+        setup: `prepare_run` の戻り値。
+    Returns:
+        `AnalysisSample`。
+    Raises:
+        ValueError: フィルタ後の有効な行が無い場合、または分散0の列を除いた結果、
+            説明変数が2列未満になった場合。
+    """
     dataframe = load_scenario_dataset(args.dataset_path, args.population_source, args.analysis_area)
 
     filtered_sample_result = build_filtered_sample(
         dataframe,
-        filter_columns=filter_columns,
+        filter_columns=setup.filter_columns,
         lst_valid_ratio_threshold=args.lst_valid_ratio_threshold,
         sample_size=args.sample_size,
         random_state=args.random_state,
-        required_mask_columns=required_mask_columns,
+        required_mask_columns=setup.required_mask_columns,
         block_size_m=args.block_size_m,
         scale=args.scale,
-        evaluation_cells=None if evaluation_set is None else evaluation_set.cells,
+        evaluation_cells=None if setup.evaluation_set is None else setup.evaluation_set.cells,
     )
     sampled = filtered_sample_result.sampled
     if sampled.empty:
@@ -1615,99 +1687,177 @@ def main() -> None:
     # 分散0の列を残すと compute_vif が inf を返し、実体のある共線性と区別できなく
     # なるため、VIF算出・モデル学習の前に外す（drop_constant_features 参照）。
     model_feature_columns, dropped_constant_features = drop_constant_features(
-        sampled, feature_columns
+        sampled, setup.feature_columns
     )
     if len(model_feature_columns) < 2:
         raise ValueError(
             "分散0の列を除外した結果、説明変数が2列未満になりました: "
             f"{model_feature_columns}（除外: {dropped_constant_features}）。"
         )
-
-    candidate_frame, missing_candidate_columns = build_candidate_correlation_frame(sampled)
-    correlation_outputs = save_correlation_outputs(
-        candidate_frame, args.output_dir, output_stem, plot_label
+    return AnalysisSample(
+        filtered=filtered_sample_result,
+        sampled=sampled,
+        model_feature_columns=model_feature_columns,
+        dropped_constant_features=dropped_constant_features,
+        building_height_pc1=building_height_pc1,
+        vegetation_water_pc1=vegetation_water_pc1,
     )
-    vif = compute_vif(sampled[model_feature_columns])
-    # VIFと相関行列は対象範囲が異なる。後から結果を読む人が取り違えないよう、
-    # それぞれの対象列を明示的に記録する。
-    diagnostics_scope = {
-        "vif_columns": model_feature_columns,
+
+
+def build_diagnostics_scope(
+    sample: AnalysisSample, candidate_frame: pd.DataFrame, missing_candidate_columns: list[str]
+) -> dict[str, object]:
+    """VIF と相関行列が、それぞれどの列・何行を対象にしたかの記録を組み立てる。
+
+    VIFと相関行列は対象範囲が異なる。後から結果を読む人が取り違えないよう、
+    それぞれの対象列を明示的に記録する。
+
+    Args:
+        sample: `build_analysis_sample` の戻り値。
+        candidate_frame: `build_candidate_correlation_frame` が返す相関行列の対象。
+        missing_candidate_columns: 同じく、データセットに無かった候補列。
+    Returns:
+        結果JSON・診断JSONの `diagnostics_scope` に入れる辞書。
+    """
+    return {
+        "vif_columns": sample.model_feature_columns,
         "correlation_columns": list(candidate_frame.columns),
         "correlation_row_count": int(len(candidate_frame)),
         "correlation_missing_columns": missing_candidate_columns,
-        "sample_row_count": int(len(sampled)),
+        "sample_row_count": int(len(sample.sampled)),
         "note": (
             "VIFはモデルへ投入した特徴量列、相関行列は拡張後の全候補列を対象とする。"
             "相関行列は候補列に欠測を含む行を落として算出しているため、"
             "correlation_row_count は sample_row_count 以下になりうる。"
         ),
     }
+
+
+def build_run_conditions(
+    args: argparse.Namespace, setup: RunSetup, sample: AnalysisSample
+) -> dict[str, object]:
+    """結果JSONと診断JSONの両方へ展開する実行条件を組み立てる。
+
+    Args:
+        args: `prepare_run` を通した後の CLI 引数。
+        setup: `prepare_run` の戻り値。
+        sample: `build_analysis_sample` の戻り値。
+    Returns:
+        実行条件の辞書（キーの並びは結果JSONの並びになる）。
+    """
     run_conditions: dict[str, object] = {
         "variable_set": args.variable_set,
         "building_height_mode": args.building_height,
         # 分光指数を投入しない coverage では None（水指数の構成を持たない）。
         "water_index_mode": args.water_index,
         "population_sources": list(args.population_source),
-        "features": model_feature_columns,
-        "requested_features": feature_columns,
+        "features": sample.model_feature_columns,
+        "requested_features": setup.feature_columns,
         # フィルタ列は投入列と別で、変数セットに依らず一定にしている。構成間で
         # 母数が揃っていることを結果から検証できるよう、列そのものを記録する。
-        "filter_columns": filter_columns,
+        "filter_columns": setup.filter_columns,
         "filter_columns_note": (
             "非NULLを要求する列は変数セットに依らず一定にし、spectral / coverage / both の"
             "母数を揃えている。投入列でフィルタすると coverage のときだけ衛星有効性の条件"
             "（分光指数の非NULL要求が VALID_SATELLITE_MASK を包含する前提）が外れる。"
         ),
-        "dropped_constant_features": dropped_constant_features,
+        "dropped_constant_features": sample.dropped_constant_features,
         "lst_valid_ratio_threshold": args.lst_valid_ratio_threshold,
         "require_valid_gis_mask": args.require_valid_gis_mask,
         # 分析対象範囲。有効カバレッジ（測量GIS範囲等）をROI全体と同一視しないよう、
         # 結果JSONと診断JSONの両方に残す（run_conditions は両方へ展開される）。
         "analysis_area": args.analysis_area,
-        "required_mask_columns": list(required_mask_columns),
+        "required_mask_columns": list(setup.required_mask_columns),
         # 評価セルを使ったランかどうかと、その評価セル・母数（使わない場合は null）。
         # 標本の出所に関わるため、診断JSONにも残す。
         "evaluation_cells": (
             None
-            if evaluation_set is None
-            else build_evaluation_record(evaluation_set, filtered_sample_result.population_size)
+            if setup.evaluation_set is None
+            else build_evaluation_record(setup.evaluation_set, sample.filtered.population_size)
         ),
     }
-    if building_height_pc1 is not None:
+    if sample.building_height_pc1 is not None:
         # 主成分の向き・寄与率は結果の解釈に直結するため、診断のみの実行でも
         # フル実行でも同じ内容を残す。
-        run_conditions["building_height_pc1"] = building_height_pc1
-    if vegetation_water_pc1 is not None:
+        run_conditions["building_height_pc1"] = sample.building_height_pc1
+    if sample.vegetation_water_pc1 is not None:
         # 建物高さの主成分と同じ理由で、診断のみの実行でもフル実行でも残す。
-        run_conditions["vegetation_water_pc1"] = vegetation_water_pc1
+        run_conditions["vegetation_water_pc1"] = sample.vegetation_water_pc1
+    return run_conditions
 
-    if args.diagnose_only:
-        diagnostics = {
-            "scenario": "Limited",
-            "mode": "diagnose_only",
-            "dataset_path": to_project_relative_string(args.dataset_path),
-            **run_conditions,
-            "population_size": filtered_sample_result.population_size,
-            "sample_size": int(len(sampled)),
-            "diagnostics_scope": diagnostics_scope,
-            "filter_dropout": filtered_sample_result.filter_dropout,
-            **sanitize_vif_for_json(vif),
-            "outputs": correlation_outputs,
-        }
-        # 診断JSONも相関行列・VIF・フィルタ脱落の数値の出典になるため、来歴を付与する
-        # （実行パラメータの run_parameters はモデル学習の条件のため付与しない）。
-        diagnostics["provenance"] = build_dataset_provenance(
-            args.dataset_path, evaluation_input_paths(evaluation_set)
-        )
-        diagnostics_path = args.output_dir / f"{output_stem}_diagnostics.json"
-        save_summary(diagnostics, diagnostics_path)
-        print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
-        print(f"診断結果を保存しました: {diagnostics_path}")
-        return
 
-    sampled_path = args.output_dir / f"{output_stem}_sample_{args.sample_size}.csv"
-    sampled.to_csv(sampled_path, index=False)
+def save_diagnose_only_result(
+    args: argparse.Namespace,
+    setup: RunSetup,
+    sample: AnalysisSample,
+    run_conditions: dict[str, object],
+    diagnostics_scope: dict[str, object],
+    vif: dict[str, float],
+    correlation_outputs: dict[str, str],
+) -> None:
+    """`--diagnose-only` の診断結果（相関行列・VIF・フィルタ脱落）をJSONに保存する。
 
+    Args:
+        args: `prepare_run` を通した後の CLI 引数。
+        setup: `prepare_run` の戻り値。
+        sample: `build_analysis_sample` の戻り値。
+        run_conditions: `build_run_conditions` の戻り値。
+        diagnostics_scope: `build_diagnostics_scope` の戻り値。
+        vif: `compute_vif` の戻り値。
+        correlation_outputs: `save_correlation_outputs` の戻り値。
+    """
+    diagnostics = {
+        "scenario": "Limited",
+        "mode": "diagnose_only",
+        "dataset_path": to_project_relative_string(args.dataset_path),
+        **run_conditions,
+        "population_size": sample.filtered.population_size,
+        "sample_size": int(len(sample.sampled)),
+        "diagnostics_scope": diagnostics_scope,
+        "filter_dropout": sample.filtered.filter_dropout,
+        **sanitize_vif_for_json(vif),
+        "outputs": correlation_outputs,
+    }
+    # 診断JSONも相関行列・VIF・フィルタ脱落の数値の出典になるため、来歴を付与する
+    # （実行パラメータの run_parameters はモデル学習の条件のため付与しない）。
+    diagnostics["provenance"] = build_dataset_provenance(
+        args.dataset_path, evaluation_input_paths(setup.evaluation_set)
+    )
+    diagnostics_path = args.output_dir / f"{setup.output_stem}_diagnostics.json"
+    save_summary(diagnostics, diagnostics_path)
+    print(json.dumps(diagnostics, ensure_ascii=False, indent=2))
+    print(f"診断結果を保存しました: {diagnostics_path}")
+
+
+@dataclass(frozen=True)
+class ModelRunResult:
+    """run_models の戻り値。
+
+    Attributes:
+        random_split: ランダム分割の学習・評価結果。
+        spatial_cv_summary: Spatial CV の要約（`block_definition` を含む）。
+        spatial_cv_folds: Spatial CV の fold ごとの評価指標。
+    """
+
+    random_split: RandomSplitResult
+    spatial_cv_summary: dict[str, object]
+    spatial_cv_folds: pd.DataFrame
+
+
+def run_models(
+    args: argparse.Namespace, sample: AnalysisSample, evaluation_set: EvaluationSet | None
+) -> ModelRunResult:
+    """空間ブロックを割り当て、ランダム分割と Spatial CV で線形回帰・RFを学習・評価する。
+
+    Args:
+        args: `prepare_run` を通した後の CLI 引数。
+        sample: `build_analysis_sample` の戻り値。
+        evaluation_set: 評価セル（使わない場合は None）。
+    Returns:
+        `ModelRunResult`。
+    """
+    sampled = sample.sampled
+    model_feature_columns = sample.model_feature_columns
     # block_size_m/cv_splitsの設定検証を、高コストなモデル学習（run_random_split_models
     # 等）より前に行う。split_by_spatial_blocksの戻り値は後段のrun_spatial_cv_modelsで
     # 再計算するが、fold分割自体はインデックス操作のみで軽量なため、ここでの重複呼び出し
@@ -1740,7 +1890,53 @@ def main() -> None:
         "block_size_m": args.block_size_m,
         "n_blocks": block_info["n_blocks"],
     }
+    return ModelRunResult(
+        random_split=random_split,
+        spatial_cv_summary=spatial_cv_summary,
+        spatial_cv_folds=spatial_cv_folds,
+    )
 
+
+@dataclass(frozen=True)
+class ModelOutputPaths:
+    """save_model_outputs が保存したファイルのパス。
+
+    Attributes:
+        feature_importance_csv: 特徴量重要度のCSV。
+        spatial_cv_folds_csv: Spatial CV の fold ごとの評価指標のCSV。
+        model_comparison_png: モデル比較の図。
+        feature_importance_png: 特徴量重要度の図。
+        spatial_cv_png: Spatial CV の図。
+    """
+
+    feature_importance_csv: Path
+    spatial_cv_folds_csv: Path
+    model_comparison_png: Path
+    feature_importance_png: Path
+    spatial_cv_png: Path
+
+
+def save_model_outputs(
+    args: argparse.Namespace,
+    setup: RunSetup,
+    model_feature_columns: list[str],
+    model_run: ModelRunResult,
+    vif: dict[str, float],
+) -> ModelOutputPaths:
+    """特徴量重要度・Spatial CV の fold 別指標をCSVに、モデル比較等を図に保存する。
+
+    Args:
+        args: `prepare_run` を通した後の CLI 引数。
+        setup: `prepare_run` の戻り値。
+        model_feature_columns: モデルへ投入した列。
+        model_run: `run_models` の戻り値。
+        vif: `compute_vif` の戻り値。
+    Returns:
+        `ModelOutputPaths`。
+    """
+    output_dir = args.output_dir
+    output_stem = setup.output_stem
+    random_split = model_run.random_split
     standardized_coefficients = random_split.linear_result["standardized_coefficients"]
     rf_importance = random_split.rf_result["feature_importance"]
     permutation_scores = random_split.rf_result["permutation_importance"]
@@ -1759,35 +1955,59 @@ def main() -> None:
             "vif": [vif[feature] for feature in model_feature_columns],
         }
     )
-    feature_importance_path = args.output_dir / f"{output_stem}_feature_importance.csv"
+    feature_importance_path = output_dir / f"{output_stem}_feature_importance.csv"
     feature_importance_df.to_csv(feature_importance_path, index=False)
 
-    spatial_cv_folds_path = args.output_dir / f"{output_stem}_spatial_cv_folds.csv"
-    spatial_cv_folds.to_csv(spatial_cv_folds_path, index=False)
+    spatial_cv_folds_path = output_dir / f"{output_stem}_spatial_cv_folds.csv"
+    model_run.spatial_cv_folds.to_csv(spatial_cv_folds_path, index=False)
 
-    comparison_plot_path = args.output_dir / f"{output_stem}_model_comparison.png"
-    importance_plot_path = args.output_dir / f"{output_stem}_feature_importance.png"
-    spatial_cv_plot_path = args.output_dir / f"{output_stem}_spatial_cv.png"
+    comparison_plot_path = output_dir / f"{output_stem}_model_comparison.png"
+    importance_plot_path = output_dir / f"{output_stem}_feature_importance.png"
+    spatial_cv_plot_path = output_dir / f"{output_stem}_spatial_cv.png"
     save_model_comparison_plot(
         comparison_plot_path,
         random_split.linear_result["metrics"],
         random_split.rf_result["metrics"],
-        spatial_cv_summary["linear_regression"],
-        spatial_cv_summary["random_forest"],
-        plot_label,
+        model_run.spatial_cv_summary["linear_regression"],
+        model_run.spatial_cv_summary["random_forest"],
+        setup.plot_label,
     )
     save_feature_importance_plot(
         importance_plot_path,
         standardized_coefficients,
         rf_importance,
-        plot_label,
+        setup.plot_label,
     )
     save_spatial_cv_plot(
         spatial_cv_plot_path,
-        spatial_cv_folds,
+        model_run.spatial_cv_folds,
         title_suffix=analysis_area_title_part(args.analysis_area),
     )
+    return ModelOutputPaths(
+        feature_importance_csv=feature_importance_path,
+        spatial_cv_folds_csv=spatial_cv_folds_path,
+        model_comparison_png=comparison_plot_path,
+        feature_importance_png=importance_plot_path,
+        spatial_cv_png=spatial_cv_plot_path,
+    )
 
+
+def run_shap_analysis(
+    args: argparse.Namespace,
+    setup: RunSetup,
+    random_split: RandomSplitResult,
+    model_feature_columns: list[str],
+) -> dict[str, object]:
+    """ランダム分割で学習したRFのSHAPを計算し、図・CSVを保存して要約を返す。
+
+    Args:
+        args: `prepare_run` を通した後の CLI 引数。
+        setup: `prepare_run` の戻り値。
+        random_split: ランダム分割の学習・評価結果。
+        model_feature_columns: モデルへ投入した列。
+    Returns:
+        結果JSONの `shap` に入れる辞書（植生被覆の集計を持つ場合はそれを含む）。
+    """
     shap_source = random_split.x_test.reset_index(drop=True)
     shap_sample_size = min(args.shap_sample_size, len(shap_source))
     background_size = min(args.shap_background_size, len(random_split.x_train))
@@ -1800,38 +2020,80 @@ def main() -> None:
         shap_features=shap_features,
         background_features=background_features,
         output_dir=args.output_dir,
-        output_stem=output_stem,
-        observation_label=plot_label,
+        output_stem=setup.output_stem,
+        observation_label=setup.plot_label,
         random_state=args.random_state,
     )
     vegetation_shap = summarize_vegetation_shap(shap_result["mean_abs_shap"], model_feature_columns)
     if vegetation_shap is not None:
         shap_result["vegetation_coverage"] = vegetation_shap
+    return shap_result
 
-    # summarize_filter_dropout（src.common.analysis_dataset）はシナリオ非依存の
-    # 共通関数のため、Limited固有のキー名（building_height_fill.population_size）
-    # への言及をnoteへ持たせない。この対応関係はLimitedの結果JSONでのみ成立する
-    # 事実であるため、ここで追記する（diagnose_onlyのJSONはbuilding_height_fill
-    # を持たないため追記しない）。
-    # summarize_filter_dropoutが返すnoteは句点で終わる前提で、区切りを挟まず
-    # そのまま連結している（`src.common.analysis_dataset.summarize_filter_dropout`
-    # の実装を参照）。共通側のnoteが句点で終わらない形へ変わると、ここで文が
-    # 途中結合されて読みにくくなる点に注意する。
-    filter_dropout = {
-        **filtered_sample_result.filter_dropout,
+
+def build_limited_filter_dropout(filter_dropout: dict[str, object]) -> dict[str, object]:
+    """フィルタ脱落診断に、Limited の結果JSONでのみ成り立つ対応関係の注記を足す。
+
+    summarize_filter_dropout（src.common.analysis_dataset）はシナリオ非依存の
+    共通関数のため、Limited固有のキー名（building_height_fill.population_size）
+    への言及をnoteへ持たせない。この対応関係はLimitedの結果JSONでのみ成立する
+    事実であるため、ここで追記する（diagnose_onlyのJSONはbuilding_height_fill
+    を持たないため追記しない）。
+    summarize_filter_dropoutが返すnoteは句点で終わる前提で、区切りを挟まず
+    そのまま連結している（`src.common.analysis_dataset.summarize_filter_dropout`
+    の実装を参照）。共通側のnoteが句点で終わらない形へ変わると、ここで文が
+    途中結合されて読みにくくなる点に注意する。
+
+    Args:
+        filter_dropout: `FilteredSampleResult.filter_dropout`。
+    Returns:
+        `note` に注記を足した新しい辞書（引数は書き換えない）。
+    """
+    return {
+        **filter_dropout,
         "note": (
-            filtered_sample_result.filter_dropout["note"]
+            filter_dropout["note"]
             + "stages.feature_completeは、building_height_fill.population_sizeと"
             "同値になる（本キー: filter_dropoutは診断のみ・building_height_fillは"
             "既存の互換キーであり、両方に同じ値が残る）。"
         ),
     }
 
-    result = {
+
+def build_result(
+    args: argparse.Namespace,
+    sample: AnalysisSample,
+    sampled_path: Path,
+    run_conditions: dict[str, object],
+    diagnostics_scope: dict[str, object],
+    model_run: ModelRunResult,
+    model_outputs: ModelOutputPaths,
+    vif: dict[str, float],
+    shap_result: dict[str, object],
+    correlation_outputs: dict[str, str],
+) -> dict[str, object]:
+    """フル実行の結果JSONの中身（来歴を除く）を組み立てる。
+
+    Args:
+        args: `prepare_run` を通した後の CLI 引数。
+        sample: `build_analysis_sample` の戻り値。
+        sampled_path: 分析サンプルを保存したCSVのパス。
+        run_conditions: `build_run_conditions` の戻り値。
+        diagnostics_scope: `build_diagnostics_scope` の戻り値。
+        model_run: `run_models` の戻り値。
+        model_outputs: `save_model_outputs` の戻り値。
+        vif: `compute_vif` の戻り値。
+        shap_result: `run_shap_analysis` の戻り値。
+        correlation_outputs: `save_correlation_outputs` の戻り値。
+    Returns:
+        結果JSONの辞書（キーの並びは保存される並びになる）。
+    """
+    filtered = sample.filtered
+    random_split = model_run.random_split
+    return {
         "scenario": "Limited",
         "dataset_path": to_project_relative_string(args.dataset_path),
         "sample_path": to_project_relative_string(sampled_path),
-        "sample_size": int(len(sampled)),
+        "sample_size": int(len(sample.sampled)),
         "train_size": int(len(random_split.x_train)),
         "test_size": int(len(random_split.x_test)),
         **run_conditions,
@@ -1849,39 +2111,91 @@ def main() -> None:
             # 分析サンプルに残った補完件数（sample_size/train_size/test_sizeと同じ
             # 母集団）。3者は一致しない（フィルタ・サンプリングで補完セルの一部が
             # 脱落するため）。
-            "dataset_filled_cell_count": filtered_sample_result.dataset_filled_cell_count,
-            "population_size": filtered_sample_result.population_size,
-            "population_filled_cell_count": filtered_sample_result.population_filled_cell_count,
-            "sample_filled_cell_count": filtered_sample_result.sample_filled_cell_count,
+            "dataset_filled_cell_count": filtered.dataset_filled_cell_count,
+            "population_size": filtered.population_size,
+            "population_filled_cell_count": filtered.population_filled_cell_count,
+            "sample_filled_cell_count": filtered.sample_filled_cell_count,
         },
-        "filter_dropout": filter_dropout,
+        "filter_dropout": build_limited_filter_dropout(filtered.filter_dropout),
         "random_split": {
             "linear_regression": random_split.linear_result,
             "random_forest": random_split.rf_result,
         },
         "spatial_cv": {
-            **spatial_cv_summary,
+            **model_run.spatial_cv_summary,
             "outputs": {
-                "fold_metrics_csv": to_project_relative_string(spatial_cv_folds_path),
-                "spatial_cv_png": to_project_relative_string(spatial_cv_plot_path),
+                "fold_metrics_csv": to_project_relative_string(model_outputs.spatial_cv_folds_csv),
+                "spatial_cv_png": to_project_relative_string(model_outputs.spatial_cv_png),
             },
         },
         **sanitize_vif_for_json(vif),
         "shap": shap_result,
         "outputs": {
-            "feature_importance_csv": to_project_relative_string(feature_importance_path),
-            "model_comparison_png": to_project_relative_string(comparison_plot_path),
-            "feature_importance_png": to_project_relative_string(importance_plot_path),
+            "feature_importance_csv": to_project_relative_string(
+                model_outputs.feature_importance_csv
+            ),
+            "model_comparison_png": to_project_relative_string(model_outputs.model_comparison_png),
+            "feature_importance_png": to_project_relative_string(
+                model_outputs.feature_importance_png
+            ),
             **correlation_outputs,
         },
     }
 
-    # どのコード・環境・入力から生成したかを追跡できるよう、保存直前に来歴を付与する。
-    result["provenance"] = build_dataset_provenance(
-        args.dataset_path, evaluation_input_paths(evaluation_set)
+
+def main() -> None:
+    """Limitedシナリオの分析（cell_id結合の新経路）を実行して結果を保存する。
+
+    Returns:
+        None
+    """
+    # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
+    matplotlib.use("Agg")
+    args = parse_arguments()
+    setup = prepare_run(args)
+    sample = build_analysis_sample(args, setup)
+
+    candidate_frame, missing_candidate_columns = build_candidate_correlation_frame(sample.sampled)
+    correlation_outputs = save_correlation_outputs(
+        candidate_frame, args.output_dir, setup.output_stem, setup.plot_label
+    )
+    vif = compute_vif(sample.sampled[sample.model_feature_columns])
+    diagnostics_scope = build_diagnostics_scope(sample, candidate_frame, missing_candidate_columns)
+    run_conditions = build_run_conditions(args, setup, sample)
+
+    if args.diagnose_only:
+        save_diagnose_only_result(
+            args, setup, sample, run_conditions, diagnostics_scope, vif, correlation_outputs
+        )
+        return
+
+    sampled_path = args.output_dir / f"{setup.output_stem}_sample_{args.sample_size}.csv"
+    sample.sampled.to_csv(sampled_path, index=False)
+
+    model_run = run_models(args, sample, setup.evaluation_set)
+    model_outputs = save_model_outputs(args, setup, sample.model_feature_columns, model_run, vif)
+    shap_result = run_shap_analysis(
+        args, setup, model_run.random_split, sample.model_feature_columns
+    )
+    result = build_result(
+        args,
+        sample,
+        sampled_path,
+        run_conditions,
+        diagnostics_scope,
+        model_run,
+        model_outputs,
+        vif,
+        shap_result,
+        correlation_outputs,
     )
 
-    result_path = args.output_dir / f"{output_stem}_results.json"
+    # どのコード・環境・入力から生成したかを追跡できるよう、保存直前に来歴を付与する。
+    result["provenance"] = build_dataset_provenance(
+        args.dataset_path, evaluation_input_paths(setup.evaluation_set)
+    )
+
+    result_path = args.output_dir / f"{setup.output_stem}_results.json"
     save_summary(result, result_path)
     # 長時間処理の事後診断ができるよう、保存内容をそのままログにも残す。
     print(json.dumps(result, ensure_ascii=False, indent=2))

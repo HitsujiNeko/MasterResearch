@@ -264,7 +264,7 @@ class _FakeEeObject:
     def __init__(self, value: Any = None) -> None:
         self._value = value
 
-    def getInfo(self) -> Any:  # noqa: N802  GEE の API 名に合わせる
+    def getInfo(self) -> Any:
         """決めた値を返す。"""
         return self._value
 
@@ -291,7 +291,7 @@ def _install_fake_era5_ee(
             recorded["band"] = band
             return self
 
-        def reduceRegion(self, **kwargs: Any) -> SimpleNamespace:  # noqa: N802
+        def reduceRegion(self, **kwargs: Any) -> SimpleNamespace:
             recorded["reducers"].append(kwargs["reducer"])
             recorded["scales"].append(kwargs["scale"])
             geometry = kwargs["geometry"]
@@ -302,7 +302,7 @@ def _install_fake_era5_ee(
         def __init__(self, collection_id: str) -> None:
             recorded["collection_id"] = collection_id
 
-        def filterDate(self, start: Any, end: Any) -> FakeCollection:  # noqa: N802
+        def filterDate(self, start: Any, end: Any) -> FakeCollection:
             recorded["filter"] = (start, end)
             return self
 
@@ -324,7 +324,7 @@ def _install_fake_era5_ee(
             return roi_marker
 
         @staticmethod
-        def Point(coordinates: list[float]) -> tuple[float, ...]:  # noqa: N802
+        def Point(coordinates: list[float]) -> tuple[float, ...]:
             return tuple(coordinates)
 
     def fake_dictionary(values: dict) -> _FakeEeObject:

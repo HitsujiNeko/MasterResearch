@@ -438,7 +438,7 @@ class FakeLstImage:
         """
         return FakeLstImage([*self.operations, "mask"])
 
-    def updateMask(self, mask: FakeLstImage) -> FakeLstImage:  # noqa: N802 - ee.Image に合わせる
+    def updateMask(self, mask: FakeLstImage) -> FakeLstImage:
         """マスクの適用を記録する。
 
         Args:

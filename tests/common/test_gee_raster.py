@@ -36,7 +36,7 @@ class _FakeValue:
     def __init__(self, value: Any) -> None:
         self.value = value
 
-    def getInfo(self) -> Any:  # noqa: N802  # GEE API 名に合わせる
+    def getInfo(self) -> Any:  # GEE API 名に合わせる
         """保持している値を返す。"""
         return self.value
 
@@ -57,7 +57,7 @@ class _FakeProjectionImage:
         """ネイティブ投影情報を返す。"""
         return _FakeValue(self.projection_info)
 
-    def toFloat(self) -> _FakeProjectionImage:  # noqa: N802  # GEE API 名に合わせる
+    def toFloat(self) -> _FakeProjectionImage:  # GEE API 名に合わせる
         """float 化されたことを記録する。"""
         self.recorded["to_float_called"] = True
         return self
@@ -67,7 +67,7 @@ class _FakeProjectionImage:
         self.recorded["unmask_value"] = value
         return self
 
-    def getDownloadURL(self, params: dict[str, Any]) -> str:  # noqa: N802  # GEE API 名に合わせる
+    def getDownloadURL(self, params: dict[str, Any]) -> str:  # GEE API 名に合わせる
         """ダウンロードパラメータを記録する。"""
         self.recorded["params"] = params
         return "https://example.invalid/download"

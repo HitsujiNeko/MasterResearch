@@ -57,7 +57,8 @@ def _common_file_info(path: Path) -> dict[str, Any]:
     modified = datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S")
     return {
         # PROJECT_ROOT からの "/" 区切りの相対パス（PROJECT_ROOT の外なら絶対パス）。
-        # テストで差し替えた PROJECT_ROOT を使わせるため、project_root は明示して渡す
+        # テストで差し替えた PROJECT_ROOT を使わせるため、project_root は明示して渡す。
+        # 共通関数は path だけを resolve するので、差し替える PROJECT_ROOT も resolve 済みにすること
         "path": to_project_relative_string(path, project_root=PROJECT_ROOT),
         "size_bytes": stat.st_size,
         "modified_at": modified,

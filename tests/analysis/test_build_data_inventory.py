@@ -120,7 +120,7 @@ def test_inspect_file_outside_project_root_returns_absolute_posix_path(
     entry = inv.inspect_file(vector)
 
     assert entry is not None
-    assert entry["path"] == vector.as_posix()
+    assert entry["path"] == vector.resolve().as_posix()
 
 
 def test_inspect_file_returns_none_for_unknown_suffix(tmp_path: Path) -> None:

@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 
 import src.gee.gee_export_lst_emissivity_variants as variants
+from tests.helpers import INVALID_GEE_PROJECT_IDS, forbid_authenticate_gee, write_gee_config_csv
 
 
 def test_parse_observation_datetime_rejects_invalid_format() -> None:
@@ -208,3 +209,18 @@ def test_main_uses_observation_directory_by_default(monkeypatch: pytest.MonkeyPa
     assert calls[0]["output_dir"] == Path("data/output/lst_emissivity_sensitivity/20220906_032358")
     assert calls[0]["sensor"] == "L8"
     assert calls[0]["overwrite"] is False
+
+
+@pytest.mark.parametrize("gee_project_id", INVALID_GEE_PROJECT_IDS)
+def test_load_gee_context_stops_before_authentication_without_project_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, gee_project_id: str
+) -> None:
+    """設定 CSV のプロジェクト ID が空欄（NaN）・プレースホルダなら、認証の前に止まる。
+
+    空欄を文字列 "nan" として認証に渡していた不具合の再発防止。
+    """
+    config_path = write_gee_config_csv(tmp_path / "config.csv", gee_project_id)
+    forbid_authenticate_gee(monkeypatch, variants)
+
+    with pytest.raises(ValueError, match="GEEプロジェクトID"):
+        variants.load_gee_context(config_path)

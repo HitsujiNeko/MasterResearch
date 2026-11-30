@@ -38,7 +38,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from src.common.config import PROJECT_ROOT
-from src.common.gee import authenticate_gee
+from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.gee.gee_calc_LST import (
     build_drive_export_folder,
@@ -500,9 +500,7 @@ def run(
     """
     config = load_config(str(config_path))
 
-    gee_project_id = config.get("gee_project_id")
-    if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError("GCPプロジェクトIDが設定されていません。設定CSVを確認してください。")
+    gee_project_id = load_gee_project_id(config_path)
 
     band_names = get_target_band_names()
     logger.info("算出対象バンド: %s", ", ".join(band_names))

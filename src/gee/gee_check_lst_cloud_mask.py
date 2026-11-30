@@ -45,7 +45,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from src.common.config import PROJECT_ROOT
-from src.common.gee import authenticate_gee
+from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.gee.gee_calc_LST import (
     get_matching_toa_image,
@@ -559,9 +559,7 @@ def run(args: argparse.Namespace) -> list[str]:
         ValueError: 設定CSVに GCP プロジェクトID・ROI が無い場合。
     """
     config = load_config(str(args.config_path))
-    gee_project_id = config.get("gee_project_id")
-    if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-        raise ValueError("GCPプロジェクトIDが設定されていません。設定CSVを確認してください。")
+    gee_project_id = load_gee_project_id(Path(args.config_path))
     roi_path_text = str(config.get("roi_shapefile_path") or "").strip()
     if not roi_path_text:
         raise ValueError("設定CSVに roi_shapefile_path がありません。")

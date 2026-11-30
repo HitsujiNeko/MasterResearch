@@ -39,7 +39,7 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
-from src.common.gee import authenticate_gee
+from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.module.landsat_sensor import (
     DEFAULT_SENSOR,
@@ -604,12 +604,7 @@ def main():
         config = load_config(config_path)
 
         # GEE認証
-        gee_project_id = config.get("gee_project_id")
-        if not gee_project_id or gee_project_id == "YOUR_GCP_PROJECT_ID":
-            logger.error(
-                "GCPプロジェクトIDが設定されていません。configファイルを確認してください。"
-            )
-            return
+        gee_project_id = load_gee_project_id(Path(config_path))
         authenticate_gee(gee_project_id)
 
         # ROI読み込み

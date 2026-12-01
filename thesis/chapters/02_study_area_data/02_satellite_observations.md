@@ -2,12 +2,12 @@
 見出し: 2.2　衛星データと観測の選定
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 241bde1f37
-  - docs/01_planning/urban_structure_parameters.md @ d3016a99cd
+  - docs/01_planning/research_guide.md @ 6fdaafb572
+  - docs/01_planning/urban_structure_parameters.md @ ed1d775c08
   - docs/02_methods/observation_selection.md @ f8ecdc8c71
-  - docs/02_methods/gee_calc_LST.md @ 32c9d07811
+  - docs/02_methods/gee_calc_LST.md @ bd8fe85c24
   - docs/02_methods/calc_LST_report.md @ 20fe1daab8
-  - docs/02_methods/gee_calc_satellite_indices.md @ 27c58ff56b
+  - docs/02_methods/gee_calc_satellite_indices.md @ 480391cc6b
   - docs/03_results/observation_air_temperature_comparison.md @ 4ce9d456a4
 -->
 

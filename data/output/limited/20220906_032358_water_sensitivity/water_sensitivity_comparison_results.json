@@ -2494,11 +2494,11 @@
   },
   "provenance": {
     "script": "src.analysis.compare_water_sensitivity",
-    "executed_at": "2026-12-01T12:20:42.080180+00:00",
+    "executed_at": "2026-12-01T12:39:25.403073+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "9dc0127e44237b7e1b91a15ccf09f8a3269800c2",
+      "commit": "58e0b119af07f42cb0e3d0b8e5184660d5cb1f58",
       "dirty": false
     },
     "code": {
@@ -2522,7 +2522,7 @@
         },
         {
           "path": "src/analysis/compare_water_sensitivity.py",
-          "sha256": "151c1a4d86f74033dcb508be44714b84ab79019102360e374857cb8460072bd7"
+          "sha256": "df0905e070b2793c6748cab7d840f5fe08e52e304f6a0123a08e1f7c1a09a53b"
         },
         {
           "path": "src/analysis/compare_water_sources.py",

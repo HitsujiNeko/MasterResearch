@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 
 from src.analysis import compare_water_sensitivity as target
+from src.analysis.analysis_rq3_limited import add_building_height_pc1, add_vegetation_water_pc1
 from src.common.analysis_runs import RANDOM_SPLIT_TEST_FRACTION
 from src.common.config import PROJECT_ROOT
 from src.common.evaluation_cells import (
@@ -81,7 +83,9 @@ def build_dataset() -> pd.DataFrame:
                 np.float32
             ),
             "BUILD_H_MEAN": height.astype(np.float32),
-            "BUILD_H_MAX": (height * 1.5).astype(np.float32),
+            "BUILD_H_MAX": (height * 1.5 + rng.uniform(0.0, 5.0, size)).astype(np.float32),
+            "NDVI": rng.uniform(0.0, 0.8, size).astype(np.float32),
+            "NDWI": rng.uniform(-0.5, 0.3, size).astype(np.float32),
             "LST": lst.astype(np.float32),
         }
     )
@@ -97,14 +101,25 @@ def fill_heights(dataset: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_run(
-    tmp_path: Path, name: str, dataset: pd.DataFrame, **overrides: Any
+    tmp_path: Path,
+    name: str,
+    dataset: pd.DataFrame,
+    features: Sequence[str] = tuple(FEATURES),
+    **overrides: Any,
 ) -> tuple[Path, dict[str, Any]]:
-    """合成データセットで線形回帰を実行し、results.json・fold CSV を書く。"""
+    """合成データセットで線形回帰を実行し、results.json・fold CSV を書く。
+
+    主成分の合成列は、分析スクリプトと同じく分析サンプル（＝評価セル）上で作る。
+    """
     cells_path, cells, digest = build_cells(tmp_path)
     dataset_path = tmp_path / f"{name}.gpkg"
     pyogrio.write_dataframe(dataset, dataset_path, layer=name, driver="GPKG")
     sampled = fill_heights(dataset).set_index("cell_id").loc[cells["cell_id"]].reset_index()
-    features = list(FEATURES)
+    if "BUILD_H_PC1" in features:
+        sampled, _ = add_building_height_pc1(sampled)
+    if "VEG_WATER_PC1" in features:
+        sampled, _ = add_vegetation_water_pc1(sampled)
+    features = list(features)
     x_train, x_test, y_train, y_test = train_test_split(
         sampled[features],
         sampled["LST"],
@@ -125,7 +140,7 @@ def build_run(
             },
         }
     ).to_csv(folds_path, index=False)
-    importance = {"LULC_WATER_COV": 0.1, "LULC_WETLAND_COV": 1.0, "BUILD_H_MEAN": 0.5}
+    importance = dict(zip(features, np.linspace(0.1, 1.0, len(features)), strict=True))
     cv = {"r2_mean": 0.7, "rmse_mean": 1.0, "mae_mean": 0.8}
     result: dict[str, Any] = {
         "dataset_path": str(dataset_path),
@@ -197,6 +212,29 @@ def test_split_check_is_recorded(tmp_path: Path) -> None:
     assert check["max_abs_coefficient_difference"] <= target.COEFFICIENT_TOLERANCE
     assert check["tolerance"] == target.COEFFICIENT_TOLERANCE
     assert check["feature_count"] == len(FEATURES)
+
+
+@pytest.mark.parametrize(
+    ("features", "synthetic"),
+    [
+        (["LULC_WATER_COV", "LULC_WETLAND_COV", "BUILD_H_PC1"], "BUILD_H_PC1"),
+        (["LULC_WATER_COV", "LULC_WETLAND_COV", "BUILD_H_MEAN", "VEG_WATER_PC1"], "VEG_WATER_PC1"),
+    ],
+    ids=["building_height_pc1", "vegetation_water_pc1"],
+)
+def test_principal_component_runs_are_reproduced(
+    tmp_path: Path, features: list[str], synthetic: str
+) -> None:
+    """主成分の合成列を持つランも、評価セル上で主成分を作り直して係数の検算が通る。"""
+    _, result = build_run(tmp_path, "glc", build_dataset(), features=features)
+
+    values, _ = target.load_evaluation_values(result)
+    effect = target.describe_water_effect(result, values)
+
+    assert synthetic in values.columns
+    assert not values[synthetic].isna().any()
+    assert effect["split_check"]["max_abs_coefficient_difference"] <= target.COEFFICIENT_TOLERANCE
+    assert effect["split_check"]["feature_count"] == len(features)
 
 
 def test_building_heights_are_filled_like_the_analysis(tmp_path: Path) -> None:

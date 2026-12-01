@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import argparse
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +49,12 @@ from src.analysis.analysis_rq3_limited import (
     BUILD_COVERAGE_COLUMN,
     BUILD_DENSITY_COLUMN,
     BUILDING_HEIGHT_COLUMNS,
+    BUILDING_HEIGHT_PC1_COLUMN,
+    NDWI_COLUMN,
+    VEGETATION_INDEX_COLUMN,
+    VEGETATION_WATER_PC1_COLUMN,
+    add_building_height_pc1,
+    add_vegetation_water_pc1,
     fill_missing_building_heights,
 )
 from src.analysis.compare_common_evaluation import load_result, resolve_recorded_path
@@ -95,6 +101,16 @@ COEFFICIENT_FAMILY = "lr_standardized_coefficient"
 WATER_INCREMENT = 0.1
 # 分割の再現の検算で、当て直した標準化係数と記録との差の絶対値の許容差
 COEFFICIENT_TOLERANCE = 1e-6
+# 分析スクリプトが分析サンプル上で作る合成列（データセットには無い）→ (元の列, 作る関数)。
+# 評価セルを使うランでは分析サンプル＝評価セルのため、評価セルに同じ関数を当てれば同じ
+# 主成分を再現できる
+SYNTHETIC_FEATURES: dict[str, tuple[tuple[str, ...], Callable[..., Any]]] = {
+    BUILDING_HEIGHT_PC1_COLUMN: (tuple(BUILDING_HEIGHT_COLUMNS), add_building_height_pc1),
+    VEGETATION_WATER_PC1_COLUMN: (
+        (VEGETATION_INDEX_COLUMN, NDWI_COLUMN),
+        add_vegetation_water_pc1,
+    ),
+}
 
 logger = logging.getLogger(__name__)
 
@@ -155,29 +171,55 @@ def validate_dataset_hash(result: dict[str, Any], dataset_path: Path) -> None:
 
 
 def resolve_value_columns(result: dict[str, Any]) -> list[str]:
-    """評価セルについて読む値の列（`cell_id` を除く）を、ランの記録から決める。
+    """評価セルについてデータセットから読む値の列（`cell_id` を除く）を、ランの記録から決める。
 
     Args:
         result: ランの results.json。
 
     Returns:
-        ランの説明変数（記録の順）・水域率・湿地率・LST を重複なく並べた列名。
+        ランの説明変数（記録の順。合成列はその元の列に置き換える）・水域率・湿地率・LST を
+        重複なく並べた列名。
     """
-    features = [str(column) for column in result["features"]]
-    return list(dict.fromkeys([*features, WATER_COLUMN, WETLAND_COLUMN, TARGET_COLUMN]))
+    columns: list[str] = []
+    for feature in (str(column) for column in result["features"]):
+        if feature in SYNTHETIC_FEATURES:
+            columns.extend(SYNTHETIC_FEATURES[feature][0])
+        else:
+            columns.append(feature)
+    return list(dict.fromkeys([*columns, WATER_COLUMN, WETLAND_COLUMN, TARGET_COLUMN]))
+
+
+def add_synthetic_features(result: dict[str, Any], values: pd.DataFrame) -> pd.DataFrame:
+    """ランの説明変数にある合成列（主成分）を、分析スクリプトと同じ関数で評価セルに作る。
+
+    分析スクリプトは主成分を分析サンプル全体で 1 回 fit する。評価セルを使うランでは
+    分析サンプルが評価セル（建物高さの補完後・同じ行順）と一致するため、同じ母集団で fit できる。
+
+    Args:
+        result: ランの results.json。
+        values: 評価セルの行順にそろえ、欠測が無いことを確かめた値の表。
+
+    Returns:
+        合成列を加えた表（合成列が無いランでは `values` のまま）。
+    """
+    for feature in (str(column) for column in result["features"]):
+        if feature in SYNTHETIC_FEATURES:
+            values, _ = SYNTHETIC_FEATURES[feature][1](values)
+    return values
 
 
 def load_evaluation_values(result: dict[str, Any]) -> tuple[pd.DataFrame, list[Path]]:
     """評価セルの説明変数と LST を、評価セルの行順で読む。
 
     分割の再現を係数で検算できるよう、ランの説明変数を全列読み、分析スクリプトと同じ
-    建物高さの欠測補完を当てる。
+    建物高さの欠測補完を当てる。主成分の合成列は、元の列を読んで評価セル上で作る。
 
     Args:
         result: 評価セルを使ったランの results.json。
 
     Returns:
-        (`cell_id`・説明変数・水域率・湿地率・LST の表, 読み込んだ入力ファイルのパス)。
+        (`cell_id`・説明変数（合成列とその元の列を含む）・水域率・湿地率・LST の表,
+        読み込んだ入力ファイルのパス)。
 
     Raises:
         ValueError: データセットまたは評価セル CSV がランの記録と異なる場合、データセットに
@@ -228,7 +270,8 @@ def load_evaluation_values(result: dict[str, Any]) -> tuple[pd.DataFrame, list[P
             f"評価セルのうち {int(missing.sum())} 件で説明変数または LST が得られません: "
             f"{dataset_path.name}"
         )
-    return values.reset_index(), [dataset_path, cells_path, evaluation_set.metadata_path]
+    values = add_synthetic_features(result, values.reset_index())
+    return values, [dataset_path, cells_path, evaluation_set.metadata_path]
 
 
 def validate_same_target(baseline: pd.DataFrame, variant: pd.DataFrame, name: str) -> None:

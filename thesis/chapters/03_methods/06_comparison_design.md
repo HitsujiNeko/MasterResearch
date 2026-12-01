@@ -5,10 +5,10 @@
   - docs/02_methods/analysis_workflow.md @ de440e50e1
   - docs/03_results/rq2_scale_area_results.md @ d7189dc3a9
   - docs/03_results/survey_area_comparison_results.md @ 1a5ba8f0b4
-  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ 269d1e6d3c
+  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d7878b36a7
   - docs/03_results/lst_emissivity_sensitivity_results.md @ 5546885886
   - docs/03_results/observation_comparison_results.md @ 6d17528c7e
-  - docs/01_planning/urban_structure_parameters.md @ d3016a99cd
+  - docs/01_planning/urban_structure_parameters.md @ 53702d5da2
 -->
 
 ## 3.6　比較の設計
@@ -23,7 +23,7 @@ RQ2 では，主軸の 2 つのシナリオのそれぞれで，解像度（30�
 
 RQ3 では，衛星データのみと衛星＋公開GISデータを，30 m の全域と都心部のそれぞれで比べる．比べるのは各シナリオで採用した変数の組（@tbl:urban_parameters）どうしであり，衛星＋公開GISデータで NDWI を除いて水域を土地被覆で表したこと（3.3.3 項）も，公開 GIS データを加えた効果の一部として読む．
 
-シナリオごとに有効セルの条件が異なるため（@tbl:valid_cells），別々に標本を抽出すると，シナリオの差に母集団の違いが混ざる．そこで，2 つのシナリオ（衛星＋公開GISデータは人口のデータ 3 版それぞれ）の有効セルの共通部分から 100,000 セルを抽出し，同じ fold の割り当てで両シナリオを評価する（共通評価セル）．シナリオの差は fold ごとの対応のある差（衛星＋公開GISデータ − 衛星データのみ）で評価する．fold どうしは学習データを共有して独立でないため，その分を補正した t 区間（Nadeau・Bengio (2003)，Bouckaert・Frank (2004)）[要出典]を用いる．さらに，標本を抽出するシードを 20 通り変えて比較を繰り返す．測量建物置き換えは都心部でのみ成り立つため，都心部で衛星＋公開GISデータと比べ，付録で扱う．
+シナリオごとに有効セルの条件が異なるため（@tbl:valid_cells），別々に標本を抽出すると，シナリオの差に母集団の違いが混ざる．そこで，2 つのシナリオ（衛星＋公開GISデータは人口のデータ 3 版それぞれ）の有効セルの共通部分から 100,000 セルを抽出し，同じ fold の割り当てで両シナリオを評価する（共通評価セル）．シナリオの差は fold ごとの対応のある差（衛星＋公開GISデータ − 衛星データのみ）で評価する．fold どうしは学習データを共有して独立でないため，その分を補正した t 区間（Nadeau・Bengio (2003)，Bouckaert・Frank (2004)）[要出典]を用いる．さらに，標本を抽出するシードを 20 通り変えて比較を繰り返す．ただし，この補正は同じデータを分割し直す反復を想定しており，シードごとに標本を抽出し直す本研究の使い方はその想定と異なる．このため，区間の名目の被覆率（95%）は保証されない（4.4 節）．測量建物置き換えは都心部でのみ成り立つため，都心部で衛星＋公開GISデータと比べ，付録で扱う．
 
 ### 3.6.3　感度分析
 
@@ -33,7 +33,7 @@ RQ3 では，衛星データのみと衛星＋公開GISデータを，30 m の�
 |------|----------------|----------------|
 | LST の放射率 | NDVI で補正しない ASTER GED v3 の放射率で LST を算出し直し，共通評価セルで分析する | NDVI が LST の算出式に入ることの影響 |
 | 分光指数 | 衛星＋公開GISデータに NDWI を加えた構成（15 変数）で，共通評価セルで衛星データのみと比べる | シナリオの差のうち，分光指数の扱いの違いによる部分 |
-| 水域の面積率 | JRC Global Surface Water から求めた値に替える | 水域のデータと定義による違い[TBD:結果] |
+| 水域の面積率 | JRC Global Surface Water から求めた値に替える | 水域のデータと定義による違い（30 m・全域のみ） |
 | 観測（季節） | 比較用の 2 観測（雨季・乾季．2.2.3 項）で同じ分析を行う | 季節による違い |
 
 : 感度分析 {#tbl:sensitivity}

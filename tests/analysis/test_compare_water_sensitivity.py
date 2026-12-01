@@ -249,7 +249,7 @@ def test_rejects_wrong_split_reproduction(tmp_path: Path, corrupt: Any) -> None:
 
 @pytest.mark.parametrize(("shift", "accepted"), [(5e-7, True), (2e-6, False)])
 def test_split_check_tolerance_boundary(tmp_path: Path, shift: float, accepted: bool) -> None:
-    """記録との差が許容差（1e-6）未満なら通り、超えれば停止する。"""
+    """記録との差が許容差（1e-6）以下なら通り、超えれば停止する。"""
     _, result = build_run(tmp_path, "glc", build_dataset())
     values, _ = target.load_evaluation_values(result)
     coefficients = result["random_split"]["linear_regression"]["standardized_coefficients"]

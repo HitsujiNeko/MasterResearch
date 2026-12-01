@@ -16,7 +16,10 @@ results.json を読み、GLC 版を基準に JRC 版との差を求める（差�
 
 係数を元の単位へ戻すには学習データの標準偏差が要る。results.json には記録されていないため、
 データセットと評価セルから、分析スクリプトと同じ分割（`train_test_split`・同じ乱数シード）を
-再現して求める。学習行数が results.json の記録と一致することを確かめる。
+再現して求める。再現が正しいかは、学習行数に加えて、再現した学習データで全説明変数の線形回帰を
+当て直し、標準化係数が results.json の記録と一致することで確かめる（学習行数は評価セル数だけで
+決まり、行の中身のずれを検出できないため）。当て直しには、分析スクリプトと同じ建物高さの
+欠測補完（`analysis_rq3_limited.fill_missing_building_heights`）と同じ回帰の関数を使う。
 
 精度の優劣ではなく、結論（寄与の順位・係数の符号）が水域データの選択で変わるかを見る。
 
@@ -42,6 +45,12 @@ import pandas as pd
 import pyogrio
 from sklearn.model_selection import train_test_split
 
+from src.analysis.analysis_rq3_limited import (
+    BUILD_COVERAGE_COLUMN,
+    BUILD_DENSITY_COLUMN,
+    BUILDING_HEIGHT_COLUMNS,
+    fill_missing_building_heights,
+)
 from src.analysis.compare_common_evaluation import load_result, resolve_recorded_path
 from src.analysis.compare_water_sources import WATER_FRACTION_THRESHOLD
 from src.analysis.lst_emissivity_sensitivity import (
@@ -59,14 +68,17 @@ from src.common.paths import (
     resolve_relative_to_project_root,
     to_project_relative_string,
 )
+from src.common.regression_models import fit_linear_regression
 from src.common.summary import build_provenance, compute_file_sha256, save_summary
 
 SCRIPT_NAME = "src.analysis.compare_water_sensitivity"
-# 比較の定義は `src/common/` の外にもあるため監視に加える
+# 比較の定義と、分割の再現の検算で使う建物高さの補完は `src/common/` の外にもあるため
+# 監視に加える
 WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/lst_emissivity_sensitivity.py",
     "src/analysis/compare_common_evaluation.py",
     "src/analysis/compare_water_sources.py",
+    "src/analysis/analysis_rq3_limited.py",
 )
 DEFAULT_OUTPUT_DIR = (
     PROJECT_ROOT / "data" / "output" / "limited" / f"{PRIMARY_OBSERVATION_ID}_water_sensitivity"
@@ -81,6 +93,8 @@ TARGET_COLUMN = "LST"
 COEFFICIENT_FAMILY = "lr_standardized_coefficient"
 # 係数を元の単位で示すときの水域率の増分（10 ポイント）
 WATER_INCREMENT = 0.1
+# 分割の再現の検算で、当て直した標準化係数と記録との差の絶対値の許容差
+COEFFICIENT_TOLERANCE = 1e-6
 
 logger = logging.getLogger(__name__)
 
@@ -140,18 +154,34 @@ def validate_dataset_hash(result: dict[str, Any], dataset_path: Path) -> None:
         )
 
 
+def resolve_value_columns(result: dict[str, Any]) -> list[str]:
+    """評価セルについて読む値の列（`cell_id` を除く）を、ランの記録から決める。
+
+    Args:
+        result: ランの results.json。
+
+    Returns:
+        ランの説明変数（記録の順）・水域率・湿地率・LST を重複なく並べた列名。
+    """
+    features = [str(column) for column in result["features"]]
+    return list(dict.fromkeys([*features, WATER_COLUMN, WETLAND_COLUMN, TARGET_COLUMN]))
+
+
 def load_evaluation_values(result: dict[str, Any]) -> tuple[pd.DataFrame, list[Path]]:
-    """評価セルの水域率と LST を、評価セルの行順で読む。
+    """評価セルの説明変数と LST を、評価セルの行順で読む。
+
+    分割の再現を係数で検算できるよう、ランの説明変数を全列読み、分析スクリプトと同じ
+    建物高さの欠測補完を当てる。
 
     Args:
         result: 評価セルを使ったランの results.json。
 
     Returns:
-        (`cell_id`・水域率・LST の表, 読み込んだ入力ファイルのパス)。
+        (`cell_id`・説明変数・水域率・湿地率・LST の表, 読み込んだ入力ファイルのパス)。
 
     Raises:
         ValueError: データセットまたは評価セル CSV がランの記録と異なる場合、評価セルが
-            データセットに無い場合、または水域率・LST に欠測がある場合。
+            データセットに無い場合、または説明変数・LST に欠測がある場合。
     """
     dataset_path = resolve_existing_path(resolve_recorded_path(str(result["dataset_path"])))
     validate_dataset_hash(result, dataset_path)
@@ -165,14 +195,36 @@ def load_evaluation_values(result: dict[str, Any]) -> tuple[pd.DataFrame, list[P
             f"評価セル CSV がランの記録と異なります: {cells_path}"
             f"（CSV: {evaluation_set.digest}、ラン: {recorded_digest}）"
         )
-    columns = [CELL_ID_COLUMN, WATER_COLUMN, TARGET_COLUMN]
-    frame = pyogrio.read_dataframe(dataset_path, columns=columns, read_geometry=False)
+    value_columns = resolve_value_columns(result)
+    # 建物高さの補完の判定に使う列も読む（補完後は値の列だけを残す）
+    read_columns = list(
+        dict.fromkeys(
+            [
+                CELL_ID_COLUMN,
+                *value_columns,
+                *BUILDING_HEIGHT_COLUMNS,
+                BUILD_COVERAGE_COLUMN,
+                BUILD_DENSITY_COLUMN,
+            ]
+        )
+    )
+    frame = pyogrio.read_dataframe(dataset_path, columns=read_columns, read_geometry=False)
+    missing_columns = [column for column in read_columns if column not in frame.columns]
+    if missing_columns:
+        raise ValueError(
+            f"データセットに必要な列がありません: {missing_columns}（{dataset_path.name}）"
+        )
+    filled, _ = fill_missing_building_heights(frame)
     # 行順は標本の抽出・分割の再現に必要なため、評価セルの順にそろえる
-    values = frame.set_index(CELL_ID_COLUMN).reindex(evaluation_set.cells[CELL_ID_COLUMN])
+    values = (
+        filled[[CELL_ID_COLUMN, *value_columns]]
+        .set_index(CELL_ID_COLUMN)
+        .reindex(evaluation_set.cells[CELL_ID_COLUMN])
+    )
     missing = values.isna().any(axis=1)
     if bool(missing.any()):
         raise ValueError(
-            f"評価セルのうち {int(missing.sum())} 件で水域率または LST が得られません: "
+            f"評価セルのうち {int(missing.sum())} 件で説明変数または LST が得られません: "
             f"{dataset_path.name}"
         )
     return values.reset_index(), [dataset_path, cells_path, evaluation_set.metadata_path]
@@ -181,7 +233,8 @@ def load_evaluation_values(result: dict[str, Any]) -> tuple[pd.DataFrame, list[P
 def validate_same_target(baseline: pd.DataFrame, variant: pd.DataFrame, name: str) -> None:
     """2 つのランの評価セルで LST が完全に一致することを確かめる。
 
-    派生データセットは水域列以外を変えないため、一致しなければデータセットの取り違えである。
+    派生データセットは LST を変えない（据え置き版は水域列だけ、正規化版は土地被覆 7 列を
+    変える）ため、一致しなければデータセットの取り違えである。
 
     Args:
         baseline: GLC 版の評価セルの値。
@@ -196,6 +249,79 @@ def validate_same_target(baseline: pd.DataFrame, variant: pd.DataFrame, name: st
             raise ValueError(f"評価セルの {column} が GLC 版と {name} で一致しません。")
 
 
+def reproduce_random_split(
+    result: dict[str, Any], values: pd.DataFrame
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series]:
+    """分析スクリプトのランダム分割（`run_random_split_models`）を再現する。
+
+    Args:
+        result: ランの results.json。
+        values: `load_evaluation_values` の表（評価セルの行順）。
+
+    Returns:
+        (学習の説明変数, 評価の説明変数, 学習の LST, 評価の LST)。説明変数はランの記録の順。
+
+    Raises:
+        ValueError: 再現した学習行数がランの記録と一致しない場合。
+    """
+    features = [str(column) for column in result["features"]]
+    x_train, x_test, y_train, y_test = train_test_split(
+        values[features],
+        values[TARGET_COLUMN],
+        test_size=RANDOM_SPLIT_TEST_FRACTION,
+        random_state=int(get_nested(result, ("run_parameters", "random_state"))),
+    )
+    if len(x_train) != int(result["train_size"]):
+        raise ValueError(
+            f"再現した学習行数（{len(x_train)}）がランの記録（{result['train_size']}）と"
+            "一致しません。"
+        )
+    return x_train, x_test, y_train, y_test
+
+
+def validate_split_reproduction(
+    result: dict[str, Any],
+    split: tuple[pd.DataFrame, pd.DataFrame, pd.Series, pd.Series],
+) -> dict[str, Any]:
+    """再現した分割で線形回帰を当て直し、標準化係数がランの記録と一致することを確かめる。
+
+    学習行数は評価セル数とテスト割合だけで決まるため、行の並びや値がずれても一致する。
+    全説明変数の標準化係数は学習データの中身に依存するため、一致すれば分割の再現が正しい。
+
+    Args:
+        result: ランの results.json。
+        split: `reproduce_random_split` の戻り値。
+
+    Returns:
+        記録との差の絶対値の最大・許容差・説明変数の数を持つ辞書。
+
+    Raises:
+        ValueError: 説明変数の集合が記録と異なる場合、または差が許容差を超える場合。
+    """
+    recorded = get_nested(result, IMPORTANCE_FAMILIES[COEFFICIENT_FAMILY][0])
+    _, refitted, _ = fit_linear_regression(*split)
+    if set(refitted) != set(recorded):
+        raise ValueError(
+            "当て直した線形回帰の説明変数がランの記録と一致しません: "
+            f"{sorted(refitted)} と {sorted(recorded)}"
+        )
+    differences = {
+        feature: abs(refitted[feature] - float(recorded[feature])) for feature in refitted
+    }
+    worst = max(differences, key=differences.__getitem__)
+    if differences[worst] > COEFFICIENT_TOLERANCE:
+        raise ValueError(
+            "再現した学習データで当て直した標準化係数がランの記録と一致しません"
+            f"（最大の差 {differences[worst]:.3g}、{worst}。許容差 {COEFFICIENT_TOLERANCE}）。"
+            "学習データの分割を正しく再現できていません。"
+        )
+    return {
+        "max_abs_coefficient_difference": differences[worst],
+        "tolerance": COEFFICIENT_TOLERANCE,
+        "feature_count": len(refitted),
+    }
+
+
 def describe_water_effect(result: dict[str, Any], values: pd.DataFrame) -> dict[str, Any]:
     """1 つのランでの水域率の寄与・順位と、線形回帰の係数を整理する。
 
@@ -204,28 +330,27 @@ def describe_water_effect(result: dict[str, Any], values: pd.DataFrame) -> dict[
         values: `load_evaluation_values` の表。
 
     Returns:
-        評価セルでの水域率の分布、寄与の種類ごとの値と順位、係数（標準化・元の単位）の辞書。
+        評価セルでの水域率の分布、分割の再現の検算、学習データの標準偏差、寄与の種類ごとの
+        値と順位、係数（標準化・元の単位）の辞書。
 
     Raises:
-        ValueError: 再現した学習行数がランの記録と一致しない場合、または学習データの水域率の
-            分散が 0 の場合。
+        ValueError: 水域率がランの説明変数に無い場合（分析スクリプトは分散 0 の列を除く）、
+            学習データの水域率の分散が 0 の場合、または分割を再現できない場合（学習行数または
+            標準化係数がランの記録と一致しない）。
     """
-    train_index, _ = train_test_split(
-        np.arange(len(values)),
-        test_size=RANDOM_SPLIT_TEST_FRACTION,
-        random_state=int(get_nested(result, ("run_parameters", "random_state"))),
-    )
-    if len(train_index) != int(result["train_size"]):
+    if WATER_COLUMN not in result["features"]:
         raise ValueError(
-            f"再現した学習行数（{len(train_index)}）がランの記録（{result['train_size']}）と"
-            "一致しません。"
+            f"{WATER_COLUMN} がランの説明変数にありません（分散 0 で除外された列: "
+            f"{result.get('dropped_constant_features')}）。"
         )
-    train = values.iloc[train_index].astype({WATER_COLUMN: np.float64, TARGET_COLUMN: np.float64})
+    split = reproduce_random_split(result, values)
+    x_train, _, y_train, _ = split
     # 分析スクリプトの StandardScaler と同じ母標準偏差（ddof=0）を使う
-    water_std = float(train[WATER_COLUMN].std(ddof=0))
-    target_std = float(train[TARGET_COLUMN].std(ddof=0))
+    water_std = float(x_train[WATER_COLUMN].astype(np.float64).std(ddof=0))
+    target_std = float(y_train.astype(np.float64).std(ddof=0))
     if water_std == 0:
         raise ValueError("学習データの水域率の分散が 0 のため、係数を元の単位へ戻せません。")
+    split_check = validate_split_reproduction(result, split)
 
     importance: dict[str, Any] = {}
     for family, (keys, by_abs) in IMPORTANCE_FAMILIES.items():
@@ -243,6 +368,7 @@ def describe_water_effect(result: dict[str, Any], values: pd.DataFrame) -> dict[
             "zero_cell_ratio": float((water == 0).mean()),
             "water_cell_ratio": float((water >= WATER_FRACTION_THRESHOLD).mean()),
         },
+        "split_check": split_check,
         "train_std": {"water": water_std, "lst": target_std},
         "importance": importance,
         "coefficient": {
@@ -325,6 +451,8 @@ def run(baseline_path: Path, variants: Sequence[tuple[str, Path]], output_dir: P
             "水域と他クラス（主に湿地）の二重計上が生じるため、水域と湿地の係数を合わせて読む。",
             "元の単位の係数は、標準化係数 × LST の標準偏差 ÷ 水域率の標準偏差"
             "（学習データ・母標準偏差）で求めた。",
+            "学習データは分析スクリプトと同じ分割を再現して作り、全説明変数の線形回帰を"
+            "当て直した標準化係数がランの記録と一致することで検算した（split_check）。",
             "target_distribution は評価セルではなく各データセットの有効母集団の分布で、"
             "GLC 版と JRC 版で母数が異なる。",
         ],

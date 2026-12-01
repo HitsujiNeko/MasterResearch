@@ -303,7 +303,7 @@ def load_rq2_shap_shares(ranks_path: Path, stability_path: Path) -> pd.DataFrame
         ``share_min``・``share_max`` は欠損値である。
     Raises:
         ValueError: 列が欠けている場合、条件が欠けている・重複している場合、
-            条件によって変数の組が違う場合。
+            条件によって変数の組が違う場合、都心部の変数に反復の幅が無い場合。
         KeyError: 対応表に無い変数がある場合。
     """
     ranks = pd.read_csv(ranks_path)
@@ -353,6 +353,15 @@ def load_rq2_shap_shares(ranks_path: Path, stability_path: Path) -> pd.DataFrame
         how="left",
         validate="one_to_one",
     )
+    # 都心部の幅が 1 変数でも欠けると、図ではその変数の縦棒が黙って消えるため、先に止める
+    # （全域は反復していないため、幅の欠損を許す）
+    survey = merged[merged["analysis_area"] == SURVEY]
+    missing = survey[survey[["share_min", "share_max"]].isna().any(axis=1)]
+    if not missing.empty:
+        conditions = sorted(
+            {(row.scenario, row.scale_m, row.feature) for row in missing.itertuples()}
+        )
+        raise ValueError(f"{stability_path} に都心部の反復の幅がない条件があります: {conditions}")
     columns = [*keys, "feature", "share", "rank", "share_min", "share_max"]
     return merged[columns].sort_values([*keys, "rank"], ignore_index=True)
 

@@ -284,13 +284,29 @@ class TestLoadRq2RelativeRmse:
 class TestLoadRq2ShapShares:
     """RQ2 の SHAP の割合の読み込みを検証する。"""
 
-    def _paths(self, tmp_path: Path, ranks: pd.DataFrame | None = None) -> tuple[Path, Path]:
+    def _paths(
+        self,
+        tmp_path: Path,
+        ranks: pd.DataFrame | None = None,
+        stability: pd.DataFrame | None = None,
+    ) -> tuple[Path, Path]:
         """入力の CSV を書く。"""
         ranks_path = tmp_path / "ranks.csv"
         stability_path = tmp_path / "stability.csv"
         (_shap_ranks() if ranks is None else ranks).to_csv(ranks_path, index=False)
-        _stability().to_csv(stability_path, index=False)
+        (_stability() if stability is None else stability).to_csv(stability_path, index=False)
         return ranks_path, stability_path
+
+    def test_rejects_missing_survey_range(self, tmp_path: Path) -> None:
+        """都心部の変数に反復の幅が無い場合は例外にする（縦棒が黙って消えるのを防ぐ）。"""
+        stability = _stability()
+        dropped = (
+            (stability["scenario"] == LIMITED)
+            & (stability["scale_m"] == 90)
+            & (stability["feature"] == "NDBI")
+        )
+        with pytest.raises(ValueError, match="反復の幅"):
+            load_rq2_shap_shares(*self._paths(tmp_path, stability=stability[~dropped]))
 
     def test_adds_seed_range_only_for_survey(self, tmp_path: Path) -> None:
         """都心部にだけ反復の幅が付き、全域は欠損値になる。"""

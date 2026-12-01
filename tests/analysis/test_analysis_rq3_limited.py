@@ -3298,6 +3298,25 @@ def _run_setup() -> RunSetup:
     )
 
 
+# `build_run_conditions` が返すキーの並び（主成分の記録を除く）。結果JSONの並びになる
+RUN_CONDITION_KEYS = [
+    "variable_set",
+    "building_height_mode",
+    "water_index_mode",
+    "population_sources",
+    "features",
+    "requested_features",
+    "filter_columns",
+    "filter_columns_note",
+    "dropped_constant_features",
+    "lst_valid_ratio_threshold",
+    "require_valid_gis_mask",
+    "analysis_area",
+    "required_mask_columns",
+    "evaluation_cells",
+]
+
+
 class TestMainParts:
     """main() から切り出した部品（実行の準備・実行条件・診断の範囲・フィルタ脱落の注記）の検証。
 
@@ -3367,8 +3386,8 @@ class TestMainParts:
         assert conditions["features"] == ["BUILD_COV", "NDVI"]
         assert conditions["dropped_constant_features"] == ["BUILD_DEN"]
         assert conditions["required_mask_columns"] == list(setup.required_mask_columns)
-        # 主成分のキーは末尾に足す（結果JSONのキーの並びを保つ）
-        assert list(conditions)[-1] == "evaluation_cells"
+        # キーの並びは結果JSON・診断JSONの並びになるため、全体を固定する
+        assert list(conditions) == RUN_CONDITION_KEYS
 
     def test_build_run_conditions_appends_pc1_records_at_end(self) -> None:
         """主成分化した構成では、建物高さ→植生・水指数の順に記録を末尾へ足す。"""
@@ -3378,7 +3397,11 @@ class TestMainParts:
             parse_arguments([]), _run_setup(), _analysis_sample(building, vegetation)
         )
 
-        assert list(conditions)[-2:] == ["building_height_pc1", "vegetation_water_pc1"]
+        assert list(conditions) == [
+            *RUN_CONDITION_KEYS,
+            "building_height_pc1",
+            "vegetation_water_pc1",
+        ]
         assert conditions["building_height_pc1"] == building
         assert conditions["vegetation_water_pc1"] == vegetation
 

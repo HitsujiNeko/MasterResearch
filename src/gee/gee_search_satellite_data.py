@@ -18,15 +18,22 @@
 
 出力される GeoTIFF は、LST と INDICES を別ファイルで保持する。
 これは既存分析フローとの互換性を維持するためである。
+
+出力の格子は、既定では設定 CSV の `output_epsg`（30 m）である。`--native-grid` を
+指定すると、Landsat の本来の格子（SR の反射バンドの座標系と `crsTransform`）で出力する。
+この場合は再サンプリングによる画素の複製が起きない代わりに、Drive の出力フォルダ名に
+`_native_grid` を付けて既定の出力と分け、結果 CSV の既定の出力先へは書かない。
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import logging
 import math
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -69,8 +76,49 @@ DEFAULT_OUTPUT_CSV = PROJECT_ROOT / "data" / "output" / "gee_search_satellite_da
 DEFAULT_RANKING_CSV = PROJECT_ROOT / "data" / "output" / "gee_search_observation_ranking.csv"
 ROI_COVERAGE_TOLERANCE = 0.999999
 
+# 既定の出力の画素の大きさ（m）
+EXPORT_SCALE_METERS = 30
+# 本来の格子を取り出すバンド。LST は TOA の熱赤外（B10）と SR の反射バンドから求めるため、
+# SR の格子で出力し、TOA の B10 が同じ格子にあることを出力前に確かめる
+NATIVE_GRID_SR_BAND = "SR_B4"
+NATIVE_GRID_TOA_BAND = "B10"
+# 格子の一致判定で、アフィン変換の係数（m）の差として許す大きさ
+NATIVE_GRID_TRANSFORM_TOLERANCE = 1e-6
+NATIVE_GRID_DRIVE_FOLDER_SUFFIX = "_native_grid"
+NATIVE_GRID_COLUMNS = ("native_grid_crs", "native_grid_transform")
+
 
 logger = logging.getLogger(__name__)
+
+
+class GridMismatchError(ValueError):
+    """SR と TOA の格子が一致しないことを表す例外。
+
+    シーンごとの失敗として記録して処理を続けると、出力されなかったことに気付きにくい。
+    そのため、シーン単位の例外処理では捕まえず、実行全体を止める。
+    """
+
+
+@dataclass(frozen=True)
+class NativeGrid:
+    """Landsat の本来の格子（座標系とアフィン変換の係数）。
+
+    Attributes:
+        crs: 座標系の識別子（例: `EPSG:32648`）。
+        transform: `crsTransform` に渡すアフィン変換の係数 6 個
+            （x 方向の画素の大きさ, 回転, 原点の x, 回転, y 方向の画素の大きさ, 原点の y）。
+    """
+
+    crs: str
+    transform: tuple[float, ...]
+
+    def to_record(self) -> dict[str, Any]:
+        """JSON に記録する形の辞書を返す。
+
+        Returns:
+            dict[str, Any]: `crs` と `transform`（リスト）を持つ辞書。
+        """
+        return {"crs": self.crs, "transform": list(self.transform)}
 
 
 def parse_arguments() -> argparse.Namespace:
@@ -124,7 +172,46 @@ def parse_arguments() -> argparse.Namespace:
         default=DEFAULT_RANKING_CSV,
         help="--rerank-only 時のランキングCSV出力先。",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--native-grid",
+        action="store_true",
+        help=(
+            "Landsat の本来の格子（SR の反射バンドの座標系と crsTransform）で出力する。"
+            "--export と --target-observation-datetimes が必要で、--output-csv-path には"
+            "既定と異なるパスを指定する。"
+        ),
+    )
+    args = parser.parse_args()
+    error_message = find_native_grid_argument_error(args)
+    if error_message:
+        parser.error(error_message)
+    return args
+
+
+def find_native_grid_argument_error(args: argparse.Namespace) -> str:
+    """`--native-grid` と他の引数の組み合わせの誤りを探す。
+
+    本来の格子での出力は、指定した観測だけを既定と別の出力先へ出す用途に限る。
+    既定の結果 CSV を上書きしたり、条件を満たす全シーンを出力したりしないよう、
+    引数の組み合わせを制限する。
+
+    Args:
+        args: 解析済みの引数。
+
+    Returns:
+        str: 誤りの説明。誤りがなければ空文字。
+    """
+    if not args.native_grid:
+        return ""
+    if args.rerank_only:
+        return "--native-grid は --rerank-only と同時に指定できません。"
+    if not args.export:
+        return "--native-grid には --export が必要です。"
+    if not args.target_observation_datetimes:
+        return "--native-grid には --target-observation-datetimes で観測日時の指定が必要です。"
+    if Path(args.output_csv_path).resolve() == DEFAULT_OUTPUT_CSV.resolve():
+        return "--native-grid では --output-csv-path に既定と異なるパスを指定してください。"
+    return ""
 
 
 def get_raw_landsat_collections(
@@ -432,6 +519,122 @@ def determine_export_reason(
     return "|".join(reasons)
 
 
+def parse_projection_info(projection_info: dict[str, Any]) -> NativeGrid:
+    """GEE の `Projection.getInfo()` の結果から格子を取り出す。
+
+    Args:
+        projection_info: `projection().getInfo()` の辞書（`crs` と `transform` を持つ）。
+
+    Returns:
+        NativeGrid: 座標系とアフィン変換の係数。
+
+    Raises:
+        ValueError: `crs` が識別子の文字列で得られない場合（WKT だけで表された投影など）、
+            または `transform` が数値 6 個でない場合。
+    """
+    crs = projection_info.get("crs")
+    if not isinstance(crs, str) or not crs:
+        raise ValueError(f"投影の座標系を識別子で取り出せません: {projection_info}")
+    transform = projection_info.get("transform")
+    if (
+        not isinstance(transform, list | tuple)
+        or len(transform) != 6
+        or not all(isinstance(value, int | float) for value in transform)
+    ):
+        raise ValueError(f"投影のアフィン変換の係数が数値 6 個ではありません: {projection_info}")
+    return NativeGrid(crs=crs, transform=tuple(float(value) for value in transform))
+
+
+def fetch_band_grid(image: ee.Image, band_name: str) -> NativeGrid:
+    """画像の指定バンドの格子を GEE から取得する。
+
+    Args:
+        image: 画像。
+        band_name: 格子を取り出すバンド名。
+
+    Returns:
+        NativeGrid: そのバンドの座標系とアフィン変換の係数。
+    """
+    return parse_projection_info(image.select(band_name).projection().getInfo())
+
+
+def validate_same_grid(sr_grid: NativeGrid, toa_grid: NativeGrid) -> None:
+    """SR と TOA の格子が同じであることを確かめる。
+
+    LST は TOA の熱赤外と SR の反射バンド（NDVI 由来の放射率）から求める。両者の格子が
+    ずれていると、SR の格子で出力したときに熱赤外の側だけが再サンプリングされるため、
+    出力の前に止める。
+
+    Args:
+        sr_grid: SR の反射バンドの格子。
+        toa_grid: TOA の熱赤外バンドの格子。
+
+    Raises:
+        GridMismatchError: 座標系、またはアフィン変換の係数が一致しない場合。
+    """
+    same_transform = len(sr_grid.transform) == len(toa_grid.transform) and all(
+        math.isclose(sr_value, toa_value, rel_tol=0.0, abs_tol=NATIVE_GRID_TRANSFORM_TOLERANCE)
+        for sr_value, toa_value in zip(sr_grid.transform, toa_grid.transform, strict=True)
+    )
+    if sr_grid.crs != toa_grid.crs or not same_transform:
+        raise GridMismatchError(
+            "SR と TOA の格子が一致しないため、本来の格子で出力できません: "
+            f"SR={sr_grid.to_record()}, TOA={toa_grid.to_record()}"
+        )
+
+
+def resolve_native_grid(raw_sr_image: ee.Image, collection_toa: ee.ImageCollection) -> NativeGrid:
+    """シーンの本来の格子を取得し、SR と TOA で一致することを確かめる。
+
+    Args:
+        raw_sr_image: 未マスクの SR 画像。
+        collection_toa: TOA コレクション（SR と同じセンサ）。
+
+    Returns:
+        NativeGrid: SR の反射バンドの格子。
+
+    Raises:
+        GridMismatchError: SR と TOA の格子が一致しない場合。
+    """
+    sr_grid = fetch_band_grid(raw_sr_image, NATIVE_GRID_SR_BAND)
+    toa_image = get_matching_toa_image(raw_sr_image, collection_toa)
+    toa_grid = fetch_band_grid(toa_image, NATIVE_GRID_TOA_BAND)
+    validate_same_grid(sr_grid, toa_grid)
+    return sr_grid
+
+
+def build_native_grid_drive_folder(folder_name: str) -> str:
+    """本来の格子で出力するときの Drive のフォルダ名を作る。
+
+    既定の出力と同じファイル名になるため、フォルダ名で区別する。
+
+    Args:
+        folder_name: 既定の出力の Drive フォルダ名。
+
+    Returns:
+        str: 接尾辞 `_native_grid` を付けたフォルダ名。
+    """
+    return f"{folder_name}{NATIVE_GRID_DRIVE_FOLDER_SUFFIX}"
+
+
+def build_export_grid_parameters(
+    output_epsg: int, native_grid: NativeGrid | None
+) -> dict[str, Any]:
+    """`Export.image.toDrive` に渡す格子の引数を作る。
+
+    Args:
+        output_epsg: 既定の出力 EPSG。`native_grid` を指定した場合は使わない。
+        native_grid: 本来の格子。None の場合は既定（`output_epsg`・30 m）にする。
+
+    Returns:
+        dict[str, Any]: 既定では `crs` と `scale`、本来の格子では `crs` と `crsTransform`
+            （GEE は `scale` と `crsTransform` の同時指定を受け付けない）。
+    """
+    if native_grid is None:
+        return {"crs": f"EPSG:{output_epsg}", "scale": EXPORT_SCALE_METERS}
+    return {"crs": native_grid.crs, "crsTransform": list(native_grid.transform)}
+
+
 def export_lst_to_drive(
     image: ee.Image,
     roi: ee.Geometry,
@@ -439,16 +642,18 @@ def export_lst_to_drive(
     folder_name: str,
     description: str,
     observation_datetime_utc: str,
+    native_grid: NativeGrid | None = None,
 ) -> None:
     """LST 画像を ROI クリップ済み GeoTIFF として Drive に出力する。
 
     Args:
         image (ee.Image): LST 画像。
         roi (ee.Geometry): ROI。
-        output_epsg (int): 出力 EPSG。
+        output_epsg (int): 出力 EPSG（`native_grid` を指定した場合は使わない）。
         folder_name (str): Drive フォルダ名。
         description (str): ファイル接頭辞。
         observation_datetime_utc (str): 観測日時。
+        native_grid (NativeGrid | None): 本来の格子。指定した場合はこの格子で出力する。
     """
     export_image = (
         image.clip(roi).select("LST").set({"observation_datetime_utc": observation_datetime_utc})
@@ -460,10 +665,9 @@ def export_lst_to_drive(
         folder=folder_name,
         fileNamePrefix=description,
         region=roi,
-        scale=30,
-        crs=f"EPSG:{output_epsg}",
         maxPixels=1e13,
         fileFormat="GeoTIFF",
+        **build_export_grid_parameters(output_epsg, native_grid),
     )
     task.start()
 
@@ -476,17 +680,19 @@ def export_indices_to_drive(
     description: str,
     observation_datetime_utc: str,
     band_names: list[str],
+    native_grid: NativeGrid | None = None,
 ) -> None:
     """指標画像を ROI クリップ済み GeoTIFF として Drive に出力する。
 
     Args:
         image (ee.Image): 指標画像。
         roi (ee.Geometry): ROI。
-        output_epsg (int): 出力 EPSG。
+        output_epsg (int): 出力 EPSG（`native_grid` を指定した場合は使わない）。
         folder_name (str): Drive フォルダ名。
         description (str): ファイル接頭辞。
         observation_datetime_utc (str): 観測日時。
         band_names (list[str]): 出力バンド名。
+        native_grid (NativeGrid | None): 本来の格子。指定した場合はこの格子で出力する。
     """
     export_image = (
         image.clip(roi)
@@ -500,10 +706,9 @@ def export_indices_to_drive(
         folder=folder_name,
         fileNamePrefix=description,
         region=roi,
-        scale=30,
-        crs=f"EPSG:{output_epsg}",
         maxPixels=1e13,
         fileFormat="GeoTIFF",
+        **build_export_grid_parameters(output_epsg, native_grid),
     )
     task.start()
 
@@ -559,6 +764,124 @@ def build_failure_summary_lines(
     return lines
 
 
+def build_scene_drive_folders(
+    config: dict[str, Any], date_text: str, native_grid: bool
+) -> tuple[str, str]:
+    """1シーンの LST・指標の Drive の出力フォルダ名を作る。
+
+    Args:
+        config: 設定辞書。
+        date_text: 観測日（`YYYY-MM-DD`）。
+        native_grid: 本来の格子で出力するか（する場合は既定のフォルダと分ける）。
+
+    Returns:
+        tuple[str, str]: LST と指標の Drive フォルダ名。
+    """
+    lst_drive_folder = build_drive_export_folder(config, date_text)
+    indices_drive_folder = build_indices_drive_export_folder(config, date_text)
+    if not native_grid:
+        return lst_drive_folder, indices_drive_folder
+    return (
+        build_native_grid_drive_folder(lst_drive_folder),
+        build_native_grid_drive_folder(indices_drive_folder),
+    )
+
+
+def build_empty_export_record(native_grid: bool) -> dict[str, str]:
+    """出力しなかったシーンの、結果 CSV の出力先の列を作る。
+
+    Args:
+        native_grid: 本来の格子で出力する実行か（する場合は格子の列も空で加える）。
+
+    Returns:
+        dict[str, str]: 出力先・出力名（と格子）の列を空文字にした辞書。
+    """
+    record = {
+        "lst_drive_folder": "",
+        "indices_drive_folder": "",
+        "lst_export_description": "",
+        "indices_export_description": "",
+    }
+    if native_grid:
+        record.update(dict.fromkeys(NATIVE_GRID_COLUMNS, ""))
+    return record
+
+
+def start_scene_exports(
+    lst_image: ee.Image,
+    indices_image: ee.Image,
+    raw_sr_image: ee.Image,
+    collection_toa: ee.ImageCollection,
+    roi: ee.Geometry,
+    config: dict[str, Any],
+    band_names: list[str],
+    observation_datetime_utc: str,
+    sensor: str,
+    native_grid: bool,
+) -> dict[str, str]:
+    """1シーンの LST・指標の出力タスクを起動し、結果 CSV に記録する列を返す。
+
+    本来の格子で出力する場合は、どちらのタスクも起動する前に格子を取得して
+    SR と TOA の一致を確かめる（片方だけ出力された状態を残さないため）。
+
+    Args:
+        lst_image: LST 画像。
+        indices_image: 指標画像。
+        raw_sr_image: 未マスクの SR 画像（本来の格子の取得に用いる）。
+        collection_toa: TOA コレクション（SR と同じセンサ）。
+        roi: ROI。
+        config: 設定辞書。
+        band_names: 指標バンド名一覧。
+        observation_datetime_utc: 観測日時。
+        sensor: センサ名（"L8" / "L9"）。
+        native_grid: 本来の格子で出力するか。
+
+    Returns:
+        dict[str, str]: 出力先・出力名の列（本来の格子では格子の列も含む）。
+
+    Raises:
+        GridMismatchError: 本来の格子で、SR と TOA の格子が一致しない場合。
+    """
+    output_epsg = int(config.get("output_epsg", 4326))
+    lst_drive_folder, indices_drive_folder = build_scene_drive_folders(
+        config, observation_datetime_utc[:10], native_grid
+    )
+    grid = resolve_native_grid(raw_sr_image, collection_toa) if native_grid else None
+    lst_export_description = build_export_description("LST", observation_datetime_utc, sensor)
+    indices_export_description = build_export_description(
+        "INDICES", observation_datetime_utc, sensor
+    )
+    export_lst_to_drive(
+        image=lst_image,
+        roi=roi,
+        output_epsg=output_epsg,
+        folder_name=lst_drive_folder,
+        description=lst_export_description,
+        observation_datetime_utc=observation_datetime_utc,
+        native_grid=grid,
+    )
+    export_indices_to_drive(
+        image=indices_image,
+        roi=roi,
+        output_epsg=output_epsg,
+        folder_name=indices_drive_folder,
+        description=indices_export_description,
+        observation_datetime_utc=observation_datetime_utc,
+        band_names=band_names,
+        native_grid=grid,
+    )
+    record = {
+        "lst_drive_folder": lst_drive_folder,
+        "indices_drive_folder": indices_drive_folder,
+        "lst_export_description": lst_export_description,
+        "indices_export_description": indices_export_description,
+    }
+    if grid is not None:
+        record["native_grid_crs"] = grid.crs
+        record["native_grid_transform"] = json.dumps(list(grid.transform))
+    return record
+
+
 def process_scene(
     raw_sr_image: ee.Image,
     collection_toa: ee.ImageCollection,
@@ -568,6 +891,7 @@ def process_scene(
     export_enabled: bool,
     target_observation_datetimes: set[str] | None = None,
     sensor: str = DEFAULT_SENSOR,
+    native_grid: bool = False,
 ) -> dict[str, Any]:
     """1シーン分の探索結果を作成し、必要時は同時エクスポートする。
 
@@ -582,6 +906,7 @@ def process_scene(
             強制エクスポート対象の観測日時集合。
         sensor (str): 画像の取得元センサ名（"L8" / "L9"）。SMW 係数・出力名・
             結果の `satellite` 列に用いる。
+        native_grid (bool): Landsat の本来の格子で出力するか。
 
     Returns:
         dict[str, Any]: 探索結果。
@@ -613,34 +938,20 @@ def process_scene(
         and observation_datetime_utc in target_observation_datetimes
     )
 
-    output_epsg = int(config.get("output_epsg", 4326))
-    lst_drive_folder = build_drive_export_folder(config, date_text)
-    indices_drive_folder = build_indices_drive_export_folder(config, date_text)
-
-    lst_export_description = ""
-    indices_export_description = ""
+    export_record = build_empty_export_record(native_grid)
     exported = False
     if export_enabled and (export_eligible or forced_export):
-        lst_export_description = build_export_description("LST", observation_datetime_utc, sensor)
-        indices_export_description = build_export_description(
-            "INDICES", observation_datetime_utc, sensor
-        )
-        export_lst_to_drive(
-            image=lst_image,
+        export_record = start_scene_exports(
+            lst_image=lst_image,
+            indices_image=indices_image,
+            raw_sr_image=raw_sr_image,
+            collection_toa=collection_toa,
             roi=roi,
-            output_epsg=output_epsg,
-            folder_name=lst_drive_folder,
-            description=lst_export_description,
-            observation_datetime_utc=observation_datetime_utc,
-        )
-        export_indices_to_drive(
-            image=indices_image,
-            roi=roi,
-            output_epsg=output_epsg,
-            folder_name=indices_drive_folder,
-            description=indices_export_description,
-            observation_datetime_utc=observation_datetime_utc,
+            config=config,
             band_names=band_names,
+            observation_datetime_utc=observation_datetime_utc,
+            sensor=sensor,
+            native_grid=native_grid,
         )
         exported = True
 
@@ -657,10 +968,7 @@ def process_scene(
         "forced_export": forced_export,
         "export_reason": export_reason,
         "exported": exported,
-        "lst_drive_folder": lst_drive_folder if exported else "",
-        "indices_drive_folder": indices_drive_folder if exported else "",
-        "lst_export_description": lst_export_description,
-        "indices_export_description": indices_export_description,
+        **export_record,
     }
     result.update(lst_result)
     result.update(indices_result)
@@ -681,6 +989,7 @@ def process_sensor_scenes(
     band_names: list[str],
     export_enabled: bool,
     target_observation_datetimes: set[str] | None = None,
+    native_grid: bool = False,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
     """1センサ分のコレクションを取得し、各シーンを探索する。
 
@@ -692,10 +1001,14 @@ def process_sensor_scenes(
         export_enabled (bool): エクスポート実行フラグ。
         target_observation_datetimes (set[str] | None):
             強制エクスポート対象の観測日時集合（指定時は対象日付のシーンに絞り込む）。
+        native_grid (bool): Landsat の本来の格子で出力するか。
 
     Returns:
         tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
             (探索結果のリスト, 失敗シーンの記録のリスト, 処理対象のシーン数)。
+
+    Raises:
+        GridMismatchError: 本来の格子で、SR と TOA の格子が一致しないシーンがある場合。
     """
     sensor_label = get_sensor_label(sensor)
     collection_toa, collection_sr_raw = get_raw_landsat_collections(
@@ -738,6 +1051,7 @@ def process_sensor_scenes(
                 export_enabled=export_enabled,
                 target_observation_datetimes=target_observation_datetimes,
                 sensor=sensor,
+                native_grid=native_grid,
             )
             results.append(result)
             logger.info(
@@ -751,6 +1065,9 @@ def process_sensor_scenes(
                 result["export_eligible"],
                 result["forced_export"],
             )
+        except GridMismatchError:
+            # 失敗として記録して続けると出力されなかったことに気付きにくいため、全体を止める
+            raise
         except Exception as error:
             scene_index = scene_indices[index] if index < len(scene_indices) else "不明"
             logger.error(
@@ -772,6 +1089,7 @@ def run(
     output_csv_path: Path = DEFAULT_OUTPUT_CSV,
     export_enabled: bool = False,
     target_observation_datetimes: set[str] | None = None,
+    native_grid: bool = False,
 ) -> None:
     """探索処理全体を実行する。
 
@@ -781,6 +1099,7 @@ def run(
         export_enabled (bool): エクスポート実行フラグ。
         target_observation_datetimes (set[str] | None):
             強制エクスポート対象の観測日時集合。
+        native_grid (bool): Landsat の本来の格子で出力するか。
     """
     config = load_config(str(config_path))
     gee_project_id = load_gee_project_id(config_path)
@@ -802,6 +1121,10 @@ def run(
 
     logger.info("処理対象のセンサ: %s", ", ".join(sensors))
     logger.info("エクスポートモード: %s", "有効" if export_enabled else "無効")
+    logger.info(
+        "出力の格子: %s",
+        "Landsat の本来の格子" if native_grid else f"EPSG:{config.get('output_epsg', 4326)}・30 m",
+    )
     if target_observation_datetimes:
         logger.info(
             "強制エクスポート対象: %s",
@@ -819,6 +1142,7 @@ def run(
             band_names=band_names,
             export_enabled=export_enabled,
             target_observation_datetimes=target_observation_datetimes,
+            native_grid=native_grid,
         )
         results.extend(sensor_results)
         failures.extend(sensor_failures)
@@ -970,6 +1294,7 @@ def main() -> None:
         output_csv_path=args.output_csv_path,
         export_enabled=args.export,
         target_observation_datetimes=target_observation_datetimes,
+        native_grid=args.native_grid,
     )
 
 

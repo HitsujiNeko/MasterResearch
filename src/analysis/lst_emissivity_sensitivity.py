@@ -70,7 +70,7 @@ from src.gee.gee_export_lst_emissivity_variants import (
     build_export_plan,
     build_observation_token,
 )
-from src.module.landsat_sensor import DEFAULT_SENSOR
+from src.landsat.landsat_sensor import DEFAULT_SENSOR
 
 SCRIPT_NAME = "src.analysis.lst_emissivity_sensitivity"
 LST_ROOT = Path("data") / "satellite" / "lst"

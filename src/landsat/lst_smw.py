@@ -13,7 +13,7 @@ import warnings
 
 import ee
 
-from src.module.landsat_sensor import DEFAULT_SENSOR, validate_sensor
+from src.landsat.landsat_sensor import DEFAULT_SENSOR, validate_sensor
 
 # SMW係数テーブル（論文のSMW_coefficients.jsより。原本は src/js/modules/SMW_coefficients.js）
 # 各行は (TPWpos, A, B, C)。TPWposはTPWを6 mm刻みで区分した0〜9の位置インデックス

@@ -55,7 +55,7 @@ RULES: tuple[tuple[str, str, str], ...] = (
     ("R", "src/common/*", "共通モジュール"),
     ("R", "src/preprocessing/*", "前処理コード"),
     ("R", "src/gee/*", "GEE 処理コード"),
-    ("R", "src/module/*", "処理モジュール"),
+    ("R", "src/landsat/*", "Landsat の処理モジュール"),
     ("R", "src/visualization/*", "可視化コード"),
     ("R", "src/js/*", "JavaScript コード"),
     ("R", "data/input/*", "git 管理下の入力データ"),

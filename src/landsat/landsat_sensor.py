@@ -7,7 +7,7 @@ LST・衛星指標の算出スクリプトとシーン探索スクリプトか�
 
 Landsat 9（OLI-2 / TIRS-2）のバンド構成（SR_B1〜SR_B7・ST_B10・QA_PIXEL、
 TOA の B10）は Landsat 8 と同一であり、センサ間で異なるのはコレクション ID と
-SMW 係数のみである（SMW 係数は `src.module.lst_smw` で管理する）。
+SMW 係数のみである（SMW 係数は `src.landsat.lst_smw` で管理する）。
 
 参考:
     - GEE データカタログ LANDSAT/LC08/C02/T1_L2, LANDSAT/LC09/C02/T1_L2

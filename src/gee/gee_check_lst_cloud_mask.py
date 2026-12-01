@@ -20,7 +20,7 @@ LST を計算）と同じ値になる。
 対象シーンは既存の探索結果 CSV とランキング CSV から選ぶ（既定: LST 最小値が閾値未満の
 観測、ランキング上位 20 件、採用観測）。`--scene-indices` で個別に指定することもできる。
 
-依存: earthengine-api, pandas, `src.common.gee`, `src.gee.gee_calc_LST`, `src.module.lst_smw`
+依存: earthengine-api, pandas, `src.common.gee`, `src.gee.gee_calc_LST`, `src.landsat.lst_smw`
 """
 
 from __future__ import annotations
@@ -47,8 +47,8 @@ from src.gee.gee_calc_LST import (
     load_roi_from_shapefile,
 )
 from src.gee.gee_calc_satellite_indices import to_float_or_nan
-from src.module.landsat_sensor import get_collection_id
-from src.module.lst_smw import calculate_lst_smw
+from src.landsat.landsat_sensor import get_collection_id
+from src.landsat.lst_smw import calculate_lst_smw
 
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "data" / "input" / "gee_search_info_2022to2024.csv"
 DEFAULT_RESULTS_CSV = PROJECT_ROOT / "data" / "output" / "gee_search_satellite_data_results.csv"

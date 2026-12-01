@@ -72,17 +72,25 @@ from src.analysis.analysis_rq3_limited import (
     VEGETATION_INDEX_COLUMN,
     VEGETATION_WATER_PC1_COLUMN,
     WATER_INDEX_MODES,
+    AnalysisSample,
+    FilteredSampleResult,
+    RunSetup,
     add_building_height_pc1,
     add_standardized_pc1,
     add_vegetation_water_pc1,
+    build_analysis_sample,
     build_candidate_correlation_frame,
+    build_diagnostics_scope,
     build_filtered_sample,
+    build_limited_filter_dropout,
+    build_run_conditions,
     build_valid_population,
     drop_constant_features,
     fill_missing_building_heights,
     load_scenario_dataset,
     main,
     parse_arguments,
+    prepare_run,
     resolve_auxiliary_mask_columns,
     resolve_building_height_columns,
     resolve_feature_columns,
@@ -3236,3 +3244,186 @@ class TestMainEvaluationCells:
             limited_result["evaluation_cells"]["digest"]
             == satellite_result["evaluation_cells"]["digest"]
         )
+
+
+def _analysis_sample(
+    building_height_pc1: dict[str, object] | None = None,
+    vegetation_water_pc1: dict[str, object] | None = None,
+) -> AnalysisSample:
+    """main の部品のテストに使う、小さな分析サンプルを組み立てる。
+
+    Args:
+        building_height_pc1: 建物高さの主成分の記録（既定は主成分化しない）。
+        vegetation_water_pc1: 植生・水指数の主成分の記録（既定は主成分化しない）。
+    Returns:
+        合成データ10行の `AnalysisSample`。
+    """
+    sampled = _quality_dataframe(n=10)
+    filtered = FilteredSampleResult(
+        sampled=sampled,
+        dataset_filled_cell_count=3,
+        population_size=10,
+        population_filled_cell_count=2,
+        sample_filled_cell_count=1,
+        filter_dropout={"stages": {}, "note": "共通の注記。"},
+    )
+    return AnalysisSample(
+        filtered=filtered,
+        sampled=sampled,
+        model_feature_columns=["BUILD_COV", "NDVI"],
+        dropped_constant_features=["BUILD_DEN"],
+        building_height_pc1=building_height_pc1,
+        vegetation_water_pc1=vegetation_water_pc1,
+    )
+
+
+def _run_setup() -> RunSetup:
+    """データセットを読まずに作った、評価セルなしの `RunSetup` を返す。
+
+    Returns:
+        既定の引数から組み立てた `RunSetup`。
+    """
+    args = parse_arguments([])
+    return RunSetup(
+        feature_columns=resolve_feature_columns(
+            args.variable_set, args.population_source, args.building_height, args.water_index
+        ),
+        filter_columns=resolve_filter_columns(),
+        required_mask_columns=resolve_required_mask_columns(
+            args.population_source, args.analysis_area, args.require_valid_gis_mask
+        ),
+        output_stem="dataset_limited_dummy_hanoi_30m",
+        plot_label="dummy",
+        evaluation_set=None,
+    )
+
+
+# `build_run_conditions` が返すキーの並び（主成分の記録を除く）。結果JSONの並びになる
+RUN_CONDITION_KEYS = [
+    "variable_set",
+    "building_height_mode",
+    "water_index_mode",
+    "population_sources",
+    "features",
+    "requested_features",
+    "filter_columns",
+    "filter_columns_note",
+    "dropped_constant_features",
+    "lst_valid_ratio_threshold",
+    "require_valid_gis_mask",
+    "analysis_area",
+    "required_mask_columns",
+    "evaluation_cells",
+]
+
+
+class TestMainParts:
+    """main() から切り出した部品（実行の準備・実行条件・診断の範囲・フィルタ脱落の注記）の検証。
+
+    main() を通した結線は TestMainRunParameters 等で検証済みのため、ここでは部品ごとの
+    分岐（主成分の有無・評価セルの有無）と、引数を書き換えないことを確かめる。
+    """
+
+    def test_prepare_run_resolves_paths_and_creates_output_dir(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """相対パスを絶対パスに直し、出力先を作り、評価セルなしの設定を返す。"""
+        monkeypatch.chdir(tmp_path)
+        dataset_path = _write_dummy_dataset(tmp_path)
+        args = parse_arguments(["--dataset-path", dataset_path.name, "--output-dir", "out/limited"])
+
+        setup = prepare_run(args)
+
+        assert args.dataset_path == dataset_path.resolve()
+        assert args.output_dir == (tmp_path / "out" / "limited").resolve()
+        assert args.output_dir.is_dir()
+        assert setup.evaluation_set is None
+        assert setup.filter_columns == resolve_filter_columns()
+        assert setup.feature_columns == resolve_feature_columns(
+            args.variable_set, args.population_source, args.building_height, args.water_index
+        )
+        assert setup.required_mask_columns == resolve_required_mask_columns(
+            args.population_source, args.analysis_area, args.require_valid_gis_mask
+        )
+        assert setup.output_stem == resolve_output_stem(
+            args.dataset_path,
+            args.variable_set,
+            args.population_source,
+            args.require_valid_gis_mask,
+            args.building_height,
+            args.water_index,
+            args.analysis_area,
+        )
+
+    def test_build_analysis_sample_raises_when_no_rows_remain(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """フィルタ後に行が残らない場合は、読込元を示して ValueError にする。"""
+        dataframe = _quality_dataframe()
+        dataframe[LST_VALID_RATIO_COLUMN] = 0.0
+        monkeypatch.setattr(
+            "src.analysis.analysis_rq3_limited.load_analysis_dataset",
+            lambda *args, **kwargs: dataframe,
+        )
+        dataset_path = _write_dummy_dataset(tmp_path)
+        args = parse_arguments(
+            ["--dataset-path", str(dataset_path), "--output-dir", str(tmp_path / "out")]
+        )
+        setup = prepare_run(args)
+
+        with pytest.raises(ValueError, match="フィルタ後の有効な行がありません"):
+            build_analysis_sample(args, setup)
+
+    def test_build_run_conditions_omits_pc1_without_principal_components(self) -> None:
+        """主成分化しない構成では主成分のキーを持たず、評価セルは None になる。"""
+        args = parse_arguments([])
+        setup = _run_setup()
+        conditions = build_run_conditions(args, setup, _analysis_sample())
+
+        assert "building_height_pc1" not in conditions
+        assert "vegetation_water_pc1" not in conditions
+        assert conditions["evaluation_cells"] is None
+        assert conditions["features"] == ["BUILD_COV", "NDVI"]
+        assert conditions["dropped_constant_features"] == ["BUILD_DEN"]
+        assert conditions["required_mask_columns"] == list(setup.required_mask_columns)
+        # キーの並びは結果JSON・診断JSONの並びになるため、全体を固定する
+        assert list(conditions) == RUN_CONDITION_KEYS
+
+    def test_build_run_conditions_appends_pc1_records_at_end(self) -> None:
+        """主成分化した構成では、建物高さ→植生・水指数の順に記録を末尾へ足す。"""
+        building = {"explained_variance_ratio": 0.9}
+        vegetation = {"explained_variance_ratio": 0.8}
+        conditions = build_run_conditions(
+            parse_arguments([]), _run_setup(), _analysis_sample(building, vegetation)
+        )
+
+        assert list(conditions) == [
+            *RUN_CONDITION_KEYS,
+            "building_height_pc1",
+            "vegetation_water_pc1",
+        ]
+        assert conditions["building_height_pc1"] == building
+        assert conditions["vegetation_water_pc1"] == vegetation
+
+    def test_build_diagnostics_scope_records_columns_and_row_counts(self) -> None:
+        """VIF と相関行列の対象列・行数を、取り違えないよう別々に記録する。"""
+        sample = _analysis_sample()
+        candidate_frame = sample.sampled[["BUILD_COV", "NDVI", "NDBI"]].head(7)
+
+        scope = build_diagnostics_scope(sample, candidate_frame, ["POP_DEN_GHSL"])
+
+        assert scope["vif_columns"] == ["BUILD_COV", "NDVI"]
+        assert scope["correlation_columns"] == ["BUILD_COV", "NDVI", "NDBI"]
+        assert scope["correlation_row_count"] == 7
+        assert scope["correlation_missing_columns"] == ["POP_DEN_GHSL"]
+        assert scope["sample_row_count"] == 10
+
+    def test_build_limited_filter_dropout_appends_note_without_mutation(self) -> None:
+        """共通の注記の後ろに Limited 固有の注記を足し、元の辞書は書き換えない。"""
+        original = {"stages": {"feature_complete": 5}, "note": "共通の注記。"}
+
+        result = build_limited_filter_dropout(original)
+
+        assert result["stages"] == {"feature_complete": 5}
+        assert result["note"].startswith("共通の注記。stages.feature_completeは")
+        assert original["note"] == "共通の注記。"

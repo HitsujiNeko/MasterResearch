@@ -1,0 +1,254 @@
+{
+  "legacy_lst": {
+    "path": "data/satellite/lst/2022/LST_Landsat8_20220906_032358Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "bands": {
+      "LST": {
+        "valid_pixels": 3762674,
+        "min": 22.999329372001057,
+        "max": 52.861886754203,
+        "mean": 32.209331535916,
+        "east_west": {
+          "pairs": 3757344,
+          "equal": 50393,
+          "ratio_pct": 1.3411867531958745
+        },
+        "north_south": {
+          "pairs": 3756916,
+          "equal": 6834,
+          "ratio_pct": 0.18190451955806305
+        }
+      }
+    }
+  },
+  "legacy_indices": {
+    "path": "data/satellite/indices/2022/INDICES_Landsat8_20220906_032358Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "bands": {
+      "NDVI": {
+        "valid_pixels": 3763456,
+        "min": -0.6086222310519517,
+        "max": 0.9903504944136609,
+        "mean": 0.5461955337715108,
+        "east_west": {
+          "pairs": 3758097,
+          "equal": 248767,
+          "ratio_pct": 6.619493855533798
+        },
+        "north_south": {
+          "pairs": 3757647,
+          "equal": 21398,
+          "ratio_pct": 0.5694521065975596
+        }
+      },
+      "NDBI": {
+        "valid_pixels": 3763456,
+        "min": -0.8619747102938982,
+        "max": 0.515291811633263,
+        "mean": -0.25280696582298706,
+        "east_west": {
+          "pairs": 3758097,
+          "equal": 248766,
+          "ratio_pct": 6.619467246321742
+        },
+        "north_south": {
+          "pairs": 3757647,
+          "equal": 21398,
+          "ratio_pct": 0.5694521065975596
+        }
+      },
+      "NDWI": {
+        "valid_pixels": 3763456,
+        "min": -0.9728103647173663,
+        "max": 0.6964518229166667,
+        "mean": -0.5061597627988549,
+        "east_west": {
+          "pairs": 3758097,
+          "equal": 248768,
+          "ratio_pct": 6.619520464745854
+        },
+        "north_south": {
+          "pairs": 3757647,
+          "equal": 21400,
+          "ratio_pct": 0.5695053313948862
+        }
+      },
+      "MNDWI": {
+        "valid_pixels": 3763456,
+        "min": -0.9812378066497862,
+        "max": 0.8964128932114186,
+        "mean": -0.3058464092349585,
+        "east_west": {
+          "pairs": 3758097,
+          "equal": 248769,
+          "ratio_pct": 6.61954707395791
+        },
+        "north_south": {
+          "pairs": 3757647,
+          "equal": 21405,
+          "ratio_pct": 0.5696383933882028
+        }
+      }
+    }
+  },
+  "legacy_ndvi_variant_lst": {
+    "path": "data/satellite/lst_emissivity_sensitivity/ndvi/2022/LST_Landsat8_20220906_032358Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "bands": {
+      "LST": {
+        "valid_pixels": 3762674,
+        "min": 22.999329372001057,
+        "max": 52.861886754203,
+        "mean": 32.209331535916,
+        "east_west": {
+          "pairs": 3757344,
+          "equal": 50393,
+          "ratio_pct": 1.3411867531958745
+        },
+        "north_south": {
+          "pairs": 3756916,
+          "equal": 6834,
+          "ratio_pct": 0.18190451955806305
+        }
+      }
+    }
+  },
+  "legacy_ndvi_variant_emis": {
+    "path": "data/satellite/lst_emissivity_sensitivity/ndvi/2022/EMIS_Landsat8_20220906_032358Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "bands": {
+      "EM": {
+        "valid_pixels": 3762674,
+        "min": 0.767699748445787,
+        "max": 0.99,
+        "mean": 0.9766796510273696,
+        "east_west": {
+          "pairs": 3757344,
+          "equal": 364530,
+          "ratio_pct": 9.701799994890008
+        },
+        "north_south": {
+          "pairs": 3756916,
+          "equal": 195176,
+          "ratio_pct": 5.195112161144939
+        }
+      }
+    }
+  },
+  "legacy_em0_lst": {
+    "path": "data/satellite/lst_emissivity_sensitivity/em0/2022/LST_Landsat8_20220906_032358Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "bands": {
+      "LST": {
+        "valid_pixels": 3762674,
+        "min": 23.69124737321107,
+        "max": 69.78788032444777,
+        "mean": 32.57387680284158,
+        "east_west": {
+          "pairs": 3757344,
+          "equal": 55271,
+          "ratio_pct": 1.471012502448538
+        },
+        "north_south": {
+          "pairs": 3756916,
+          "equal": 13342,
+          "ratio_pct": 0.35513170909330954
+        }
+      }
+    }
+  },
+  "legacy_em0_emis": {
+    "path": "data/satellite/lst_emissivity_sensitivity/em0/2022/EMIS_Landsat8_20220906_032358Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "bands": {
+      "EM": {
+        "valid_pixels": 3762674,
+        "min": 0.4763208000000001,
+        "max": 0.99,
+        "mean": 0.9680600998330974,
+        "east_west": {
+          "pairs": 3757344,
+          "equal": 2940352,
+          "ratio_pct": 78.25612986194503
+        },
+        "north_south": {
+          "pairs": 3756916,
+          "equal": 2936207,
+          "ratio_pct": 78.15471519725222
+        }
+      }
+    }
+  }
+}

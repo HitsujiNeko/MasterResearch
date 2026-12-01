@@ -180,8 +180,9 @@ def load_evaluation_values(result: dict[str, Any]) -> tuple[pd.DataFrame, list[P
         (`cell_id`・説明変数・水域率・湿地率・LST の表, 読み込んだ入力ファイルのパス)。
 
     Raises:
-        ValueError: データセットまたは評価セル CSV がランの記録と異なる場合、評価セルが
-            データセットに無い場合、または説明変数・LST に欠測がある場合。
+        ValueError: データセットまたは評価セル CSV がランの記録と異なる場合、データセットに
+            説明変数・LST・建物高さの補完の判定に使う列が無い場合、評価セルがデータセットに
+            無い場合、または説明変数・LST に欠測がある場合。
     """
     dataset_path = resolve_existing_path(resolve_recorded_path(str(result["dataset_path"])))
     validate_dataset_hash(result, dataset_path)
@@ -296,7 +297,8 @@ def validate_split_reproduction(
         記録との差の絶対値の最大・許容差・説明変数の数を持つ辞書。
 
     Raises:
-        ValueError: 説明変数の集合が記録と異なる場合、または差が許容差を超える場合。
+        ValueError: 説明変数の集合が記録と異なる場合、または差が許容差を超える（有限でない
+            場合を含む）場合。
     """
     recorded = get_nested(result, IMPORTANCE_FAMILIES[COEFFICIENT_FAMILY][0])
     _, refitted, _ = fit_linear_regression(*split)
@@ -308,8 +310,10 @@ def validate_split_reproduction(
     differences = {
         feature: abs(refitted[feature] - float(recorded[feature])) for feature in refitted
     }
-    worst = max(differences, key=differences.__getitem__)
-    if differences[worst] > COEFFICIENT_TOLERANCE:
+    # NaN は大小比較が常に False になり、許容差の検査をすり抜けるため先に拾う
+    non_finite = [feature for feature, value in differences.items() if not np.isfinite(value)]
+    worst = non_finite[0] if non_finite else max(differences, key=differences.__getitem__)
+    if non_finite or differences[worst] > COEFFICIENT_TOLERANCE:
         raise ValueError(
             "再現した学習データで当て直した標準化係数がランの記録と一致しません"
             f"（最大の差 {differences[worst]:.3g}、{worst}。許容差 {COEFFICIENT_TOLERANCE}）。"

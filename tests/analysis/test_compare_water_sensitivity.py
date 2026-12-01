@@ -247,6 +247,40 @@ def test_rejects_wrong_split_reproduction(tmp_path: Path, corrupt: Any) -> None:
         target.describe_water_effect(result, values)
 
 
+@pytest.mark.parametrize(("shift", "accepted"), [(5e-7, True), (2e-6, False)])
+def test_split_check_tolerance_boundary(tmp_path: Path, shift: float, accepted: bool) -> None:
+    """記録との差が許容差（1e-6）未満なら通り、超えれば停止する。"""
+    _, result = build_run(tmp_path, "glc", build_dataset())
+    values, _ = target.load_evaluation_values(result)
+    coefficients = result["random_split"]["linear_regression"]["standardized_coefficients"]
+    coefficients["BUILD_H_MEAN"] += shift
+
+    if accepted:
+        effect = target.describe_water_effect(result, values)
+        assert effect["split_check"]["max_abs_coefficient_difference"] == pytest.approx(shift)
+    else:
+        with pytest.raises(ValueError, match=SPLIT_MISMATCH):
+            target.describe_water_effect(result, values)
+
+
+def test_rejects_non_finite_refitted_coefficient(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """当て直した係数が NaN なら、大小比較をすり抜けずに停止する。"""
+    _, result = build_run(tmp_path, "glc", build_dataset())
+    values, _ = target.load_evaluation_values(result)
+
+    def fit_with_nan(*args: Any) -> tuple[dict[str, Any], dict[str, float], np.ndarray]:
+        """1 変数だけ係数を NaN にした当て直しの結果を返す。"""
+        summary, coefficients, prediction = fit_linear_regression(*args)
+        return summary, {**coefficients, "BUILD_H_MEAN": float("nan")}, prediction
+
+    monkeypatch.setattr(target, "fit_linear_regression", fit_with_nan)
+
+    with pytest.raises(ValueError, match=f"{SPLIT_MISMATCH}（最大の差 nan、BUILD_H_MEAN"):
+        target.describe_water_effect(result, values)
+
+
 def test_rejects_different_coefficient_features(tmp_path: Path) -> None:
     """記録の標準化係数の変数が当て直しと違えば停止する。"""
     _, result = build_run(tmp_path, "glc", build_dataset())

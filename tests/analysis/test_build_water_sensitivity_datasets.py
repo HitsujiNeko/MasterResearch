@@ -255,6 +255,12 @@ class TestValidateComposition:
 
         target.validate_composition(dataset, np.array([True, False]))
 
+    def test_ignores_sum_outside_mask(self) -> None:
+        """検査するセルの外にある和のずれは問わない（検査は共通セル集合に限る）。"""
+        dataset = _lulc_frame(CROP=[0.5, 0.2], WETLAND=[0.5, 0.2])
+
+        target.validate_composition(dataset, np.array([True, False]))
+
     @pytest.mark.parametrize("column", ["WATER", "TREE", "BARE"])
     def test_rejects_missing_values(self, column: str) -> None:
         """7 列のどれかに欠測があるセルは停止する（水域以外の列の欠測を含む）。"""

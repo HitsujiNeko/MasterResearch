@@ -669,8 +669,9 @@ def run(dataset_path: Path, jrc_path: Path, output_dir: Path, summary_path: Path
 
     Raises:
         FileNotFoundError: 入力ファイルが無い場合。
-        ValueError: 共通セル集合の土地被覆 7 列に欠測または和のずれがある場合など、
-            前提が崩れている場合（いずれも何も書き出さない）。
+        ValueError: 共通セル集合の土地被覆 7 列に欠測または和のずれがある場合、人口補完の
+            フラグが GLC の判定と一致しない場合など、前提が崩れている場合。これらの検査は
+            書き出しより前に行うため、検査で止まった場合は派生データセットも要約も書き出さない。
     """
     dataset_path = resolve_existing_path(dataset_path)
     jrc_path = resolve_existing_path(jrc_path)

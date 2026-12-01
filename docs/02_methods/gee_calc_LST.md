@@ -1,6 +1,6 @@
 # gee_calc_LST.py 仕様（Landsat 8 / 9 LST）
 
-**最終更新**: 2026-11-28  
+**最終更新**: 2026-12-01  
 **関連ドキュメント**:  
 
 - 処理結果レポート → [calc_LST_report.md](calc_LST_report.md)  
@@ -8,6 +8,7 @@
 - 実装コード → [src/gee/gee_calc_LST.py](../../src/gee/gee_calc_LST.py)  
 - SMWモジュール → [src/landsat/lst_smw.py](../../src/landsat/lst_smw.py)  
 - 放射率の切り替え出力 → [src/gee/gee_export_lst_emissivity_variants.py](../../src/gee/gee_export_lst_emissivity_variants.py)（8.3 参照）  
+- 本来の格子での出力と旧版との比較 → [lst_native_grid_replacement_results.md](../03_results/lst_native_grid_replacement_results.md)（8.4 参照）  
 - 採用先行研究 → [previous_studies_report.md S1](../04_archive/previous_studies_report.md)  
 - セットアップ → [setup.md](../setup.md)  
 - ドキュメント全体 → [docs/README.md](../README.md)
@@ -178,7 +179,8 @@ bit 2・bit 5 を加えるのは原典からの意図的な差分であり、根
 
 **ファイル名**: `LST_{センサ}_YYYYMMDD_HHMMSSZ.tif`（センサは `Landsat8` / `Landsat9`、観測日時 UTC）  
 **内容**: LST（摂氏）1バンド  
-**CRS**: CSVの `output_epsg` を使用
+**CRS**: CSVの `output_epsg` を使用（30 m）。`gee_search_satellite_data.py`・`gee_export_lst_emissivity_variants.py` に
+`--native-grid` を指定した場合は、Landsat の本来の格子（EPSG:32648・30 m）で出力する（8.4）
 
 **Google Drive出力先フォルダ**:
 
@@ -222,7 +224,7 @@ EMd は観測シーンの NDVI から作るため、説明変数の NDVI が目�
 EMd による LST（NDVI 版）と EM0 による LST（EM0 版）を 1 観測分だけ出力する。
 EM0 版は放射率の精度が分析用の LST より高いことを意味しない（ASTER GEDv3 は過去の平均で、観測時点の植生・市街化を反映しない）。
 
-- NDVI 版・EM0 版の LST と放射率（`EM` バンド）を、放射率ごとに別の Drive フォルダ（`MasterResearch_Data_LST_emissivity_{ndvi,em0}_{YYYYMMDD_HHMMSS}`）へ出力する。LST の出力条件（雲マスク・ROI クリップ・EPSG・30 m）とファイル名は `gee_search_satellite_data.py` と同じ
+- NDVI 版・EM0 版の LST と放射率（`EM` バンド）を、放射率ごとに別の Drive フォルダ（`MasterResearch_Data_LST_emissivity_{ndvi,em0}_{YYYYMMDD_HHMMSS}`）へ出力する。LST の出力条件（雲マスク・ROI クリップ・格子）とファイル名は `gee_search_satellite_data.py` と同じ。`--native-grid` で本来の格子で出力する（8.4）
 - EM0 は ASTER から直接取るため、SR の雲マスクを引き継がない（NDVI 由来の EMd は NDVI 経由で引き継ぐ）。TOA の B10 も未マスクのため、そのままでは雲の画素にも LST が入る。そこで EM0 版は、全バンドを雲マスク後の SR から求めた NDVI の有効画素に限る（`gee_search_satellite_data.build_lst_image`）。NDVI 版の出力は変わらない
 - 起動したタスクの一覧は JSON（`data/output/lst_emissivity_sensitivity/{YYYYMMDD_HHMMSS}/export_tasks.json`）に記録する
 - 観測は UTC の観測日時（`--observation-datetime`）で 1 つに特定し、一致するシーンが 1 件でない場合は止める
@@ -231,4 +233,32 @@ EM0 版は放射率の精度が分析用の LST より高いことを意味し�
 
 ```bash
 python -m src.gee.gee_export_lst_emissivity_variants --observation-datetime 2022-09-06T03:23:58
+```
+
+### 8.4 本来の格子での出力（`--native-grid`）
+
+既定の出力（`output_epsg`・30 m）では、GEE が Landsat の本来の格子（UTM 48N・30 m）から EPSG:4326 の格子へ
+**最近傍法で再サンプリング**する。画素の大きさが合わないため一部の画素が隣へ複製され、主採用の観測の NDVI では
+東西に隣り合う画素の 6.62% が同じ値になっていた。そこで主採用の観測（`2022-09-06T03:23:58`）の LST・分光指数と、
+8.3 の NDVI 版・EM0 版の LST と放射率は、本来の格子で出力し直した。比較の結果は
+[lst_native_grid_replacement_results.md](../03_results/lst_native_grid_replacement_results.md) に記す。
+
+- 格子は SR の反射バンド（`SR_B4`）の投影（座標系と `crsTransform`）から取り、`Export.image.toDrive` に `crs` と
+  `crsTransform` を渡す（`scale` は渡さない）。ハノイ（WRS-2 path/row 127/045）では EPSG:32648・30 m である
+- LST は TOA の熱赤外（`B10`）と SR から求めるため、同じシーンの TOA の `B10` の格子が SR と一致することを出力前に確かめ、
+  一致しなければどのタスクも起動せずに止める
+- GeoTIFF から解析格子（EPSG:5897 の正準グリッド）への集計は、他のラスタと同じく `urban_params` の `Resampling.average` で行う。
+  GEE から EPSG:5897 の格子で直接出力しないのは、集計を GEE 側の再サンプリングに置き換えることになり、本来の格子の値が残らないため
+- 既定の出力と同じファイル名になるため、Drive のフォルダ名に `_native_grid` を付けて分ける。ダウンロード後の配置先は既定と同じ
+  （旧版は退避してから置き換える。退避先は結果文書の 6章）
+- `gee_search_satellite_data.py` では、`--export` と `--target-observation-datetimes` の指定、および既定と異なる
+  `--output-csv-path` を必須とする（既定の結果 CSV の上書きと、条件を満たす全シーンの出力を防ぐため）。結果 CSV に
+  格子の列（`native_grid_crs`・`native_grid_transform`）を加える
+- `gee_export_lst_emissivity_variants.py` では、タスクの一覧 JSON の既定の出力先を
+  `data/output/native_grid_replacement/{YYYYMMDD_HHMMSS}/` に分け、`output_epsg`・`scale_m` の代わりに格子（`native_grid`）を記録する
+- 既定の挙動は変えていない。主採用の観測以外（観測の比較に用いた観測など）は、旧格子の出力のままである
+
+```bash
+python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --native-grid --target-observation-datetimes 2022-09-06T03:23:58 --output-csv-path data/output/native_grid_replacement/20220906_032358/gee_search_satellite_data_results.csv
+python -m src.gee.gee_export_lst_emissivity_variants --observation-datetime 2022-09-06T03:23:58 --native-grid
 ```

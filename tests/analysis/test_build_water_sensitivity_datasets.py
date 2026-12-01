@@ -244,6 +244,35 @@ class TestSummaries:
         np.testing.assert_allclose(dataset["LULC_WATER_COV"], [0.1, 0.2], rtol=1e-6)
 
 
+class TestValidateComposition:
+    """土地被覆 7 列（構成データ）の検査のテスト。"""
+
+    def test_accepts_float32_rounding(self) -> None:
+        """和の float32 の丸め程度（1e-7）は通し、検査するセルの外の欠測は問わない。"""
+        dataset = _lulc_frame(
+            WATER=[0.1, NAN], TREE=[0.2, 0.5], CROP=[0.3, 0.5], WETLAND=[0.4 + 1e-7, 0.0]
+        )
+
+        target.validate_composition(dataset, np.array([True, False]))
+
+    @pytest.mark.parametrize("column", ["WATER", "TREE", "BARE"])
+    def test_rejects_missing_values(self, column: str) -> None:
+        """7 列のどれかに欠測があるセルは停止する（水域以外の列の欠測を含む）。"""
+        dataset = _lulc_frame(CROP=[0.5, 1.0], WETLAND=[0.5, 0.0])
+        dataset.loc[0, f"LULC_{column}_COV"] = NAN
+
+        with pytest.raises(ValueError, match=f"1 件で土地被覆の列に欠測.*LULC_{column}_COV"):
+            target.validate_composition(dataset, np.array([True, True]))
+
+    @pytest.mark.parametrize("total", [0.9, 1.1])
+    def test_rejects_sum_other_than_one(self, total: float) -> None:
+        """7 列の和が 1 から許容差を超えてずれるセルは、黙って正規化せずに停止する。"""
+        dataset = _lulc_frame(CROP=[total - 0.5, 1.0], WETLAND=[0.5, 0.0])
+
+        with pytest.raises(ValueError, match="1 件で土地被覆 7 列の和が 1 ではありません"):
+            target.validate_composition(dataset, np.array([True, True]))
+
+
 def _cell_ids() -> list[int]:
     """2x2 セルの cell_id（北西・北東・南西・南東）を返す。"""
     return [
@@ -382,6 +411,21 @@ class TestRun:
                 path, _write_jrc_raster(tmp_path / "jrc.tif"), tmp_path / "out", tmp_path / "s.json"
             )
         assert not (tmp_path / "out").exists()
+
+    @pytest.mark.parametrize("tree", [[NAN, 0.0, 0.0, 0.0], [0.5, 0.0, 0.0, 0.0]])
+    def test_run_rejects_invalid_composition(
+        self, tmp_path: Path, roi_grid: Path, tree: list[float]
+    ) -> None:
+        """共通セルの土地被覆に欠測・和のずれがあれば、データセットも要約も書かずに停止する。"""
+        base_path = _write_base_dataset(tmp_path / "base.gpkg", LULC_TREE_COV=_floats(tree))
+        summary_path = tmp_path / "s.json"
+
+        with pytest.raises(ValueError, match="共通セルのうち 1 件で土地被覆"):
+            target.run(
+                base_path, _write_jrc_raster(tmp_path / "jrc.tif"), tmp_path / "out", summary_path
+            )
+        assert not (tmp_path / "out").exists()
+        assert not summary_path.exists()
 
     def test_run_rejects_duplicated_cells(self, tmp_path: Path, roi_grid: Path) -> None:
         """cell_id の重複は拒否する。"""

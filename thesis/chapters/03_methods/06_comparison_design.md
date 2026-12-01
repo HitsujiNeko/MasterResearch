@@ -2,13 +2,13 @@
 見出し: 3.6　比較の設計
 状態: 初稿
 依拠する正本:
-  - docs/02_methods/analysis_workflow.md @ de440e50e1
+  - docs/02_methods/analysis_workflow.md @ bd608e3a75
   - docs/03_results/rq2_scale_area_results.md @ d7189dc3a9
   - docs/03_results/survey_area_comparison_results.md @ 1a5ba8f0b4
   - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d7878b36a7
   - docs/03_results/lst_emissivity_sensitivity_results.md @ 5546885886
   - docs/03_results/observation_comparison_results.md @ 6d17528c7e
-  - docs/01_planning/urban_structure_parameters.md @ 53702d5da2
+  - docs/01_planning/urban_structure_parameters.md @ ed1d775c08
 -->
 
 ## 3.6　比較の設計

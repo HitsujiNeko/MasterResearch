@@ -8,6 +8,11 @@
         "zero_cell_ratio": 0.92338,
         "water_cell_ratio": 0.05214
       },
+      "split_check": {
+        "max_abs_coefficient_difference": 0.0,
+        "tolerance": 1e-06,
+        "feature_count": 14
+      },
       "train_std": {
         "water": 0.21026218136671615,
         "lst": 2.6226378144496456
@@ -48,6 +53,11 @@
         "zero_cell_ratio": 0.92214,
         "water_cell_ratio": 0.05347,
         "pearson_with_glc": 0.7729677707397751
+      },
+      "split_check": {
+        "max_abs_coefficient_difference": 0.0,
+        "tolerance": 1e-06,
+        "feature_count": 14
       },
       "train_std": {
         "water": 0.2135966301441989,
@@ -91,6 +101,11 @@
         "water_cell_ratio": 0.03649,
         "pearson_with_glc": 0.7483973532080317
       },
+      "split_check": {
+        "max_abs_coefficient_difference": 0.0,
+        "tolerance": 1e-06,
+        "feature_count": 14
+      },
       "train_std": {
         "water": 0.1838391030824239,
         "lst": 2.6226378144496456
@@ -132,6 +147,11 @@
         "zero_cell_ratio": 0.92504,
         "water_cell_ratio": 0.05607,
         "pearson_with_glc": 0.7532430859418061
+      },
+      "split_check": {
+        "max_abs_coefficient_difference": 0.0,
+        "tolerance": 1e-06,
+        "feature_count": 14
       },
       "train_std": {
         "water": 0.22125590854380656,
@@ -175,6 +195,11 @@
         "water_cell_ratio": 0.05347,
         "pearson_with_glc": 0.7729677707397751
       },
+      "split_check": {
+        "max_abs_coefficient_difference": 0.0,
+        "tolerance": 1e-06,
+        "feature_count": 14
+      },
       "train_std": {
         "water": 0.2135966301441989,
         "lst": 2.6226378144496456
@@ -217,6 +242,11 @@
         "water_cell_ratio": 0.03649,
         "pearson_with_glc": 0.7483973532080317
       },
+      "split_check": {
+        "max_abs_coefficient_difference": 0.0,
+        "tolerance": 1e-06,
+        "feature_count": 14
+      },
       "train_std": {
         "water": 0.1838391030824239,
         "lst": 2.6226378144496456
@@ -258,6 +288,11 @@
         "zero_cell_ratio": 0.92504,
         "water_cell_ratio": 0.05607,
         "pearson_with_glc": 0.7532430859418061
+      },
+      "split_check": {
+        "max_abs_coefficient_difference": 0.0,
+        "tolerance": 1e-06,
+        "feature_count": 14
       },
       "train_std": {
         "water": 0.22125590854380656,
@@ -2449,6 +2484,7 @@
     "どの水域データも真値ではないため、性能の優劣ではなく結論（順位・符号）の頑健性を見る。",
     "他の土地被覆 6 列の扱い（据え置き・正規化）は派生データセットによる。据え置きでは水域と他クラス（主に湿地）の二重計上が生じるため、水域と湿地の係数を合わせて読む。",
     "元の単位の係数は、標準化係数 × LST の標準偏差 ÷ 水域率の標準偏差（学習データ・母標準偏差）で求めた。",
+    "学習データは分析スクリプトと同じ分割を再現して作り、全説明変数の線形回帰を当て直した標準化係数がランの記録と一致することで検算した（split_check）。",
     "target_distribution は評価セルではなく各データセットの有効母集団の分布で、GLC 版と JRC 版で母数が異なる。"
   ],
   "outputs": {
@@ -2458,11 +2494,11 @@
   },
   "provenance": {
     "script": "src.analysis.compare_water_sensitivity",
-    "executed_at": "2026-11-26T05:19:17.631685+00:00",
+    "executed_at": "2026-12-01T12:39:25.403073+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "3e38a99bb732d561c1d5334bf67c6518e2f878a7",
+      "commit": "58e0b119af07f42cb0e3d0b8e5184660d5cb1f58",
       "dirty": false
     },
     "code": {
@@ -2472,28 +2508,33 @@
         "src/analysis/urban_params/canonical_grid.py",
         "src/analysis/lst_emissivity_sensitivity.py",
         "src/analysis/compare_common_evaluation.py",
-        "src/analysis/compare_water_sources.py"
+        "src/analysis/compare_water_sources.py",
+        "src/analysis/analysis_rq3_limited.py"
       ],
       "files": [
+        {
+          "path": "src/analysis/analysis_rq3_limited.py",
+          "sha256": "7e550ac33920f84c57f0631b896afaaecc3be3c9573b395e14991e00b4b74c04"
+        },
         {
           "path": "src/analysis/compare_common_evaluation.py",
           "sha256": "e3be383c431efe95480fb90337ae075a5ca2f9582822bdccc7710dd8f772c28e"
         },
         {
           "path": "src/analysis/compare_water_sensitivity.py",
-          "sha256": "ff59e0d6e7ed21b398fb351fa18c855132fe2edf2e6b29a254fb21a4617404eb"
+          "sha256": "df0905e070b2793c6748cab7d840f5fe08e52e304f6a0123a08e1f7c1a09a53b"
         },
         {
           "path": "src/analysis/compare_water_sources.py",
-          "sha256": "fb3882e8f94d4bb00bc920cf8b0552fb654c776b4e20a16cbbd1426223667b7d"
+          "sha256": "b7d3fb5800a8a6507872178d9f946d28fd654e8506e107c05524c95e35b69745"
         },
         {
           "path": "src/analysis/lst_emissivity_sensitivity.py",
-          "sha256": "429f51eb142aab069ce32064f29d0285e7e04c7368ee502c50aaf95f9ea2989e"
+          "sha256": "85844bcdac2091a94081ac0216521b9e47dc744323c3f8d2234b632b01a232ab"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -2501,7 +2542,7 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "bdddc9835be12b6dbb4db03eb2cc65ebc2f248068cb87375fa62abbbd1a85806"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
@@ -2517,7 +2558,11 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
@@ -2537,7 +2582,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -2545,7 +2590,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -2553,7 +2598,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -2569,7 +2618,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -2577,11 +2626,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -2620,8 +2669,12 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "a66c3fb970482790bbdac3fda72cdc65cb293b9c4f2ec529a55e19abf2f926a2"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },

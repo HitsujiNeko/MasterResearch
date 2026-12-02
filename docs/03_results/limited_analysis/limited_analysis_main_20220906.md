@@ -1,6 +1,6 @@
 # 衛星＋公開GISデータのシナリオ 分析結果：主採用の観測（2022-09-06）の結果
 
-**最終更新**: 2026-11-26  
+**最終更新**: 2026-12-01  
 **関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md), [limited_analysis_processing.md](limited_analysis_processing.md), [limited_analysis_multicollinearity.md](limited_analysis_multicollinearity.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md), [gis_data_water.md](../../01_planning/gis_data/gis_data_water.md)  
 **前提知識**: [limited_analysis_results.md](../limited_analysis_results.md) 1章（位置づけ・数値の正本・現行の定義・データセットの世代）、[limited_analysis_processing.md](limited_analysis_processing.md) 3章（ラン間で共通の処理条件）  
 **対象RQ**: RQ3（データ制約下での有効性評価）
@@ -265,6 +265,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 - **実行**: 6つの版（3候補 × 据え置き・正規化）と GLC 版を、8.1節と同じ設定で実行した。共通評価セル（`--evaluation-cells`）も加え、すべての版を同じ評価セル・同じ fold で評価した。評価セルは、8.6.1節と同じ手順（`build_common_evaluation_set.py`）で、衛星データのみのデータセットと JRC 月次・据え置き版のデータセットから作った。JRC の6つの版は欠測の位置が同じなので、どの版から作っても同じ評価セルになる。GLC 版も同じ評価セルで実行し直したので、8.6節の GLC 版の数値とは評価セルが異なる
 - **比較**: 差の向きは **JRC 版 − GLC 版** とした。Spatial CV の fold ごとの対応のある差と補正 t 区間は、8.6.3節と同じ方法で求めた（J = 5・自由度4・補正係数 0.45）。変数の寄与の比較には、4つの指標を使った（SHAP 平均絶対値・Permutation Importance・RF Importance（不純度）・線形回帰の標準化係数）。それぞれ、上位5変数の一致と、全変数の順位の Spearman 相関を見た
 - **水域率の係数の元の単位**: 水域率が 0.1 増えたときの LST の変化（°C）で示した。標準化係数 × 学習データの LST の標準偏差 ÷ 学習データの水域率の標準偏差 × 0.1 で求めた（標準偏差は母標準偏差。学習データはランダム分割を同じシードで再現した）
+  - **分割の再現の検算**: 学習行数は評価セル数だけで決まり、行の中身がずれても一致する。そのため比較スクリプトでは、再現した学習データで全説明変数（14変数）の線形回帰を当て直し、標準化係数が各ランの記録と一致することを確かめている（許容差 1e-6。建物高さの補完は分析スクリプトと同じ関数を使う）。7版とも差は 0 だった（比較 JSON の `water_effects.{版}.split_check`）。GLC 版で評価セルの行を1つずらすと差は約 0.0036 になり、検査は止まる
 - **数値の正本**
 
 | 内容 | ファイル |
@@ -286,6 +287,11 @@ python -m src.analysis.compare_water_sensitivity --baseline {GLC 版の results.
 ```
 
 GLC 版のデータセットパスは `dataset_limited_20220906_032358_hanoi_30m.gpkg` である（`{版}_` の部分が無い）。
+
+**検査の追加と再生成の範囲（2026-12-01）**: 2つのスクリプトに検査を加えた。いずれも数値は変えない。
+
+- 比較スクリプト（`compare_water_sensitivity.py`）に、上記の分割の再現の検算を加えた。比較結果を再生成し、評価指標・fold ごとの差・変数の寄与の CSV と、結果 JSON の数値（`split_check` を除く）が、再生成前と完全に一致することを確かめた
+- 派生データセットの作成（`build_water_sensitivity_datasets.py`）に、共通セル集合（分析対象域の外を含む。8.7.2節の 3,456,232セルは分析対象域の中だけを数えたもの）の土地被覆7列に欠測があるか、和が 1 から 1e-6 を超えてずれる場合は、何も書き出さずに止める検査を加えた。今のデータ（3,456,238セル）は欠測0件、和と1の差は最大 1.2×10⁻⁷ で、検査を通る。**派生データセットとその要約は作り直していない。** 作り直すとデータセットのハッシュが変わり、7版の全工程ラン（約2時間）と比較もやり直しになるためである。そのため、要約（`water_sensitivity_datasets_results.json`）は陳腐化チェックで「要再実行（コード変更）」のまま残る。LST の作り直しにあわせて、感度分析を作り直すときに再生成する
 
 #### 8.7.2 差し替えた水域率と構成データの扱い
 

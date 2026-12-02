@@ -13,7 +13,9 @@ JRC の候補（月次 2021-09・Occurrence 50% 以上・25% 以上）と、他�
 - **共通セル集合**: GLC の `LULC_WATER_COV` が欠測でなく、JRC の全候補が有効なセル。
   派生データセットでは、この集合の外の `LULC_WATER_COV` を欠測にする。分析スクリプトは
   この列に非 NULL を要求するため、どの派生データセットでも有効母集団が同じになる。
-- **構成データの扱い**: 土地被覆 7 列は和が 1 の構成データである。次の 2 通りを作る。
+- **構成データの扱い**: 土地被覆 7 列は和が 1 の構成データである。共通セル集合で 7 列に
+  欠測があるセル、または和が 1 から許容差を超えてずれるセルがあれば、何も書き出さずに止める
+  （優占クラスの判定や正規化が、欠測や和のずれを黙って扱ってしまうため）。次の 2 通りを作る。
   - **据え置き**（主）: 水域以外の 6 列は GLC のまま。変わる列が水域だけになる。参照クラスの
     農地はモデルに入らないため、暗黙の農地率は `農地率(GLC) + 水域率(GLC) - 水域率(JRC)` となる。
     GLC で農地以外（湿地等）のセルを JRC が水域とする場合は負になる（水域と他クラスの
@@ -80,7 +82,9 @@ from src.common.paths import (
 from src.common.summary import build_provenance, describe_input_files, save_summary
 
 SCRIPT_NAME = "src.analysis.build_water_sensitivity_datasets"
-# 集約・グリッド・書き出し・人口補完の定義が変わると結果が変わるため監視に加える
+# 集約・グリッド・書き出し・人口補完の定義が変わると結果が変わるため監視に加える。
+# `WATER_SOURCE_WATCH_PATHS` は compare_water_sources の追加監視パスで、そのスクリプト自体を
+# 含まない。集約の関数・定数を import しているため、compare_water_sources.py も直接書く
 WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/compare_water_sources.py",
     "src/analysis/build_dataset.py",
@@ -112,6 +116,8 @@ POPULATION_DENSITY_PREFIX = f"{POPULATION_BASE_COLUMNS[0]}_"
 PROFILE_COLUMNS: tuple[str, ...] = ("LST", "NDVI", "BUILD_COV", DATASET_WATER_COLUMN)
 # 面積率を 0 とみなす許容差。float32 の丸め（1e-7 程度）を負や正の面積と数えないための余裕
 FRACTION_TOLERANCE = 1e-6
+# 土地被覆 7 列の和と 1 との差の許容差。float32 の 7 列の和の丸め（1e-7 程度）を許す余裕
+COMPOSITION_SUM_TOLERANCE = 1e-6
 # 差し替えに使う Occurrence の閾値（%）。主は 50%
 OCCURRENCE_THRESHOLDS: tuple[int, ...] = (50, 25)
 
@@ -271,6 +277,37 @@ def summarize_water_fraction(
     }
 
 
+def validate_composition(dataset: pd.DataFrame, cell_mask: np.ndarray) -> None:
+    """セル集合の土地被覆 7 列が、欠測なく和が 1 の構成データであることを確かめる。
+
+    `summarize_composition_overlap` の優占クラスの判定（`argmax`）は欠測のある行で誤った
+    クラスを返し、`normalize_composition` は和のずれを黙って 1 にそろえる。どちらも検査済みの
+    入力を前提とするため、集計・書き出しの前に呼ぶ。
+
+    Args:
+        dataset: GLC 版のデータセット。
+        cell_mask: 検査するセル（共通セル集合）。
+
+    Raises:
+        ValueError: 7 列のいずれかに欠測があるセル、または 7 列の和と 1 との差が
+            `COMPOSITION_SUM_TOLERANCE` を超えるセルがある場合。
+    """
+    subset = dataset.loc[cell_mask, list(LULC_COLUMNS)].astype(np.float64)
+    missing = subset.isna().any(axis=1)
+    if bool(missing.any()):
+        counts = {column: int(count) for column, count in subset.isna().sum().items() if count}
+        raise ValueError(
+            f"共通セルのうち {int(missing.sum())} 件で土地被覆の列に欠測があります: {counts}"
+        )
+    deviation = (subset.sum(axis=1) - 1.0).abs()
+    off = deviation > COMPOSITION_SUM_TOLERANCE
+    if bool(off.any()):
+        raise ValueError(
+            f"共通セルのうち {int(off.sum())} 件で土地被覆 7 列の和が 1 ではありません"
+            f"（1 との差の最大 {float(deviation.max()):.3g}、許容差 {COMPOSITION_SUM_TOLERANCE}）。"
+        )
+
+
 def count_classes(dominant: np.ndarray) -> dict[str, int]:
     """優占クラス別の件数を数える。
 
@@ -287,6 +324,8 @@ def summarize_composition_overlap(
     dataset: pd.DataFrame, water: np.ndarray, cell_mask: np.ndarray
 ) -> dict[str, Any]:
     """水域以外の 6 列を据え置いたときの、水域と他クラスの二重計上を集計する。
+
+    土地被覆 7 列は `validate_composition` で検査済み（欠測なし・和が 1）であることを前提とする。
 
     Args:
         dataset: GLC 版のデータセット。
@@ -446,6 +485,8 @@ def normalize_composition(
     dataset: pd.DataFrame, water: np.ndarray, common_mask: np.ndarray
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """水域列を差し替え、他の土地被覆列を伸縮して和を 1 に戻したデータセットを作る（正規化）。
+
+    土地被覆 7 列は `validate_composition` で検査済み（欠測なし・和が 1）であることを前提とする。
 
     Args:
         dataset: GLC 版のデータセット。
@@ -628,6 +669,9 @@ def run(dataset_path: Path, jrc_path: Path, output_dir: Path, summary_path: Path
 
     Raises:
         FileNotFoundError: 入力ファイルが無い場合。
+        ValueError: 共通セル集合の土地被覆 7 列に欠測または和のずれがある場合、人口補完の
+            フラグが GLC の判定と一致しない場合など、前提が崩れている場合。これらの検査は
+            書き出しより前に行うため、検査で止まった場合は派生データセットも要約も書き出さない。
     """
     dataset_path = resolve_existing_path(dataset_path)
     jrc_path = resolve_existing_path(jrc_path)
@@ -643,7 +687,9 @@ def run(dataset_path: Path, jrc_path: Path, output_dir: Path, summary_path: Path
     common_mask = build_common_cell_mask(
         dataset[DATASET_WATER_COLUMN].to_numpy(dtype=np.float32), candidate_water
     )
-    # 集計で前提の崩れ（人口補完の下限違い等）を検出するため、書き出しより先に行う
+    # 前提の崩れ（構成データの欠測・和のずれ、人口補完の下限違い等）を検出するため、
+    # 検査と集計を書き出しより先に行う
+    validate_composition(dataset, common_mask)
     summary = build_summary(dataset, candidates, candidate_water, common_mask)
 
     output_paths: dict[str, Path] = {}

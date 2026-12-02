@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pandas as pd
@@ -849,6 +850,152 @@ def test_start_scene_exports_starts_no_task_on_grid_mismatch(
     assert indices_calls == []
 
 
+@pytest.mark.parametrize(
+    ("export_enabled", "export_eligible", "forced_export", "native_grid", "expected"),
+    [
+        (False, True, True, False, False),
+        (False, True, True, True, False),
+        (True, True, False, False, True),
+        (True, False, True, False, True),
+        (True, False, False, False, False),
+        (True, True, False, True, False),
+        (True, False, True, True, True),
+        (True, True, True, True, True),
+    ],
+    ids=[
+        "export_disabled",
+        "export_disabled_native",
+        "eligible",
+        "forced",
+        "neither",
+        "native_eligible_only",
+        "native_forced",
+        "native_eligible_and_forced",
+    ],
+)
+def test_should_start_export(
+    export_enabled: bool,
+    export_eligible: bool,
+    forced_export: bool,
+    native_grid: bool,
+    expected: bool,
+) -> None:
+    """本来の格子では、条件を満たすだけのシーンは出力せず、指定した観測だけを出力する。"""
+    assert (
+        search.should_start_export(export_enabled, export_eligible, forced_export, native_grid)
+        is expected
+    )
+
+
+class _FakeInfo:
+    """`getInfo()` で値を返すだけの GEE オブジェクトの代役。"""
+
+    def __init__(self, value: Any) -> None:
+        self.value = value
+
+    def getInfo(self) -> Any:  # noqa: N802 - GEE の API 名に合わせる
+        return self.value
+
+
+class _FakeSrCollection:
+    """2シーンを持つ SR コレクションの代役。"""
+
+    scene_rows = [[127, 45, "scene_a"], [127, 45, "scene_b"]]
+
+    def size(self) -> _FakeInfo:
+        return _FakeInfo(len(self.scene_rows))
+
+    def reduceColumns(  # noqa: N802 - GEE の API 名に合わせる
+        self, reducer: Any, selectors: list[str]
+    ) -> dict[str, Any]:
+        return {"list": self.scene_rows}
+
+    def toList(self, count: int) -> _FakeImageList:  # noqa: N802 - GEE の API 名に合わせる
+        return _FakeImageList([row[2] for row in self.scene_rows[:count]])
+
+
+class _FakeImageList:
+    """`get(index)` でシーンを返す ee.List の代役。"""
+
+    def __init__(self, images: list[str]) -> None:
+        self.images = images
+
+    def get(self, index: int) -> str:
+        return self.images[index]
+
+
+def _patch_sensor_scene_inputs(monkeypatch: pytest.MonkeyPatch, process_scene: Any) -> None:
+    """`process_sensor_scenes` が GEE へ問い合わせる部分を代役に差し替える。"""
+    monkeypatch.setattr(
+        search,
+        "get_raw_landsat_collections",
+        lambda *args, **kwargs: ("toa", _FakeSrCollection()),
+    )
+    monkeypatch.setattr(
+        search, "filter_collection_by_target_dates", lambda collection, targets: collection
+    )
+    monkeypatch.setattr(
+        search,
+        "ee",
+        SimpleNamespace(
+            List=_FakeInfo,
+            Reducer=SimpleNamespace(toList=lambda count: None),
+            Image=lambda image: image,
+        ),
+    )
+    monkeypatch.setattr(search, "process_scene", process_scene)
+
+
+def test_process_sensor_scenes_stops_on_grid_mismatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """格子の不一致は失敗シーンとして記録せず、残りのシーンを処理せずに止める。"""
+    calls: list[Any] = []
+
+    def raise_grid_mismatch(**kwargs: Any) -> dict[str, Any]:
+        calls.append(kwargs["raw_sr_image"])
+        raise search.GridMismatchError("SR と TOA の格子が一致しない")
+
+    _patch_sensor_scene_inputs(monkeypatch, raise_grid_mismatch)
+
+    with pytest.raises(search.GridMismatchError):
+        search.process_sensor_scenes(
+            sensor="L8",
+            roi="roi",
+            config={"start_date": "2022-01-01", "end_date": "2023-01-01"},
+            band_names=["NDVI"],
+            export_enabled=True,
+            native_grid=True,
+        )
+
+    assert calls == ["scene_a"]
+
+
+def test_process_sensor_scenes_records_other_errors_and_continues(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """格子の不一致以外の例外は、失敗シーンとして記録して次のシーンへ進む（対照）。"""
+    calls: list[Any] = []
+
+    def raise_value_error(**kwargs: Any) -> dict[str, Any]:
+        calls.append(kwargs["raw_sr_image"])
+        raise ValueError("その他の失敗")
+
+    _patch_sensor_scene_inputs(monkeypatch, raise_value_error)
+
+    results, failures, image_count = search.process_sensor_scenes(
+        sensor="L8",
+        roi="roi",
+        config={"start_date": "2022-01-01", "end_date": "2023-01-01"},
+        band_names=["NDVI"],
+        export_enabled=True,
+        native_grid=True,
+    )
+
+    assert calls == ["scene_a", "scene_b"]
+    assert results == []
+    assert [failure["scene_index"] for failure in failures] == ["scene_a", "scene_b"]
+    assert image_count == 2
+
+
 NATIVE_GRID_BASE_ARGV = [
     "gee_search_satellite_data.py",
     "--native-grid",
@@ -878,8 +1025,16 @@ def test_parse_arguments_accepts_native_grid(monkeypatch: pytest.MonkeyPatch) ->
         NATIVE_GRID_BASE_ARGV[:5],
         [*NATIVE_GRID_BASE_ARGV[:5], "--output-csv-path", str(search.DEFAULT_OUTPUT_CSV)],
         [*NATIVE_GRID_BASE_ARGV, "--rerank-only"],
+        [*NATIVE_GRID_BASE_ARGV[:4], " ", *NATIVE_GRID_BASE_ARGV[5:]],
     ],
-    ids=["no_export", "no_target", "default_csv", "explicit_default_csv", "rerank_only"],
+    ids=[
+        "no_export",
+        "no_target",
+        "default_csv",
+        "explicit_default_csv",
+        "rerank_only",
+        "blank_target",
+    ],
 )
 def test_parse_arguments_rejects_invalid_native_grid_combination(
     monkeypatch: pytest.MonkeyPatch, argv: list[str]

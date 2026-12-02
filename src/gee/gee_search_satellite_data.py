@@ -23,6 +23,7 @@
 指定すると、Landsat の本来の格子（SR の反射バンドの座標系と `crsTransform`）で出力する。
 この場合は再サンプリングによる画素の複製が起きない代わりに、Drive の出力フォルダ名に
 `_native_grid` を付けて既定の出力と分け、結果 CSV の既定の出力先へは書かない。
+また、条件を満たすシーンでも、観測日時を指定していないものは出力しない。
 """
 
 from __future__ import annotations
@@ -178,7 +179,7 @@ def parse_arguments() -> argparse.Namespace:
         help=(
             "Landsat の本来の格子（SR の反射バンドの座標系と crsTransform）で出力する。"
             "--export と --target-observation-datetimes が必要で、--output-csv-path には"
-            "既定と異なるパスを指定する。"
+            "既定と異なるパスを指定する。出力するのは指定した観測日時のシーンだけである。"
         ),
     )
     args = parser.parse_args()
@@ -207,7 +208,8 @@ def find_native_grid_argument_error(args: argparse.Namespace) -> str:
         return "--native-grid は --rerank-only と同時に指定できません。"
     if not args.export:
         return "--native-grid には --export が必要です。"
-    if not args.target_observation_datetimes:
+    # 空白だけの指定は main() で取り除かれ、指定なしと同じになるため、ここで弾く
+    if not any(text.strip() for text in args.target_observation_datetimes or []):
         return "--native-grid には --target-observation-datetimes で観測日時の指定が必要です。"
     if Path(args.output_csv_path).resolve() == DEFAULT_OUTPUT_CSV.resolve():
         return "--native-grid では --output-csv-path に既定と異なるパスを指定してください。"
@@ -882,6 +884,35 @@ def start_scene_exports(
     return record
 
 
+def should_start_export(
+    export_enabled: bool,
+    export_eligible: bool,
+    forced_export: bool,
+    native_grid: bool,
+) -> bool:
+    """1シーンの出力タスクを起動するかを決める。
+
+    既定では、条件を満たすシーンと観測日時を指定したシーンを出力する。
+    本来の格子のときは、指定した観測日時のシーンだけを出力する。
+    探索は観測日単位で絞り込むため、同じ日の別シーンが条件を満たすと、
+    指定していない観測まで本来の格子で出力されてしまうのを防ぐ。
+
+    Args:
+        export_enabled (bool): エクスポート実行フラグ。
+        export_eligible (bool): シーンが出力の条件を満たすか。
+        forced_export (bool): シーンの観測日時が指定されているか。
+        native_grid (bool): Landsat の本来の格子で出力するか。
+
+    Returns:
+        bool: 出力タスクを起動するなら True。
+    """
+    if not export_enabled:
+        return False
+    if native_grid:
+        return forced_export
+    return export_eligible or forced_export
+
+
 def process_scene(
     raw_sr_image: ee.Image,
     collection_toa: ee.ImageCollection,
@@ -940,7 +971,7 @@ def process_scene(
 
     export_record = build_empty_export_record(native_grid)
     exported = False
-    if export_enabled and (export_eligible or forced_export):
+    if should_start_export(export_enabled, export_eligible, forced_export, native_grid):
         export_record = start_scene_exports(
             lst_image=lst_image,
             indices_image=indices_image,

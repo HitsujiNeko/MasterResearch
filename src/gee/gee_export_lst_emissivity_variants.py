@@ -7,7 +7,7 @@ LST を作り、両者の差を調べる。
 
 観測を UTC の観測日時で 1 つに限定し、NDVI 版（`ndvi`）と EM0 版（`em0`）の LST と
 放射率（`EM` バンド）を、放射率ごとに別の Google Drive フォルダへ GeoTIFF で出力する。
-LST の出力条件（雲マスク・ROI クリップ・EPSG・30 m）は `gee_search_satellite_data.py` と
+LST の出力条件（雲マスク・ROI クリップ・格子）は `gee_search_satellite_data.py` と
 同一で、ファイル名の形式も既存と同じにする（`urban_params` がファイル名からテーブル名を
 導くため）。起動したタスクの一覧は来歴つきの JSON に記録する。
 `gee_search_satellite_data.py`・`gee_calc_LST.py` の結果 CSV には書き込まない。

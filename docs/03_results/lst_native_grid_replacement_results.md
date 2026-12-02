@@ -86,7 +86,7 @@ EM0 版では元の ASTER GEDv3 が 100 m の粗い格子であることによ�
 | 300 m | NDVI | 35,748 | 5 | 4 | 0.9991 | 0.009 | 0.005 | −0.022 | 0.022 |
 
 - 差の平均の絶対値はすべての列で 0.0004 未満（LST は最大で 300 m の −0.00035 °C）であり、系統的なずれはない
-- 差の広がりは解像度を粗くするほど小さくなる。複製による誤差は隣のセルとの間で打ち消し合うためと考えられる
+- 差の広がりは解像度を粗くするほど小さくなる。複製による誤差は隣のセルとの間で打ち消し合うためと考えられる（**推定**）
 - 有効・無効が入れ替わるセルは、30 m でも 595〜664 件（全セルの 0.02%）である
 - 30 m の LST の差が 1 °C を超えるセルは 2,160 件（両方が有効なセルの 0.06%）、3 °C を超えるセルは 5 件、
   5 °C を超えるセルは 1 件（+5.4 °C）である（件数と上位のセルは `diff_extremes.json`）
@@ -146,6 +146,7 @@ JSON に記録したファイルの場所は、記録した時点のものであ
 ```powershell
 python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --native-grid --target-observation-datetimes 2022-09-06T03:23:58 --output-csv-path data/output/native_grid_replacement/20220906_032358/gee_search_satellite_data_results.csv
 python -m src.gee.gee_export_lst_emissivity_variants --observation-datetime 2022-09-06T03:23:58 --native-grid
+# 配置先にある旧版の GeoTIFF・テーブルを先に退避する（退避先は上の表。手作業）
 # Drive の *_native_grid フォルダから、data/satellite/{lst,indices}/2022/・data/satellite/lst_emissivity_sensitivity/{ndvi,em0}/2022/ へ配置（手作業）
 python -m src.analysis.urban_params --city hanoi --lst-file data/satellite/lst/2022/LST_Landsat8_20220906_032358Z.tif --satellite-file data/satellite/indices/2022/INDICES_Landsat8_20220906_032358Z.tif --scales 30 90 300
 python -m src.analysis.urban_params --city hanoi --lst-file data/satellite/lst_emissivity_sensitivity/em0/2022/LST_Landsat8_20220906_032358Z.tif --scales 30 --output-dir data/output/params_lst_em0

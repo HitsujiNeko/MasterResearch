@@ -1,7 +1,7 @@
 # LST・分光指数の本来の格子での出力し直しと旧版との比較 結果
 
-**最終更新**: 2026-12-01  
-**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md)  
+**最終更新**: 2026-12-02  
+**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md)  
 **対象RQ**: RQ1〜RQ3 に共通する入力（目的変数 `LST` と分光指数）の作り直し  
 **前提知識**: 正準グリッドと `cell_id`、`urban_params` によるラスタの集計（`Resampling.average`）
 
@@ -51,7 +51,7 @@ EPSG:32648・30 m・原点 (436785, 2512515) である。
 | 画素数（幅 × 高さ） | 2,717 × 3,047 | 2,537 × 2,677 |
 
 6 ファイルとも同じ格子である。探索スクリプトで出力した LST と、感度分析用のスクリプトで出力した NDVI 版の LST は、
-バイト単位で同一だった。新版の LST の値域は 23.0〜52.87 °C（平均 32.21 °C）で、
+バイト単位で同一だった（SHA-256 が一致。`diff_extremes.json`）。新版の LST の値域は 23.0〜52.87 °C（平均 32.21 °C）で、
 [observation_selection.md](../02_methods/observation_selection.md) 8.4節の旧版の最大値（52.86〜52.87 °C）と同程度である。
 
 **隣接画素の一致率**: 東西・南北に隣り合う画素の組のうち、両方が有効な組を母数とし、値が完全に一致する組の割合を数えた。
@@ -85,15 +85,16 @@ EM0 版では元の ASTER GEDv3 が 100 m の粗い格子であることによ�
 | 300 m | LST | 35,743 | 5 | 3 | 0.9995 | 0.074 °C | 0.049 °C | −0.209 °C | 0.201 °C |
 | 300 m | NDVI | 35,748 | 5 | 4 | 0.9991 | 0.009 | 0.005 | −0.022 | 0.022 |
 
-- 差の平均はすべての列で 0.0003 以下（LST は −0.0003 °C 以内）であり、系統的なずれはない
+- 差の平均の絶対値はすべての列で 0.0004 未満（LST は最大で 300 m の −0.00035 °C）であり、系統的なずれはない
 - 差の広がりは解像度を粗くするほど小さくなる。複製による誤差は隣のセルとの間で打ち消し合うためと考えられる
 - 有効・無効が入れ替わるセルは、30 m でも 595〜664 件（全セルの 0.02%）である
-- 30 m の LST の差が 1 °C を超えるセルは 2,160 件（両方が有効なセルの 0.06%）、5 °C を超えるセルは 1 件（+5.4 °C）である
+- 30 m の LST の差が 1 °C を超えるセルは 2,160 件（両方が有効なセルの 0.06%）、3 °C を超えるセルは 5 件、
+  5 °C を超えるセルは 1 件（+5.4 °C）である（件数と上位のセルは `diff_extremes.json`）
 - `LST_VALID_RATIO` の差の 1%〜99% 点は、30 m・90 m ではすべて 0、300 m でも −0.006〜0.010 で、値が変わるのは有効域の境界の一部のセルに限られる
 - NDBI・NDWI・MNDWI の 90 m・300 m、`LST_VALID_RATIO` の全解像度の値は、数値の正本（下記の CSV）に載せている
 
 **EM0 版の LST（30 m）**: 相関係数 0.9983、差の標準偏差 0.147 °C、差の絶対値の平均 0.094 °C で、NDVI 版と同程度である。
-ただし差が 5 °C を超えるセルが 13 件あり、最大は旧版 69.7 °C → 新版 41.4 °C だった。EM0 版の放射率は ASTER GEDv3
+ただし差が 5 °C を超えるセルが 13 件あり、最大は旧版 69.7 °C → 新版 41.4 °C だった（`diff_extremes.json`）。EM0 版の放射率は ASTER GEDv3
 （100 m）から取り、0.48 程度の低い値の画素を含む。この画素がどの位置に当たるかが格子の変更でずれたためと考えられる（**推定**）。
 EM0 版は放射率の感度分析の対照であり、主結果には用いない。
 
@@ -117,6 +118,17 @@ EM0 版は放射率の感度分析の対照であり、主結果には用いな�
 | `em0_cell_comparison.{csv,json}` | EM0 版の `lst_*`（30 m）の比較 |
 | `main_diff_map_30m_{LST,NDVI}.png`・`em0_diff_map_30m_LST.png` | 30 m の差の地図 |
 | `selfcheck_cell_comparison.{csv,json}` | 比較の手順の妥当性の確認。旧版どうしを比べ、全スケール・全列で差が 0、有効・無効の入れ替わりが 0 になった |
+| `diff_extremes.json` | 30 m の LST（主結果・EM0 版）の差の絶対値が 1・3・5 °C を超えるセルの件数と上位 20 セル、新版の GeoTIFF 6 ファイルの SHA-256 |
+
+JSON に記録したファイルの場所は、記録した時点のものである。その後の退避・配置で、次のとおり変わった。
+
+| JSON | 記録した場所 | 今の場所 |
+|---|---|---|
+| `grid_check_legacy.json` | `data/satellite/{lst,indices}/2022/`・`data/satellite/lst_emissivity_sensitivity/{ndvi,em0}/2022/` | `data/satellite/legacy_epsg4326/` の下の同じ構成 |
+| `grid_check_native.json` | `data/satellite/native_grid_staging/` の下（ダウンロード後の仮置き場。今はない） | 記録した場所から `native_grid_staging/` を除いた場所（旧版と同じ場所・同じ名前） |
+| `selfcheck_cell_comparison.json` | `data/output/params/hanoi`（当時は旧版） | `data/output/params_legacy_epsg4326/hanoi` |
+
+`main_cell_comparison.json`・`em0_cell_comparison.json`・`diff_extremes.json` は、置き換えた後に記録したため、今の場所と同じである。
 
 旧版は削除せず、次の場所へ退避した（Git 管理外。比較はいつでもやり直せる）。
 

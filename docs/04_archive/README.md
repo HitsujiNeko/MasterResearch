@@ -1,6 +1,6 @@
 # 04_archive - アーカイブ
 
-**最終更新**: 2026-11-28  
+**最終更新**: 2026-12-02  
 **関連ドキュメント**: [literature_management_guide.md](literature_management_guide.md)
 
 このフォルダには、参考資料や完了済みのドキュメント、先行研究の整理などを格納します。文献管理の思想・運用フローの詳細は上記を正本とし、本 README はフォルダ構成の案内に徹する。
@@ -16,8 +16,8 @@
 ├── previous_studies_report.md          # 先行研究の事実整理（S1〜S18、マスター）
 ├── claude_project_instructions.md      # Claude Projects プロジェクト指示（コピペ用）
 ├── claude_project_knowledge.md         # Claude Projects ナレッジ（アップロード用）
-├── limited_analysis_results_20230707_032329.md  # Limited 旧結果（観測032329・旧ラン1〜13）
-├── satellite_only_analysis_results_cellbased_20230707_032329.md  # Satellite Only 旧結果（観測032329）
+├── limited_analysis_results_20230707_032329.md  # 衛星＋公開GISデータの旧結果（観測032329・旧ラン1〜13）
+├── satellite_only_analysis_results_cellbased_20230707_032329.md  # 衛星データのみの旧結果（観測032329）
 │
 ├── code/                           # 退避したコード（参照用。規約・ruff・pytest の対象外）
 │   └── bs_horizon/                 # 測量由来 DEM の生成に使った BS-Horizon 系一式
@@ -60,8 +60,8 @@
 | ファイル | 役割 |
 |----------|------|
 | [previous_studies_report.md](previous_studies_report.md) | 先行研究の事実整理（S1〜S18）。概要把握・一覧のマスター |
-| [limited_analysis_results_20230707_032329.md](limited_analysis_results_20230707_032329.md) | Limited シナリオの旧結果（観測 20230707_032329・旧ラン1〜13）。現行結果は [../03_results/limited_analysis_results.md](../03_results/limited_analysis_results.md) |
-| [satellite_only_analysis_results_cellbased_20230707_032329.md](satellite_only_analysis_results_cellbased_20230707_032329.md) | Satellite Only シナリオ（cell_id結合経路）の旧結果（観測 20230707_032329）。旧ピクセル経路からの移植の等価性確認はここにのみ残る。現行結果は [../03_results/satellite_only_analysis_results_cellbased.md](../03_results/satellite_only_analysis_results_cellbased.md) |
+| [limited_analysis_results_20230707_032329.md](limited_analysis_results_20230707_032329.md) | 衛星＋公開GISデータのシナリオの旧結果（観測 20230707_032329・旧ラン1〜13）。現行結果は [../03_results/limited_analysis_results.md](../03_results/limited_analysis_results.md) |
+| [satellite_only_analysis_results_cellbased_20230707_032329.md](satellite_only_analysis_results_cellbased_20230707_032329.md) | 衛星データのみのシナリオ（cell_id結合経路）の旧結果（観測 20230707_032329）。旧ピクセル経路からの移植の等価性確認はここにのみ残る。現行結果は [../03_results/satellite_only_analysis_results_cellbased.md](../03_results/satellite_only_analysis_results_cellbased.md) |
 | `code/bs_horizon/` | 測量由来 DEM（`data/gis/dem/bshorizon/DEM_10m_m05_a100_M200.tif`）の生成に使った BS-Horizon 系一式。下記「退避したコード」を参照 |
 | [literature_management_guide.md](literature_management_guide.md) | 3層構造の思想と Claude Code 中心の文献調査フロー |
 | [claude_project_instructions.md](claude_project_instructions.md) | claude.ai 文献調査用プロジェクトの「プロジェクト指示」欄にコピペする指示文（正本） |

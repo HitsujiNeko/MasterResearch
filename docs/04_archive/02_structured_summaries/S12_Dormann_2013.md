@@ -1,6 +1,6 @@
 # S12: Dormann et al. (2013)
 
-**最終更新**: 2026-11-19  
+**最終更新**: 2026-12-02  
 **関連ドキュメント**: [previous_studies_report.md](../previous_studies_report.md), [limited_analysis_results.md](../../03_results/limited_analysis_results.md), [literature_management_guide.md](../literature_management_guide.md)  
 **前提知識**: 多重共線性、VIF・条件数、一般化線形モデル（GLM）、ランダムフォレスト・ブースティング回帰木、リッジ回帰・LASSO  
 **分析者**: PDF全文精読（原本: `04_pdfs/S12_Dormann_2013.pdf`、20ページ）
@@ -231,7 +231,7 @@
 ---
 
 **作成日**: 2026-10-08  
-**最終更新**: 2026-10-08  
+**最終更新**: 2026-12-02  
 **作成者**: Claude Code（PDF 全文精読・原本突合）
 
 **書誌照合**: Crossref 2026-10-08 一致（タイトル・掲載誌・巻・号・ページ・DOI・著者 18 名）。発表年のみ不一致（`issued` 2012 = オンライン先行公開、`published-print` 2013-01）で、ユーザー確認のうえ掲載号の 2013 を採用

@@ -12,7 +12,7 @@
 
 ### 4.1 既往研究の整理
 
-既往研究の詳細内容は、[previous_studies_report.md](../04_archive/previous_studies_report.md) にまとめている。ここでは、本研究に特に関連する主要文献（S1-S11・S14・S15）の概要を示す。文献データベースのS12（共線性への対処）・S13（データ探索の手順）・S16・S17（相関した説明変数による変数重要度の偏り）とS18（分光指数の土地被覆クラス別の特性）は、本研究の位置づけではなく手法上の判断の根拠であるため本章では扱わず、手法の文書（[analysis_workflow.md](../02_methods/analysis_workflow.md) 4.2節・Step 5 手法3。S12・S16・S17は [research_guide.md](research_guide.md) 5.4節でも引用）と、分析結果の文書（[limited_analysis_multicollinearity.md](../03_results/limited_analysis/limited_analysis_multicollinearity.md) 6.5.7節）で参照する。
+既往研究の詳細内容は、[previous_studies_report.md](../04_archive/previous_studies_report.md) にまとめている。ここでは、本研究に特に関連する主要文献（S1-S11・S14・S15）の概要を示す。文献データベースのS12（共線性への対処）・S13（データ探索の手順）・S16・S17（相関した説明変数による変数重要度の偏り）とS18（分光指数の土地被覆クラス別の特性）は、本研究の位置づけではなく手法上の判断の根拠であるため本章では扱わず、手法の文書（[analysis_workflow.md](../02_methods/analysis_workflow.md) 4.2節・Step 5 手法3で S12・S13・S16・S17 を、[urban_structure_parameters.md](urban_structure_parameters.md) P18 で S18 を参照する。S12・S16・S17は [research_guide.md](research_guide.md) 5.4節でも引用）と、分析結果の文書（[limited_analysis_multicollinearity.md](../03_results/limited_analysis/limited_analysis_multicollinearity.md) 6.5.7節）で参照する。
 
 | 論文ID | 著者・年 | 主要な貢献 | 本研究との関連性 |
 |--------|---------|-----------|----------------|

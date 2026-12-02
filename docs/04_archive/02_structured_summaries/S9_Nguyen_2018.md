@@ -1,6 +1,6 @@
 # S9: Nguyen Thanh Hoan et al. (2018)
 
-**最終更新**: 2026-11-10  
+**最終更新**: 2026-12-02  
 **関連ドキュメント**: [previous_studies_report.md](../previous_studies_report.md), [research_guide.md](../../01_planning/research_guide.md), [literature_management_guide.md](../literature_management_guide.md)  
 **前提知識**: LST、SUHI、土地利用分類、移動窓による空間集計  
 **分析者**: PDF全文精読（原本: `04_pdfs/S9_Nguyen_2018.pdf`、20ページ）
@@ -359,7 +359,7 @@ LST = 0.032261 × %U − 0.040953 × %V − 0.137770 × %W + 42.01
 ---
 
 **作成日**: 2026-08-05  
-**最終更新**: 2026-11-10  
+**最終更新**: 2026-12-02  
 **作成者**: Claude Code（PDF 全文精読・原本突合）
 
 **書誌照合**: Crossref 2026-08-04 一致（タイトル・掲載誌・巻号ページ・発表年・DOI の全項目）

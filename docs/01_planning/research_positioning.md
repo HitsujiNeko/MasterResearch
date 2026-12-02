@@ -1,6 +1,6 @@
 # 研究の新規性・位置づけ
 
-**最終更新**: 2026-11-30  
+**最終更新**: 2026-12-02  
 **関連ドキュメント**: [research_guide.md](research_guide.md)（研究計画書。分割元）, [previous_studies_report.md](../04_archive/previous_studies_report.md), [urban_structure_parameters.md](urban_structure_parameters.md), [analysis_workflow.md](../02_methods/analysis_workflow.md)  
 **前提知識**: RQ1〜3 の定義（[research_guide.md](research_guide.md) 3.2節）、都市構造パラメータの定義（[research_guide.md](research_guide.md) 5.3節）、データシナリオの呼び名（[CLAUDE.md](../../CLAUDE.md) 最小用語集）
 
@@ -12,7 +12,7 @@
 
 ### 4.1 既往研究の整理
 
-既往研究の詳細内容は、[previous_studies_report.md](../04_archive/previous_studies_report.md) にまとめている。ここでは、本研究に特に関連する主要文献（S1-S11・S14・S15）の概要を示す。文献データベースのS12（共線性への対処）・S13（データ探索の手順）・S16・S17（相関した説明変数による変数重要度の偏り）とS18（分光指数の土地被覆クラス別の特性）は、本研究の位置づけではなく手法上の判断の根拠であるため本章では扱わず、分析結果の文書（[limited_analysis_multicollinearity.md](../03_results/limited_analysis/limited_analysis_multicollinearity.md) 6.5.7節）で参照する。
+既往研究の詳細内容は、[previous_studies_report.md](../04_archive/previous_studies_report.md) にまとめている。ここでは、本研究に特に関連する主要文献（S1-S11・S14・S15）の概要を示す。文献データベースのS12（共線性への対処）・S13（データ探索の手順）・S16・S17（相関した説明変数による変数重要度の偏り）とS18（分光指数の土地被覆クラス別の特性）は、本研究の位置づけではなく手法上の判断の根拠であるため本章では扱わず、手法の文書（[analysis_workflow.md](../02_methods/analysis_workflow.md) 4.2節・Step 5 手法3。S12・S16・S17は [research_guide.md](research_guide.md) 5.4節でも引用）と、分析結果の文書（[limited_analysis_multicollinearity.md](../03_results/limited_analysis/limited_analysis_multicollinearity.md) 6.5.7節）で参照する。
 
 | 論文ID | 著者・年 | 主要な貢献 | 本研究との関連性 |
 |--------|---------|-----------|----------------|

@@ -1,6 +1,6 @@
 # 研究計画書
 
-**最終更新**: 2026-11-30  
+**最終更新**: 2026-12-02  
 **関連ドキュメント**: [research_positioning.md](research_positioning.md)（4章の分割先）, [analysis_workflow.md](../02_methods/analysis_workflow.md), [urban_structure_parameters.md](urban_structure_parameters.md), [available_gis_data.md](available_gis_data.md), [previous_studies_report.md](../04_archive/previous_studies_report.md), [CLAUDE.md](../../CLAUDE.md)  
 **前提知識**: LST・ROI・データシナリオ（衛星データのみ／衛星＋公開GISデータ、付録の測量建物置き換え）の定義（[CLAUDE.md](../../CLAUDE.md) 最小用語集）
 
@@ -115,11 +115,11 @@ RQ3：詳細な測量データが限定的な条件下において、衛星デ�
 
 **段階1：重回帰分析（MLR）による基礎的関係性の把握**
 
-線形関係を把握し、標準化係数から各パラメータの寄与率を定量化する。この段階を置くのは、線形モデルの寄与率をRF/GBDT+SHAPの寄与順位と比べる基準にするためである。S6<sup>[6]</sup>も標準化係数から寄与率を示しているが（モデルR²=0.82）、時系列のPCA成分を用いた回帰であり、単時点のグリッドで回帰する本研究の値とは直接比較できない。あわせて多重共線性を確認する。
+線形関係を把握し、標準化係数から各パラメータの寄与率を定量化する。この段階を置くのは、線形モデルの寄与率をRF/GBDT+SHAPの寄与順位と比べる基準にするためである。S6<sup>[6]</sup>も標準化係数から寄与率を示しているが（モデルR²=0.82）、時系列のPCA成分を用いた回帰であり、単時点のグリッドで回帰する本研究の値とは直接比較できない。あわせて多重共線性を確認する（VIFの基準と扱いは同ワークフローの4.2節）。
 
 **段階2：RF/GBDTによる非線形関係と変数重要度の評価**
 
-非線形関係や変数間の相互作用を考慮した上で、各パラメータの相対的重要度を評価する。S4<sup>[4]</sup>がRFにより支配的変数を特定し、S5<sup>[5]</sup>がGBMで変数の重要性を検証しており（S5が対象とした近傍変数は本研究では今後の課題とする。§5.3）、いずれも本研究の手法選定に直接接続する。ただしS4では全データでの適合度R²>0.9に対しランダムな10分割CVの最良値が0.66で、このCVも空間的な分離はしていない。**空間的自己相関による性能の過大評価を検証段階で必ず確認する**必要がある。
+非線形関係や変数間の相互作用を考慮した上で、各パラメータの相対的重要度を評価する。S4<sup>[4]</sup>がRFにより支配的変数を特定し、S5<sup>[5]</sup>がGBMで変数の重要性を検証しており（S5が対象とした近傍変数は本研究では今後の課題とする。§5.3）、いずれも本研究の手法選定に直接接続する。ただしS4では全データでの適合度R²>0.9に対しランダムな10分割CVの最良値が0.66で、このCVも空間的な分離はしていない。**空間的自己相関による性能の過大評価を検証段階で必ず確認する**必要がある。また、説明変数どうしが強く相関すると、RFの変数重要度は個別の変数ごとには読めない（相関した変数の重要度が過大になる<sup>[17]</sup>、または相関した変数の間で薄まる<sup>[16]</sup>）うえ、樹木モデルも共線性に寛容ではない<sup>[12]</sup>。相関の強い変数群の寄与は個別でなくまとめて解釈する（注意の詳細と実際の確認は同ワークフローの Step 5 手法3と、[limited_analysis_multicollinearity.md](../03_results/limited_analysis/limited_analysis_multicollinearity.md) 6.5節）。
 
 **段階3：SHAP値による解釈性の向上**
 
@@ -261,6 +261,12 @@ How does 2D and 3D of urban morphology affect the seasonal land surface temperat
 <https://doi.org/10.1016/j.ecolind.2023.110221>  
 → **厦門島の街区単位での2D/3D形態と季節別LST**（街区1,215・9指標）。相関＋RF相対寄与率（SHAPなし・RFの精度指標の報告なし）。SVF・BFなど3D指標の候補、沿岸の島嶼都市でのMNDWIの弱い正相関（秋・冬）
 
+[12] **Dormann, C.F., Elith, J., Bacher, S., Buchmann, C., Carl, G., Carré, G., García Marquéz, J.R., Gruber, B., Lafourcade, B., Leitão, P.J., Münkemüller, T., McClean, C., Osborne, P.E., Reineking, B., Schröder, B., Skidmore, A.K., Zurell, D., Lautenbach, S.** (2013).  
+Collinearity: a review of methods to deal with it and a simulation study evaluating their performance.  
+*Ecography*, 36 (1), 27–46.  
+<https://doi.org/10.1111/j.1600-0587.2012.07348.x>  
+→ **共線性への対処法の整理とシミュレーション**。|r|>0.7・VIF>10 を一般的な目安として整理し、樹木モデルは回帰より共線性に寛容というわけではないと結論
+
 [14] **Bečić, D., Gašparović, M.** (2026).  
 Spatial Decoupling of Surface and Atmospheric Urban Heat: Differential Land Cover Associations in Zagreb.  
 *Atmosphere*, 17 (5), 466.  
@@ -273,7 +279,19 @@ Predicting surface urban heat island intensity and its drivers using machine lea
 <https://doi.org/10.1007/s43762-026-00291-4>  
 → **ムンバイ都市圏での木ベースML+SHAP+空間ブロックCV**（公開データのみ。空間CVのR² 0.767〜0.780）。30m画素の単一スケールで、データ条件の比較なし
 
-番号は文献データベースのS番号に合わせている。本文で上付き番号により引用しないS12・S13・S16〜S18は載せていない（扱いは §4.1 冒頭）。
+[16] **Toloşi, L., Lengauer, T.** (2011).  
+Classification with correlated features: unreliability of feature ranking and solutions.  
+*Bioinformatics*, 27 (14), 1986–1994.  
+<https://doi.org/10.1093/bioinformatics/btr300>  
+→ **相関した特徴量での重要度の偏り**。ゲノムデータでの分類を対象とし、相関した特徴量のグループが大きいほど各特徴量の重要度が薄まることを、RFを含むモデルで示す（SHAPは扱わない）
+
+[17] **Strobl, C., Boulesteix, A.-L., Kneib, T., Augustin, T., Zeileis, A.** (2008).  
+Conditional variable importance for random forests.  
+*BMC Bioinformatics*, 9, 307.  
+<https://doi.org/10.1186/1471-2105-9-307>  
+→ **RFの変数重要度が相関した説明変数へ偏ること**。通常の Permutation 重要度は相関した説明変数を過大評価するとして、条件付きの重要度を提案（SHAPは扱わない）
+
+番号は文献データベースのS番号に合わせている。本文で上付き番号により引用しないS13・S18は載せていない（扱いは [research_positioning.md](research_positioning.md) §4.1 冒頭）。
 
 **その他の参考文献**
 

@@ -1,6 +1,6 @@
 # 分析ワークフロー仕様書
 
-**最終更新**: 2026-11-23  
+**最終更新**: 2026-12-01  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [urban_structure_parameters.md](../01_planning/urban_structure_parameters.md), [calc_urban_params_guide.md](calc_urban_params_guide.md), [available_gis_data.md](../01_planning/available_gis_data.md), [survey_gis_data_preparation_status.md](../03_results/survey_gis_data_preparation_status.md), [spatial_cv_design_results.md](../03_results/spatial_cv_design_results.md), [CodingRule.md](CodingRule.md)  
 **前提知識**: RQ1–RQ3の理解（research_guide.md § 3–5 参照）
 
@@ -242,7 +242,7 @@ LSTの空間解像度（30m）を基準としつつ、**30m / 90m / 300m の3ス
 | 項目 | 設定 |
 |------|------|
 | **グリッド解像度** | 30m / 90m / 300m の3スケール（既定）。スケール間の比較が RQ2 の評価軸となる |
-| **CRS** | 入力/出力はWGS84（EPSG:4326）。ただし面積・長さ計算は投影座標系（m単位）で実施 |
+| **CRS** | 入力/出力はWGS84（EPSG:4326）。ただし面積・長さ計算は投影座標系（m単位）で実施し、正準グリッドは EPSG:5897 で作る（`urban_params` の設定 `analysis_epsg`）。**例外**: 主採用の観測の LST・分光指数の GeoTIFF は、GEE での再サンプリングによる画素の複製を避けるため Landsat の本来の格子（EPSG:32648・30 m）で出力し、`urban_params` が他のラスタと同じ `Resampling.average` で正準グリッドへ集計する（[gee_calc_LST.md](gee_calc_LST.md) 8.4） |
 | **集計方法** | 各グリッドセル内の面積・長さ・個数を空間集計。被覆率は補助グリッド（既定10m）を経由する |
 | **出力形式** | パラメータセットごと・スケールごとの GeoPackage（`cell_id` キーの属性テーブル）。列構成は [calc_urban_params_io_spec.md](calc_urban_params/calc_urban_params_io_spec.md) 6章 |
 

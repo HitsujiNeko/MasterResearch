@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 
 import src.gee.gee_export_lst_emissivity_variants as variants
+from src.gee.gee_search_satellite_data import GridMismatchError, NativeGrid
 from tests.helpers import INVALID_GEE_PROJECT_IDS, forbid_authenticate_gee, write_gee_config_csv
 
 
@@ -224,3 +225,147 @@ def test_load_gee_context_stops_before_authentication_without_project_id(
 
     with pytest.raises(ValueError, match="GEEプロジェクトID"):
         variants.load_gee_context(config_path)
+
+
+# --- 本来の格子での出力 ---
+
+NATIVE_GRID = NativeGrid(crs="EPSG:32648", transform=(30.0, 0.0, 528885.0, 0.0, -30.0, 2373615.0))
+
+
+def test_build_export_plan_separates_drive_folder_for_native_grid() -> None:
+    """本来の格子では Drive のフォルダ名だけを分け、配置先は既定と同じにする。"""
+    default_plan = variants.build_export_plan("2022-09-06T03:23:58", "L8")
+    native_plan = variants.build_export_plan("2022-09-06T03:23:58", "L8", native_grid=True)
+
+    assert [entry["drive_folder"] for entry in native_plan] == [
+        "MasterResearch_Data_LST_emissivity_ndvi_20220906_032358_native_grid",
+        "MasterResearch_Data_LST_emissivity_em0_20220906_032358_native_grid",
+    ]
+    for default_entry, native_entry in zip(default_plan, native_plan, strict=True):
+        assert native_entry["local_lst_path"] == default_entry["local_lst_path"]
+        assert native_entry["local_emissivity_path"] == default_entry["local_emissivity_path"]
+
+
+def patch_exports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """LST 画像の作成と出力関数を差し替え、出力関数への引数を記録する。
+
+    Args:
+        monkeypatch: pytest の monkeypatch。
+
+    Returns:
+        tuple[list[dict[str, Any]], list[dict[str, Any]]]: LST・放射率の出力関数への引数の記録。
+    """
+    lst_exports: list[dict[str, Any]] = []
+    emissivity_exports: list[dict[str, Any]] = []
+    monkeypatch.setattr(variants, "build_lst_image", lambda *args, **kwargs: "lst")
+    monkeypatch.setattr(
+        variants, "export_lst_to_drive", lambda **kwargs: lst_exports.append(kwargs)
+    )
+    monkeypatch.setattr(
+        variants, "export_indices_to_drive", lambda **kwargs: emissivity_exports.append(kwargs)
+    )
+    return lst_exports, emissivity_exports
+
+
+def test_run_export_passes_native_grid_and_records_it(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """本来の格子を LST・放射率の両方に渡し、タスクの一覧には格子だけを記録する。"""
+    roi_path = tmp_path / "roi.shp"
+    roi_path.write_text("dummy", encoding="utf-8")
+    patch_gee_context(monkeypatch, roi_path)
+    lst_exports, emissivity_exports = patch_exports(monkeypatch)
+    monkeypatch.setattr(variants, "resolve_native_grid", lambda image, collection: NATIVE_GRID)
+
+    summary_path = variants.run_export(
+        observation_datetime_utc="2022-09-06T03:23:58",
+        sensor="L8",
+        config_path=tmp_path / "config.csv",
+        output_dir=tmp_path / "out",
+        overwrite=False,
+        native_grid=True,
+    )
+
+    assert all(call["native_grid"] == NATIVE_GRID for call in lst_exports + emissivity_exports)
+    assert all(call["folder_name"].endswith("_native_grid") for call in lst_exports)
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary["native_grid"] == NATIVE_GRID.to_record()
+    assert "output_epsg" not in summary
+    assert "scale_m" not in summary
+
+
+def test_run_export_keeps_default_grid_record(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """既定では格子を取得せず、従来どおり output_epsg・30 m を記録する。"""
+    roi_path = tmp_path / "roi.shp"
+    roi_path.write_text("dummy", encoding="utf-8")
+    patch_gee_context(monkeypatch, roi_path)
+    lst_exports, _ = patch_exports(monkeypatch)
+
+    def fail_if_called(image: Any, collection: Any) -> None:
+        raise AssertionError("既定の出力で格子を取得してはならない")
+
+    monkeypatch.setattr(variants, "resolve_native_grid", fail_if_called)
+
+    summary_path = variants.run_export(
+        observation_datetime_utc="2022-09-06T03:23:58",
+        sensor="L8",
+        config_path=tmp_path / "config.csv",
+        output_dir=tmp_path / "out",
+        overwrite=False,
+    )
+
+    assert all(call["native_grid"] is None for call in lst_exports)
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert summary["output_epsg"] == 4326
+    assert summary["scale_m"] == 30
+    assert "native_grid" not in summary
+
+
+def test_run_export_starts_no_task_on_grid_mismatch(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """格子が一致しなければ、どのタスクも起動せず、タスクの一覧も書かない。"""
+    roi_path = tmp_path / "roi.shp"
+    roi_path.write_text("dummy", encoding="utf-8")
+    patch_gee_context(monkeypatch, roi_path)
+    lst_exports, emissivity_exports = patch_exports(monkeypatch)
+
+    def raise_mismatch(image: Any, collection: Any) -> None:
+        raise GridMismatchError("格子が一致しない")
+
+    monkeypatch.setattr(variants, "resolve_native_grid", raise_mismatch)
+
+    with pytest.raises(GridMismatchError):
+        variants.run_export(
+            observation_datetime_utc="2022-09-06T03:23:58",
+            sensor="L8",
+            config_path=tmp_path / "config.csv",
+            output_dir=tmp_path / "out",
+            overwrite=False,
+            native_grid=True,
+        )
+    assert lst_exports == []
+    assert emissivity_exports == []
+    assert not (tmp_path / "out" / variants.EXPORT_SUMMARY_NAME).exists()
+
+
+def test_main_uses_native_grid_directory_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """--native-grid では、既定の出力の記録（export_tasks.json）と別のディレクトリに記録する。"""
+    calls: list[dict[str, Any]] = []
+    monkeypatch.setattr(variants, "run_export", lambda **kwargs: calls.append(kwargs))
+
+    variants.main(["--observation-datetime", "2022-09-06T03:23:58", "--native-grid"])
+
+    assert calls[0]["output_dir"] == Path("data/output/native_grid_replacement/20220906_032358")
+    assert calls[0]["native_grid"] is True
+
+
+def test_resolve_output_dir_prefers_explicit_directory(tmp_path: Path) -> None:
+    """出力先を指定した場合は、--native-grid の有無にかかわらずそれを使う。"""
+    assert variants.resolve_output_dir(tmp_path, "2022-09-06T03:23:58", native_grid=True) == (
+        tmp_path
+    )

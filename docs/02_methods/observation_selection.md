@@ -1,6 +1,6 @@
 # 観測（シーン）選定基準とROIカバー率
 
-**最終更新**: 2026-11-21
+**最終更新**: 2026-12-01
 **関連ドキュメント**: [calc_urban_params_guide.md](calc_urban_params_guide.md), [satellite_only_analysis_results.md](../03_results/satellite_only_analysis_results.md), [observation_comparison_results.md](../03_results/observation_comparison_results.md), [gee_calc_LST.md](gee_calc_LST.md), [CodingRule.md](CodingRule.md), [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md)
 **前提知識**: ROIと有効カバレッジの違い（本ファイル冒頭の[用語]参照）、Landsat 8 / 9シーン探索の基本フロー（[gee_search_satellite_data.py](../../src/gee/gee_search_satellite_data.py)）
 
@@ -494,7 +494,9 @@ ROI 内の有効画素率は LST・指標とも 93.97%（探索結果との差 0
 - エクスポート: `python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --target-observation-datetimes 2022-09-06T03:23:58 --output-csv-path <一時フォルダ>/...`
   （観測日時の完全一致による強制エクスポート。同日のもう1シーン `2022-09-06T03:24:22` は対象外。1回の実行で1観測だけを指定する。
   Drive のフォルダは `LST_hanoi_2022to2024`・`INDICES_hanoi_2022to2024`、エクスポート名は `LST_Landsat8_20220906_032358Z`・
-  `INDICES_Landsat8_20220906_032358Z`。Drive から手動でダウンロードして配置した）
+  `INDICES_Landsat8_20220906_032358Z`。Drive から手動でダウンロードして配置した）。この GeoTIFF は EPSG:4326 へ最近傍法で
+  再サンプリングした版であり、後に Landsat の本来の格子で出力し直して置き換えた（9.2）。本節の表・外れ画素・都心と郊外の LST 差は、
+  置き換える前の版で求めた値である
 - `2024-11-30` の再エクスポート: 上と同じコマンドで `--target-observation-datetimes 2024-11-30T03:23:36` を指定した
   （同日のもう1シーン `2024-11-30T03:24:00` は対象外。エクスポート名は `LST_Landsat8_20241130_032336Z`・
   `INDICES_Landsat8_20241130_032336Z`。Drive から手動でダウンロードして `2024/` に配置した）
@@ -583,3 +585,20 @@ ROI 内の有効画素率は LST・指標とも 93.97%（探索結果との差 0
 
 **比較可能性の限界**: 新しい主結果と既存の結果は観測（日時・LST の分布）が違うため、LST の絶対値や誤差（°C）は直接比べられない。
 比べられるのは、変数の重要度の順位や、LST の標準偏差で割った誤差などの相対的な量にとどまる（8.5）。
+
+### 9.2 主採用の観測の LST・分光指数の本来の格子での出力し直し
+
+8.4 で出力した主採用の観測 `2022-09-06T03:23:58` の LST・分光指数は、GEE が EPSG:4326 の格子へ最近傍法で再サンプリングした版で、
+一部の画素が隣へ複製されていた（NDVI で東西に隣り合う画素の 6.62% が同じ値）。主結果はこれを
+Landsat の本来の格子（EPSG:32648・30 m）で出力し直した版に置き換える（手順は [gee_calc_LST.md](gee_calc_LST.md) 8.4、
+格子の確認・セルの値の比較・旧版の退避先は [lst_native_grid_replacement_results.md](../03_results/lst_native_grid_replacement_results.md)）。
+
+- 置き換えたのは主採用の観測の GeoTIFF（LST・分光指数、放射率の感度分析用の NDVI 版・EM0 版の LST と放射率）と、
+  パラメータテーブル `lst_20220906_032358`・`idx_20220906_032358`（30・90・300 m、EM0 版は 30 m）である。旧版は削除せずに退避した
+- 本章までの観測の選定（探索結果・実効ROIカバー率・8.4 の画素単位の確認）は、旧版で行った記録としてそのまま残す。
+  探索結果の集計は GEE 上で `reduceRegion`（`scale=30`）により行っており、出力の格子に依存しない。一方、8.4 の GeoTIFF による
+  確認（有効率・外れ画素・都心と郊外の LST 差）は旧版で求めた値であり、新版では確かめ直していない（**未確認**。
+  セルの値の比較では系統的なずれは見られなかった）
+- 4つの観測を比べた観測の比較（[observation_comparison_results.md](../03_results/observation_comparison_results.md)・
+  `data/output/observation_comparison/`）と、主採用以外の観測の GeoTIFF・テーブルは、選定の記録として旧格子のまま残し、出力し直さない
+- テーブルを置き換えた時点では、9.1 の表のデータセットと分析結果は旧版のテーブルから作ったままであり、作り直すまで陳腐化した状態である

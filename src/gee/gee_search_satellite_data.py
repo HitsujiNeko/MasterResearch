@@ -178,8 +178,9 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help=(
             "Landsat の本来の格子（SR の反射バンドの座標系と crsTransform）で出力する。"
-            "--export と --target-observation-datetimes が必要で、--output-csv-path には"
-            "既定と異なるパスを指定する。出力するのは指定した観測日時のシーンだけである。"
+            "--export と --target-observation-datetimes（観測日時は1つだけ）が必要で、"
+            "--output-csv-path には既定と異なるパスを指定する。"
+            "出力するのは指定した観測日時のシーンだけである。"
         ),
     )
     args = parser.parse_args()
@@ -192,7 +193,7 @@ def parse_arguments() -> argparse.Namespace:
 def find_native_grid_argument_error(args: argparse.Namespace) -> str:
     """`--native-grid` と他の引数の組み合わせの誤りを探す。
 
-    本来の格子での出力は、指定した観測だけを既定と別の出力先へ出す用途に限る。
+    本来の格子での出力は、指定した観測1つだけを既定と別の出力先へ出す用途に限る。
     既定の結果 CSV を上書きしたり、条件を満たす全シーンを出力したりしないよう、
     引数の組み合わせを制限する。
 
@@ -209,8 +210,16 @@ def find_native_grid_argument_error(args: argparse.Namespace) -> str:
     if not args.export:
         return "--native-grid には --export が必要です。"
     # 空白だけの指定は main() で取り除かれ、指定なしと同じになるため、ここで弾く
-    if not any(text.strip() for text in args.target_observation_datetimes or []):
+    targets = {text.strip() for text in args.target_observation_datetimes or [] if text.strip()}
+    if not targets:
         return "--native-grid には --target-observation-datetimes で観測日時の指定が必要です。"
+    # 格子の確認はシーンごとに出力の直前で行う。観測を複数にすると、後の観測で格子が
+    # 一致せずに止まったとき、先の観測のタスクだけが起動して結果 CSV に記録されないため、1つに限る
+    if len(targets) > 1:
+        return (
+            "--native-grid では --target-observation-datetimes に観測日時を1つだけ"
+            "指定してください。"
+        )
     if Path(args.output_csv_path).resolve() == DEFAULT_OUTPUT_CSV.resolve():
         return "--native-grid では --output-csv-path に既定と異なるパスを指定してください。"
     return ""

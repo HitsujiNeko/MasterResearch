@@ -254,7 +254,8 @@ python -m src.gee.gee_export_lst_emissivity_variants --observation-datetime 2022
 - `gee_search_satellite_data.py` では、`--export` と `--target-observation-datetimes` の指定、および既定と異なる
   `--output-csv-path` を必須とする（既定の結果 CSV の上書きと、条件を満たす全シーンの出力を防ぐため）。出力するのは
   指定した観測日時のシーンだけで、同じ日の別シーンは条件を満たしても出力しない（探索は観測日単位で絞り込むため）。
-  結果 CSV に格子の列（`native_grid_crs`・`native_grid_transform`）を加える
+  観測日時は1つだけ指定できる（格子の確認はシーンごとに出力の直前で行うため、複数にすると、後の観測で止まったときに
+  先の観測のタスクだけが起動し、結果 CSV に記録されない）。結果 CSV に格子の列（`native_grid_crs`・`native_grid_transform`）を加える
 - `gee_export_lst_emissivity_variants.py` では、タスクの一覧 JSON の既定の出力先を
   `data/output/native_grid_replacement/{YYYYMMDD_HHMMSS}/` に分け、`output_epsg`・`scale_m` の代わりに格子（`native_grid`）を記録する
 - 既定の挙動は変えていない。主採用の観測以外（観測の比較に用いた観測など）は、旧格子の出力のままである

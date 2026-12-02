@@ -1026,6 +1026,7 @@ def test_parse_arguments_accepts_native_grid(monkeypatch: pytest.MonkeyPatch) ->
         [*NATIVE_GRID_BASE_ARGV[:5], "--output-csv-path", str(search.DEFAULT_OUTPUT_CSV)],
         [*NATIVE_GRID_BASE_ARGV, "--rerank-only"],
         [*NATIVE_GRID_BASE_ARGV[:4], " ", *NATIVE_GRID_BASE_ARGV[5:]],
+        [*NATIVE_GRID_BASE_ARGV[:5], "2023-07-07T03:23:05", *NATIVE_GRID_BASE_ARGV[5:]],
     ],
     ids=[
         "no_export",
@@ -1034,6 +1035,7 @@ def test_parse_arguments_accepts_native_grid(monkeypatch: pytest.MonkeyPatch) ->
         "explicit_default_csv",
         "rerank_only",
         "blank_target",
+        "multiple_targets",
     ],
 )
 def test_parse_arguments_rejects_invalid_native_grid_combination(
@@ -1044,6 +1046,20 @@ def test_parse_arguments_rejects_invalid_native_grid_combination(
 
     with pytest.raises(SystemExit):
         search.parse_arguments()
+
+
+def test_parse_arguments_accepts_repeated_same_target_with_native_grid(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """同じ観測日時の重複・前後の空白は1つの観測として受け付ける。"""
+    monkeypatch.setattr(
+        "sys.argv",
+        [*NATIVE_GRID_BASE_ARGV[:5], " 2022-09-06T03:23:58 ", *NATIVE_GRID_BASE_ARGV[5:]],
+    )
+
+    args = search.parse_arguments()
+
+    assert args.native_grid is True
 
 
 def test_main_passes_native_grid_to_run(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -1,6 +1,6 @@
 # S7: Derdouri et al. (2021)
 
-**最終更新**: 2026-11-05  
+**最終更新**: 2026-12-02  
 **関連ドキュメント**: [previous_studies_report.md](../previous_studies_report.md), [research_guide.md](../../01_planning/research_guide.md), [literature_management_guide.md](../literature_management_guide.md)  
 **原本照合**: 2026-11-04 にPDF本文と再照合し、引用・条件の脱落と本研究との関連性を修正した（Claude Code）
 
@@ -599,7 +599,7 @@ SUHI_i = LST_{urban} - LST_{rural}
 ○ 関連あり
 
 - 発展途上国の都市が研究の大半で、Landsatが主流であることを示す
-- 公開データと測量データの比較は扱わない
+- 衛星データのみと衛星＋公開GISデータの比較は扱わない
 
 ---
 
@@ -669,7 +669,7 @@ SUHI×LULC研究の「基盤レビュー論文」。
 ---
 
 **作成日**: 2026-05-20  
-**最終更新**: 2026-11-05  
+**最終更新**: 2026-12-02  
 **作成者**: ChatGPT  
 **修正**: 2026-10-08 Claude Code（PDF 原本と突合し、使用指数の出典が付録 Table A2 であることと、本文 4.2節の値との食い違いを注記）  
 **修正**: 2026-11-04 Claude Code（PDF 原本と再照合。原文に存在しなかった引用2件を実在の文に差し替えた）

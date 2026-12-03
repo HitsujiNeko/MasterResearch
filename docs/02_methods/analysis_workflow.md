@@ -1,6 +1,6 @@
 # 分析ワークフロー仕様書
 
-**最終更新**: 2026-12-01  
+**最終更新**: 2026-12-02  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [urban_structure_parameters.md](../01_planning/urban_structure_parameters.md), [calc_urban_params_guide.md](calc_urban_params_guide.md), [available_gis_data.md](../01_planning/available_gis_data.md), [survey_gis_data_preparation_status.md](../03_results/survey_gis_data_preparation_status.md), [spatial_cv_design_results.md](../03_results/spatial_cv_design_results.md), [CodingRule.md](CodingRule.md)  
 **前提知識**: RQ1–RQ3の理解（research_guide.md § 3–5 参照）
 
@@ -355,7 +355,9 @@ GIS 列は衛星＋公開GISデータ・測量建物置き換えの実装時に�
 | 雲マスク | LSTのNaN除去 | NaN を欠損として扱う |
 | LST異常値 | 外れ値除去 | 現行のセル単位の経路では値の範囲による除外は行わない（15–65°C・指標 ±1.1 の範囲外の除外は削除済みの旧経路のみ。[calc_urban_params_io_spec.md](calc_urban_params/calc_urban_params_io_spec.md) 6.7節）。異常値は観測の選定時に画素単位で確認する（[observation_selection.md](observation_selection.md)） |
 | 説明変数の欠損 | 欠損率確認 | 欠損 > 20%の変数は除外検討 |
-| 多重共線性 | VIF計算 | VIF > 10の変数は除外検討 |
+| 多重共線性 | VIF計算 | VIF > 10の変数は除外検討（出典: S12 Dormann et al. 2013 の表1、S13 Zuur et al. 2010。S13 はより厳しい閾値 3 も挙げる） |
+
+**多重共線性の扱い**: VIF の閾値は機械的な除外基準ではなく、「除外を検討する」合図として使う。S13 は、外す変数を VIF の大きさよりも知識で選ぶほうがよいかもしれないとし、残した変数を論じる際は除外した変数が真の要因である可能性に触れるよう勧めている。S12 は、閾値による事前除外を、除外した変数を最終的な解釈で考慮することを条件に妥当な扱いの一つとし、ランダムフォレストなどの樹木モデルが回帰より共線性に寛容というわけではないと結論している。衛星＋公開GISデータのシナリオで実際に採用した構成（分光指数ブロックの扱い）と、その判断の根拠・先行研究との位置づけは [limited_analysis_multicollinearity.md](../03_results/limited_analysis/limited_analysis_multicollinearity.md) 6.5節（採用構成は 6.5.6節、先行研究は 6.5.7節）を、シナリオ間で分光指数の扱いが異なる点は [research_guide.md](../01_planning/research_guide.md) §7 を正本とする。本節の閾値は、これらの判断を変えない。
 
 ---
 
@@ -398,10 +400,13 @@ GIS 列は衛星＋公開GISデータ・測量建物置き換えの実装時に�
 | 評価ポイント | 各変数の正/負の寄与方向と大きさ |
 | 実装ライブラリ | `shap` |
 
+**相関した説明変数の解釈上の注意**: 説明変数どうしが強く相関していると、RF の変数重要度は個別の変数ごとに読めない。S17 Strobl et al. 2008 は、RF の通常の Permutation 重要度が相関した説明変数を過大評価することを、S16 Toloşi & Lengauer 2011 は、相関した特徴量のグループが大きいほど各特徴量の重要度が薄まることを示している。いずれも SHAP 値そのものは扱っていないが、本研究でも、強く相関した2変数を同時に入れた構成で RF の重要度が分け合われることを確かめている（SHAP への影響は個別に確かめていない）。このため、VIF（4.2節）で相関の強い変数群は、個別の順位ではなくグループの合計でまとめて解釈し、「RF は共線性の影響を受けない」だけを根拠にしない（S12）。線形モデルの標準化係数も、共線性のもとでは見かけの値になりうる。実際の確認と採用構成は [limited_analysis_multicollinearity.md](../03_results/limited_analysis/limited_analysis_multicollinearity.md) 6.5節（重要度の分け合いは 6.5.2節、係数は 6.5.3節、先行研究は 6.5.7節）を参照する。
+
 **RQ1の考察観点**:
 
 - MLR標準化係数とRF/SHAP重要度の一致・不一致
 - 非線形効果の存在有無（MLRとRFの性能差で推定）
+- 相関の強い変数群の寄与は、個別でなくグループの合計で読む（上記の注意）
 
 ### 5.2 RQ2: 集計単位・分析対象範囲の影響評価
 

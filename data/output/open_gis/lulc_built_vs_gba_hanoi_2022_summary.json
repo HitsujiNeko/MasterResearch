@@ -38,7 +38,7 @@
     "市街地判定は LULC_BUILT_COV >= built_threshold。建物ありは BUILD_COV が閾値以上（閾値 0 は 0 より大きい）、建物なしは BUILD_COV == 0。",
     "omission_rate は建物ありのセルのうち市街地と判定されないセルの割合、commission_rate は市街地と判定されたセルのうち建物なしのセルの割合。",
     "building_area_capture_ratio は市街地と判定されたセルに含まれる建物面積の割合。",
-    "GBA は道路・舗装面を含まないため、commission は誤分類を意味しない。",
+    "GBA は道路・舗装面を含まず、検出漏れの有無も未検証で、元画像の時期も LULC と完全にはそろわないため、commission は誤分類を意味しない。",
     "BUILD_COV は建物を 10m の fine グリッドへ画素中心で判定してラスタ化し、平均した値（30m では 1/9 刻み）。fine 画素の中心に掛からない小さな建物は 0 として数えられる。",
     "セル区分は GLC・Esri の LULC_*_COV が閾値以上かで判定し、上から順に割り当てる。"
   ],
@@ -591,11 +591,11 @@
   ],
   "provenance": {
     "script": "src.analysis.validate_lulc_built_with_gba",
-    "executed_at": "2026-12-02T14:21:32.964963+00:00",
+    "executed_at": "2026-12-03T09:10:41.326451+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "ab9ea8b24c1961dc000a597ccea2788a745e44c0",
+      "commit": "05d3928986518ecfbfe17cadd6e9393aebbe53eb",
       "dirty": false
     },
     "code": {
@@ -617,7 +617,7 @@
         },
         {
           "path": "src/analysis/validate_lulc_built_with_gba.py",
-          "sha256": "34219b8cc6534b134e5e926e2b2ed5508eea8274e74fc93d5ed72ae550cead90"
+          "sha256": "730115c14ac857a1e0bb3db7b85228d3f8d7e644081135a61a71a6d19982ea38"
         },
         {
           "path": "src/common/__init__.py",

@@ -23,10 +23,12 @@ from src.analysis.validate_lulc_built_with_gba import (
     assign_building_bins,
     assign_categories,
     building_present_mask,
+    evaluate_scale,
     load_scale_table,
     main,
     select_evaluation_cells,
     summarize_binary,
+    summarize_bins,
     summarize_categories,
     summarize_continuous,
 )
@@ -228,6 +230,58 @@ def test_assign_building_bins_boundaries() -> None:
         "(0.2, 0.3]",
         "(0.3, 1]",
     ]
+
+
+def test_summarize_bins_values() -> None:
+    """階級ごとのセル数・建物被覆率の平均・市街地率の平均・市街地判定の割合が手計算と一致すること。"""
+    table = pd.DataFrame(
+        {
+            "BUILD_COV": [0.0, 0.0, 0.02, 0.15, 0.25],
+            "GLC_LULC_BUILT_COV": [0.0, 0.6, 0.1, 0.4, 0.8],
+            "ESRI_LULC_BUILT_COV": [0.2, 0.9, 0.7, 0.5, 1.0],
+        }
+    )
+    result = summarize_bins(table, 90).set_index("building_cov_bin")
+    assert (result["scale_m"] == 90).all()
+
+    zero = result.loc["0"]
+    assert zero["cells"] == 2
+    assert zero["building_cov_mean"] == pytest.approx(0.0)
+    assert zero["glc_built_cov_mean"] == pytest.approx(0.3)
+    assert zero["glc_built_cell_share"] == pytest.approx(0.5)
+    assert zero["esri_built_cell_share"] == pytest.approx(0.5)
+
+    low = result.loc["(0, 0.05]"]
+    assert low["cells"] == 1
+    assert low["glc_built_cell_share"] == pytest.approx(0.0)
+    assert low["esri_built_cell_share"] == pytest.approx(1.0)
+
+    # 0.5 ちょうどは市街地と判定する（閾値は「以上」）
+    assert result.loc["(0.1, 0.2]", "esri_built_cell_share"] == pytest.approx(1.0)
+    assert result.loc["(0.1, 0.2]", "glc_built_cell_share"] == pytest.approx(0.0)
+
+    # セルの無い階級も行を残し、セル数 0・値は NaN とする
+    empty = result.loc["(0.05, 0.1]"]
+    assert empty["cells"] == 0
+    assert pd.isna(empty["glc_built_cov_mean"])
+    assert pd.isna(empty["esri_built_cell_share"])
+
+
+def test_evaluate_scale_glc_vs_esri_correlation() -> None:
+    """GLC と Esri の市街地率同士の相関が、両系列から直接求めた値と一致すること。"""
+    table = pd.DataFrame(
+        {
+            "BUILD_COV": [0.0, 0.1, 0.2, 0.4],
+            "GLC_LULC_BUILT_COV": [0.0, 0.2, 0.6, 0.9],
+            "ESRI_LULC_BUILT_COV": [0.3, 0.5, 0.7, 1.0],
+        }
+    )
+    result = evaluate_scale(table, 30)
+    expected = np.corrcoef(table["GLC_LULC_BUILT_COV"], table["ESRI_LULC_BUILT_COV"])[0, 1]
+    assert result["scale_m"] == 30
+    assert result["glc_vs_esri_built_cov"]["pearson_r"] == pytest.approx(expected)
+    assert set(result["by_source"]) == {"glc", "esri"}
+    assert len(result["by_source"]["glc"]["binary"]) == 3
 
 
 def test_assign_categories_priority_order() -> None:

@@ -1,0 +1,826 @@
+{
+  "description": "GBA 建物被覆率を基準とした GLC_FCS30D・Esri 10m LULC の市街地率の対応",
+  "parameters": {
+    "city": "hanoi",
+    "scales_m": [
+      30,
+      90,
+      300
+    ],
+    "grid_crs": "EPSG:5897（正準グリッド。面積率は既存のパラメータテーブルの値）",
+    "min_valid_ratio": 0.99,
+    "built_threshold": 0.5,
+    "crop_threshold": 0.5,
+    "building_thresholds": [
+      0.0,
+      0.05,
+      0.1
+    ],
+    "building_bin_edges": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.3,
+      1.0
+    ],
+    "tables": {
+      "mask": "mask_roi",
+      "building": "build_gba",
+      "lulc": {
+        "GLC": "lulc_glc2022",
+        "ESRI": "lulc_esri2022"
+      }
+    }
+  },
+  "notes": [
+    "評価対象は IN_ANALYSIS_AREA == 1 かつ GLC・Esri の LULC_VALID_RATIO が min_valid_ratio 以上で、値が欠測していないセル。",
+    "市街地判定は LULC_BUILT_COV >= built_threshold。建物ありは BUILD_COV が閾値以上（閾値 0 は 0 より大きい）、建物なしは BUILD_COV == 0。",
+    "omission_rate は建物ありのセルのうち市街地と判定されないセルの割合、commission_rate は市街地と判定されたセルのうち建物なしのセルの割合。",
+    "building_area_capture_ratio は市街地と判定されたセルに含まれる建物面積の割合。",
+    "GBA は道路・舗装面を含まず、検出漏れの有無も未検証で、元画像の時期も LULC と完全にはそろわないため、commission は誤分類を意味しない。",
+    "BUILD_COV は建物を 10m の fine グリッドへ画素中心で判定してラスタ化し、平均した値（30m では 1/9 刻み）。fine 画素の中心に掛からない小さな建物は 0 として数えられる。",
+    "セル区分は GLC・Esri の LULC_*_COV が閾値以上かで判定し、上から順に割り当てる。"
+  ],
+  "scales": [
+    {
+      "scale_m": 30,
+      "by_source": {
+        "glc": {
+          "continuous": {
+            "cell_count": 3717679,
+            "mean_absolute_error": 0.1432772122720246,
+            "root_mean_squared_error": 0.30367209648863747,
+            "mean_bias": 0.12145441849876404,
+            "median_bias": 0.0,
+            "pearson_r": 0.6999362957939141,
+            "spearman_rho": 0.7211155566137772,
+            "building_cov_mean": 0.07885418877641728,
+            "built_cov_mean": 0.20030860727518138,
+            "built_to_building_mean_ratio": 2.5402405424921084,
+            "ols_slope": 1.454235482390378,
+            "ols_intercept": 0.08563604802140626,
+            "ols_r_squared": 0.48991081816041687,
+            "building_area_capture_ratio": 0.8032785901829997
+          },
+          "binary": [
+            {
+              "building_threshold": 0.0,
+              "building_present_cells": 839183,
+              "building_absent_cells": 2878496,
+              "built_cells": 738540,
+              "omission_cells": 254940,
+              "omission_rate": 0.3037954772677712,
+              "commission_cells": 154297,
+              "commission_rate": 0.2089216562406911
+            },
+            {
+              "building_threshold": 0.05,
+              "building_present_cells": 839183,
+              "building_absent_cells": 2878496,
+              "built_cells": 738540,
+              "omission_cells": 254940,
+              "omission_rate": 0.3037954772677712,
+              "commission_cells": 154297,
+              "commission_rate": 0.2089216562406911
+            },
+            {
+              "building_threshold": 0.1,
+              "building_present_cells": 839183,
+              "building_absent_cells": 2878496,
+              "built_cells": 738540,
+              "omission_cells": 254940,
+              "omission_rate": 0.3037954772677712,
+              "commission_cells": 154297,
+              "commission_rate": 0.2089216562406911
+            }
+          ]
+        },
+        "esri": {
+          "continuous": {
+            "cell_count": 3717679,
+            "mean_absolute_error": 0.31802403146300534,
+            "root_mean_squared_error": 0.5152870723614447,
+            "mean_bias": 0.3144229519364684,
+            "median_bias": 0.0,
+            "pearson_r": 0.5345972201252738,
+            "spearman_rho": 0.6218776355110797,
+            "building_cov_mean": 0.07885418877641728,
+            "built_cov_mean": 0.3932771407128857,
+            "built_to_building_mean_ratio": 4.98739695145405,
+            "ols_slope": 1.415662171893248,
+            "ols_intercept": 0.28164624856678266,
+            "ols_r_squared": 0.285794187754681,
+            "building_area_capture_ratio": 0.9720625186500476
+          },
+          "binary": [
+            {
+              "building_threshold": 0.0,
+              "building_present_cells": 839183,
+              "building_absent_cells": 2878496,
+              "built_cells": 1461837,
+              "omission_cells": 47832,
+              "omission_rate": 0.05699829477003228,
+              "commission_cells": 670486,
+              "commission_rate": 0.45865989162950455
+            },
+            {
+              "building_threshold": 0.05,
+              "building_present_cells": 839183,
+              "building_absent_cells": 2878496,
+              "built_cells": 1461837,
+              "omission_cells": 47832,
+              "omission_rate": 0.05699829477003228,
+              "commission_cells": 670486,
+              "commission_rate": 0.45865989162950455
+            },
+            {
+              "building_threshold": 0.1,
+              "building_present_cells": 839183,
+              "building_absent_cells": 2878496,
+              "built_cells": 1461837,
+              "omission_cells": 47832,
+              "omission_rate": 0.05699829477003228,
+              "commission_cells": 670486,
+              "commission_rate": 0.45865989162950455
+            }
+          ]
+        }
+      },
+      "glc_vs_esri_built_cov": {
+        "cell_count": 3717679,
+        "mean_absolute_error": 0.2010372035936645,
+        "root_mean_squared_error": 0.410918607077375,
+        "mean_bias": 0.19296853343770443,
+        "median_bias": 0.0,
+        "pearson_r": 0.6577236597070868,
+        "spearman_rho": 0.7108604642179687
+      },
+      "cell_counts": {
+        "total": 3739454,
+        "outside_roi": 3347,
+        "low_valid_ratio": 18428,
+        "missing_value": 0,
+        "evaluated": 3717679
+      }
+    },
+    {
+      "scale_m": 90,
+      "by_source": {
+        "glc": {
+          "continuous": {
+            "cell_count": 411046,
+            "mean_absolute_error": 0.13363645844495933,
+            "root_mean_squared_error": 0.25785927767958783,
+            "mean_bias": 0.12183993463872408,
+            "median_bias": 0.0,
+            "pearson_r": 0.8575854266043341,
+            "spearman_rho": 0.8110055787476939,
+            "building_cov_mean": 0.07908501755389552,
+            "built_cov_mean": 0.20092495219261958,
+            "built_to_building_mean_ratio": 2.5406196825548095,
+            "ols_slope": 2.012036321072145,
+            "ols_intercept": 0.04180302442155362,
+            "ols_r_squared": 0.735452763921047,
+            "building_area_capture_ratio": 0.7589394151503188
+          },
+          "binary": [
+            {
+              "building_threshold": 0.0,
+              "building_present_cells": 179293,
+              "building_absent_cells": 231753,
+              "built_cells": 78395,
+              "omission_cells": 102893,
+              "omission_rate": 0.5738818581874362,
+              "commission_cells": 1995,
+              "commission_rate": 0.025448051533898845
+            },
+            {
+              "building_threshold": 0.05,
+              "building_present_cells": 121644,
+              "building_absent_cells": 231753,
+              "built_cells": 78395,
+              "omission_cells": 47562,
+              "omission_rate": 0.39099339054947224,
+              "commission_cells": 1995,
+              "commission_rate": 0.025448051533898845
+            },
+            {
+              "building_threshold": 0.1,
+              "building_present_cells": 96354,
+              "building_absent_cells": 231753,
+              "built_cells": 78395,
+              "omission_cells": 25708,
+              "omission_rate": 0.26680781285675736,
+              "commission_cells": 1995,
+              "commission_rate": 0.025448051533898845
+            }
+          ]
+        },
+        "esri": {
+          "continuous": {
+            "cell_count": 411046,
+            "mean_absolute_error": 0.3178453310540252,
+            "root_mean_squared_error": 0.48663419645789074,
+            "mean_bias": 0.31506028974535844,
+            "median_bias": 0.02724358718842268,
+            "pearson_r": 0.6686534279758855,
+            "spearman_rho": 0.7921093800665416,
+            "building_cov_mean": 0.07908501755389552,
+            "built_cov_mean": 0.39414530729925396,
+            "built_to_building_mean_ratio": 4.983817662184225,
+            "ols_slope": 2.0921995560942372,
+            "ols_intercept": 0.2286836686792888,
+            "ols_r_squared": 0.44709740674215276,
+            "building_area_capture_ratio": 0.9577211617496347
+          },
+          "binary": [
+            {
+              "building_threshold": 0.0,
+              "building_present_cells": 179293,
+              "building_absent_cells": 231753,
+              "built_cells": 162049,
+              "omission_cells": 38065,
+              "omission_rate": 0.212306113456744,
+              "commission_cells": 20821,
+              "commission_rate": 0.1284858283605576
+            },
+            {
+              "building_threshold": 0.05,
+              "building_present_cells": 121644,
+              "building_absent_cells": 231753,
+              "built_cells": 162049,
+              "omission_cells": 6657,
+              "omission_rate": 0.05472526388477853,
+              "commission_cells": 20821,
+              "commission_rate": 0.1284858283605576
+            },
+            {
+              "building_threshold": 0.1,
+              "building_present_cells": 96354,
+              "building_absent_cells": 231753,
+              "built_cells": 162049,
+              "omission_cells": 1786,
+              "omission_rate": 0.018535815845735517,
+              "commission_cells": 20821,
+              "commission_rate": 0.1284858283605576
+            }
+          ]
+        }
+      },
+      "glc_vs_esri_built_cov": {
+        "cell_count": 411046,
+        "mean_absolute_error": 0.19939581759082334,
+        "root_mean_squared_error": 0.3645577131866108,
+        "mean_bias": 0.19322035510663435,
+        "median_bias": 0.0,
+        "pearson_r": 0.7291242135995002,
+        "spearman_rho": 0.8027007000580143
+      },
+      "cell_counts": {
+        "total": 417694,
+        "outside_roi": 358,
+        "low_valid_ratio": 6290,
+        "missing_value": 0,
+        "evaluated": 411046
+      }
+    },
+    {
+      "scale_m": 300,
+      "by_source": {
+        "glc": {
+          "continuous": {
+            "cell_count": 36430,
+            "mean_absolute_error": 0.1275246086846844,
+            "root_mean_squared_error": 0.21770373667908272,
+            "mean_bias": 0.12281839231120467,
+            "median_bias": 0.023669793037697673,
+            "pearson_r": 0.9301436915431549,
+            "spearman_rho": 0.9036067120425337,
+            "building_cov_mean": 0.07964473729135099,
+            "built_cov_mean": 0.20246312960255566,
+            "built_to_building_mean_ratio": 2.5420779387082253,
+            "ols_slope": 2.28369040010491,
+            "ols_intercept": 0.020579207631419877,
+            "ols_r_squared": 0.8651672869174923,
+            "building_area_capture_ratio": 0.5994657084876355
+          },
+          "binary": [
+            {
+              "building_threshold": 0.0,
+              "building_present_cells": 28410,
+              "building_absent_cells": 8020,
+              "built_cells": 5983,
+              "omission_cells": 22435,
+              "omission_rate": 0.7896867300246392,
+              "commission_cells": 8,
+              "commission_rate": 0.0013371218452281465
+            },
+            {
+              "building_threshold": 0.05,
+              "building_present_cells": 14588,
+              "building_absent_cells": 8020,
+              "built_cells": 5983,
+              "omission_cells": 8656,
+              "omission_rate": 0.5933644091033726,
+              "commission_cells": 8,
+              "commission_rate": 0.0013371218452281465
+            },
+            {
+              "building_threshold": 0.1,
+              "building_present_cells": 10045,
+              "building_absent_cells": 8020,
+              "built_cells": 5983,
+              "omission_cells": 4217,
+              "omission_rate": 0.4198108511697362,
+              "commission_cells": 8,
+              "commission_rate": 0.0013371218452281465
+            }
+          ]
+        },
+        "esri": {
+          "continuous": {
+            "cell_count": 36430,
+            "mean_absolute_error": 0.318383825992083,
+            "root_mean_squared_error": 0.4439313489869719,
+            "mean_bias": 0.31702683255241776,
+            "median_bias": 0.24214113038033247,
+            "pearson_r": 0.7625523409353904,
+            "spearman_rho": 0.8769592735475156,
+            "building_cov_mean": 0.07964473729135099,
+            "built_cov_mean": 0.3966715698437687,
+            "built_to_building_mean_ratio": 4.98051200034337,
+            "ols_slope": 2.5897328500815138,
+            "ols_intercept": 0.1904129773442449,
+            "ols_r_squared": 0.5814860726660154,
+            "building_area_capture_ratio": 0.8736776758350389
+          },
+          "binary": [
+            {
+              "building_threshold": 0.0,
+              "building_present_cells": 28410,
+              "building_absent_cells": 8020,
+              "built_cells": 14303,
+              "omission_cells": 14242,
+              "omission_rate": 0.5013023583245336,
+              "commission_cells": 135,
+              "commission_rate": 0.009438579319023982
+            },
+            {
+              "building_threshold": 0.05,
+              "building_present_cells": 14588,
+              "building_absent_cells": 8020,
+              "built_cells": 14303,
+              "omission_cells": 2406,
+              "omission_rate": 0.16493007951741157,
+              "commission_cells": 135,
+              "commission_rate": 0.009438579319023982
+            },
+            {
+              "building_threshold": 0.1,
+              "building_present_cells": 10045,
+              "building_absent_cells": 8020,
+              "built_cells": 14303,
+              "omission_cells": 576,
+              "omission_rate": 0.05734196117471379,
+              "commission_cells": 135,
+              "commission_rate": 0.009438579319023982
+            }
+          ]
+        }
+      },
+      "glc_vs_esri_built_cov": {
+        "cell_count": 36430,
+        "mean_absolute_error": 0.1972945386437852,
+        "root_mean_squared_error": 0.3065855803422567,
+        "mean_bias": 0.1942084402412131,
+        "median_bias": 0.10839895159006119,
+        "pearson_r": 0.7960881470007168,
+        "spearman_rho": 0.8729571988827844
+      },
+      "cell_counts": {
+        "total": 38235,
+        "outside_roi": 35,
+        "low_valid_ratio": 1770,
+        "missing_value": 0,
+        "evaluated": 36430
+      }
+    }
+  ],
+  "categories": [
+    {
+      "scale_m": 30,
+      "category": "glc_crop_esri_built",
+      "category_label": "GLC 農地・Esri 市街地",
+      "cells": 703676,
+      "cell_share": 0.18927831047274388,
+      "building_cov_mean": 0.06493347138166428,
+      "building_cov_median": 0.0,
+      "building_present_share": 0.2801232385359171,
+      "building_cov_ge_0_10_share": 0.2801232385359171,
+      "building_area_share": 0.1558635651748629
+    },
+    {
+      "scale_m": 30,
+      "category": "both_built",
+      "category_label": "両者とも市街地",
+      "cells": 725222,
+      "cell_share": 0.19507386194450893,
+      "building_cov_mean": 0.32384225726127625,
+      "building_cov_median": 0.3333333432674408,
+      "building_present_share": 0.802219182539967,
+      "building_cov_ge_0_10_share": 0.802219182539967,
+      "building_area_share": 0.8011387548465251
+    },
+    {
+      "scale_m": 30,
+      "category": "glc_built_esri_other",
+      "category_label": "GLC 市街地・Esri 市街地以外",
+      "cells": 13318,
+      "cell_share": 0.003582342639049794,
+      "building_cov_mean": 0.047095827758312225,
+      "building_cov_median": 0.0,
+      "building_present_share": 0.18441207388496772,
+      "building_cov_ge_0_10_share": 0.18441207388496772,
+      "building_area_share": 0.002139561090001245
+    },
+    {
+      "scale_m": 30,
+      "category": "both_crop",
+      "category_label": "両者とも農地",
+      "cells": 1481004,
+      "cell_share": 0.3983679064276394,
+      "building_cov_mean": 0.0037052943371236324,
+      "building_cov_median": 0.0,
+      "building_present_share": 0.022399669413451957,
+      "building_cov_ge_0_10_share": 0.022399669413451957,
+      "building_area_share": 0.01871898034718879
+    },
+    {
+      "scale_m": 30,
+      "category": "other",
+      "category_label": "その他",
+      "cells": 794459,
+      "cell_share": 0.213697578516058,
+      "building_cov_mean": 0.008169219829142094,
+      "building_cov_median": 0.0,
+      "building_present_share": 0.031027403553864956,
+      "building_cov_ge_0_10_share": 0.031027403553864956,
+      "building_area_share": 0.022138862258377297
+    },
+    {
+      "scale_m": 90,
+      "category": "glc_crop_esri_built",
+      "category_label": "GLC 農地・Esri 市街地",
+      "cells": 80130,
+      "cell_share": 0.19494168535881629,
+      "building_cov_mean": 0.07477093487977982,
+      "building_cov_median": 0.04938271641731262,
+      "building_present_share": 0.7691376513166105,
+      "building_cov_ge_0_10_share": 0.2800698864345439,
+      "building_area_share": 0.18430762933236544
+    },
+    {
+      "scale_m": 90,
+      "category": "both_built",
+      "category_label": "両者とも市街地",
+      "cells": 77910,
+      "cell_share": 0.18954082998009955,
+      "building_cov_mean": 0.3163502812385559,
+      "building_cov_median": 0.3086419701576233,
+      "building_present_share": 0.9780515979976896,
+      "building_cov_ge_0_10_share": 0.905711718649724,
+      "building_area_share": 0.7581878289084139
+    },
+    {
+      "scale_m": 90,
+      "category": "glc_built_esri_other",
+      "category_label": "GLC 市街地・Esri 市街地以外",
+      "cells": 485,
+      "cell_share": 0.001179916603007936,
+      "building_cov_mean": 0.05037546157836914,
+      "building_cov_median": 0.0,
+      "building_present_share": 0.41237113402061853,
+      "building_cov_ge_0_10_share": 0.16907216494845362,
+      "building_area_share": 0.000751581579740927
+    },
+    {
+      "scale_m": 90,
+      "category": "both_crop",
+      "category_label": "両者とも農地",
+      "cells": 165465,
+      "cell_share": 0.402546187044759,
+      "building_cov_mean": 0.005593141540884972,
+      "building_cov_median": 0.0,
+      "building_present_share": 0.16135134318435923,
+      "building_cov_ge_0_10_share": 0.006732541625117094,
+      "building_area_share": 0.028469334691229767
+    },
+    {
+      "scale_m": 90,
+      "category": "other",
+      "category_label": "その他",
+      "cells": 87056,
+      "cell_share": 0.21179138101331724,
+      "building_cov_mean": 0.010561387054622173,
+      "building_cov_median": 0.0,
+      "building_present_share": 0.1672946149604852,
+      "building_cov_ge_0_10_share": 0.02471972063958831,
+      "building_area_share": 0.028283622671899662
+    },
+    {
+      "scale_m": 300,
+      "category": "glc_crop_esri_built",
+      "category_label": "GLC 農地・Esri 市街地",
+      "cells": 7730,
+      "cell_share": 0.2121877573428493,
+      "building_cov_mean": 0.09344200044870377,
+      "building_cov_median": 0.08666666597127914,
+      "building_present_share": 0.9835705045278137,
+      "building_cov_ge_0_10_share": 0.42289780077619665,
+      "building_area_share": 0.24894611586932114
+    },
+    {
+      "scale_m": 300,
+      "category": "both_built",
+      "category_label": "両者とも市街地",
+      "cells": 5979,
+      "cell_share": 0.1641229755695855,
+      "building_cov_mean": 0.29087918996810913,
+      "building_cov_median": 0.2800000011920929,
+      "building_present_share": 0.9989964877069744,
+      "building_cov_ge_0_10_share": 0.974577688576685,
+      "building_area_share": 0.5994113613585439
+    },
+    {
+      "scale_m": 300,
+      "category": "glc_built_esri_other",
+      "category_label": "GLC 市街地・Esri 市街地以外",
+      "cells": 4,
+      "cell_share": 0.00010979961570134505,
+      "building_cov_mean": 0.039444442838430405,
+      "building_cov_median": 0.021111110225319862,
+      "building_present_share": 0.5,
+      "building_cov_ge_0_10_share": 0.25,
+      "building_area_share": 5.437879307746651e-05
+    },
+    {
+      "scale_m": 300,
+      "category": "both_crop",
+      "category_label": "両者とも農地",
+      "cells": 14906,
+      "cell_share": 0.4091682679110623,
+      "building_cov_mean": 0.0172379519790411,
+      "building_cov_median": 0.004444444552063942,
+      "building_present_share": 0.6883134308332215,
+      "building_cov_ge_0_10_share": 0.025023480477660003,
+      "building_area_share": 0.08855855728502586
+    },
+    {
+      "scale_m": 300,
+      "category": "other",
+      "category_label": "その他",
+      "cells": 7811,
+      "cell_share": 0.21441119956080154,
+      "building_cov_mean": 0.023412851616740227,
+      "building_cov_median": 0.002222222276031971,
+      "building_present_share": 0.5853283830495455,
+      "building_cov_ge_0_10_share": 0.07361413391371144,
+      "building_area_share": 0.06302961890031875
+    }
+  ],
+  "provenance": {
+    "script": "src.analysis.validate_lulc_built_with_gba",
+    "executed_at": "2026-12-03T09:10:41.326451+00:00",
+    "python_version": "3.11.15",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "git": {
+      "commit": "05d3928986518ecfbfe17cadd6e9393aebbe53eb",
+      "dirty": false
+    },
+    "code": {
+      "watch_paths": [
+        "src/analysis/validate_lulc_built_with_gba.py",
+        "src/common",
+        "src/analysis/urban_params/canonical_grid.py",
+        "src/analysis/build_dataset.py",
+        "src/common/paired_stats.py"
+      ],
+      "files": [
+        {
+          "path": "src/analysis/build_dataset.py",
+          "sha256": "6b1b82edf9a696ef86d063d0aa881c3e2921ea2bea9ee4345d4d40e60669b7dd"
+        },
+        {
+          "path": "src/analysis/urban_params/canonical_grid.py",
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
+        },
+        {
+          "path": "src/analysis/validate_lulc_built_with_gba.py",
+          "sha256": "730115c14ac857a1e0bb3db7b85228d3f8d7e644081135a61a71a6d19982ea38"
+        },
+        {
+          "path": "src/common/__init__.py",
+          "sha256": "fcafc3f7af68130e9d75ab5f0477e718f8724ef543e0b4665e0e46d0a4001825"
+        },
+        {
+          "path": "src/common/analysis_dataset.py",
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
+        },
+        {
+          "path": "src/common/analysis_plots.py",
+          "sha256": "4004fa79ad1205aad51931e4a47d149b86a8d225c5cedf03dd85a4b3184513d2"
+        },
+        {
+          "path": "src/common/analysis_runs.py",
+          "sha256": "0630a624dea648b9191bba6c4b4d4860affd1a7858c2b69dfb970a2bd4e70794"
+        },
+        {
+          "path": "src/common/array_lookup.py",
+          "sha256": "b48824767dfad6e1ef909335d4dbeb240e3d5bd007ef404605a0bca5c065033a"
+        },
+        {
+          "path": "src/common/config.py",
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
+        },
+        {
+          "path": "src/common/cv_paired_comparison.py",
+          "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
+        },
+        {
+          "path": "src/common/env_file.py",
+          "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
+        },
+        {
+          "path": "src/common/evaluation_cells.py",
+          "sha256": "50ac9aae040566e187ff8b870365d337e1c2092730b53a91cce75c1107e2cdde"
+        },
+        {
+          "path": "src/common/gdal_tools.py",
+          "sha256": "c38f4bbaf5c4e87d8f2c2f236d7428b7a576c09e64058273aac3f5c9d73e7bd4"
+        },
+        {
+          "path": "src/common/gee.py",
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
+        },
+        {
+          "path": "src/common/gee_raster.py",
+          "sha256": "19fbae04a1e5ae00a4d3c1d3ef7888063c5d94accf36616a21f0249f04fefc6a"
+        },
+        {
+          "path": "src/common/geo_metadata.py",
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
+        },
+        {
+          "path": "src/common/geopackage.py",
+          "sha256": "ec6ac9c7f3cc82c22616e3520e3d6c51b0acf5cbaad5a16889c7d0446dd4bb5e"
+        },
+        {
+          "path": "src/common/http_fetch.py",
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
+        },
+        {
+          "path": "src/common/lulc_classes.py",
+          "sha256": "7fec3eead8dc6d4f79bba843e154a6f00e6c9d44313ae922940def69c8b0ac8c"
+        },
+        {
+          "path": "src/common/model_metrics.py",
+          "sha256": "0df25c384203ef29a9ee28864418d7beba9b742523a929231cfd3367df70e237"
+        },
+        {
+          "path": "src/common/paired_stats.py",
+          "sha256": "b2befef86a1d57aef35fc6ced4f4b97dc10a03792af7fe10221d9ae41ff57cd7"
+        },
+        {
+          "path": "src/common/paths.py",
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
+        },
+        {
+          "path": "src/common/raster_area.py",
+          "sha256": "1e155a11f6f43be2f0b0c5de2938087597acbdfcc96b3a1ef801b978487e6a29"
+        },
+        {
+          "path": "src/common/raster_classes.py",
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
+        },
+        {
+          "path": "src/common/raster_grid.py",
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
+        },
+        {
+          "path": "src/common/raster_stats.py",
+          "sha256": "7026e8034df3ccbc597c717478720f27587216a5b4ef73ef38bf9d83b91deb4e"
+        },
+        {
+          "path": "src/common/regression_models.py",
+          "sha256": "d1a33476a29dd44c8759b2ea3b0d355de7207f774e78910da97eb58f6aabef13"
+        },
+        {
+          "path": "src/common/residual_autocorrelation.py",
+          "sha256": "ff381822f6e11cd4db5f176c2b6124089a7bcc0b47bd075d9c231850ce32ac99"
+        },
+        {
+          "path": "src/common/roi.py",
+          "sha256": "69cd9c1fb1fd3550b371e03c0419713e27293e1f37e0a9b0acff94fde4e26dc4"
+        },
+        {
+          "path": "src/common/run_parameters.py",
+          "sha256": "bbe171020c05b2a618a3149408409c4f9d63b1e21cab8db57e2b37f5ce7ad558"
+        },
+        {
+          "path": "src/common/semivariogram.py",
+          "sha256": "5dea1ec80b3eb611b24075ccc5f96236a43947caf1195cb01be2c7b145ce81ea"
+        },
+        {
+          "path": "src/common/shap_report.py",
+          "sha256": "11a80b8a1b027b4b70a3c659051b21e7a7d1388ffc543685f149008eeb2b967f"
+        },
+        {
+          "path": "src/common/spatial_cv.py",
+          "sha256": "9b11787fc5b15449a9895b76f2ece33489ce41eb5ceead9301dc9fad2799debe"
+        },
+        {
+          "path": "src/common/spatial_points.py",
+          "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
+        },
+        {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
+          "path": "src/common/summary.py",
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
+        }
+      ]
+    },
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.9.0",
+      "shap": "0.48.0",
+      "geopandas": "1.0.1",
+      "rasterio": "1.4.3",
+      "shapely": "2.1.1",
+      "pyproj": "3.7.2",
+      "pyogrio": "0.11.0"
+    },
+    "inputs": [
+      {
+        "path": "data/output/params/hanoi/30m/mask_roi.gpkg",
+        "sha256": "ab639fe9972f147e2a58c4d6a9ca9b4c2bd962ba116632426480e8d94db24664"
+      },
+      {
+        "path": "data/output/params/hanoi/30m/build_gba.gpkg",
+        "sha256": "12699e54dd8e1f368696c3dfbc7cf8632fdbf3faaf651aca17f4a5c739322f57"
+      },
+      {
+        "path": "data/output/params/hanoi/30m/lulc_glc2022.gpkg",
+        "sha256": "e13c7c425ee5431bcd5c5dd12d780da9d6bbf4bf54938c5522691bb55b8a2d5a"
+      },
+      {
+        "path": "data/output/params/hanoi/30m/lulc_esri2022.gpkg",
+        "sha256": "05c03ea056df6aed263a72a98362c326d9741494f16edff3eea1fd9a1ddb42b5"
+      },
+      {
+        "path": "data/output/params/hanoi/90m/mask_roi.gpkg",
+        "sha256": "c285c9a2eb1c0f7bdf3eab386ed7083aad50fea50504a9a166f66d8523e9eaec"
+      },
+      {
+        "path": "data/output/params/hanoi/90m/build_gba.gpkg",
+        "sha256": "79414b7b7b63d42d77d4ecd0e6259bb34ab70d7f738ad75746aac6987cb72497"
+      },
+      {
+        "path": "data/output/params/hanoi/90m/lulc_glc2022.gpkg",
+        "sha256": "721e1d47e42df222075c100862dca1b26c034c39214aa2c2b9a1f5989f21ee32"
+      },
+      {
+        "path": "data/output/params/hanoi/90m/lulc_esri2022.gpkg",
+        "sha256": "cd183105ca47d429449d6e3cc1862db2b9f1b933907609fa8fc90bc684ec4303"
+      },
+      {
+        "path": "data/output/params/hanoi/300m/mask_roi.gpkg",
+        "sha256": "4a452dab7a47b0689444dcd95e7b6c58ac1c1330d3fd6511e112104a88de5416"
+      },
+      {
+        "path": "data/output/params/hanoi/300m/build_gba.gpkg",
+        "sha256": "c16bc1ec685846444a862bf00012ff5c8a504db214adfe6d7f402a59b70f770a"
+      },
+      {
+        "path": "data/output/params/hanoi/300m/lulc_glc2022.gpkg",
+        "sha256": "585294c23e6b066bf59456fd6c364d5e9f357acc469b3332341705f2c302b6ca"
+      },
+      {
+        "path": "data/output/params/hanoi/300m/lulc_esri2022.gpkg",
+        "sha256": "d9fd40dceae1a4d733f126befcc5ab54314d6474d7b15f0a84cb6fd13a73903f"
+      }
+    ]
+  }
+}

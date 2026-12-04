@@ -30,35 +30,35 @@
     "stages": {
       "dataset_row_count": 3739454,
       "mask_passed": 3736107,
-      "target_available": 3492215,
-      "feature_complete": 3491872,
+      "target_available": 3492264,
+      "feature_complete": 3491970,
       "sampled": 100000
     },
     "base_stage": "target_available",
-    "dropped_count": 343,
-    "dropped_ratio": 9.82184659306486e-05,
+    "dropped_count": 294,
+    "dropped_ratio": 8.418607527953213e-05,
     "columns": {
       "NDVI": {
-        "null_count": 343,
+        "null_count": 294,
         "exclusive_null_count": 0,
-        "target_mean": 29.62984848022461
+        "target_mean": 29.5866756439209
       },
       "NDBI": {
-        "null_count": 343,
+        "null_count": 294,
         "exclusive_null_count": 0,
-        "target_mean": 29.62984848022461
+        "target_mean": 29.5866756439209
       },
       "NDWI": {
-        "null_count": 343,
+        "null_count": 294,
         "exclusive_null_count": 0,
-        "target_mean": 29.62984848022461
+        "target_mean": 29.5866756439209
       }
     },
     "column_groups": {
       "spectral_indices": {
-        "null_count": 343,
-        "exclusive_null_count": 343,
-        "target_mean": 29.62984848022461
+        "null_count": 294,
+        "exclusive_null_count": 294,
+        "target_mean": 29.5866756439209
       }
     },
     "dropped_summary": {
@@ -68,8 +68,8 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": 0.5462073087692261,
-          "non_null_count": 3491872
+          "mean": 0.5461479425430298,
+          "non_null_count": 3491970
         }
       },
       "NDBI": {
@@ -78,8 +78,8 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": -0.25275537371635437,
-          "non_null_count": 3491872
+          "mean": -0.25277572870254517,
+          "non_null_count": 3491970
         }
       },
       "NDWI": {
@@ -88,36 +88,36 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": -0.5061774253845215,
-          "non_null_count": 3491872
+          "mean": -0.5061293244361877,
+          "non_null_count": 3491970
         }
       }
     },
     "missing_summary_columns": [],
     "target_distribution": {
       "before": {
-        "count": 3492215,
-        "mean": 32.21000671386719,
-        "std": 2.6524903774261475,
-        "min": 23.136768341064453,
-        "p1": 27.034564895629885,
-        "p25": 30.3656063079834,
-        "p50": 31.785951614379883,
-        "p75": 33.6823616027832,
-        "p99": 39.258987121582024,
-        "max": 52.8521728515625
+        "count": 3492264,
+        "mean": 32.20972442626953,
+        "std": 2.6517651081085205,
+        "min": 23.15984535217285,
+        "p1": 27.03446460723877,
+        "p25": 30.366916179656982,
+        "p50": 31.78693199157715,
+        "p75": 33.6798152923584,
+        "p99": 39.25898162841797,
+        "max": 52.846946716308594
       },
       "after": {
-        "count": 3491872,
-        "mean": 32.21024703979492,
-        "std": 2.652437210083008,
-        "min": 23.136768341064453,
-        "p1": 27.03452953338623,
-        "p25": 30.36589765548706,
-        "p50": 31.786163330078125,
-        "p75": 33.68260192871094,
-        "p99": 39.259142837524415,
-        "max": 52.8521728515625
+        "count": 3491970,
+        "mean": 32.20995330810547,
+        "std": 2.6517186164855957,
+        "min": 23.15984535217285,
+        "p1": 27.034408702850342,
+        "p25": 30.36719560623169,
+        "p50": 31.787128448486328,
+        "p75": 33.6800422668457,
+        "p99": 39.259008979797365,
+        "max": 52.846946716308594
       }
     },
     "spatial_blocks": {
@@ -126,8 +126,8 @@
       "dropped_ratio": {
         "median": 0.0,
         "p90": 0.0,
-        "p99": 0.00365312917746633,
-        "max": 0.010505944152612634
+        "p99": 0.0031233244459370536,
+        "max": 0.008839779005524906
       },
       "blocks_over_50pct": 0
     },
@@ -136,64 +136,64 @@
   "evaluation_cells": {
     "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
     "metadata_path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42_results.json",
-    "digest": "aa9ad8a222e8c564a19df96133894fa13ea12796d8085a267c99de210d1f5170",
+    "digest": "f43eee8817efce44846501d15c675d65944eebdc80e66cdc98eedffa975c8212",
     "row_count": 100000,
-    "population_size": 3491872,
-    "common_size": 3422216,
+    "population_size": 3491970,
+    "common_size": 3422243,
     "note": "標本と Spatial CV の fold は評価セル CSV から固定した（抽出・GroupKFold は行っていない）。population_size は本シナリオの有効母集団、common_size は評価セルを抽出した全構成の共通集合の母数。"
   },
   "random_split": {
     "linear_regression": {
       "metrics": {
-        "r2": 0.690294086933136,
-        "rmse": 1.4637731276329327,
-        "mae": 1.0983105897903442
+        "r2": 0.6972090005874634,
+        "rmse": 1.4559191839667165,
+        "mae": 1.0901191234588623
       },
       "standardized_coefficients": {
-        "NDVI": -0.26310408115386963,
-        "NDBI": 0.8060088753700256,
-        "NDWI": -0.28643500804901123
+        "NDVI": -0.27957358956336975,
+        "NDBI": 0.8054396510124207,
+        "NDWI": -0.3102078437805176
       }
     },
     "random_forest": {
       "metrics": {
-        "r2": 0.7550309060888183,
-        "rmse": 1.301831239759688,
-        "mae": 0.9794225405768031
+        "r2": 0.7591674413919347,
+        "rmse": 1.2984445176863872,
+        "mae": 0.9766104924253843
       },
       "feature_importance": {
-        "NDVI": 0.0875589015337877,
-        "NDBI": 0.8232968595049232,
-        "NDWI": 0.08914423896128915
+        "NDVI": 0.08418368170490874,
+        "NDBI": 0.8243729425758739,
+        "NDWI": 0.09144337571921726
       },
       "permutation_importance": {
-        "NDVI": 0.10259043046109931,
-        "NDBI": 0.9669759998549509,
-        "NDWI": 0.1675727192450795
+        "NDVI": 0.08901764519318311,
+        "NDBI": 0.989004648776523,
+        "NDWI": 0.1559242287810545
       }
     }
   },
   "spatial_cv": {
     "cv_splits": 5,
     "linear_regression": {
-      "r2_mean": 0.693464708328247,
-      "r2_std": 0.008960154716859969,
-      "rmse_mean": 1.4601927374411932,
-      "rmse_std": 0.05826427444273636,
-      "mae_mean": 1.09636070728302,
-      "mae_std": 0.01858025507644695
+      "r2_mean": 0.6938342094421387,
+      "r2_std": 0.02354566329260745,
+      "rmse_mean": 1.4530945097243635,
+      "rmse_std": 0.034228701226060705,
+      "mae_mean": 1.0923004865646362,
+      "mae_std": 0.031986608307392334
     },
     "random_forest": {
-      "r2_mean": 0.7528061515917297,
-      "r2_std": 0.00351334616553096,
-      "rmse_mean": 1.311221608105588,
-      "rmse_std": 0.04492651532689232,
-      "mae_mean": 0.9912928677223393,
-      "mae_std": 0.018977343145210334
+      "r2_mean": 0.7547140206182589,
+      "r2_std": 0.014019893932804315,
+      "rmse_mean": 1.3013584878597968,
+      "rmse_std": 0.02223571726911336,
+      "mae_mean": 0.9832662443130266,
+      "mae_std": 0.03071860740794137
     },
     "block_definition": {
       "block_size_m": 2700,
-      "n_blocks": 502
+      "n_blocks": 500
     },
     "outputs": {
       "fold_metrics_csv": "data/output/satellite_only_cellbased/20220906_032358_common_evaluation/dataset_satellite_only_20220906_032358_hanoi_30m_evaluation_cells_seed42_spatial_cv_folds.csv",
@@ -201,18 +201,18 @@
     }
   },
   "vif": {
-    "NDVI": 36.30489050463083,
-    "NDBI": 1.6623580865639758,
-    "NDWI": 33.89980319495015
+    "NDVI": 36.63269084623653,
+    "NDBI": 1.6557127019418605,
+    "NDWI": 34.28277139234366
   },
   "vif_non_finite_features": [],
   "shap": {
     "sample_size": 2000,
     "background_size": 500,
     "mean_abs_shap": {
-      "NDBI": 1.3762735248140727,
-      "NDWI": 0.3253145831130724,
-      "NDVI": 0.3202390466913861
+      "NDBI": 1.445769304137103,
+      "NDWI": 0.32089925821527354,
+      "NDVI": 0.2917900610836125
     },
     "outputs": {
       "shap_importance_csv": "data/output/satellite_only_cellbased/20220906_032358_common_evaluation/dataset_satellite_only_20220906_032358_hanoi_30m_evaluation_cells_seed42_shap_importance.csv",
@@ -232,11 +232,11 @@
   },
   "provenance": {
     "script": "src.analysis.analysis_rq3_satellite_only",
-    "executed_at": "2026-10-31T11:42:17.656679+00:00",
+    "executed_at": "2026-12-03T04:57:33.932226+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "3570348b419184572792d28aebbcb2db41363784",
+      "commit": "231325e59a439c88badbe7c829739a7e4712312b",
       "dirty": false
     },
     "code": {
@@ -248,11 +248,11 @@
       "files": [
         {
           "path": "src/analysis/analysis_rq3_satellite_only.py",
-          "sha256": "cb7089805138e28872fd07bc467b7d3ac5431861a791b169bc84949cdceba07f"
+          "sha256": "01ee0e35afc168831fe39932c6c7858ba2aa22b2e73d553299828381f1ad7ee2"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -260,15 +260,15 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "832cb21b5369358d9b25751df85e81e4b28a56713d4cbd4e46305b7d3705c887"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
-          "sha256": "399773496c90b65c7178de037eb2d58d3d31f93fd2dcc605e48579ffd8105939"
+          "sha256": "4004fa79ad1205aad51931e4a47d149b86a8d225c5cedf03dd85a4b3184513d2"
         },
         {
           "path": "src/common/analysis_runs.py",
-          "sha256": "353518344fbed8d7d4b2dfc8b09053eaca9764fe06dbcb708aab0de828a4e58e"
+          "sha256": "0630a624dea648b9191bba6c4b4d4860affd1a7858c2b69dfb970a2bd4e70794"
         },
         {
           "path": "src/common/array_lookup.py",
@@ -276,15 +276,19 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
-          "sha256": "70ee27cb0b376532742e38546ac2ea306dd50da5dd549e6602b38d349af807a2"
+          "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
         },
         {
           "path": "src/common/env_file.py",
-          "sha256": "aee17b664810d38f1ce93153a5cdac001cfcb5c891921cc40f844f4e1ef26d8c"
+          "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
         },
         {
           "path": "src/common/evaluation_cells.py",
@@ -296,7 +300,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -304,7 +308,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -312,7 +316,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -320,7 +328,7 @@
         },
         {
           "path": "src/common/model_metrics.py",
-          "sha256": "20eae9d1bd8dc9622c33952629e87c3d2e4e439a1c05b402c08eb03fc889f14e"
+          "sha256": "0df25c384203ef29a9ee28864418d7beba9b742523a929231cfd3367df70e237"
         },
         {
           "path": "src/common/paired_stats.py",
@@ -328,7 +336,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -336,11 +344,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -351,6 +359,10 @@
           "sha256": "d1a33476a29dd44c8759b2ea3b0d355de7207f774e78910da97eb58f6aabef13"
         },
         {
+          "path": "src/common/residual_autocorrelation.py",
+          "sha256": "ff381822f6e11cd4db5f176c2b6124089a7bcc0b47bd075d9c231850ce32ac99"
+        },
+        {
           "path": "src/common/roi.py",
           "sha256": "69cd9c1fb1fd3550b371e03c0419713e27293e1f37e0a9b0acff94fde4e26dc4"
         },
@@ -359,16 +371,28 @@
           "sha256": "bbe171020c05b2a618a3149408409c4f9d63b1e21cab8db57e2b37f5ce7ad558"
         },
         {
+          "path": "src/common/semivariogram.py",
+          "sha256": "5dea1ec80b3eb611b24075ccc5f96236a43947caf1195cb01be2c7b145ce81ea"
+        },
+        {
           "path": "src/common/shap_report.py",
-          "sha256": "a83224c9b3c934f49d41fe70ca3b3274480ce7d8913492a6cc2cf03f92d3aec2"
+          "sha256": "11a80b8a1b027b4b70a3c659051b21e7a7d1388ffc543685f149008eeb2b967f"
         },
         {
           "path": "src/common/spatial_cv.py",
-          "sha256": "20fdcbb1e9a121cc05839093c72470b1726ab84ba00ac0f43570b1ffacfd2c14"
+          "sha256": "9b11787fc5b15449a9895b76f2ece33489ce41eb5ceead9301dc9fad2799debe"
+        },
+        {
+          "path": "src/common/spatial_points.py",
+          "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
+        },
+        {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
         },
         {
           "path": "src/common/summary.py",
-          "sha256": "136882fd24d78ba6f51ba33f115ba50ff613c35383a10cb0a4e29326a1fff5c5"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },
@@ -379,22 +403,23 @@
       "shap": "0.48.0",
       "geopandas": "1.0.1",
       "rasterio": "1.4.3",
-      "shapely": "2.0.7",
+      "shapely": "2.1.1",
       "pyproj": "3.7.2",
-      "pyogrio": "0.11.0"
+      "pyogrio": "0.11.0",
+      "statsmodels": "0.15.0"
     },
     "inputs": [
       {
         "path": "data/output/datasets/dataset_satellite_only_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec"
+        "sha256": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
-        "sha256": "194b6f5d208599152ffdb92f5925b2dc532aac9640371e0ff4ec9237db7b025d"
+        "sha256": "0cb1993a70ac9235d05c58cc0406347691df689b935f4e4c7c5c155de4af6daa"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42_results.json",
-        "sha256": "b95ceabb7149eb243e8f2ee5097dda1e4444983ea8d05f2ae16f9e43f0fece34"
+        "sha256": "31d35bd14eb7a92c8e5e6963754df144d68917ac203101cf7d3839c572ef10bd"
       }
     ]
   }

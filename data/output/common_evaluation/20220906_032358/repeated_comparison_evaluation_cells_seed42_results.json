@@ -3,7 +3,7 @@
   "difference_direction": "Limited − Satellite Only",
   "evaluation_cells": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
   "analysis_area": "roi",
-  "common_size": 3422216,
+  "common_size": 3422243,
   "seeds": [
     42,
     43,
@@ -45,7 +45,7 @@
   "seed_records": [
     {
       "seed": 42,
-      "digest": "aa9ad8a222e8c564a19df96133894fa13ea12796d8085a267c99de210d1f5170",
+      "digest": "f43eee8817efce44846501d15c675d65944eebdc80e66cdc98eedffa975c8212",
       "run_conditions": {
         "rf_trees": 300,
         "cv_splits": 5,
@@ -79,19 +79,203 @@
           "NDBI",
           "NDWI"
         ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
         "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 500,
+        "fold_sizes": {
+          "1": 19999,
+          "2": 20001,
+          "3": 19999,
+          "4": 19999,
+          "5": 20002
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 903.0316787000047
+    },
+    {
+      "seed": 43,
+      "digest": "2ff064cdd7c04cedaaa817c25e906fa1abf8feb658b3e287f22cf39e2b1aad75",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 501,
+        "fold_sizes": {
+          "1": 20001,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 913.3206258000573
+    },
+    {
+      "seed": 44,
+      "digest": "586c334cec4e45fcba6145315c2b44b4a297cfb192050764ee8a8966944fcc7a",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
         }
       },
       "sample": {
         "row_count": 100000,
         "n_blocks": 502,
         "fold_sizes": {
-          "1": 20001,
+          "1": 20000,
           "2": 20000,
-          "3": 19999,
+          "3": 20000,
           "4": 20000,
           "5": 20000
         }
@@ -115,11 +299,11 @@
       "limited_dropped_constant_features": [
         "LULC_BARE_COV"
       ],
-      "elapsed_seconds": 764.8762214000017
+      "elapsed_seconds": 900.8903479999863
     },
     {
-      "seed": 43,
-      "digest": "32a1194338b9f2f83244b9770ee9a29612bb1d6423f5542745c91520be267ce9",
+      "seed": 45,
+      "digest": "1a31df35fed87f3190ab6eb2e6c66e61ec43bc3bbb042783f6a05b130a226d07",
       "run_conditions": {
         "rf_trees": 300,
         "cv_splits": 5,
@@ -153,20 +337,1408 @@
           "NDBI",
           "NDWI"
         ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
         "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
         }
       },
       "sample": {
         "row_count": 100000,
         "n_blocks": 501,
         "fold_sizes": {
-          "1": 20002,
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 959.1286152000539
+    },
+    {
+      "seed": 46,
+      "digest": "4faa37f5955a48b39fc118abe96962f0c07f46c517790a253e11395468171a35",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 500,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 924.9167504999787
+    },
+    {
+      "seed": 47,
+      "digest": "3ea0af79f82523ed41f85661195d9b527197fd1cd10bc05801c219fff6ad1f5d",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20000,
           "2": 20001,
           "3": 20000,
+          "4": 20000,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 918.98501449998
+    },
+    {
+      "seed": 48,
+      "digest": "115b8b2ad3ec4cd577c68f24c2dabfcd4d2852c81d5ee3b2a3fea0dcea5470b4",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 501,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20001,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 915.9676074999152
+    },
+    {
+      "seed": 49,
+      "digest": "8b19c4f1cc7b027ed7dda7f1cbffd8bba44c35ee87a89a2646e4e761ec343365",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 503,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 916.7865312999347
+    },
+    {
+      "seed": 50,
+      "digest": "e36671910eb816454b04fc57b5391dfcaaa789340df4fbcddef1aa185566b1a1",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20001,
+          "2": 20001,
+          "3": 19999,
           "4": 19999,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 910.4774836000288
+    },
+    {
+      "seed": 51,
+      "digest": "e25306c468e0432f14cf649d278f06ab823bdb633b335983b8ea855a67781e1c",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 501,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 914.3554245999549
+    },
+    {
+      "seed": 52,
+      "digest": "d65b52bb606f953d61bba7e75a80385e89cbe4d10f52637e83259a11b7542b23",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20001,
+          "2": 20001,
+          "3": 19999,
+          "4": 19999,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 923.5323427000549
+    },
+    {
+      "seed": 53,
+      "digest": "6bf1b1f0303c72760814b5b29b5d9f8872213ee868243b63004d264fa78e6e0e",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 923.8031148000155
+    },
+    {
+      "seed": 54,
+      "digest": "ca8f93c0d623282673a93e59618c4312d29741f46bbde2092fd1563881a968e5",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20001,
+          "3": 20000,
+          "4": 20000,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 922.6818925000262
+    },
+    {
+      "seed": 55,
+      "digest": "3b38f1d083f56ef20755218cc27eab3ab6c3837e0af487ad383eb33b217f669f",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20001,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 916.5987929000985
+    },
+    {
+      "seed": 56,
+      "digest": "e4689162920021c80cd4f130ce1aea84d80e99368a2a314d6f9ba70cb4cf1529",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 501,
+        "fold_sizes": {
+          "1": 20001,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 923.9733808999881
+    },
+    {
+      "seed": 57,
+      "digest": "38275ce030978666a455bcc5e0f88ddda61b2477d9460624002ce2cdb61187e3",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 501,
+        "fold_sizes": {
+          "1": 20001,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 886.6833861999912
+    },
+    {
+      "seed": 58,
+      "digest": "5485596afdc0ffeac315c0e2a1dddd629b0c6834270cb0867ff580ab7a20be29",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20001,
+          "4": 20000,
+          "5": 19999
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 779.6775705000618
+    },
+    {
+      "seed": 59,
+      "digest": "76242d4e18903db6fe4ff6d95af201bde905a5a55b7b681554777131d4b7ae57",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 501,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 758.4789567999542
+    },
+    {
+      "seed": 60,
+      "digest": "a9215ea74f5caab60d2e8cab81137be3bccea04f1c20703a0aa3cc2a7a3677d8",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 502,
+        "fold_sizes": {
+          "1": 20000,
+          "2": 20000,
+          "3": 20000,
+          "4": 20000,
+          "5": 20000
+        }
+      },
+      "limited_features": [
+        "BUILD_COV",
+        "BUILD_DEN",
+        "BUILD_H_MEAN",
+        "ROAD_DEN",
+        "ELEV_MEAN",
+        "POP_DEN_WORLDPOP2020",
+        "NTL_MEAN",
+        "NDVI",
+        "NDBI",
+        "LULC_WATER_COV",
+        "LULC_TREE_COV",
+        "LULC_BUILT_COV",
+        "LULC_RANGE_COV",
+        "LULC_WETLAND_COV"
+      ],
+      "limited_dropped_constant_features": [
+        "LULC_BARE_COV"
+      ],
+      "elapsed_seconds": 750.256854700041
+    },
+    {
+      "seed": 61,
+      "digest": "fa1659e49ec66b6c005d6fc307883fe5603cf086cbc0322d685477e4d6a09fd6",
+      "run_conditions": {
+        "rf_trees": 300,
+        "cv_splits": 5,
+        "limited_configuration": {
+          "variable_set": "both",
+          "building_height_mode": "mean",
+          "water_index_mode": "none",
+          "population_sources": [
+            "worldpop2020"
+          ]
+        },
+        "limited_feature_columns": [
+          "BUILD_COV",
+          "BUILD_DEN",
+          "BUILD_H_MEAN",
+          "ROAD_DEN",
+          "ELEV_MEAN",
+          "POP_DEN_WORLDPOP2020",
+          "NTL_MEAN",
+          "NDVI",
+          "NDBI",
+          "LULC_WATER_COV",
+          "LULC_TREE_COV",
+          "LULC_BUILT_COV",
+          "LULC_RANGE_COV",
+          "LULC_WETLAND_COV",
+          "LULC_BARE_COV"
+        ],
+        "satellite_only_features": [
+          "NDVI",
+          "NDBI",
+          "NDWI"
+        ],
+        "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
+        "dataset_sha256": {
+          "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+          "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+        },
+        "python_version": "3.11.15",
+        "packages": {
+          "numpy": "1.26.4",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.9.0",
+          "shap": "0.48.0",
+          "geopandas": "1.0.1",
+          "rasterio": "1.4.3",
+          "shapely": "2.1.1",
+          "pyproj": "3.7.2",
+          "pyogrio": "0.11.0"
+        }
+      },
+      "sample": {
+        "row_count": 100000,
+        "n_blocks": 501,
+        "fold_sizes": {
+          "1": 20001,
+          "2": 20001,
+          "3": 20000,
+          "4": 20000,
           "5": 19998
         }
       },
@@ -189,1578 +1761,246 @@
       "limited_dropped_constant_features": [
         "LULC_BARE_COV"
       ],
-      "elapsed_seconds": 770.7504920000029
-    },
-    {
-      "seed": 44,
-      "digest": "fd18d6a4e0b416e8429349dbb351c58e3b10ecd4b0041c16af59e96d70c86b1f",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 500,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 19999,
-          "3": 20001,
-          "4": 20000,
-          "5": 20000
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 785.1209653999977
-    },
-    {
-      "seed": 45,
-      "digest": "345403ee7d73ef2949f4dec25c2f6f371866849739c790c499b82e74bd583bf3",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20001,
-          "2": 20000,
-          "3": 20000,
-          "4": 20000,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 765.8784460999996
-    },
-    {
-      "seed": 46,
-      "digest": "dfdef5eabb4f5ed2932148bad7555580f170154274e55efa5ba51394d7f2d09a",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20000,
-          "3": 20000,
-          "4": 20000,
-          "5": 20000
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 789.1257492000004
-    },
-    {
-      "seed": 47,
-      "digest": "935313cbc50573d4f8e2f494fb36945513c94343997982db163029a908982bca",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20000,
-          "3": 20001,
-          "4": 20000,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 802.0793242999971
-    },
-    {
-      "seed": 48,
-      "digest": "29b51c3e53ea34bf2df5002721f38c57f4b339aa544c0a00c0f769a8f3a03d43",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20000,
-          "3": 20000,
-          "4": 20000,
-          "5": 20000
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 831.324894399997
-    },
-    {
-      "seed": 49,
-      "digest": "b67dac21b1827e6cf9c938cf0ab49caf67258ea29d69952f227694218c791196",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20000,
-          "3": 20001,
-          "4": 20000,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 811.2509976000001
-    },
-    {
-      "seed": 50,
-      "digest": "42dd07b3a525ad54b32333daeb0d3699a6df2755549e4e31a1be27d6eb8ea48b",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 501,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20000,
-          "3": 20001,
-          "4": 20000,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 794.7878051999978
-    },
-    {
-      "seed": 51,
-      "digest": "cd494db9af6123698c9960ab35e503f9db789c4cf0593b0df351cef3500a7928",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20001,
-          "3": 19999,
-          "4": 19999,
-          "5": 20001
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 794.2461250000015
-    },
-    {
-      "seed": 52,
-      "digest": "16fc8460125515daf88eb917d78f5d590e7381f08973b63cd283c82cf7ef7dfd",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 503,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20000,
-          "3": 20000,
-          "4": 20001,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 788.3936618000007
-    },
-    {
-      "seed": 53,
-      "digest": "6df9ba4c292e5c97f0eda445324a161818d6217ef4813cc57d8ea027314397bf",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 500,
-        "fold_sizes": {
-          "1": 20002,
-          "2": 20000,
-          "3": 19999,
-          "4": 19998,
-          "5": 20001
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 791.0007728000019
-    },
-    {
-      "seed": 54,
-      "digest": "a9a8b448a5804849579eb803f9b1be9d843ddc252727af55a574126bc281105a",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 503,
-        "fold_sizes": {
-          "1": 20001,
-          "2": 20001,
-          "3": 20000,
-          "4": 19999,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 784.9455385000001
-    },
-    {
-      "seed": 55,
-      "digest": "3c18117ef20dfe14886fd065edc2d7e976bef09c750d230ed9f17bec85d43beb",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 501,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 19999,
-          "3": 20001,
-          "4": 20000,
-          "5": 20000
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 785.4067144999999
-    },
-    {
-      "seed": 56,
-      "digest": "220f8df674b6df67d6c7d9ef4bf4ce019f4f30af6822cb8adff03da38091b6d6",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20002,
-          "3": 20000,
-          "4": 19999,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 764.4608871
-    },
-    {
-      "seed": 57,
-      "digest": "8ae517501fe07c27daa08fc8b3a54f049aec12d1ac153fd6959ca32d14331a00",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 500,
-        "fold_sizes": {
-          "1": 20001,
-          "2": 19999,
-          "3": 19999,
-          "4": 20001,
-          "5": 20000
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 784.8803535000002
-    },
-    {
-      "seed": 58,
-      "digest": "0a2a946dc57315394218290894de0381e48b2d4f58d1356dc003d9f1fce3f5a2",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 503,
-        "fold_sizes": {
-          "1": 20001,
-          "2": 20000,
-          "3": 20000,
-          "4": 20000,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 752.7291547
-    },
-    {
-      "seed": 59,
-      "digest": "363177e515ee603ad9e7f371eea5410ca29ff1d96f26dd4e4b6c83879d055ead",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 501,
-        "fold_sizes": {
-          "1": 20001,
-          "2": 20000,
-          "3": 20000,
-          "4": 20000,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 761.2460483999994
-    },
-    {
-      "seed": 60,
-      "digest": "a721dba91f0f2a302279722cc10bf4581f55f955818f0ab685a9bf4c0478d5eb",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 503,
-        "fold_sizes": {
-          "1": 20002,
-          "2": 20000,
-          "3": 20000,
-          "4": 19999,
-          "5": 19999
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 756.5270954999996
-    },
-    {
-      "seed": 61,
-      "digest": "2695871e1cb908cd11b7cd4f215f53d1ce3c1a78f146cf4201036e665c3f0fc1",
-      "run_conditions": {
-        "rf_trees": 300,
-        "cv_splits": 5,
-        "limited_configuration": {
-          "variable_set": "both",
-          "building_height_mode": "mean",
-          "water_index_mode": "none",
-          "population_sources": [
-            "worldpop2020"
-          ]
-        },
-        "limited_feature_columns": [
-          "BUILD_COV",
-          "BUILD_DEN",
-          "BUILD_H_MEAN",
-          "ROAD_DEN",
-          "ELEV_MEAN",
-          "POP_DEN_WORLDPOP2020",
-          "NTL_MEAN",
-          "NDVI",
-          "NDBI",
-          "LULC_WATER_COV",
-          "LULC_TREE_COV",
-          "LULC_BUILT_COV",
-          "LULC_RANGE_COV",
-          "LULC_WETLAND_COV",
-          "LULC_BARE_COV"
-        ],
-        "satellite_only_features": [
-          "NDVI",
-          "NDBI",
-          "NDWI"
-        ],
-        "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
-        "dataset_sha256": {
-          "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-          "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
-        }
-      },
-      "sample": {
-        "row_count": 100000,
-        "n_blocks": 502,
-        "fold_sizes": {
-          "1": 20000,
-          "2": 20000,
-          "3": 20000,
-          "4": 20000,
-          "5": 20000
-        }
-      },
-      "limited_features": [
-        "BUILD_COV",
-        "BUILD_DEN",
-        "BUILD_H_MEAN",
-        "ROAD_DEN",
-        "ELEV_MEAN",
-        "POP_DEN_WORLDPOP2020",
-        "NTL_MEAN",
-        "NDVI",
-        "NDBI",
-        "LULC_WATER_COV",
-        "LULC_TREE_COV",
-        "LULC_BUILT_COV",
-        "LULC_RANGE_COV",
-        "LULC_WETLAND_COV"
-      ],
-      "limited_dropped_constant_features": [
-        "LULC_BARE_COV"
-      ],
-      "elapsed_seconds": 766.7165395000002
+      "elapsed_seconds": 751.2996081999736
     }
   ],
   "seed_variation": {
     "satellite_only": {
       "linear_r2": {
-        "mean": 0.6899051815271378,
-        "sd": 0.0027787156156280123,
-        "min": 0.683042585849762,
-        "max": 0.6937120437622071
+        "mean": 0.6946670001745224,
+        "sd": 0.002148869755628144,
+        "min": 0.6896081089973449,
+        "max": 0.6993280410766601
       },
       "linear_rmse": {
-        "mean": 1.4649512502197186,
-        "sd": 0.005655655031822897,
-        "min": 1.454803357852225,
-        "max": 1.4750059530627735
+        "mean": 1.4521272925445283,
+        "sd": 0.0049278406650203315,
+        "min": 1.4436262922493504,
+        "max": 1.463080776225726
       },
       "linear_mae": {
-        "mean": 1.1010728943347934,
-        "sd": 0.003163407717801579,
-        "min": 1.09636070728302,
-        "max": 1.10676429271698
+        "mean": 1.0898618149757389,
+        "sd": 0.003444721086709693,
+        "min": 1.0832842588424683,
+        "max": 1.0953258991241455
       },
       "rf_r2": {
-        "mean": 0.7514064345843801,
-        "sd": 0.001947251496371776,
-        "min": 0.7479818805723292,
-        "max": 0.7557145100446041
+        "mean": 0.7559093285399732,
+        "sd": 0.0018418980626924446,
+        "min": 0.7529887453421786,
+        "max": 0.7605527251325249
       },
       "rf_rmse": {
-        "mean": 1.311329178514357,
-        "sd": 0.005401873437837023,
-        "min": 1.2986013000002425,
-        "max": 1.3196983899845232
+        "mean": 1.297860657944055,
+        "sd": 0.004326302235381507,
+        "min": 1.2878890534377507,
+        "max": 1.304988045818022
       },
       "rf_mae": {
-        "mean": 0.9914888703581924,
-        "sd": 0.0028128921780989154,
-        "min": 0.9857710317122399,
-        "max": 0.9961535298348231
+        "mean": 0.9800243512052017,
+        "sd": 0.0027579901529936864,
+        "min": 0.9738159140429836,
+        "max": 0.983805666707279
       }
     },
     "limited": {
       "linear_r2": {
-        "mean": 0.7637718164920807,
-        "sd": 0.0028572824429722956,
-        "min": 0.75829017162323,
-        "max": 0.770050048828125
+        "mean": 0.7661391311883927,
+        "sd": 0.0020088952614410838,
+        "min": 0.7616222739219666,
+        "max": 0.770422101020813
       },
       "linear_rmse": {
-        "mean": 1.2777462600522524,
-        "sd": 0.007689052719876169,
-        "min": 1.2590135626196595,
-        "max": 1.2920926162896085
+        "mean": 1.269870948182111,
+        "sd": 0.005175959156215161,
+        "min": 1.2592159221575572,
+        "max": 1.280331433865334
       },
       "linear_mae": {
-        "mean": 0.9645330488681794,
-        "sd": 0.0032082216819136608,
-        "min": 0.9579421639442444,
-        "max": 0.971398389339447
+        "mean": 0.9576486778259279,
+        "sd": 0.002479897057286773,
+        "min": 0.9533328890800477,
+        "max": 0.962724220752716
       },
       "rf_r2": {
-        "mean": 0.8375050085396923,
-        "sd": 0.002389893801798426,
-        "min": 0.8327010353927469,
-        "max": 0.8431602622898602
+        "mean": 0.8387463192827418,
+        "sd": 0.0018304827953659975,
+        "min": 0.8354512043262445,
+        "max": 0.8422759014601674
       },
       "rf_rmse": {
-        "mean": 1.059743089283572,
-        "sd": 0.007120891057601636,
-        "min": 1.0404120749045216,
-        "max": 1.0735958434886754
+        "mean": 1.0541484832378496,
+        "sd": 0.006284460986502788,
+        "min": 1.043051996236611,
+        "max": 1.0661734928233677
       },
       "rf_mae": {
-        "mean": 0.7881229790848757,
-        "sd": 0.0033035244002462753,
-        "min": 0.7797482293027647,
-        "max": 0.79290867023889
+        "mean": 0.7830483135394835,
+        "sd": 0.0032038895761732004,
+        "min": 0.776141525884502,
+        "max": 0.7900976378480068
       }
     }
   },
   "seed_differences": {
     "linear_r2": {
-      "mean": 0.07386663496494292,
-      "sd": 0.0016461046243678485,
-      "p2.5": 0.07145760208368301,
-      "p97.5": 0.07630785822868347
+      "mean": 0.07147213101387026,
+      "sd": 0.0014365992999359855,
+      "p2.5": 0.06814752459526062,
+      "p97.5": 0.07305392175912857
     },
     "linear_rmse": {
-      "mean": -0.18720499016746633,
-      "sd": 0.00410544311438352,
-      "p2.5": -0.19534785628312454,
-      "p97.5": -0.18182498548408335
+      "mean": -0.18225634436241736,
+      "sd": 0.0033027320148094176,
+      "p2.5": -0.18625684750582253,
+      "p97.5": -0.17469772299598493
     },
     "linear_mae": {
-      "mean": -0.13653984546661377,
-      "sd": 0.0024632493685615505,
-      "p2.5": -0.140624078810215,
-      "p97.5": -0.1324503237009049
+      "mean": -0.1322131371498108,
+      "sd": 0.002336105957038758,
+      "p2.5": -0.13550004750490188,
+      "p97.5": -0.12720230489969253
     },
     "rf_r2": {
-      "mean": 0.08609857395531215,
-      "sd": 0.0015342498453217012,
-      "p2.5": 0.08338245209525713,
-      "p97.5": 0.08815203934734678
+      "mean": 0.08283699074276889,
+      "sd": 0.0018856920827870747,
+      "p2.5": 0.07904479918626903,
+      "p97.5": 0.08562937444195605
     },
     "rf_rmse": {
-      "mean": -0.25158608923078496,
-      "sd": 0.004931839391614125,
-      "p2.5": -0.2583991013711813,
-      "p97.5": -0.24343788425711863
+      "mean": -0.24371217470620535,
+      "sd": 0.005149725450384377,
+      "p2.5": -0.25276119183970613,
+      "p97.5": -0.23489306138001803
     },
     "rf_mae": {
-      "mean": -0.2033658912733168,
-      "sd": 0.003405378725124907,
-      "p2.5": -0.2088681981157871,
-      "p97.5": -0.19815231918474874
+      "mean": -0.19697603766571803,
+      "sd": 0.003535630513553543,
+      "p2.5": -0.2024707552237403,
+      "p97.5": -0.19062831102800604
     }
   },
   "repeated_kfold": {
-    "test_train_ratio": 0.2500000001250003,
+    "test_train_ratio": 0.25000000007421874,
     "metrics": {
       "linear_r2": {
         "n_splits": 100,
-        "mean_difference": 0.07386663496494293,
-        "sd_difference": 0.015869135838865303,
+        "mean_difference": 0.07147213101387023,
+        "sd_difference": 0.014859088131167193,
         "degrees_of_freedom": 99,
         "t_quantile": 1.984216951586417,
         "confidence": 0.95,
-        "test_train_ratio": 0.2500000001250003,
-        "correction_factor": 0.2600000001250003,
+        "test_train_ratio": 0.25000000007421874,
+        "correction_factor": 0.26000000007421875,
         "naive": {
-          "standard_error": 0.0015869135838865304,
-          "lower": 0.07071785413109252,
-          "upper": 0.07701541579879334
+          "standard_error": 0.0014859088131167193,
+          "lower": 0.06852376555837239,
+          "upper": 0.07442049646936807
         },
         "corrected": {
-          "standard_error": 0.008091703332568005,
-          "lower": 0.057810940045253195,
-          "upper": 0.08992232988463267
+          "standard_error": 0.007576678034583053,
+          "lower": 0.05643835802093808,
+          "upper": 0.08650590400680239
         }
       },
       "linear_rmse": {
         "n_splits": 100,
-        "mean_difference": -0.18720499016746633,
-        "sd_difference": 0.04281460764220912,
+        "mean_difference": -0.18225634436241733,
+        "sd_difference": 0.04180590837752786,
         "degrees_of_freedom": 99,
         "t_quantile": 1.984216951586417,
         "confidence": 0.95,
-        "test_train_ratio": 0.2500000001250003,
-        "correction_factor": 0.2600000001250003,
+        "test_train_ratio": 0.25000000007421874,
+        "correction_factor": 0.26000000007421875,
         "naive": {
-          "standard_error": 0.004281460764220912,
-          "lower": -0.19570033719338562,
-          "upper": -0.17870964314154705
+          "standard_error": 0.004180590837752786,
+          "lower": -0.19055154357033327,
+          "upper": -0.1739611451545014
         },
         "corrected": {
-          "standard_error": 0.021831251988692214,
-          "lower": -0.2305229304377841,
-          "upper": -0.14388704989714857
+          "standard_error": 0.02131691426309119,
+          "lower": -0.22455372699875714,
+          "upper": -0.13995896172607752
         }
       },
       "linear_mae": {
         "n_splits": 100,
-        "mean_difference": -0.13653984546661377,
-        "sd_difference": 0.025544182185666765,
+        "mean_difference": -0.13221313714981078,
+        "sd_difference": 0.02597126420448353,
         "degrees_of_freedom": 99,
         "t_quantile": 1.984216951586417,
         "confidence": 0.95,
-        "test_train_ratio": 0.2500000001250003,
-        "correction_factor": 0.2600000001250003,
+        "test_train_ratio": 0.25000000007421874,
+        "correction_factor": 0.26000000007421875,
         "naive": {
-          "standard_error": 0.0025544182185666766,
-          "lower": -0.14160836539733496,
-          "upper": -0.13147132553589258
+          "standard_error": 0.002597126420448353,
+          "lower": -0.13736639941867737,
+          "upper": -0.1270598748809442
         },
         "corrected": {
-          "standard_error": 0.013025028345479427,
-          "lower": -0.16238432750460763,
-          "upper": -0.11069536342861991
+          "standard_error": 0.013242798299023655,
+          "lower": -0.15848972202117328,
+          "upper": -0.10593655227844828
         }
       },
       "rf_r2": {
         "n_splits": 100,
-        "mean_difference": 0.08609857395531215,
-        "sd_difference": 0.007019639779919378,
+        "mean_difference": 0.08283699074276887,
+        "sd_difference": 0.006614656000624332,
         "degrees_of_freedom": 99,
         "t_quantile": 1.984216951586417,
         "confidence": 0.95,
-        "test_train_ratio": 0.2500000001250003,
-        "correction_factor": 0.2600000001250003,
+        "test_train_ratio": 0.25000000007421874,
+        "correction_factor": 0.26000000007421875,
         "naive": {
-          "standard_error": 0.0007019639779919378,
-          "lower": 0.08470572513077751,
-          "upper": 0.08749142277984678
+          "standard_error": 0.0006614656000624333,
+          "lower": 0.0815244994862337,
+          "upper": 0.08414948199930404
         },
         "corrected": {
-          "standard_error": 0.003579328022480524,
-          "lower": 0.07899641061781801,
-          "upper": 0.09320073729280628
+          "standard_error": 0.003372826002770106,
+          "lower": 0.07614457221332098,
+          "upper": 0.08952940927221677
         }
       },
       "rf_rmse": {
         "n_splits": 100,
-        "mean_difference": -0.25158608923078496,
-        "sd_difference": 0.020749054224443654,
+        "mean_difference": -0.24371217470620535,
+        "sd_difference": 0.02282724317854933,
         "degrees_of_freedom": 99,
         "t_quantile": 1.984216951586417,
         "confidence": 0.95,
-        "test_train_ratio": 0.2500000001250003,
-        "correction_factor": 0.2600000001250003,
+        "test_train_ratio": 0.25000000007421874,
+        "correction_factor": 0.26000000007421875,
         "naive": {
-          "standard_error": 0.0020749054224443657,
-          "lower": -0.2557031517429377,
-          "upper": -0.24746902671863227
+          "standard_error": 0.0022827243178549328,
+          "lower": -0.24824159499349163,
+          "upper": -0.23918275441891906
         },
         "corrected": {
-          "standard_error": 0.010579983240446572,
-          "lower": -0.27257907132397924,
-          "upper": -0.23059310713759068
+          "standard_error": 0.011639655842556391,
+          "lower": -0.2668077771396376,
+          "upper": -0.22061657227277306
         }
       },
       "rf_mae": {
         "n_splits": 100,
-        "mean_difference": -0.20336589127331678,
-        "sd_difference": 0.014667016528728634,
+        "mean_difference": -0.19697603766571806,
+        "sd_difference": 0.01637622255821452,
         "degrees_of_freedom": 99,
         "t_quantile": 1.984216951586417,
         "confidence": 0.95,
-        "test_train_ratio": 0.2500000001250003,
-        "correction_factor": 0.2600000001250003,
+        "test_train_ratio": 0.25000000007421874,
+        "correction_factor": 0.26000000007421875,
         "naive": {
-          "standard_error": 0.0014667016528728634,
-          "lower": -0.20627614555586693,
-          "upper": -0.20045563699076663
+          "standard_error": 0.001637622255821452,
+          "lower": -0.20022543550601418,
+          "upper": -0.19372663982542193
         },
         "corrected": {
-          "standard_error": 0.007478740350415299,
-          "lower": -0.21820533465312417,
-          "upper": -0.1885264478935094
+          "standard_error": 0.008350267839519239,
+          "lower": -0.213544780663179,
+          "upper": -0.1804072946682571
         }
       }
     },
@@ -1777,11 +2017,11 @@
   ],
   "provenance": {
     "script": "src.analysis.repeat_common_evaluation",
-    "executed_at": "2026-11-01T12:38:15.329950+00:00",
+    "executed_at": "2026-12-03T09:54:27.927714+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "3570348b419184572792d28aebbcb2db41363784",
+      "commit": "231325e59a439c88badbe7c829739a7e4712312b",
       "dirty": false
     },
     "code": {
@@ -1796,11 +2036,11 @@
       "files": [
         {
           "path": "src/analysis/analysis_rq3_limited.py",
-          "sha256": "4a98008d3e0ec363eff44012217930ea1c8c4cea7aade5d1fb95438080080370"
+          "sha256": "7e550ac33920f84c57f0631b896afaaecc3be3c9573b395e14991e00b4b74c04"
         },
         {
           "path": "src/analysis/analysis_rq3_satellite_only.py",
-          "sha256": "cb7089805138e28872fd07bc467b7d3ac5431861a791b169bc84949cdceba07f"
+          "sha256": "01ee0e35afc168831fe39932c6c7858ba2aa22b2e73d553299828381f1ad7ee2"
         },
         {
           "path": "src/analysis/build_common_evaluation_set.py",
@@ -1808,11 +2048,11 @@
         },
         {
           "path": "src/analysis/repeat_common_evaluation.py",
-          "sha256": "00c3332fb77ff44576c34d0d60f65e52a3713eab1323ee57f1975143b5eaa0aa"
+          "sha256": "448b81a8e808cc14407559a5222b10e31a400288d6e77d46f79bb0d1b57a8989"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -1820,15 +2060,15 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "832cb21b5369358d9b25751df85e81e4b28a56713d4cbd4e46305b7d3705c887"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
-          "sha256": "399773496c90b65c7178de037eb2d58d3d31f93fd2dcc605e48579ffd8105939"
+          "sha256": "4004fa79ad1205aad51931e4a47d149b86a8d225c5cedf03dd85a4b3184513d2"
         },
         {
           "path": "src/common/analysis_runs.py",
-          "sha256": "353518344fbed8d7d4b2dfc8b09053eaca9764fe06dbcb708aab0de828a4e58e"
+          "sha256": "0630a624dea648b9191bba6c4b4d4860affd1a7858c2b69dfb970a2bd4e70794"
         },
         {
           "path": "src/common/array_lookup.py",
@@ -1836,15 +2076,19 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
-          "sha256": "70ee27cb0b376532742e38546ac2ea306dd50da5dd549e6602b38d349af807a2"
+          "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
         },
         {
           "path": "src/common/env_file.py",
-          "sha256": "aee17b664810d38f1ce93153a5cdac001cfcb5c891921cc40f844f4e1ef26d8c"
+          "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
         },
         {
           "path": "src/common/evaluation_cells.py",
@@ -1856,7 +2100,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -1864,7 +2108,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -1872,7 +2116,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -1880,7 +2128,7 @@
         },
         {
           "path": "src/common/model_metrics.py",
-          "sha256": "20eae9d1bd8dc9622c33952629e87c3d2e4e439a1c05b402c08eb03fc889f14e"
+          "sha256": "0df25c384203ef29a9ee28864418d7beba9b742523a929231cfd3367df70e237"
         },
         {
           "path": "src/common/paired_stats.py",
@@ -1888,7 +2136,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -1896,11 +2144,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -1911,6 +2159,10 @@
           "sha256": "d1a33476a29dd44c8759b2ea3b0d355de7207f774e78910da97eb58f6aabef13"
         },
         {
+          "path": "src/common/residual_autocorrelation.py",
+          "sha256": "ff381822f6e11cd4db5f176c2b6124089a7bcc0b47bd075d9c231850ce32ac99"
+        },
+        {
           "path": "src/common/roi.py",
           "sha256": "69cd9c1fb1fd3550b371e03c0419713e27293e1f37e0a9b0acff94fde4e26dc4"
         },
@@ -1919,16 +2171,28 @@
           "sha256": "bbe171020c05b2a618a3149408409c4f9d63b1e21cab8db57e2b37f5ce7ad558"
         },
         {
+          "path": "src/common/semivariogram.py",
+          "sha256": "5dea1ec80b3eb611b24075ccc5f96236a43947caf1195cb01be2c7b145ce81ea"
+        },
+        {
           "path": "src/common/shap_report.py",
-          "sha256": "a83224c9b3c934f49d41fe70ca3b3274480ce7d8913492a6cc2cf03f92d3aec2"
+          "sha256": "11a80b8a1b027b4b70a3c659051b21e7a7d1388ffc543685f149008eeb2b967f"
         },
         {
           "path": "src/common/spatial_cv.py",
-          "sha256": "20fdcbb1e9a121cc05839093c72470b1726ab84ba00ac0f43570b1ffacfd2c14"
+          "sha256": "9b11787fc5b15449a9895b76f2ece33489ce41eb5ceead9301dc9fad2799debe"
+        },
+        {
+          "path": "src/common/spatial_points.py",
+          "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
+        },
+        {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
         },
         {
           "path": "src/common/summary.py",
-          "sha256": "136882fd24d78ba6f51ba33f115ba50ff613c35383a10cb0a4e29326a1fff5c5"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },
@@ -1939,26 +2203,26 @@
       "shap": "0.48.0",
       "geopandas": "1.0.1",
       "rasterio": "1.4.3",
-      "shapely": "2.0.7",
+      "shapely": "2.1.1",
       "pyproj": "3.7.2",
       "pyogrio": "0.11.0"
     },
     "inputs": [
       {
         "path": "data/output/datasets/dataset_satellite_only_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec"
+        "sha256": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4"
       },
       {
         "path": "data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+        "sha256": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
-        "sha256": "194b6f5d208599152ffdb92f5925b2dc532aac9640371e0ff4ec9237db7b025d"
+        "sha256": "0cb1993a70ac9235d05c58cc0406347691df689b935f4e4c7c5c155de4af6daa"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42_results.json",
-        "sha256": "b95ceabb7149eb243e8f2ee5097dda1e4444983ea8d05f2ae16f9e43f0fece34"
+        "sha256": "31d35bd14eb7a92c8e5e6963754df144d68917ac203101cf7d3839c572ef10bd"
       }
     ]
   }

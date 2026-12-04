@@ -1,6 +1,6 @@
 {
   "seed": 46,
-  "digest": "c6ef2135a692e1683c5bc63ec6c812ae0ea125419155b02867ab6047779f8269",
+  "digest": "140e503c628e3867bcd51134d6c98cbc48094dbf3381316bfae530f302a58605",
   "run_conditions": {
     "rf_trees": 300,
     "cv_splits": 5,
@@ -34,10 +34,10 @@
       "NDBI",
       "NDWI"
     ],
-    "code_digest": "4b9567ae13e2ed01cb9bd267c5faefff17b32b650fd6309591822c08ac32d6d3",
+    "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
     "dataset_sha256": {
-      "satellite_only": "6a39415271bd956e8aa9dce7da9005f570015b119614fb01ba2b78be9cfc27bd",
-      "limited": "239c40f60cfd9295335e0ae756d3cdb194bdfd7932fcedb48ce7c9360d9a9492"
+      "satellite_only": "9fe7d54ecd58891485ead4efc1e970a6b40645987486d8f55fa7adbee390fccd",
+      "limited": "83942e4f4167138a6ddb8f80f2975bf1fe17c9ff502b5cbe214e388bf41715ef"
     },
     "python_version": "3.11.15",
     "packages": {
@@ -56,11 +56,11 @@
     "row_count": 100000,
     "n_blocks": 24,
     "fold_sizes": {
-      "1": 19811,
-      "2": 19665,
-      "3": 21175,
-      "4": 19711,
-      "5": 19638
+      "1": 19798,
+      "2": 19661,
+      "3": 21184,
+      "4": 19705,
+      "5": 19652
     }
   },
   "limited_features": [
@@ -82,5 +82,5 @@
   "limited_dropped_constant_features": [
     "LULC_BARE_COV"
   ],
-  "elapsed_seconds": 744.9426805999974
+  "elapsed_seconds": 747.7611374999397
 }

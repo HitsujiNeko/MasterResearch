@@ -1,6 +1,6 @@
 {
   "seed": 51,
-  "digest": "cd494db9af6123698c9960ab35e503f9db789c4cf0593b0df351cef3500a7928",
+  "digest": "e25306c468e0432f14cf649d278f06ab823bdb633b335983b8ea855a67781e1c",
   "run_conditions": {
     "rf_trees": 300,
     "cv_splits": 5,
@@ -34,21 +34,33 @@
       "NDBI",
       "NDWI"
     ],
-    "code_digest": "7d281fa297aa84b088b6ecb2742bc8b260a01d6cd4ecd07dc386e1185242d833",
+    "code_digest": "dcf02d459d81e318078715eac28dbc881c65c7c7dfcc07bcc4dd1e785707f6ec",
     "dataset_sha256": {
-      "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-      "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+      "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+      "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+    },
+    "python_version": "3.11.15",
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.9.0",
+      "shap": "0.48.0",
+      "geopandas": "1.0.1",
+      "rasterio": "1.4.3",
+      "shapely": "2.1.1",
+      "pyproj": "3.7.2",
+      "pyogrio": "0.11.0"
     }
   },
   "sample": {
     "row_count": 100000,
-    "n_blocks": 502,
+    "n_blocks": 501,
     "fold_sizes": {
       "1": 20000,
-      "2": 20001,
-      "3": 19999,
-      "4": 19999,
-      "5": 20001
+      "2": 20000,
+      "3": 20000,
+      "4": 20000,
+      "5": 20000
     }
   },
   "limited_features": [
@@ -70,5 +82,5 @@
   "limited_dropped_constant_features": [
     "LULC_BARE_COV"
   ],
-  "elapsed_seconds": 794.2461250000015
+  "elapsed_seconds": 914.3554245999549
 }

@@ -138,21 +138,21 @@
       "BUILD_H_MAX"
     ],
     "dataset_filled_cell_count": 2781918,
-    "population_size": 110376,
-    "population_filled_cell_count": 47602,
-    "sample_filled_cell_count": 43071
+    "population_size": 110386,
+    "population_filled_cell_count": 47608,
+    "sample_filled_cell_count": 43041
   },
   "filter_dropout": {
     "stages": {
       "dataset_row_count": 3739454,
       "mask_passed": 110536,
-      "target_available": 110401,
-      "feature_complete": 110376,
+      "target_available": 110412,
+      "feature_complete": 110386,
       "sampled": 100000
     },
     "base_stage": "target_available",
-    "dropped_count": 25,
-    "dropped_ratio": 0.00022644722420992565,
+    "dropped_count": 26,
+    "dropped_ratio": 0.0002354816505452306,
     "columns": {
       "BUILD_COV": {
         "null_count": 0,
@@ -185,24 +185,24 @@
         "target_mean": null
       },
       "NDVI": {
-        "null_count": 25,
+        "null_count": 26,
         "exclusive_null_count": 0,
-        "target_mean": 27.91863441467285
+        "target_mean": 27.89750099182129
       },
       "NDBI": {
-        "null_count": 25,
+        "null_count": 26,
         "exclusive_null_count": 0,
-        "target_mean": 27.91863441467285
+        "target_mean": 27.89750099182129
       },
       "NDWI": {
-        "null_count": 25,
+        "null_count": 26,
         "exclusive_null_count": 0,
-        "target_mean": 27.91863441467285
+        "target_mean": 27.89750099182129
       },
       "MNDWI": {
-        "null_count": 25,
+        "null_count": 26,
         "exclusive_null_count": 0,
-        "target_mean": 27.91863441467285
+        "target_mean": 27.89750099182129
       },
       "LULC_WATER_COV": {
         "null_count": 0,
@@ -252,70 +252,70 @@
         "target_mean": null
       },
       "other": {
-        "null_count": 25,
-        "exclusive_null_count": 25,
-        "target_mean": 27.91863441467285
+        "null_count": 26,
+        "exclusive_null_count": 26,
+        "target_mean": 27.89750099182129
       }
     },
     "dropped_summary": {
       "BUILD_COV": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 0.24246416985988617,
-          "non_null_count": 110376
+          "mean": 0.24246031045913696,
+          "non_null_count": 110386
         }
       },
       "BUILD_DEN": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 27.19683265686035,
-          "non_null_count": 110376
+          "mean": 27.19456672668457,
+          "non_null_count": 110386
         }
       },
       "BUILD_H_MEAN": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 7.322276592254639,
-          "non_null_count": 110376
+          "mean": 7.321939945220947,
+          "non_null_count": 110386
         }
       },
       "BUILD_H_MAX": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 8.217159271240234,
-          "non_null_count": 110376
+          "mean": 8.216744422912598,
+          "non_null_count": 110386
         }
       },
       "ROAD_DEN": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 222.8767547607422,
-          "non_null_count": 110376
+          "mean": 222.8847198486328,
+          "non_null_count": 110386
         }
       },
       "ELEV_MEAN": {
         "dropped": {
           "mean": 7.5,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 9.814656257629395,
-          "non_null_count": 110376
+          "mean": 9.81434154510498,
+          "non_null_count": 110386
         }
       },
       "NDVI": {
@@ -324,8 +324,8 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": 0.32779785990715027,
-          "non_null_count": 110376
+          "mean": 0.32798293232917786,
+          "non_null_count": 110386
         }
       },
       "NDBI": {
@@ -334,8 +334,8 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": -0.09330566227436066,
-          "non_null_count": 110376
+          "mean": -0.09311312437057495,
+          "non_null_count": 110386
         }
       },
       "NDWI": {
@@ -344,8 +344,8 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": -0.3325655162334442,
-          "non_null_count": 110376
+          "mean": -0.33275464177131653,
+          "non_null_count": 110386
         }
       },
       "MNDWI": {
@@ -354,96 +354,96 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": -0.25333866477012634,
-          "non_null_count": 110376
+          "mean": -0.25369635224342346,
+          "non_null_count": 110386
         }
       },
       "LULC_WATER_COV": {
         "dropped": {
           "mean": 1.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 0.13696204125881195,
-          "non_null_count": 110376
+          "mean": 0.13699401915073395,
+          "non_null_count": 110386
         }
       },
       "LULC_TREE_COV": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 0.0014330800622701645,
-          "non_null_count": 110376
+          "mean": 0.0014329502591863275,
+          "non_null_count": 110386
         }
       },
       "LULC_BUILT_COV": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 0.6379592418670654,
-          "non_null_count": 110376
+          "mean": 0.6379244327545166,
+          "non_null_count": 110386
         }
       },
       "LULC_RANGE_COV": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 0.003505733096972108,
-          "non_null_count": 110376
+          "mean": 0.003505415515974164,
+          "non_null_count": 110386
         }
       },
       "LULC_WETLAND_COV": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
-          "mean": 0.006064921151846647,
-          "non_null_count": 110376
+          "mean": 0.006076533813029528,
+          "non_null_count": 110386
         }
       },
       "LULC_BARE_COV": {
         "dropped": {
           "mean": 0.0,
-          "non_null_count": 25
+          "non_null_count": 26
         },
         "final": {
           "mean": 0.0,
-          "non_null_count": 110376
+          "non_null_count": 110386
         }
       }
     },
     "missing_summary_columns": [],
     "target_distribution": {
       "before": {
-        "count": 110401,
-        "mean": 34.94754409790039,
-        "std": 3.57600474357605,
-        "min": 26.20997428894043,
-        "p1": 26.704917907714844,
-        "p25": 32.36918640136719,
-        "p50": 36.013607025146484,
-        "p75": 37.733558654785156,
-        "p99": 40.19551086425781,
-        "max": 42.70772171020508
+        "count": 110412,
+        "mean": 34.95097351074219,
+        "std": 3.5740087032318115,
+        "min": 26.204486846923828,
+        "p1": 26.707201290130616,
+        "p25": 32.379926681518555,
+        "p50": 36.01912879943848,
+        "p75": 37.735331535339355,
+        "p99": 40.195038414001466,
+        "max": 42.7651481628418
       },
       "after": {
-        "count": 110376,
-        "mean": 34.94913864135742,
-        "std": 3.574843168258667,
-        "min": 26.20997428894043,
-        "p1": 26.704909801483154,
-        "p25": 32.371721267700195,
-        "p50": 36.01447105407715,
-        "p75": 37.73395252227783,
-        "p99": 40.19551372528076,
-        "max": 42.70772171020508
+        "count": 110386,
+        "mean": 34.95263671875,
+        "std": 3.5727884769439697,
+        "min": 26.204486846923828,
+        "p1": 26.707082176208495,
+        "p25": 32.383028984069824,
+        "p50": 36.020084381103516,
+        "p75": 37.73589515686035,
+        "p99": 40.195187950134276,
+        "max": 42.7651481628418
       }
     },
     "spatial_blocks": {
@@ -452,8 +452,8 @@
       "dropped_ratio": {
         "median": 0.0,
         "p90": 0.0,
-        "p99": 0.0024425834284989554,
-        "max": 0.003172186270777866
+        "p99": 0.002538998097653796,
+        "max": 0.0032974001268231135
       },
       "blocks_over_50pct": 0
     },
@@ -462,84 +462,84 @@
   "random_split": {
     "linear_regression": {
       "metrics": {
-        "r2": 0.901424765586853,
-        "rmse": 1.1211845015635586,
-        "mae": 0.8627022504806519
+        "r2": 0.9066054224967957,
+        "rmse": 1.088688829808042,
+        "mae": 0.838834285736084
       },
       "standardized_coefficients": {
-        "BUILD_COV": 0.02793489769101143,
-        "BUILD_DEN": -0.008193105459213257,
-        "BUILD_H_MEAN": -0.05729265511035919,
-        "ROAD_DEN": 0.023786352947354317,
-        "ELEV_MEAN": 0.003511779010295868,
-        "POP_DEN_WORLDPOP2020": 0.20733296871185303,
-        "NTL_MEAN": 0.0784619003534317,
-        "NDVI": 0.00825975090265274,
-        "NDBI": 0.3667892813682556,
-        "LULC_WATER_COV": -0.2742353081703186,
-        "LULC_TREE_COV": -0.005647068843245506,
-        "LULC_BUILT_COV": 0.21206530928611755,
-        "LULC_RANGE_COV": 0.014808754436671734,
-        "LULC_WETLAND_COV": -0.027484824880957603
+        "BUILD_COV": 0.021655911579728127,
+        "BUILD_DEN": -0.011868536472320557,
+        "BUILD_H_MEAN": -0.05775444209575653,
+        "ROAD_DEN": 0.023863516747951508,
+        "ELEV_MEAN": 0.0034863650798797607,
+        "POP_DEN_WORLDPOP2020": 0.20587852597236633,
+        "NTL_MEAN": 0.07825329899787903,
+        "NDVI": 0.006790105253458023,
+        "NDBI": 0.37920907139778137,
+        "LULC_WATER_COV": -0.2744079828262329,
+        "LULC_TREE_COV": -0.006208639591932297,
+        "LULC_BUILT_COV": 0.20768550038337708,
+        "LULC_RANGE_COV": 0.013967404142022133,
+        "LULC_WETLAND_COV": -0.027368318289518356
       }
     },
     "random_forest": {
       "metrics": {
-        "r2": 0.9558009819196426,
-        "rmse": 0.750757154073912,
-        "mae": 0.5409435767707258
+        "r2": 0.9586418665669734,
+        "rmse": 0.7244749794583462,
+        "mae": 0.5233829407711789
       },
       "feature_importance": {
-        "BUILD_COV": 0.0009941489682399537,
-        "BUILD_DEN": 0.0015271022522377988,
-        "BUILD_H_MEAN": 0.006522641550140276,
-        "ROAD_DEN": 0.0027423280093218775,
-        "ELEV_MEAN": 0.013577476089652483,
-        "POP_DEN_WORLDPOP2020": 0.05069025012004563,
-        "NTL_MEAN": 0.02172931132786483,
-        "NDVI": 0.09919434187883215,
-        "NDBI": 0.09532060445327732,
-        "LULC_WATER_COV": 0.004406068781405102,
-        "LULC_TREE_COV": 2.1956266023767306e-05,
-        "LULC_BUILT_COV": 0.7030888969285379,
-        "LULC_RANGE_COV": 4.7912866216777626e-05,
-        "LULC_WETLAND_COV": 0.0001369605082042308
+        "BUILD_COV": 0.0010519855674881705,
+        "BUILD_DEN": 0.0015218132581406364,
+        "BUILD_H_MEAN": 0.006425709535989464,
+        "ROAD_DEN": 0.0026386733645473873,
+        "ELEV_MEAN": 0.01325400984793302,
+        "POP_DEN_WORLDPOP2020": 0.05053958781439413,
+        "NTL_MEAN": 0.02226774534410497,
+        "NDVI": 0.09906640719471314,
+        "NDBI": 0.09926840445248025,
+        "LULC_WATER_COV": 0.004544556780575729,
+        "LULC_TREE_COV": 1.6513163348740837e-05,
+        "LULC_BUILT_COV": 0.6992451418788002,
+        "LULC_RANGE_COV": 5.401379876445141e-05,
+        "LULC_WETLAND_COV": 0.00010543799871983187
       },
       "permutation_importance": {
-        "BUILD_COV": 0.00044700693225276924,
-        "BUILD_DEN": 0.0016462200815997475,
-        "BUILD_H_MEAN": 0.008641759810104,
-        "ROAD_DEN": 0.0011466446759029192,
-        "ELEV_MEAN": 0.029952983399691956,
-        "POP_DEN_WORLDPOP2020": 0.16927822677655888,
-        "NTL_MEAN": 0.04241293417670662,
-        "NDVI": 0.08374881866066476,
-        "NDBI": 0.19476750301956208,
-        "LULC_WATER_COV": 0.012773638453302982,
-        "LULC_TREE_COV": 1.5772845033645845e-05,
-        "LULC_BUILT_COV": 0.2599508815306165,
-        "LULC_RANGE_COV": 1.0387661139243942e-05,
-        "LULC_WETLAND_COV": 8.229994552455544e-05
+        "BUILD_COV": 0.0004842694807672077,
+        "BUILD_DEN": 0.0019013449102321944,
+        "BUILD_H_MEAN": 0.008484115810032677,
+        "ROAD_DEN": 0.0013297776917554848,
+        "ELEV_MEAN": 0.0302454810419296,
+        "POP_DEN_WORLDPOP2020": 0.16403865366246775,
+        "NTL_MEAN": 0.04116897262043352,
+        "NDVI": 0.08242952175083638,
+        "NDBI": 0.22113219491993413,
+        "LULC_WATER_COV": 0.01048204041195755,
+        "LULC_TREE_COV": 6.079690052507303e-06,
+        "LULC_BUILT_COV": 0.13906073247153775,
+        "LULC_RANGE_COV": 2.599020885261094e-05,
+        "LULC_WETLAND_COV": 9.12595922689774e-05
       }
     }
   },
   "spatial_cv": {
     "cv_splits": 5,
     "linear_regression": {
-      "r2_mean": 0.8469546914100647,
-      "r2_std": 0.08367902739153195,
-      "rmse_mean": 1.1407170056529687,
-      "rmse_std": 0.041823878195573726,
-      "mae_mean": 0.8797807931900025,
-      "mae_std": 0.04179770643102999
+      "r2_mean": 0.8486297488212585,
+      "r2_std": 0.0827679496183442,
+      "rmse_mean": 1.1326955029741619,
+      "rmse_std": 0.043285885130825076,
+      "mae_mean": 0.8730969190597534,
+      "mae_std": 0.0436238865135961
     },
     "random_forest": {
-      "r2_mean": 0.8458090408301052,
-      "r2_std": 0.09390202944074337,
-      "rmse_mean": 1.1172978525281447,
-      "rmse_std": 0.09861456841774194,
-      "mae_mean": 0.8506561615918317,
-      "mae_std": 0.07573069026715697
+      "r2_mean": 0.848286315893447,
+      "r2_std": 0.0934471366490323,
+      "rmse_mean": 1.1044066479009533,
+      "rmse_std": 0.09911139807585133,
+      "mae_mean": 0.8420179888130921,
+      "mae_std": 0.07555324232181683
     },
     "block_definition": {
       "block_size_m": 2700,
@@ -551,40 +551,40 @@
     }
   },
   "vif": {
-    "BUILD_COV": 2.5674118925559224,
-    "BUILD_DEN": 1.8471873594587476,
-    "BUILD_H_MEAN": 1.3942716026984996,
-    "ROAD_DEN": 1.407383663792152,
-    "ELEV_MEAN": 2.3766450337622893,
-    "POP_DEN_WORLDPOP2020": 2.0153548112403348,
-    "NTL_MEAN": 1.5794312428650548,
-    "NDVI": 3.9134254829645108,
-    "NDBI": 4.682548348541363,
-    "LULC_WATER_COV": 5.690222108548161,
-    "LULC_TREE_COV": 1.036709987354872,
-    "LULC_BUILT_COV": 4.583641981641541,
-    "LULC_RANGE_COV": 1.0257172607496186,
-    "LULC_WETLAND_COV": 1.0986657366765071
+    "BUILD_COV": 2.602799280648589,
+    "BUILD_DEN": 1.8537255989767807,
+    "BUILD_H_MEAN": 1.39339525123018,
+    "ROAD_DEN": 1.4104847160475644,
+    "ELEV_MEAN": 2.3864244921139233,
+    "POP_DEN_WORLDPOP2020": 2.016011370048501,
+    "NTL_MEAN": 1.579376948181466,
+    "NDVI": 3.880299576483502,
+    "NDBI": 4.781999903118096,
+    "LULC_WATER_COV": 5.620001227595501,
+    "LULC_TREE_COV": 1.0365940779707377,
+    "LULC_BUILT_COV": 4.516534559385263,
+    "LULC_RANGE_COV": 1.0259175683612185,
+    "LULC_WETLAND_COV": 1.100857688528334
   },
   "vif_non_finite_features": [],
   "shap": {
     "sample_size": 2000,
     "background_size": 500,
     "mean_abs_shap": {
-      "LULC_BUILT_COV": 0.9358388316618799,
-      "NDBI": 0.9235948920601516,
-      "POP_DEN_WORLDPOP2020": 0.7839821942266298,
-      "NDVI": 0.3541098702109289,
-      "NTL_MEAN": 0.1974678430775025,
-      "LULC_WATER_COV": 0.14294528629253772,
-      "ELEV_MEAN": 0.1177160723866321,
-      "BUILD_H_MEAN": 0.07016694187704971,
-      "ROAD_DEN": 0.01483343408014527,
-      "BUILD_DEN": 0.012147678253817466,
-      "BUILD_COV": 0.008440279237988615,
-      "LULC_WETLAND_COV": 0.0014891683617538319,
-      "LULC_RANGE_COV": 0.0008566890100892126,
-      "LULC_TREE_COV": 2.058367170306156e-05
+      "NDBI": 1.0386405046768943,
+      "POP_DEN_WORLDPOP2020": 0.8346918962348494,
+      "LULC_BUILT_COV": 0.8076735271797781,
+      "NDVI": 0.400406444686061,
+      "NTL_MEAN": 0.20926303758942977,
+      "LULC_WATER_COV": 0.15049982962608716,
+      "ELEV_MEAN": 0.13028909423859028,
+      "BUILD_H_MEAN": 0.06818928765329789,
+      "ROAD_DEN": 0.01734789204883891,
+      "BUILD_DEN": 0.01348446735023482,
+      "BUILD_COV": 0.006889440048603101,
+      "LULC_WETLAND_COV": 0.0015119183964772678,
+      "LULC_RANGE_COV": 0.00015772891110074852,
+      "LULC_TREE_COV": 0.0
     },
     "outputs": {
       "shap_importance_csv": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_shap_importance.csv",
@@ -613,7 +613,7 @@
         "LULC_RANGE_COV"
       ],
       "excluded_columns": [],
-      "mean_abs_shap_sum": 0.0008772726817922741,
+      "mean_abs_shap_sum": 0.00015772891110074852,
       "note": "植生被覆率は独立変数として投入せず、樹林・草地低木クラスの平均絶対SHAP値を事後合算した値を記録する。符号付きSHAP値を先に合算した場合と一致せず、グループ寄与の上限にあたる。"
     }
   },
@@ -628,11 +628,11 @@
   },
   "provenance": {
     "script": "src.analysis.analysis_rq3_limited",
-    "executed_at": "2026-11-11T00:27:31.736445+00:00",
+    "executed_at": "2026-12-02T12:43:55.021573+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "946083bcb7494524a951a46152355ad5dc724d78",
+      "commit": "231325e59a439c88badbe7c829739a7e4712312b",
       "dirty": false
     },
     "code": {
@@ -644,11 +644,11 @@
       "files": [
         {
           "path": "src/analysis/analysis_rq3_limited.py",
-          "sha256": "3ceb3252e41589da5e0b10890560b5b5d5d9cf8d091ac5c04e0e7b1efe34b1b0"
+          "sha256": "7e550ac33920f84c57f0631b896afaaecc3be3c9573b395e14991e00b4b74c04"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -656,7 +656,7 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "bdddc9835be12b6dbb4db03eb2cc65ebc2f248068cb87375fa62abbbd1a85806"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
@@ -672,7 +672,11 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
@@ -692,7 +696,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -700,7 +704,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -708,7 +712,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -724,7 +732,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -732,11 +740,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -775,8 +783,12 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "a66c3fb970482790bbdac3fda72cdc65cb293b9c4f2ec529a55e19abf2f926a2"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },
@@ -795,7 +807,7 @@
     "inputs": [
       {
         "path": "data/output/datasets/dataset_limited_masksurvey_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "239c40f60cfd9295335e0ae756d3cdb194bdfd7932fcedb48ce7c9360d9a9492"
+        "sha256": "83942e4f4167138a6ddb8f80f2975bf1fe17c9ff502b5cbe214e388bf41715ef"
       }
     ]
   }

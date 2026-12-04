@@ -28,15 +28,15 @@
       "block_size_m": 2700,
       "n_seeds": 10,
       "n_features": 14,
-      "top1_seed42": "LULC_BUILT_COV",
+      "top1_seed42": "NDBI",
       "top1_same_count": 9,
-      "kendall_tau_min": 0.9340659340659341,
-      "kendall_tau_mean": 0.9706959706959708,
-      "max_rank_range": 2,
-      "cv_rf_rmse_mean_over_seeds": 1.1017109642643959,
-      "cv_rf_rmse_sd_over_seeds": 0.009582754578905513,
-      "cv_rf_r2_mean_over_seeds": 0.8503404831541731,
-      "cv_rf_r2_sd_over_seeds": 0.010658578418371386
+      "kendall_tau_min": 0.9560439560439562,
+      "kendall_tau_mean": 0.9658119658119659,
+      "max_rank_range": 1,
+      "cv_rf_rmse_mean_over_seeds": 1.0895890386472236,
+      "cv_rf_rmse_sd_over_seeds": 0.007456976137737058,
+      "cv_rf_r2_mean_over_seeds": 0.8535019353032378,
+      "cv_rf_r2_sd_over_seeds": 0.010062718261635203
     },
     {
       "scenario": "limited",
@@ -48,12 +48,12 @@
       "top1_seed42": "LULC_BUILT_COV",
       "top1_same_count": 6,
       "kendall_tau_min": 0.9560439560439562,
-      "kendall_tau_mean": 0.9780219780219781,
+      "kendall_tau_mean": 0.982905982905983,
       "max_rank_range": 1,
-      "cv_rf_rmse_mean_over_seeds": 0.9187396190792029,
-      "cv_rf_rmse_sd_over_seeds": 0.0007143290936472955,
-      "cv_rf_r2_mean_over_seeds": 0.8902026682801715,
-      "cv_rf_r2_sd_over_seeds": 0.00013602366737678254
+      "cv_rf_rmse_mean_over_seeds": 0.9111895176773903,
+      "cv_rf_rmse_sd_over_seeds": 0.0005520940158415829,
+      "cv_rf_r2_mean_over_seeds": 0.8914232092734654,
+      "cv_rf_r2_sd_over_seeds": 0.00011648353570620455
     },
     {
       "scenario": "limited",
@@ -64,13 +64,13 @@
       "n_features": 14,
       "top1_seed42": "LULC_BUILT_COV",
       "top1_same_count": 3,
-      "kendall_tau_min": 0.8681318681318682,
-      "kendall_tau_mean": 0.9218559218559219,
+      "kendall_tau_min": 0.8901098901098902,
+      "kendall_tau_mean": 0.938949938949939,
       "max_rank_range": 2,
-      "cv_rf_rmse_mean_over_seeds": 0.7474266926225491,
-      "cv_rf_rmse_sd_over_seeds": 0.0008781099984667308,
-      "cv_rf_r2_mean_over_seeds": 0.924626020603433,
-      "cv_rf_r2_sd_over_seeds": 0.000257214431433627
+      "cv_rf_rmse_mean_over_seeds": 0.7582945471933962,
+      "cv_rf_rmse_sd_over_seeds": 0.0015758285178805588,
+      "cv_rf_r2_mean_over_seeds": 0.9225406690803272,
+      "cv_rf_r2_sd_over_seeds": 0.0003139121737956512
     },
     {
       "scenario": "satellite_only",
@@ -84,10 +84,10 @@
       "kendall_tau_min": 1.0,
       "kendall_tau_mean": 1.0,
       "max_rank_range": 0,
-      "cv_rf_rmse_mean_over_seeds": 1.3842796075876185,
-      "cv_rf_rmse_sd_over_seeds": 0.01876898151418674,
-      "cv_rf_r2_mean_over_seeds": 0.7985476646785442,
-      "cv_rf_r2_sd_over_seeds": 0.024507370135137298
+      "cv_rf_rmse_mean_over_seeds": 1.3847671082778858,
+      "cv_rf_rmse_sd_over_seeds": 0.029637354124008003,
+      "cv_rf_r2_mean_over_seeds": 0.7966176479977417,
+      "cv_rf_r2_sd_over_seeds": 0.0240234656483907
     },
     {
       "scenario": "satellite_only",
@@ -101,10 +101,10 @@
       "kendall_tau_min": 1.0,
       "kendall_tau_mean": 1.0,
       "max_rank_range": 0,
-      "cv_rf_rmse_mean_over_seeds": 1.1757131219898604,
-      "cv_rf_rmse_sd_over_seeds": 0.000604876369389889,
-      "cv_rf_r2_mean_over_seeds": 0.8352339981931347,
-      "cv_rf_r2_sd_over_seeds": 0.00019034943557845284
+      "cv_rf_rmse_mean_over_seeds": 1.1691700805903031,
+      "cv_rf_rmse_sd_over_seeds": 0.0005085519678596059,
+      "cv_rf_r2_mean_over_seeds": 0.8367269786518807,
+      "cv_rf_r2_sd_over_seeds": 0.0001191183806093908
     },
     {
       "scenario": "satellite_only",
@@ -118,10 +118,10 @@
       "kendall_tau_min": 0.33333333333333337,
       "kendall_tau_mean": 0.40740740740740744,
       "max_rank_range": 1,
-      "cv_rf_rmse_mean_over_seeds": 0.9031551757482903,
-      "cv_rf_rmse_sd_over_seeds": 0.002548690667776077,
-      "cv_rf_r2_mean_over_seeds": 0.8986089347213332,
-      "cv_rf_r2_sd_over_seeds": 0.00035629064861588365
+      "cv_rf_rmse_mean_over_seeds": 0.921105501442107,
+      "cv_rf_rmse_sd_over_seeds": 0.0037679060400926012,
+      "cv_rf_r2_mean_over_seeds": 0.8942049394418115,
+      "cv_rf_r2_sd_over_seeds": 0.0007289206715303313
     }
   ],
   "outputs": {
@@ -132,11 +132,11 @@
   },
   "provenance": {
     "script": "src.analysis.summarize_rq2_scale_area",
-    "executed_at": "2026-11-11T04:57:15.851004+00:00",
+    "executed_at": "2026-12-03T09:02:05.106401+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "946083bcb7494524a951a46152355ad5dc724d78",
+      "commit": "231325e59a439c88badbe7c829739a7e4712312b",
       "dirty": false
     },
     "code": {
@@ -149,15 +149,15 @@
       "files": [
         {
           "path": "src/analysis/diagnose_spatial_cv_design.py",
-          "sha256": "64c007c109d7cc84445d767019ade3495d845cf1a8ae2dfdae07af306548f29f"
+          "sha256": "0cfefa3eb239fed388e3a0d99a3b291532d338bab300d42f11ccaeec25d3b9eb"
         },
         {
           "path": "src/analysis/summarize_rq2_scale_area.py",
-          "sha256": "1d184f38d71fa8dcc5bbd1ab39b92ab00681625612372980c7cc99e1260fac5b"
+          "sha256": "769ef4f687f1d6a8eb663e01b3c661b51d2770461c2ffb328cf8d61241fd1b7c"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -165,7 +165,7 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "bdddc9835be12b6dbb4db03eb2cc65ebc2f248068cb87375fa62abbbd1a85806"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
@@ -181,7 +181,11 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
@@ -201,7 +205,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -209,7 +213,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -217,7 +221,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -233,7 +241,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -241,11 +249,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -284,8 +292,12 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "a66c3fb970482790bbdac3fda72cdc65cb293b9c4f2ec529a55e19abf2f926a2"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },
@@ -303,595 +315,595 @@
     "inputs": [
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_area_comparison/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "b4174da323901fca9791d0ba30be130d1d55221dda1d36a7bea8be5bc8bef0d0"
+        "sha256": "491e6d118eb2d7c30a237f87012a4a1685f1360082d815076c344cd95ff2e3d5"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_area_comparison/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "d42132ef254300e831f9f8a5ef7e3fa4bcdd3e13daf8616aec34700350679020"
+        "sha256": "e765d18315b162e175de211df469e99e97751df18d4c5e5cee0ad2ba7d8cb29b"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_area_comparison/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_results.json",
-        "sha256": "acdb9acfa71c10e53d99ee2369bb22507d970974a3e3666926b74f060d8d048b"
+        "sha256": "776a906b741c1ee489c3b2c83bfb5aa6501858a26768866ee48ffc8a874da3f5"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_area_comparison/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_spatial_cv_folds.csv",
-        "sha256": "aee442e8674629c489985d0907894cf330ea43887f648fb6ccfbfb9370e216fa"
+        "sha256": "abb15694dde453a162ff16d53ace0e2f39868aa3ef05de9752cbc3531d55fb96"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "d71cb4566c47c009b57fcdb35e5b92d9fc06709f1e06424a4de7206dd1d06520"
+        "sha256": "c4c3ec77b976584341b72bb0bfca19984c47163dd350762172f36bf25ab3a953"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "3d808b04c4ed727904cd31cc34d6a11b0a775803b84bdf0f68cd37c40ab64a69"
+        "sha256": "f75e39dd16c31498a79377020bea5c1cc1ade9cb83156a001f563c993ca86095"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_results.json",
-        "sha256": "d2302f441c0319ef3e609709c0dc7ef4e77f29928da1c2f9a41fbfcd16b35c51"
+        "sha256": "55a621d6c37f0153c6e4164636416cb6d1e92cde8f1619fdf5de705727dbd9eb"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_spatial_cv_folds.csv",
-        "sha256": "a64dd4edb2d757ead4056fcc2cd2252503cc56a788bdc70a37b8a21f50d0dce7"
+        "sha256": "f03520c727ec2d02f2c7f6eb679669a33ee7c5e934bdaaa9c4bb20342c575455"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "053ba805241c62758eb377ec1263fde7ea1e2e8eed779a34edd34d99d4c3a4f6"
+        "sha256": "43a2a49646101ea481566ab51d518e0e09a1e92acb4c900c1cdbe037a358a783"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "977ec82b4810ffccd991ef94b25ab343c5d3e5fb0b0597ea7ed3909c24cfe15b"
+        "sha256": "08bd1a1d0255b906ae245bfdedf0ac2c6a75edcbb15134a496952982f24a8e69"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_results.json",
-        "sha256": "5ff163b491482f71ecd86933dff02dbd967d97ab3554a796c60b276141ea3fe4"
+        "sha256": "7abb7e1f74ffeb212b98c85e9c97ece55aa41d09eb34f73d134cd32dfc26cfb4"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_spatial_cv_folds.csv",
-        "sha256": "819df160cb9edc4dad8c386e89d88f55dce4116ea3152bc1b99ed1d322bab7cc"
+        "sha256": "0ae8fbd2b25676d868421590671946ed6ea4c4d7789684b2344d2d525a59e9da"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_block13500/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_results.json",
-        "sha256": "d92f1cad85de0b7415e900a3d5f9327508cdf15a799c6fdfc5aab3618406c142"
+        "sha256": "ed7bdd3743a9ce38fbe1c423f163cc8384d3df3bfdd7208a858ca3e169c54e28"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_block13500/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_spatial_cv_folds.csv",
-        "sha256": "dff3f26be156e35461053afe02649fc1f4775cad91ed0dc47470702ba4405af2"
+        "sha256": "382e142c2232a5661c152ea2bf39a909273498e22c9e00be36bfbb433477ed9e"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_block13500/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_results.json",
-        "sha256": "89fc0d5a3257d168fcc657595538036ab55fea9cf4fe4a713b1aa04deca0b75e"
+        "sha256": "959e6d688f6ceead24af71db0c60337261eaa075ba03319094ba9f5460ecee0c"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_block13500/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_spatial_cv_folds.csv",
-        "sha256": "1b63f4cb375238887416de4a7484a3f21bea794d91c984dbfeb3fdddf772a7e7"
+        "sha256": "70f925618a0592b959541d830474535b4c4c2125021a466b7a73d95a15219b1b"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_block13500/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_results.json",
-        "sha256": "ae832169055d7edc0f8f751cc9c0a371053b3f831ed0ad0012a5e5d77e133428"
+        "sha256": "c05ef08a2ec11cc5288bef5ffdda3d6cc51a8095c7189d1a57dcbefa9856b3cc"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_block13500/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_spatial_cv_folds.csv",
-        "sha256": "45b4e2e372062d8f0ec7fdba59b107555d2e157bffd22918e37f501dcbe62ca6"
+        "sha256": "f1e8ba9039af18d3c6a7586f20a1f999d7cf0c4446dfd42aa7e3205e9db77b4a"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_n34962/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_results.json",
-        "sha256": "b51da7608a65a4a82c3df8171ac26b384d6bbf2cf2ad3d079b3abf5f9a148fd2"
+        "sha256": "8a42869029253c1612bb6d68088fde4c0e05edc60ff0900239bc8afe9eeafe2f"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_n34962/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_spatial_cv_folds.csv",
-        "sha256": "e4c065fc1921037690ba7b8f3152512a5e223b59a2ae2f636f32960cebe56d6d"
+        "sha256": "2d22635abd3a552ec96fdeb107d0714331b50ecbdc9f1a97c1f685c4fbf92e1f"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed43/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "6c34c09da1efe4c6c6aa3a3fb8b4018603533a9a0a5bcf5aff6ff1efc81d6f09"
+        "sha256": "5b43a11a7ad49301e87c7096d4f33a06aeb2808cdce7f4c65de5d43c43767c08"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed43/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "6cd9486fc28a8abb318980a7716d88b4a9ed20176c5ffe1643214c797af82fe9"
+        "sha256": "6c1fc1336dd3ef74383c77b96a5d036d1bdf0fc887a8cc51434b896cea34f292"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed43/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "eff68c34ed2282ea50994b2cb78a9560529a960b6cf535c044be139258667419"
+        "sha256": "006f2a2cb77b09a2f92a91bb21cae597fd58256751fe1740e9e2892ad41368d1"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed43/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "21761cbaf95bb5b3fd6fa857b3cf2698fe778cd5c99fd7c0b8292e0544b715ef"
+        "sha256": "e8e6f5eb4ae9da55443c227e15bbd956d9c88af9a3dfce14a0e080bbfee932b4"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed43/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "b16249a75f6989f191448054c2ca4a8dc3d27f0c7a994c9b1dbcd54bb110878a"
+        "sha256": "7b2ba4ec060bff9eefd37403b72430ce7f63ea2e151fb4b21989c28a457375aa"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed43/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "9c0e0343e689dcf7c5dcdd8c85b6b5b96ed6bf526d7d52c1d7211a19007fd065"
+        "sha256": "7b00e5172cd06ea24db565e89bfe022ad85c50cf107165ae458a5772b41f03f2"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed44/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "b030b7fc24c79adff14e3072f942a42b96bf64ae32ac4c82de5b0be7cf97a613"
+        "sha256": "36314a4f8e80fbab5d402063b009776e2b10361708f2719132696328dea35196"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed44/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "c34cd28ce2cdf731c0aacdf6ec4bcd02a63dbe3ff0adeca6eb214d7c00a6b30e"
+        "sha256": "c9aeeb7f8a0d3500b607aa06402180138fbbb35777803cc2f6d75095ea0aa9a4"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed44/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "4017998749e1687e7fb7298cc25138dba593f9a40353646a3099856a2d340d73"
+        "sha256": "c031cdb893b01ae038ffa1049d6da14d3b7b337ea5f85d049b96c56fdcb24aa1"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed44/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "a700c86a3f8332ea0a9bdded693e6779f7d35e3a49a84daee90b91749cb50953"
+        "sha256": "26fabd812e8f4759a46880a469b9a923be4262966bc5aecc478185c404276e97"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed44/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "4eac98e978cb79e72c11236af492441382f0772de8ba55ce043bded40dfe7725"
+        "sha256": "fc5d9bd45e16366221b70684fd8906b79aa6667df56a71661f27aee1abbcf311"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed44/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "13959f6c314a2994f205a03f2159bf0572f52070ad5e3e2bbe68edb34935a316"
+        "sha256": "54dda50bfd0aa24be1d619f5763d4723ce0d7d8402b6c4955ca71592a2c70b87"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed45/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "b5a7706df9d55e615670be8247c5d49bf45df77e42e8cd240d250ec6127ddf3d"
+        "sha256": "ce2ac0c8c29978764c2901573a8bd2fad20188b9ab0ebef9a886ca46aedf32d6"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed45/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "97a4552d24c4da22af45226a6ac908f2c3b5634f6d2ce6b61660041aaa6303c6"
+        "sha256": "07f441b08ccb06e976851b9c57fb8fbe5d79f291dee1c76998396a721bb9c0bf"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed45/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "4bfa0279ee43826a74ff3f90d546812508d6aa51d29984fb190bdf9a93b0df14"
+        "sha256": "03f2ec93b0f933b5a2ae6193c39f671b66138b529d234dafa9370aa0ef3051f8"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed45/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "1429b15b2f1cfae190d9da951a5fc9147fb9303a9faa8ea0b7fc8233427df4db"
+        "sha256": "a6c68b0a3687fdc3bccc541701d6518ede47972967dd2fcbae9099d4809ef18b"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed45/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "c704e58aa90cbe93ec9125d2274e3d06c3e757a07b04817a765f4ae28bd78eea"
+        "sha256": "96a5e3c62716a1d52fc4e857efdfad4fde1ffa6f21c7c0bc39e2e4e83d1aeedd"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed45/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "8d340a02d61cb500adac2ba2da69a8ffbabf62aaec6ba6f52cafbe4b7e37de81"
+        "sha256": "d1bb4f218aa8a954b322ae95abd55777cc6d4b1b97891c3c9eea0345e1ca2e61"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed46/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "fafcf5440f38c1e382e4b733489cbd9bed719448a8a55c8b0d833e91e5e7f751"
+        "sha256": "3226fc13f0969308a4ea1f9468e3476f2bb72c51ed2120988aa15b3bd0396fb9"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed46/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "5cbf2a07c700b9a39ad6d8dbd9d1392b16bf6afa66d17e523dcf6e9d692e934b"
+        "sha256": "68e8d857b8df0789b2dce7494a952f657f1d39e90c6798205e43030946060701"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed46/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "e35e0c76ef2ba03a91ef98c6b4f775e48775395ceda6ce770fdd9dfd3fd540a1"
+        "sha256": "bcc83c7f8869654c7aa124ca9b6a3484ef461b2eb381beec39a2c5b4800d6fe3"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed46/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "7359fdbea177333203f19c7fa47b10715069e91743e0c40c81d4bab7fb1a9de1"
+        "sha256": "b2884d4aa6231871f13314a8f443295a1dbc2a8f07582bbcc2738674a26a841c"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed46/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "8322ed6dacdebb0b969c0803a4aba8ee890f702a31267feaca6a8212ffceca73"
+        "sha256": "d00230c7424e6ab9c06bb0c3e059ff35a8e3147ad0d3504ef42116f307fc7562"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed46/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "9772634479c83ee49c8c600d4923dece6b7bff788c80c7422b7245fc464b8112"
+        "sha256": "dc70cca0188aeaff27de7095eb2f183aa43394d4790cb8858cf9b36e882efb18"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed47/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "7c7ff39dd230b112d39367adbbb3b7b4b6d9a1f45f7a96d7d7919074b34cdd3e"
+        "sha256": "38cd6fa41ffa806ed80e06efce861141fed424302361e1536be83542e089f9a9"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed47/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "ba434cc7adc30a26ef7dcac893579870c4c8d3eaddfff35a15a282805e001422"
+        "sha256": "a0a309893cf8e4d198f650fa82a64cac89414a5ba007e78ece05846da9570cd1"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed47/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "4c3643f0893b8cf4451729a6e3c1186d2f3e671dd9c5d4d49bfc0ef693a05547"
+        "sha256": "c717a42e8006cf59f1c69b8ef3f569ca86e83f4387464138d34826078f6a6833"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed47/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "ce09c262eab4f6f14bb7263a26d8cf6a568b9c33a5b906dbdb9b3b877427774a"
+        "sha256": "450bc92fc2c7dc02b47c3cbc6c8a395455d06079626fb1d715e31b7562356779"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed47/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "2efec933af3c6e8e21467ac32b84aa26b408df6bc7687a67a754fbafdcfa4276"
+        "sha256": "7a45dd4e4a40a74b60b34a640acbfe98e19eef1cb33686db6ca3ebd74e9ad16f"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed47/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "5c7aef7af2ec5618dc99e359c905c88486cde2eea5e20d27ee62216d78589ca3"
+        "sha256": "43507737fe93757099a811d1d29d159f6186a0cb5c164ae44be981b23553aa9d"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed48/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "2f6092a53560ac2462a2f6f4103b3f971e15a38c5312f128d2699baf8671dffd"
+        "sha256": "f8b8b0742e5d7664ee309f068acd60d2d543871d666753c7531e1eb616de79f0"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed48/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "fee7b2b2ba7c1d6a9804c4b66af8a15d3cddd956b6a843ac042ed073e04af8e4"
+        "sha256": "121e4035e54c96f3bc4e830e497438b13fd1d3274eae71b069304fe2c3399dc5"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed48/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "5ebfaf4250ca11081d7b9aef6859012e6b97aac02f5fb167d7ae269a709a8c84"
+        "sha256": "488cfe1ed0bdaf5403e7c74e93265544fc296ed0aa46df78054c1afb25fafaae"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed48/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "e8029fca8aede80a34dcd96e477c738ff384abdb648c2d8595e2b847dde7bf34"
+        "sha256": "a6e98699d9ffbabf1b3505169e8504e5e11f532995a48ddba90095d24099cb5f"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed48/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "a6a89cb0fe969e71c051ce4b7e1b4f6837b0815f79943f43c87637f2101995d0"
+        "sha256": "7b6bf1b232b9d47eb3b19085f787e8fb1e4ceea3207c1f25a35a8abd394467d0"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed48/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "c918258a2dc40214aef8cf30e2dfc1bca4e3a3462c767fa102011c3394e3e974"
+        "sha256": "5f0dd1186fd538bec7239c826164acb4e995b6418ea1f70f49b9b21f01c1e0a9"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed49/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "8bc64d07db94522aeadce0ee761dafdf2903302edbf83027bf7d519dfc57045e"
+        "sha256": "b36754ca8632dd33183b28eb2e7b3a8c970532ccd98e4136f4629b6bf3804106"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed49/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "668e62069a471b5a5d1ba025699e41eb0e85792173d26508227e7c7de5aedd4b"
+        "sha256": "3aeeed22f82919e46d62f2d2a4ab0d01e8abfa3fd8541d0e8a9418dfcf4b2d51"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed49/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "bd9571f33aa7adde01278d3003b991fd0674961d748cf6f62dfb29f060efe0a1"
+        "sha256": "eebf9ba4dac471f2c38629fd1e9d0d698b30ee75de974b0654aa9a408c4f8867"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed49/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "01ae7e2dcf35a0974ff7e12936bf1e9887c03cf242b141c2e364c681af06d737"
+        "sha256": "27783af5a7d33cf789c749bf1573c1829b85a993ad2d40ad2cf8cd08023b63e1"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed49/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "8d086cb589c90912acce5aad7cb62f149a53823cf1ac4182f080b1f64ae9c003"
+        "sha256": "17d68db54573358dd421d03302b349e759dca6741f7b77c223a8cc3556eba094"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed49/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "ad6fb79d9a4a04553f5eb70af977658649fcb0f727b44fcb1e96b533a842245f"
+        "sha256": "ef9873c1e17491948a2ba8b362cbf041b44e6207ea1e445e76167f453d756551"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed50/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "431231d396d54b06e040410dfd13d93798858f6daf4eaf76b2c8f1f9d054f0dc"
+        "sha256": "a38fd42a47f89f058f199074a4f463062b9475c822080d76c40806cd49cc89e9"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed50/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "a16c4235d594ad2532511a68f137ce849ddbb4e4fec38c2eccb3376b402d0ac7"
+        "sha256": "22afcd834adb4a8a23c60584b9739577d9b8a7598ba3abe911be0ef664e99aef"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed50/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "3f4ac9ed73725135778392a0e711b068995a2200474330af78036eba02919db3"
+        "sha256": "7ead8ac7cb093aa6182531e4814e96e62e8497be57906ed11abd7ed45b43f5f5"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed50/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "c4e25de5c670a886f8e01d37f9535172e08d1bd12367cd9f294dde7537d0758e"
+        "sha256": "1de72908e50ba489066dfc00888e152e420a5a0fec758419fd66c96efbfc1abd"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed50/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "fd08dd2d85ef69b912e9ba45f552e6f1addd0dce8fb3dfaf555266d739063224"
+        "sha256": "232304a6ecef7f57189c53b3d9cab2865e6bb0a9a4afce066fcb166d5ab46d5e"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed50/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "feafea5e2b78f9f2fbbb1ba09d85653ef941e89dd713e6c09f0d2200b7a820a2"
+        "sha256": "b1af667ce49b25787ba22f20f4e991c8bf0902468940435d8f19965cd8e4d0a4"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed51/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_results.json",
-        "sha256": "7b57dd3e0c4f47af7358bb94a61fbc375c7b8446e412abf171092167b7d75982"
+        "sha256": "2bbea37ca6ab6dd1cf05a4261861207d76f75b05b34de7832b67eb4719eec6d3"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed51/dataset_satellite_only_masksurvey_20220906_032358_hanoi_300m_area_survey_spatial_cv_folds.csv",
-        "sha256": "5a235a3fd2818af54af1132c593486496ed9fcba70a45c66365f46c70b1e25dc"
+        "sha256": "d9787b27f484b5bb9f094112298aa0d63f9cab23101a07bfadde915bb4905448"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed51/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_results.json",
-        "sha256": "64a9b82527782df47fac327fa53a9735db144e0989547988379e36e5f71bac8d"
+        "sha256": "7ebb19b6c9a93a29de1b8b765ac2d841d8606e437d40632cd866f084a4196cfb"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed51/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m_area_survey_spatial_cv_folds.csv",
-        "sha256": "141391a96300b174a05a46ce351eb4e59dc848a63e14a8b14fa61bcf85ecdc89"
+        "sha256": "b9831bd5c12cd606a91703983c8c8e8566e5aedee830cac42fe659c9a339059a"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed51/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_results.json",
-        "sha256": "16b4850f3e6707f010058f33f3a5664a85e93bea25194def0b4e30ccfe70597a"
+        "sha256": "b9d200c2b392643dadd0f24750bfcf686247fe3a3de5118d3ba231b2104bfc2c"
       },
       {
         "path": "data/output/satellite_only_cellbased/20220906_032358_rq2_scale_seeds/seed51/dataset_satellite_only_masksurvey_20220906_032358_hanoi_90m_area_survey_spatial_cv_folds.csv",
-        "sha256": "e26d1264237b8e2567971dc90f1715aac7f2ad83678d4271eadcbf9fd61aa841"
+        "sha256": "0caeca47ce69287bbf0955631e8ff25806bed9d02a316335345fd824fd1e8148"
       },
       {
         "path": "data/output/limited/20220906_032358_area_comparison/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "fbe0c9dc480a81459df948cd7afb133c1f7c9ff9771ac775e90da7451b360283"
+        "sha256": "51e2386084ed583cfc439d5d7e3259e1b392b02ff1886dc82db2c26023816ae6"
       },
       {
         "path": "data/output/limited/20220906_032358_area_comparison/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "10581a40f8765ec807f3dca36093c976bd9bd15b602d5e6356a2d1bc4d719cb6"
+        "sha256": "1ca48fcbb6f1bb408108fdbbe3d0cc287c481469f6f6a772b1fdf34c3bb2c199"
       },
       {
         "path": "data/output/limited/20220906_032358_area_comparison/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_results.json",
-        "sha256": "393388b9c4e8d4775719b77150c5b246f5c93a844576a5c0047568e8eaaee0ed"
+        "sha256": "94eacba3d7eb0d3e9a8b33d783414fb0fc8d32a2c6a8af7d2f6983e22e07fea2"
       },
       {
         "path": "data/output/limited/20220906_032358_area_comparison/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_spatial_cv_folds.csv",
-        "sha256": "d67ab9aec387a64aef8f96d08383a0bfe0aaa67b311fefd157a336f8fab8600c"
+        "sha256": "ed8e7bf073a275ce27e7f12b1231bb5b877ddef555c44051c6de3698fc8beda3"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "5ed33057a8f798c454a8ce61f0d5a77166d4ec149f0d23d3713951c1b753628c"
+        "sha256": "dfbb202fe7c68cef8ac9f3a18fd55d8206a6b8fc19c6ee6e2d188281c347a19d"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "8e9a49a1be88a50c888d734762f444de3ec104fb4231a616105f6716c9a04ac1"
+        "sha256": "447aa2cdb1635c47095946c2516a70e707af78e5639cefd1b8d84158d5cb55c6"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_results.json",
-        "sha256": "32b58db41973108d6f4325a338cdd19fb2e2696cb5877065e522c0d0f3419778"
+        "sha256": "177f2422b2dda8d39ca29e8547e020f8675e23a7da60e7ad960b88f884c71627"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_spatial_cv_folds.csv",
-        "sha256": "04492cc3bc02a8a122741e348ea4af29340ec04ab358315b9dbc738afdedea6a"
+        "sha256": "cb3a7d3ead7acc0aacadbecaab9626dc55589cb760c55a1b42ea346dc821d7ca"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "171e41d6c603e15859274b8b29dfa486926efc5f6cb66904811a594fd6f8ae10"
+        "sha256": "90041b8784b35488b43e01012efe7e171fa0f1add8d9e561a4fabe50cfcb3ace"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "753f2ba211d3f848cd81c9b847cb1c8f034bc6e1b4dd9a9b66b018c1ba096437"
+        "sha256": "edf77769b834bd4385dbdcfc8bb98ebcace9f96fbc27e1a0e1410781f56998fe"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_results.json",
-        "sha256": "dbbeb6b08c381f881f9ae1ba14c5531bfcc46f9399cbf4596abc33a6f6469ffe"
+        "sha256": "242538e54ea9deb91053533073e5c0cc8fb82343b6b6fc194e9a6abf5dc83e7f"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_spatial_cv_folds.csv",
-        "sha256": "b56262ed383c3f93d233388be68f073800d9775bf1bed1288f1c0614be4c3683"
+        "sha256": "ac9153dfb0b7aaca665578b62e3303710830c1ba82293a0a493014738675720c"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_block13500/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_results.json",
-        "sha256": "b70e1d599397579ecdef6129573aa4a8b48a4dbaf092fbdaddf91a5db538ea8c"
+        "sha256": "f7b675111efb59253ed48c6b7a7ee7f09da1149cf95f1a33be91f53de8c76f9d"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_block13500/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_spatial_cv_folds.csv",
-        "sha256": "3496ac6887c8abe2756efcfa62a00e3eb4563a95fbb986fd77c0bf6989cce6c0"
+        "sha256": "acc2cf931bb322b6b13af70e4310411b5c347bc7102b919bb516c9f0f2a7e21c"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_block13500/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_results.json",
-        "sha256": "22a26cf40e17f1adff14d03d0e7eba7d7ce865ab6afbf59c8f3aae20f51793d8"
+        "sha256": "389c5c2bbf9feb7e923af0fa58cebf00e9a7757b1a42528775b50e327ba4cdc1"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_block13500/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_spatial_cv_folds.csv",
-        "sha256": "aa512e66a3535cb04b375fc3317436221719157afbcf2461f06f8e47cdb76235"
+        "sha256": "1290c5fa51d2f96c4b4bbd380f9a4aebba5ad3bfc427e77ce56df1498925b60d"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_block13500/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_results.json",
-        "sha256": "46577c1477776dc99ae1c2ddc97a91e978a79fcaf49cc2c7a3eb6a73928e4325"
+        "sha256": "0c1a2b442680e4bc31bbe1a608d228cabc177ca05dfc2b60d5a4f5a6d92cda13"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_block13500/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_spatial_cv_folds.csv",
-        "sha256": "d393af997e25a498d2decdce5d4414ad5f2ec75156676ec4d2cb01ac0fcc4429"
+        "sha256": "8597ed6af53063fac05c7c7e74f29d59520b830c040f1c268e0a04571b809746"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_n34897/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_results.json",
-        "sha256": "bfdfb91b182e464335ca3442e1c9172bcf388b8bca43828fbac119beb323c187"
+        "sha256": "a7cf430030bacee79a556038b547a9da1f4fe942ba4d1a8ad28861a9ff0a46c9"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_n34897/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_spatial_cv_folds.csv",
-        "sha256": "56a8fb4493b4f8a33e4665aa679bdac4119ebb91b15118d54c04d832b3d3e065"
+        "sha256": "2f98103c49f763eabbf7bff29d3a6a3acac81cc6a83300b24542cfd54b601c4c"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "d03ec3320693526d5f2679b9bc418483ace698501bb0471f28a3b6f428d146ac"
+        "sha256": "4c3b26fcb1cdcd4e2ca77812951e8c0b7b2f96f6e61396fe20369408f8c97bc4"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "a21bd12f16c38a81abbca53709c574888cf2d2d951190b007a8c7464f3409d5b"
+        "sha256": "cdd8f9b21b5f0a1355c532573b71ddcd476d6c74d9f27d92a7b391c73b7d14fd"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "acce6525e1f89bf735de15a10b76450e27e415f56022be195266c5357b949d3a"
+        "sha256": "2a9ce8189cf42ad7d936a138fa763ee3b7ab8934a25741bb2fedf3218df2dddd"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "d4016fba9d25a6da7315f50be115d5aaf7a17f9f40a50afb96588e21f2059610"
+        "sha256": "2139cf10328f92e97ce552d54e818c5e3b2b9e80f91c5e3bd90e55d9739d371c"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "d91cf1a6a62dc985e967dfa31cc15654301b27cd69df396661187a26fbc4c66b"
+        "sha256": "64fcf5c766fe941d2416ac65decb50e482cc957c9a93d9c996e8b33cbb848775"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "62101f1d92c8f996cad7bc08413763d97fbaf5bc2bd1a2f1a617382387403a24"
+        "sha256": "634a236299c2c5dc77aa4142063007778ca0d651a3aabfcbefba7af2dee1544b"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "e9663a3ded7344c70f8e27fccf66881cf37a9897e5eacedb56d9d27cdbc3dc9e"
+        "sha256": "c05cd7a5320f2e90f1a7be2a463200626aabb289f7b558ae6635b3c88fb89008"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "875d08a6eda122cfca7126295223f5baa10f7f0842435f1b08b9e3c10e9c7adc"
+        "sha256": "d5a620e081e6c9f93a03dee084f1e11c51ef54c08ce73f81d9f3efcc55782702"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "e5fc8b335740f4ade8dd0aa38015995d10935919a4310041a726d9860712ad9e"
+        "sha256": "992bf41521472fa37c2645f6d2012339ead2f5367c9b29123c47a6c551576393"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "d11f6f83a41bde0fc49f3269bab52136d42ee5df92a8972b5d92c47bd7e1fc0c"
+        "sha256": "445a2d8ca8e2e1269bee6df321af66f06aedae789e027ab2a53adaf66035d2ce"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "c57db06bec5467726cbd8e0098c860baac918f2822c664268b79f675a6fa5f15"
+        "sha256": "4ec60ebd51072b4622c3bffae657568c015d2654e823c8c123e1f06d39074623"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "97319ea1a5f1ad9d8113a73a1c7d4a8821a261f27be16084bdf424bfa69ab59b"
+        "sha256": "984b0c1d9438766328ddd514783b5955ed1a98a74351f38862624e1bee0a5fae"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "6034d4bfe1bf72d9290d6a4bab8c56276f30385644df8fc2a7fce1c68aae1e24"
+        "sha256": "3d3b57d888a15d64e7f2c6a712fb1f3d64990227cf58133be710f3fd784a9952"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "8bd043c15c1562ec00b4cd3df555d112314d2abebf408a85b9aa59bf789b2a72"
+        "sha256": "40b15b056d0426c9b8b9ab8cc24bdb35ce80363c7697dece1aaa0e32514f87a7"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "93be297b83ac846171293de363d4daab09336ca2a1a8a84e617e82f4b2e44e40"
+        "sha256": "7bab545133e67fc18938beaad0f7657b2562d5252432b1f0acd85fd2f4df5c5d"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "2ec3e1e067ea7a30627e1bff3904d24e32dd68c2cd0186bddf43d5cea0f968f8"
+        "sha256": "caa829d8a7e92b0160ab115b6d2ed683c8d1b28a2c346a4de4e6bd8d19211fee"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "3d6a2b384538856a006749bfdc775f8b6b1a85e9a4c31bf041886899b3bbaf2c"
+        "sha256": "d7fce4b157135097d7fe403b84a815c7d035735613a6ef82ca02d0b62092b2f8"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "f6113e83592345ee37f8d63f518e5a81832154f106d4e17c865bf82bd857c027"
+        "sha256": "9b981adfca80f9f288fd2405ba9897c17e4d19a4ded52749c7879539f535eaae"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "a6a286b8185c0063e5e00c0c4026378a3dd09240559fdd80f59de012c50ee03d"
+        "sha256": "d8756c1f2a7d0c68d9cd81ccb1cd65ab6b0e742010ccac7332baa7a92b68521f"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "05821885280aef7676f470282683f8d401f2d383ae551388b5ea5bb452b3d4fa"
+        "sha256": "fa1c206b5c835148e69f2450ea0c55b01e4c599b79709583100b066dddbb346f"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "cb7e7970dff02c834fc2e27507062e391f1e84483944b4efea42777554dd6b99"
+        "sha256": "ecca85f62eb290e670c77bec3ace202813cbf0ebd214c0c698be4d262060a21a"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "024cc7235a9c282f4f595f6c3c6d108b797b558ba756bd5269f56aa8c904c0fe"
+        "sha256": "560f3ec0fbab0ef4c29a0828129f6263a471c2a86d2093815b37ea99ea0c02f0"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "2f510d61c68b6f1bac15b207e4b32f7e5903cb3aef83b367da43c3b6e3489477"
+        "sha256": "8bc602395327de3da0b173264cedd66059678a0c2c7a4c4437e8ccf38678a224"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "32561a71773696b5caa41a503e50f878798495a4b1135e39f2d14c7eeb7248b4"
+        "sha256": "84ab8964f27cde8f2022c09cce86aca0578e4028499375b319ef638a18c40261"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "4dca58fd5f6c9b4125777cf1cddba25c141af3854a945e2478aed9dc3b8382c3"
+        "sha256": "3a84d4be11826185d34c68f9d70931e9773aae4d49dc3b547ef9dc6b40eb9787"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "f74c7b075b05f9c9623e4e09acf0646522a1ab07eccc6c9dd63fd11def016ac9"
+        "sha256": "f830edc384b98be1c6409c9bedc70ee9274dd2ef034ada8a5b425a7ee4d94f31"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "52ae478109118f5591fdfb34df68400680663bc2acdcbbe7e083cb7fa7755a2f"
+        "sha256": "bac8e8efd6b1509be2debffd9eae1887118fae80875f9f32f3885cb164fe089c"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "5b363ec82896de2ed1548935005b73784452461a766fc51e7ef5548f4d58b62d"
+        "sha256": "fcf431ce9e3c1d1c83da3e29cbf9ff9e91f64515f1ba950c052121c4b63a0ad3"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "6f9e509dc7adf7cd0946912cc8034e6208c96a845f76779550ebc9e8f761def4"
+        "sha256": "ae8ddc8fafeb9ebce625434f77213ec6c54737e7e6ac075d9559a3abaf5eab14"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "5422687bf4a5c26f421cfeb56deacdcc6111b41550160c451f57757b9910f0da"
+        "sha256": "57733cdab9b7fbd9573cb89550e803922a56d0dd36c3f14189712044a1ae77a0"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "793b7f87a49509d0075718342ce8147e40d4a499650f11aacb613a1ee678a591"
+        "sha256": "4404ef0c182891dd559b7943b0ec451ef4754a1bc3b7a0c9f9ef0f0ee88f5855"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "cffd46d726fef259d4db1bdbd9f3b27adca6b2d4d555de2baeb6bc0d9ef923b1"
+        "sha256": "2736a39e6274d35c2390cba8174f93d4db8bbcd80d3cf2eb7a6915b45b4e5bdf"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "3a7e5d493512c1171432cab38805d1bc21b9806b36a4fe740a180c2721bd1a62"
+        "sha256": "dab502fab94e67683262524e0896534cf8941ab036bf3c3945e90c47e4814027"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "35b6cb09bd3de1e03fdc09356a134f397085ba968c83cd39654d609972f04807"
+        "sha256": "4c48ae1f64ed9e7f77fb527ab12e9731854dee23a614376111dca80485ad07ec"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "3da0ed7333454311fc133494cecd94caec40240bb6d240bb2e43abb70ceebccd"
+        "sha256": "9c6264dbf768b2825be899ed88e7226d5f499663becb5610db974cf799d4ed79"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "fc60359fd0aa22685d083dcaad104cc4e932fc195599b3ccb443a107830b0fc8"
+        "sha256": "9bfee43f492def6e34dfd7351ab32c8de1f9761f00a85a7e72fd5c1e267b72d6"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "97f9567f268a0e0beaf1a1c9ebcab9270a9913d505bc8e69f19f865f56ebf414"
+        "sha256": "c6d33c464e73188710d76492f85bd3295e38b79bfdd0257246f362300199a3dd"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "90489302bff7e0df2b202da21b5e5dc0fa82fa924799eb32c6b852e5383d5108"
+        "sha256": "edda363fa44895b2f0c4169aa5325e30318a7994929c17f7b2e8008e3184582e"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "a7dd8e51a1e0efb4d74673b48c8c071182f62d230c956b086d00dc5ac090db89"
+        "sha256": "a40a7120a261988bf0626e5b50bc37bf10103c82ac40cded478d30a200c554c8"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "13a4842fa42995fda66c20f38f1505732867c2d31a16a3f756a00bf4fe1a7e49"
+        "sha256": "e3db7b6f931dba1a564409fe7642939c3998506863234777a80a4dec05cfa7f2"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "3f13be3c2328345f6174c06166ce5c89a49039be2437cf7ef0547df366563521"
+        "sha256": "ea6829a540ae4141b756cc8995fd9a1bebe41b3f84be68f04f2c38c444a725bd"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "93fec87d79ddff73bb8ec6b698cc595556953eaf91c2dd23c310342f8c8a4e58"
+        "sha256": "46aa2ec310432a7a6af8bac1947e34e1bc888b553d263bb28a00701bb7d3565a"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "cbe768c5a09ffe6f156e5f6be48128c66cd481e7fbb54502337300a5a22ef3e7"
+        "sha256": "77be0be056742e0c58abaa92a9926059a7d0094defe6e07349f0070de23bfad5"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "47bccc01c8e6eaa2d614f407c696ac521b7ffefdbfe93a527dd5bab8a838a0e9"
+        "sha256": "da63846cf608b1f13d40edd34c3108bec023a611d97ce3b00448cb7224d5c038"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "77fba3509194ac500e2d091d271a3df5a4f3a517183afd7c941addba80a4aca7"
+        "sha256": "252697b5bf07da5d94b43bd38498d432e80710264070bb2bb79fcb678d99fb0e"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "3c295efb87f0d8338bfd0103ea398d6aca624a5a3a7c22da6c004a14409a75bd"
+        "sha256": "cc3d274cb9dc0285ee551b769e38679f79eca61b83e9e0a1b5c57078c9f74117"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "5f3eff6ae623e3dc2d2ac6fd5a72a4ba20cb23f609a04b64fb5137a84f056fe3"
+        "sha256": "994d22aa623b90c23655e4b7a3e4fad44ed25f2f560baf9e2a1e4eef6f1eb6c0"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "bbd9a994072bdf5e6f2b2bc7b38f445fc04b03248ecf4f959be2a0ea9391b4ea"
+        "sha256": "74a88e889394e809df7f5b08d7af067643f6c27364d4545db7ca6cb942b9cf8e"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "4c190ee407560137883bb3a232f8e6d14c1161bff96c761588afba6de459f4a3"
+        "sha256": "d171c3f6b4f2aeb54d6cb4ebd78bbaf10bdc13420cc83e997acc8cb5778a0b88"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_300m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "802fa9f4b94c7e264e61a9e6ddf322c4033cf684dace41c83777767c4bf1209e"
+        "sha256": "146d5cc22a10e44b37eabfa5c23784eac59a7a3780ad9a0b34606eb6197de6c5"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "88c1f8de9e490b59a952239fd5191110b16652dd228731549d2d86987c701543"
+        "sha256": "20d78bd09e6ce609bb31c21b3651b7e158f87a840afc5229fadb837b0f81552c"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "0ed9448c927273268226bd64880f03397535aa2b8e11ba344c6a1502b6ffbcf7"
+        "sha256": "c2063808c9906e978680d5bb4ed18d2ab730d15a28929121776cfc3dbf4e06ce"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
-        "sha256": "7873eccb31310bdfe12cc9daa7b5275e92711b6faf3fd4dcfe6ae3bd701b0990"
+        "sha256": "9b7e50842fbf3d89d140e4778bbd6cbf92ba5eb787bdb0408ddaa3db13791724"
       },
       {
         "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_spatial_cv_folds.csv",
-        "sha256": "0941c7be244a5f7dbcd131098887d933c32aa5a4fb902faaf90658a7125d4ede"
+        "sha256": "91ba7b98541c4d9aae6ba8ea4068f18bf52a4c1cd10dee275560c5d9fca013f8"
       }
     ]
   }

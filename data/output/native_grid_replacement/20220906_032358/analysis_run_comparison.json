@@ -1,0 +1,31 @@
+{
+  "description": "分析ランの結果 JSON を旧版（main。EPSG:4326 で再サンプリングした LST・分光指数）と新版（本来の格子）で比べた。差は新版 − 旧版。SHAP の順位は平均絶対 SHAP の降順（1 が最大）。",
+  "n_runs": 80,
+  "top1_changed_runs": [
+    "data/output/limited/20220906_032358_area_comparison/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_evaluation_cells_seed42_results.json",
+    "data/output/limited/20220906_032358_area_comparison/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json",
+    "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_30m_both_bh_mean_wi_none_area_survey_results.json"
+  ],
+  "max_abs_diff": {
+    "population_diff": 98.0,
+    "sample_size_diff": 0.0,
+    "n_blocks_diff": 2.0,
+    "scv_rf_r2_diff": 0.035462237282263054,
+    "scv_rf_rmse_diff": 0.06099121325992041,
+    "scv_mlr_r2_diff": 0.04096622467041011,
+    "scv_mlr_rmse_diff": 0.05824929496855913,
+    "rs_rf_r2_diff": 0.007094861495614113,
+    "rs_rf_rmse_diff": 0.040121636428462004,
+    "rs_mlr_r2_diff": 0.009447455406188965,
+    "rs_mlr_rmse_diff": 0.045706354169080754
+  },
+  "min_shap_rank_spearman": 0.9252747252747253
+}

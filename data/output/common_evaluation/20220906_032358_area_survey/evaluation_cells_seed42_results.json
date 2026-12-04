@@ -19,7 +19,7 @@
         "NDWI",
         "LST"
       ],
-      "population_size": 111278
+      "population_size": 111292
     },
     "limited_worldpop2020": {
       "required_mask_columns": [
@@ -48,7 +48,7 @@
         "LST"
       ],
       "building_height_zero_fill": true,
-      "population_size": 110376
+      "population_size": 110386
     },
     "limited_landscan2020": {
       "required_mask_columns": [
@@ -77,7 +77,7 @@
         "LST"
       ],
       "building_height_zero_fill": true,
-      "population_size": 111278
+      "population_size": 111292
     },
     "limited_landscan2023": {
       "required_mask_columns": [
@@ -106,12 +106,12 @@
         "LST"
       ],
       "building_height_zero_fill": true,
-      "population_size": 111278
+      "population_size": 111292
     }
   },
-  "common_size": 110376,
+  "common_size": 110386,
   "value_consistency": {
-    "compared_rows": 110376,
+    "compared_rows": 110386,
     "columns": [
       "LST",
       "NDVI",
@@ -138,22 +138,22 @@
     "row_count": 100000,
     "n_blocks": 24,
     "fold_sizes": {
-      "1": 19645,
-      "2": 19732,
-      "3": 21196,
-      "4": 19756,
-      "5": 19671
+      "1": 19749,
+      "2": 19728,
+      "3": 21195,
+      "4": 19659,
+      "5": 19669
     }
   },
   "dropout": {
     "common": {
-      "count": 110376,
-      "lst_mean_c": 34.94913864135742,
-      "lst_sd_c": 3.574843168258667,
+      "count": 110386,
+      "lst_mean_c": 34.95263671875,
+      "lst_sd_c": 3.5727884769439697,
       "means": {
-        "NDVI": 0.32779785990715027,
-        "BUILD_COV": 0.24246416985988617,
-        "LULC_WATER_COV": 0.13696204125881195
+        "NDVI": 0.32798293232917786,
+        "BUILD_COV": 0.24246031045913696,
+        "LULC_WATER_COV": 0.13699401915073395
       },
       "missing_counts": {
         "NDVI": 0,
@@ -161,26 +161,26 @@
         "LULC_WATER_COV": 0
       },
       "water_cover_classes": {
-        "none": 92855,
+        "none": 92858,
         "slight": 788,
-        "partial": 1669,
+        "partial": 1672,
         "dominant": 1409,
-        "water": 13655,
+        "water": 13659,
         "missing": 0
       }
     },
     "satellite_only": {
-      "population_size": 111278,
-      "dropped_count": 902,
-      "dropped_ratio": 0.008105825050773738,
+      "population_size": 111292,
+      "dropped_count": 906,
+      "dropped_ratio": 0.008140746864105236,
       "dropped": {
-        "count": 902,
-        "lst_mean_c": 30.010848999023438,
-        "lst_sd_c": 2.7372078895568848,
+        "count": 906,
+        "lst_mean_c": 29.958898544311523,
+        "lst_sd_c": 2.7200210094451904,
         "means": {
-          "NDVI": 0.12546463310718536,
-          "BUILD_COV": 0.02328159660100937,
-          "LULC_WATER_COV": 0.2938236594200134
+          "NDVI": 0.11738806217908859,
+          "BUILD_COV": 0.023178808391094208,
+          "LULC_WATER_COV": 0.2944253087043762
         },
         "missing_counts": {
           "NDVI": 0,
@@ -190,8 +190,8 @@
         "water_cover_classes": {
           "none": 330,
           "slight": 76,
-          "partial": 218,
-          "dominant": 278,
+          "partial": 220,
+          "dominant": 280,
           "water": 0,
           "missing": 0
         }
@@ -203,7 +203,7 @@
       }
     },
     "limited_worldpop2020": {
-      "population_size": 110376,
+      "population_size": 110386,
       "dropped_count": 0,
       "dropped_ratio": 0.0,
       "dropped": {
@@ -236,17 +236,17 @@
       }
     },
     "limited_landscan2020": {
-      "population_size": 111278,
-      "dropped_count": 902,
-      "dropped_ratio": 0.008105825050773738,
+      "population_size": 111292,
+      "dropped_count": 906,
+      "dropped_ratio": 0.008140746864105236,
       "dropped": {
-        "count": 902,
-        "lst_mean_c": 30.010848999023438,
-        "lst_sd_c": 2.7372078895568848,
+        "count": 906,
+        "lst_mean_c": 29.958898544311523,
+        "lst_sd_c": 2.7200210094451904,
         "means": {
-          "NDVI": 0.12546463310718536,
-          "BUILD_COV": 0.02328159660100937,
-          "LULC_WATER_COV": 0.2938236594200134
+          "NDVI": 0.11738806217908859,
+          "BUILD_COV": 0.023178808391094208,
+          "LULC_WATER_COV": 0.2944253087043762
         },
         "missing_counts": {
           "NDVI": 0,
@@ -256,8 +256,8 @@
         "water_cover_classes": {
           "none": 330,
           "slight": 76,
-          "partial": 218,
-          "dominant": 278,
+          "partial": 220,
+          "dominant": 280,
           "water": 0,
           "missing": 0
         }
@@ -269,17 +269,17 @@
       }
     },
     "limited_landscan2023": {
-      "population_size": 111278,
-      "dropped_count": 902,
-      "dropped_ratio": 0.008105825050773738,
+      "population_size": 111292,
+      "dropped_count": 906,
+      "dropped_ratio": 0.008140746864105236,
       "dropped": {
-        "count": 902,
-        "lst_mean_c": 30.010848999023438,
-        "lst_sd_c": 2.7372078895568848,
+        "count": 906,
+        "lst_mean_c": 29.958898544311523,
+        "lst_sd_c": 2.7200210094451904,
         "means": {
-          "NDVI": 0.12546463310718536,
-          "BUILD_COV": 0.02328159660100937,
-          "LULC_WATER_COV": 0.2938236594200134
+          "NDVI": 0.11738806217908859,
+          "BUILD_COV": 0.023178808391094208,
+          "LULC_WATER_COV": 0.2944253087043762
         },
         "missing_counts": {
           "NDVI": 0,
@@ -289,8 +289,8 @@
         "water_cover_classes": {
           "none": 330,
           "slight": 76,
-          "partial": 218,
-          "dominant": 278,
+          "partial": 220,
+          "dominant": 280,
           "water": 0,
           "missing": 0
         }
@@ -310,11 +310,11 @@
   ],
   "provenance": {
     "script": "src.analysis.build_common_evaluation_set",
-    "executed_at": "2026-11-10T06:09:36.300859+00:00",
+    "executed_at": "2026-12-02T11:11:46.078069+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "6e5e876c0c70c6b22a145cc74d0fcd1020af7ac5",
+      "commit": "4bbe7a4d9c28bbb595305247c69af480f05ce01e",
       "dirty": false
     },
     "code": {
@@ -328,11 +328,11 @@
       "files": [
         {
           "path": "src/analysis/analysis_rq3_limited.py",
-          "sha256": "3ceb3252e41589da5e0b10890560b5b5d5d9cf8d091ac5c04e0e7b1efe34b1b0"
+          "sha256": "7e550ac33920f84c57f0631b896afaaecc3be3c9573b395e14991e00b4b74c04"
         },
         {
           "path": "src/analysis/analysis_rq3_satellite_only.py",
-          "sha256": "77907beea028a1c61a6c758a17ba2bbfde8a5d7c047c10f6c6a2ed35ccb4432d"
+          "sha256": "01ee0e35afc168831fe39932c6c7858ba2aa22b2e73d553299828381f1ad7ee2"
         },
         {
           "path": "src/analysis/build_common_evaluation_set.py",
@@ -340,7 +340,7 @@
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -348,7 +348,7 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "bdddc9835be12b6dbb4db03eb2cc65ebc2f248068cb87375fa62abbbd1a85806"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
@@ -364,7 +364,11 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
@@ -384,7 +388,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -392,7 +396,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -400,7 +404,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -416,7 +424,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -424,11 +432,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -467,8 +475,12 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "a66c3fb970482790bbdac3fda72cdc65cb293b9c4f2ec529a55e19abf2f926a2"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },
@@ -486,18 +498,18 @@
     "inputs": [
       {
         "path": "data/output/datasets/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "6a39415271bd956e8aa9dce7da9005f570015b119614fb01ba2b78be9cfc27bd"
+        "sha256": "9fe7d54ecd58891485ead4efc1e970a6b40645987486d8f55fa7adbee390fccd"
       },
       {
         "path": "data/output/datasets/dataset_limited_masksurvey_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "239c40f60cfd9295335e0ae756d3cdb194bdfd7932fcedb48ce7c9360d9a9492"
+        "sha256": "83942e4f4167138a6ddb8f80f2975bf1fe17c9ff502b5cbe214e388bf41715ef"
       }
     ]
   },
   "evaluation_cells": {
     "file_name": "evaluation_cells_seed42.csv",
     "row_count": 100000,
-    "digest": "589b2e3d40e230698a3b31957eaf5fef37e789cfb106077f384799faa0c6f346",
+    "digest": "88fec1c2571b6d98a1ac2669c6ceb676450c67e06211759c6deb21c494abae15",
     "digest_note": "cell_id・block_id・fold の3列を int64 に揃えた値から行順込みで求めたSHA-256。ファイルのバイト列のハッシュではない（改行変換の影響を受けない）。"
   }
 }

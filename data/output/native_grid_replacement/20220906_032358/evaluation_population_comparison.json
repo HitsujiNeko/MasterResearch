@@ -1,0 +1,158 @@
+{
+  "description": "旧版（EPSG:4326 で再サンプリングした LST・分光指数）と新版（本来の格子）のデータセットで、共通評価セルの4構成の有効母集団と共通集合の cell_id を比べた増減と、評価セル CSV（シード42・10万件）の重なり。有効母集団は build_common_evaluation_set の関数で求めた。",
+  "legacy_datasets_dir": "data/output/datasets_legacy_epsg4326",
+  "native_datasets_dir": "data/output/datasets",
+  "lst_valid_ratio_threshold": 0.5,
+  "populations": [
+    {
+      "analysis_area": "roi",
+      "configuration": "satellite_only",
+      "legacy_count": 3491872,
+      "native_count": 3491970,
+      "difference": 98,
+      "kept": 3491248,
+      "removed": 624,
+      "added": 722
+    },
+    {
+      "analysis_area": "roi",
+      "configuration": "limited_worldpop2020",
+      "legacy_count": 3446551,
+      "native_count": 3446608,
+      "difference": 57,
+      "kept": 3446196,
+      "removed": 355,
+      "added": 412
+    },
+    {
+      "analysis_area": "roi",
+      "configuration": "limited_landscan2020",
+      "legacy_count": 3443383,
+      "native_count": 3443419,
+      "difference": 36,
+      "kept": 3443040,
+      "removed": 343,
+      "added": 379
+    },
+    {
+      "analysis_area": "roi",
+      "configuration": "limited_landscan2023",
+      "legacy_count": 3443383,
+      "native_count": 3443419,
+      "difference": 36,
+      "kept": 3443040,
+      "removed": 343,
+      "added": 379
+    },
+    {
+      "analysis_area": "roi",
+      "configuration": "common",
+      "legacy_count": 3422216,
+      "native_count": 3422243,
+      "difference": 27,
+      "kept": 3421889,
+      "removed": 327,
+      "added": 354
+    },
+    {
+      "analysis_area": "survey",
+      "configuration": "satellite_only",
+      "legacy_count": 111278,
+      "native_count": 111292,
+      "difference": 14,
+      "kept": 111276,
+      "removed": 2,
+      "added": 16
+    },
+    {
+      "analysis_area": "survey",
+      "configuration": "limited_worldpop2020",
+      "legacy_count": 110376,
+      "native_count": 110386,
+      "difference": 10,
+      "kept": 110374,
+      "removed": 2,
+      "added": 12
+    },
+    {
+      "analysis_area": "survey",
+      "configuration": "limited_landscan2020",
+      "legacy_count": 111278,
+      "native_count": 111292,
+      "difference": 14,
+      "kept": 111276,
+      "removed": 2,
+      "added": 16
+    },
+    {
+      "analysis_area": "survey",
+      "configuration": "limited_landscan2023",
+      "legacy_count": 111278,
+      "native_count": 111292,
+      "difference": 14,
+      "kept": 111276,
+      "removed": 2,
+      "added": 16
+    },
+    {
+      "analysis_area": "survey",
+      "configuration": "common",
+      "legacy_count": 110376,
+      "native_count": 110386,
+      "difference": 10,
+      "kept": 110374,
+      "removed": 2,
+      "added": 12
+    }
+  ],
+  "evaluation_cells": [
+    {
+      "analysis_area": "roi",
+      "legacy_rows": 100000,
+      "native_rows": 100000,
+      "shared_cell_ids": 3060,
+      "shared_ratio_of_legacy": 0.0306,
+      "shared_same_fold": 633,
+      "shared_same_block": 3060,
+      "same_cell_at_same_row": 0,
+      "legacy_fold_sizes": {
+        "1": 20001,
+        "2": 20000,
+        "3": 19999,
+        "4": 20000,
+        "5": 20000
+      },
+      "native_fold_sizes": {
+        "1": 19999,
+        "2": 20001,
+        "3": 19999,
+        "4": 19999,
+        "5": 20002
+      }
+    },
+    {
+      "analysis_area": "survey",
+      "legacy_rows": 100000,
+      "native_rows": 100000,
+      "shared_cell_ids": 96788,
+      "shared_ratio_of_legacy": 0.96788,
+      "shared_same_fold": 96674,
+      "shared_same_block": 96788,
+      "same_cell_at_same_row": 1,
+      "legacy_fold_sizes": {
+        "1": 19645,
+        "2": 19732,
+        "3": 21196,
+        "4": 19756,
+        "5": 19671
+      },
+      "native_fold_sizes": {
+        "1": 19749,
+        "2": 19728,
+        "3": 21195,
+        "4": 19659,
+        "5": 19669
+      }
+    }
+  ]
+}

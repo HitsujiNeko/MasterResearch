@@ -1,7 +1,7 @@
 # 衛星データのみの分析結果（cell_id結合経路）
 
-**最終更新**: 2026-11-26  
-**関連ドキュメント**: [limited_analysis_results.md](limited_analysis_results.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [satellite_only_analysis_results.md](satellite_only_analysis_results.md), [satellite_only_analysis_results_cellbased_20230707_032329.md](../04_archive/satellite_only_analysis_results_cellbased_20230707_032329.md), [analysis_rq3_satellite_only_guide.md](../02_methods/analysis_rq3_satellite_only_guide.md), [calc_urban_params_io_spec.md](../02_methods/calc_urban_params/calc_urban_params_io_spec.md) 6.7節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md)  
+**最終更新**: 2026-12-04  
+**関連ドキュメント**: [limited_analysis_results.md](limited_analysis_results.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [satellite_only_analysis_results.md](satellite_only_analysis_results.md), [satellite_only_analysis_results_cellbased_20230707_032329.md](../04_archive/satellite_only_analysis_results_cellbased_20230707_032329.md), [analysis_rq3_satellite_only_guide.md](../02_methods/analysis_rq3_satellite_only_guide.md), [calc_urban_params_io_spec.md](../02_methods/calc_urban_params/calc_urban_params_io_spec.md) 6.7節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md)  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 
 ---
@@ -287,9 +287,9 @@ NDVI・NDWI の VIF（26.83・25.15）は慣例的な危険水準（VIF > 10）�
 ### 7.1 実行内容と数値の正本
 
 - **出力先**: `data/output/satellite_only_cellbased/20220906_032358/`（接頭辞 `dataset_satellite_only_20220906_032358_hanoi_30m`）。数値の正本は1.1節と同じ種別のファイルである
-- **データセット**: 現行の手順（新世代: ROI でクリップ済み・MNDWI 列あり）で作った指標テーブルから生成した。MNDWI 列はデータセットに含まれるが、説明変数・フィルタ列には使わない（3.2節と同じ）
+- **データセット**: 現行の手順（新世代: ROI でクリップ済み・MNDWI 列あり）で作った指標テーブルから生成した。LST・分光指数は Landsat の本来の格子（EPSG:32648・30 m）で出力したものである（旧版は EPSG:4326 へ最近傍法で再サンプリングしていた。作り直しと旧版との比較は [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 6章・7章）。MNDWI 列はデータセットに含まれるが、説明変数・フィルタ列には使わない（3.2節と同じ）
 - **処理条件**: 3.2〜3.4節と同じである（`IN_ANALYSIS_AREA == 1`・`LST_VALID_RATIO >= 0.5`・10万件・乱数シード42・RF 300本・ブロック 2,700m・5分割）。3.4節の注記と異なり、本章のランでは乱数シード・木の本数を含む実行パラメータが `results.json` の `run_parameters` に記録されている
-- **来歴**: `results.json` の `provenance.git.dirty` は `false` である。生成後に共通評価セルの機能（[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.6節）を加えて共通モジュールと分析スクリプトを変えたため、陳腐化チェック（`scripts/check_result_staleness.py`）では「要再実行（コード変更）」と判定される。ただし、引数を指定しない場合の挙動は変えていないため、**上の出力先にある追跡対象の結果は再生成していない**（ファイルは生成時のまま）。挙動が変わっていないことの確認として、既定の引数で出力先だけを一時ディレクトリに変えて再実行し、その一時出力の標本の `cell_id` と Spatial CV の fold 別指標・ランダム分割の指標が、本章の結果と完全に一致することを確かめた
+- **来歴**: `results.json` の `provenance.git.dirty` は `false` であり、入力のデータセットの SHA-256 は本来の格子の版と一致する。再現性チェック（`scripts/check_reproducibility.py`）の構成 `rq1_satellite_only_roi_30m` で、再実行の結果が一致することを確かめた
 
 生成コマンド（データセットは `.gitignore` 対象・再生成可能。指標・LST テーブルの生成は[衛星＋公開GISデータ側](limited_analysis/limited_analysis_main_20220906.md) 8.1節と共通）:
 
@@ -304,38 +304,40 @@ python -m src.analysis.analysis_rq3_satellite_only --dataset-path data/output/da
 |---|---|---|
 | 正準グリッド全体 | 3,739,454 | — |
 | ROI内（`IN_ANALYSIS_AREA == 1`） | 3,736,107 | 100% |
-| LST非NULL かつ `LST_VALID_RATIO >= 0.5`（`target_available`） | 3,492,215 | 93.5% |
-| 説明変数の非NULL要求を通過（最終母数） | **3,491,872** | 93.5% |
+| LST非NULL かつ `LST_VALID_RATIO >= 0.5`（`target_available`） | 3,492,264 | 93.5% |
+| 説明変数の非NULL要求を通過（最終母数） | **3,491,970** | 93.5% |
 
-- 分光指数の欠測による脱落は **343セル**（基準段階の 0.010%）にとどまる。032305 の新世代の全域ラン（7.5節の比較相手）の 20,059セル（0.601%）から大きく減り、脱落率が50%を超えるブロックも無くなった（同ランでは3つ）。ブロック別脱落率の最大は 1.05% である
-- 脱落セルの平均 LST（29.63°C）は最終母数の平均（32.21°C）より低く、032305 の全域ラン（脱落セル 31.09°C・最終母数 35.49°C）と同じく、高温側のセルが系統的に欠ける種類の脱落ではない
+- 分光指数の欠測による脱落は **294セル**（基準段階の 0.008%）にとどまる。032305 の新世代の全域ラン（7.5節の比較相手）の 20,059セル（0.601%）から大きく減り、脱落率が50%を超えるブロックも無くなった（同ランでは3つ）。ブロック別脱落率の最大は 0.88% である
+- 脱落セルの平均 LST（29.59°C）は最終母数の平均（32.21°C）より低く、032305 の全域ラン（脱落セル 31.09°C・最終母数 35.49°C）と同じく、高温側のセルが系統的に欠ける種類の脱落ではない
 - 最終母数の LST の標準偏差は 2.65°C である（7.5節で誤差を正規化する分母に使う）。脱落の前後で分布の統計量はほぼ変わらない
 
 ### 7.3 モデル性能
 
 | モデル | 評価 | R² | RMSE（°C） | MAE（°C） | RMSE ÷ LST の標準偏差 |
 |---|---|---|---|---|---|
-| Linear Regression | ランダム分割 | 0.6883 | 1.4737 | 1.1082 | 0.556 |
-| Random Forest | ランダム分割 | 0.7543 | 1.3084 | 0.9853 | 0.493 |
-| Linear Regression | Spatial CV（mean） | 0.6855（sd 0.0060） | 1.4850 | 1.1135 | 0.560 |
-| Random Forest | Spatial CV（mean） | **0.7475**（sd 0.0144） | 1.3288 | 1.0013 | 0.501 |
+| Linear Regression | ランダム分割 | 0.6889 | 1.4845 | 1.0955 | 0.560 |
+| Random Forest | ランダム分割 | 0.7552 | 1.3168 | 0.9766 | 0.497 |
+| Linear Regression | Spatial CV（mean） | 0.6870（sd 0.0173） | 1.4752 | 1.1017 | 0.556 |
+| Random Forest | Spatial CV（mean） | **0.7524**（sd 0.0216） | 1.3109 | 0.9859 | 0.494 |
 
 - 非空ブロック数（10万件サンプル後）は 509 である
-- ランダム分割から Spatial CV への低下は RF −0.007・線形 −0.003 と小さい。**4.2節と同じく、この小ささを空間自己相関による過大評価が無い根拠として読まない。** Spatial CV の値は同一ROI内・空間的に近い場所への内挿性能として読む
-- fold 別の R² は RF で 0.729〜0.773 である。fold間sd は標本で大きく動くため（[衛星＋公開GISデータ側](limited_analysis/limited_analysis_legacy_20230707.md) 2.1節）、032305 との差としては読まない
+- ランダム分割から Spatial CV への低下は RF −0.003・線形 −0.002 と小さい。**4.2節と同じく、この小ささを空間自己相関による過大評価が無い根拠として読まない。** Spatial CV の値は同一ROI内・空間的に近い場所への内挿性能として読む
+- fold 別の R² は RF で 0.735〜0.793 である。fold間sd は標本で大きく動くため（[衛星＋公開GISデータ側](limited_analysis/limited_analysis_legacy_20230707.md) 2.1節）、032305 との差としては読まない
 
 ### 7.4 変数重要度
 
 | 指標 | \|標準化係数\| | RF Importance | Permutation Importance | SHAP 平均絶対値 | VIF |
 |---|---|---|---|---|---|
-| NDVI | 0.2951 | 0.0895 | 0.0859 | 0.2977 | 36.58 |
-| NDBI | 0.7963 | 0.8165 | 0.9548 | 1.3945 | 1.64 |
-| NDWI | 0.3215 | 0.0940 | 0.2091 | 0.3456 | 34.34 |
+| NDVI | 0.3103 | 0.0866 | 0.0954 | 0.2904 | 37.55 |
+| NDBI | 0.7990 | 0.8199 | 0.9852 | 1.5028 | 1.65 |
+| NDWI | 0.3402 | 0.0935 | 0.1686 | 0.3473 | 35.25 |
 
-- **4つの指標がそろって NDBI を首位とする。** 標準化係数の符号は `NDVI` −0.295 / `NDBI` +0.796 / `NDWI` −0.322 であり、**NDBI が昇温側、NDVI・NDWI が冷却側**という構図は 032305 の新世代の全域ラン（`NDVI` −1.099 / `NDBI` +0.526 / `NDWI` −1.221）と同じである。係数の大きさは共線性で歪むため比べない（下記）
-- `NDVI`・`NDWI` の VIF（36.58・34.34）は危険水準（>10）を超えたままであり、032305 の新世代の全域ラン（26.47・24.76。7.5節の比較相手）より高い。**5.3節と同じく、`NDVI`・`NDWI` の標準化係数を個別の寄与として読まない**
+- **4つの指標がそろって NDBI を首位とする。** 標準化係数の符号は `NDVI` −0.310 / `NDBI` +0.799 / `NDWI` −0.340 であり、**NDBI が昇温側、NDVI・NDWI が冷却側**という構図は 032305 の新世代の全域ラン（`NDVI` −1.099 / `NDBI` +0.526 / `NDWI` −1.221）と同じである。係数の大きさは共線性で歪むため比べない（下記）
+- `NDVI`・`NDWI` の VIF（37.55・35.25）は危険水準（>10）を超えたままであり、032305 の新世代の全域ラン（26.47・24.76。7.5節の比較相手）より高い。**5.3節と同じく、`NDVI`・`NDWI` の標準化係数を個別の寄与として読まない**
 
 ### 7.5 旧採用との比較
+
+> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）のままである。3観測を比べた[observation_comparison_results.md](observation_comparison_results.md) は出力方法をそろえるために 032358 も旧格子の版を使っており、本節とは 032358 の値が少し違う。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。
 
 **比較相手**: 032305 の新世代の全域ラン（`data/output/satellite_only_cellbased/20230707_032305_area_comparison/` の `dataset_satellite_only_masksurvey_20230707_032305_hanoi_30m_results.json`・[survey_area_comparison_results.md](survey_area_comparison_results.md)）を使う。**4章の数値（`20230707_032305/`）は旧世代の指標（ROI でクリップする前）によるため使わない**（3.1節。[observation_selection.md](../02_methods/observation_selection.md) 9.1節の「新世代のランに限る」による）。
 
@@ -348,22 +350,22 @@ python -m src.analysis.analysis_rq3_satellite_only --dataset-path data/output/da
 
 | 指標 | 032358（本章） | 032305（全域ラン） | 差 |
 |---|---|---|---|
-| フィルタ後母数（ROI比） | 3,491,872（93.5%） | 3,317,260（88.8%） | +174,612 |
-| RF R²（Spatial CV） | 0.7475 | 0.6302 | **+0.1173** |
-| Linear R²（Spatial CV） | 0.6855 | 0.4821 | **+0.2034** |
-| RF R²（ランダム分割） | 0.7543 | 0.6404 | +0.1139 |
-| Linear R²（ランダム分割） | 0.6883 | 0.4920 | +0.1963 |
-| RF の RMSE ÷ LST の標準偏差（Spatial CV） | 0.501 | 0.602 | −0.101 |
-| Linear の RMSE ÷ LST の標準偏差（Spatial CV） | 0.560 | 0.714 | −0.154 |
-| SHAP の順位 | `NDBI` 1.394・`NDWI` 0.346・`NDVI` 0.298 | `NDBI` 1.021・`NDVI` 0.490・`NDWI` 0.437 | 第2・3位が入れ替わり |
+| フィルタ後母数（ROI比） | 3,491,970（93.5%） | 3,317,260（88.8%） | +174,710 |
+| RF R²（Spatial CV） | 0.7524 | 0.6302 | **+0.1222** |
+| Linear R²（Spatial CV） | 0.6870 | 0.4821 | **+0.2049** |
+| RF R²（ランダム分割） | 0.7552 | 0.6404 | +0.1148 |
+| Linear R²（ランダム分割） | 0.6889 | 0.4920 | +0.1969 |
+| RF の RMSE ÷ LST の標準偏差（Spatial CV） | 0.494 | 0.602 | −0.108 |
+| Linear の RMSE ÷ LST の標準偏差（Spatial CV） | 0.556 | 0.714 | −0.158 |
+| SHAP の順位 | `NDBI` 1.503・`NDWI` 0.347・`NDVI` 0.290 | `NDBI` 1.021・`NDVI` 0.490・`NDWI` 0.437 | 第2・3位が入れ替わり |
 | Permutation の順位 | `NDBI`・`NDWI`・`NDVI` | 同じ順位 | 順位は不変 |
 
 差の読み方は[衛星＋公開GISデータ側](limited_analysis/limited_analysis_main_20220906.md) 8.5節と同じ物差し（R² の標本変動 0.003程度・SHAP の変動 0.1程度、LST の標準偏差で割って 0.04程度。母集団が異なるため下限として扱う）による。この物差しは衛星＋公開GISデータ（15変数）で測ったものであり、説明変数が3つの本シナリオへ当てはめるのは外挿である。
 
-- **R² の差（+0.11〜+0.20）は標本変動をはるかに超える。** 上がり幅は衛星＋公開GISデータ（+0.06〜+0.12）より大きく、とくに線形モデルで大きい
+- **R² の差（+0.11〜+0.20）は標本変動をはるかに超える。** 上がり幅は衛星＋公開GISデータ（+0.06〜+0.13）より大きく、とくに線形モデルで大きい
 - **NDBI の首位は、どの指標でも、どちらの観測でも変わらない。** 1つの指標の選び方や観測の選び方に依存しない
-- **第2・3位（`NDVI` と `NDWI`）の順位は読まない。** SHAP では入れ替わったが、両者の差を各観測の LST の標準偏差で割ると 032358 で 0.018、032305 で 0.021 であり、SHAP の変動幅（[衛星＋公開GISデータ側](limited_analysis/limited_analysis_main_20220906.md) 8.5節と同じく、標準偏差で割って 0.04程度）より小さい。Permutation・RF Importance ではどちらの観測でも `NDWI` が第2位である。両者は VIF が危険水準を超える共線な組でもある（7.4節）
+- **第2・3位（`NDVI` と `NDWI`）の順位は読まない。** SHAP では入れ替わったが、両者の差を各観測の LST の標準偏差で割ると 032358 で 0.021、032305 で 0.021 であり、SHAP の変動幅（[衛星＋公開GISデータ側](limited_analysis/limited_analysis_main_20220906.md) 8.5節と同じく、標準偏差で割って 0.04程度）より小さい。Permutation・RF Importance ではどちらの観測でも `NDWI` が第2位である。両者は VIF が危険水準を超える共線な組でもある（7.4節）
 
-**R² が上がった理由は切り分けていない。** [衛星＋公開GISデータ側](limited_analysis/limited_analysis_main_20220906.md) 8.5節と同じく、母集団の違い（最終母数 +174,612セル・脱落が集中していたブロックの解消）と観測条件の違い（都心と郊外の LST 差が大きい観測）が重なっている。**「主採用の観測では R² が高い」ことを手法の性能の向上として読まない。** 衛星データのみは説明変数が分光指数のみで、`NDVI` と LST の算出式の上の依存（6章「LST の放射率と NDVI の依存」）の影響を最も強く受けるシナリオであることにも留意する。
+**R² が上がった理由は切り分けていない。** [衛星＋公開GISデータ側](limited_analysis/limited_analysis_main_20220906.md) 8.5節と同じく、母集団の違い（最終母数 +174,710セル・脱落が集中していたブロックの解消）と観測条件の違い（都心と郊外の LST 差が大きい観測）が重なっている。**「主採用の観測では R² が高い」ことを手法の性能の向上として読まない。** 衛星データのみは説明変数が分光指数のみで、`NDVI` と LST の算出式の上の依存（6章「LST の放射率と NDVI の依存」）の影響を最も強く受けるシナリオであることにも留意する。
 
 乾季の比較用の観測 `2024-11-30T03:23:36` を加えた3観測の比較は [observation_comparison_results.md](observation_comparison_results.md) にある。

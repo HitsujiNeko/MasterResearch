@@ -1,0 +1,11 @@
+analysis_area,configuration,legacy_count,native_count,difference,kept,removed,added
+roi,satellite_only,3491872,3491970,98,3491248,624,722
+roi,limited_worldpop2020,3446551,3446608,57,3446196,355,412
+roi,limited_landscan2020,3443383,3443419,36,3443040,343,379
+roi,limited_landscan2023,3443383,3443419,36,3443040,343,379
+roi,common,3422216,3422243,27,3421889,327,354
+survey,satellite_only,111278,111292,14,111276,2,16
+survey,limited_worldpop2020,110376,110386,10,110374,2,12
+survey,limited_landscan2020,111278,111292,14,111276,2,16
+survey,limited_landscan2023,111278,111292,14,111276,2,16
+survey,common,110376,110386,10,110374,2,12

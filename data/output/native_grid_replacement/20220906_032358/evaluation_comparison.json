@@ -1,0 +1,7 @@
+{
+  "description": "共通評価セルでのシナリオ比較（シード42の1回）と20シードの反復評価の結果 JSON を、旧版（main。EPSG:4326 で再サンプリングした LST・分光指数）と新版（本来の格子）で比べた。difference は 衛星＋公開GISデータ − 衛星データのみ の差、*_diff は 新版 − 旧版。",
+  "n_rows": 24,
+  "all_sign_unchanged": true,
+  "all_legacy_in_native_corrected_interval": true,
+  "max_abs_difference_change": 0.013927173899430101
+}

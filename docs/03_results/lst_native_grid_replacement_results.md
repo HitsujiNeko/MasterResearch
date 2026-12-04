@@ -1,7 +1,7 @@
 # LST・分光指数の本来の格子での出力し直しと旧版との比較 結果
 
-**最終更新**: 2026-12-02  
-**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md)  
+**最終更新**: 2026-12-04  
+**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md)  
 **対象RQ**: RQ1〜RQ3 に共通する入力（目的変数 `LST` と分光指数）の作り直し  
 **前提知識**: 正準グリッドと `cell_id`、`urban_params` によるラスタの集計（`Resampling.average`）
 
@@ -22,10 +22,12 @@
 （[observation_comparison_results.md](observation_comparison_results.md)・`data/output/observation_comparison/`）と、
 その他の観測の GeoTIFF・テーブルは、選定の記録として旧格子のまま残す。
 
-> **データセット・分析結果の状態**: 本ドキュメントの時点では、パラメータテーブルだけを新版に置き換えている。
-> データセット（`data/output/datasets/`）と分析結果（衛星データのみ・衛星＋公開GISデータ・RQ2・放射率の感度分析）は
-> 旧版のテーブル・GeoTIFF から作ったままであり、作り直すまで陳腐化した状態である。第4章・第5章の数値は、
-> 作り直しが終わるまで更新しない。
+> **データセット・分析結果の状態**: パラメータテーブルに続いて、データセット（`data/output/datasets/`）、
+> 共通評価セル、RQ1〜RQ3 の主結果（衛星データのみ・衛星＋公開GISデータの通常ラン、全域・測量範囲の比較、
+> 共通評価セルでのシナリオ比較と 20 シードの反復評価、RQ2 の全ランと集計）を新版で作り直した（6章・7章）。
+> 次の結果は旧版のテーブル・GeoTIFF から作ったままで、作り直すまで陳腐化した状態である: 水域の指標を NDWI にしたラン
+> （`wi_ndwi`）とその比較、水域・水域率の感度分析、放射率の感度分析、Spatial CV の設計（ブロックの大きさの感度）、
+> 観測の LST と気温の比較。
 
 ## 2. 実施したこと
 
@@ -107,7 +109,109 @@ EM0 版は放射率の感度分析の対照であり、主結果には用いな�
 - 差の大きいセルは、紅河の両岸、水田と集落の境目など、値が急に変わる境界に線状に集まっている。値が一様な場所では差はほぼ 0 である
 - 全体に薄い縞模様が見える。旧版の最近傍法による複製が一定の間隔で起きていたことを反映していると考えられる（**推定**）
 
-## 6. 数値の正本とファイル
+## 6. データセットと共通評価セルの作り直し
+
+新版のテーブルからデータセット 8 個（全域 30 m の 2 シナリオ、測量範囲の列を加えた 30・90・300 m の 2 シナリオ）を
+作り直し、共通評価セル（全域・測量範囲）を作り直した。旧版のデータセットは `data/output/datasets_legacy_epsg4326/` に
+退避した（Git 管理外）。データセットの行数は旧版と同じである。
+
+共通評価セルの4構成の有効母集団と共通集合（`LST_VALID_RATIO` が 0.5 以上などの条件を満たすセル）は、
+有効・無効が入れ替わるセル（4章）の分だけ変わった。
+
+| 範囲 | 構成 | 旧版 | 新版 | 外れたセル | 加わったセル |
+|---|---|---:|---:|---:|---:|
+| 全域 | 衛星データのみ | 3,491,872 | 3,491,970 | 624 | 722 |
+| 全域 | 衛星＋公開GISデータ（WorldPop2020） | 3,446,551 | 3,446,608 | 355 | 412 |
+| 全域 | 共通集合 | 3,422,216 | 3,422,243 | 327 | 354 |
+| 測量範囲 | 衛星データのみ | 111,278 | 111,292 | 2 | 16 |
+| 測量範囲 | 衛星＋公開GISデータ（WorldPop2020） | 110,376 | 110,386 | 2 | 12 |
+| 測量範囲 | 共通集合 | 110,376 | 110,386 | 2 | 12 |
+
+共通集合からシード 42 で抽出する 10 万件の評価セルは、全域では旧版と 3,060 件（3.06%）しか重ならず、
+ほぼ全件が入れ替わった。抽出は `cell_id` の昇順に並べた共通集合の中の位置で行うため、母集団にセルが数百件
+増減するだけで、選ばれるセルが入れ替わるためである。測量範囲では共通集合の 9 割以上を抽出するため、
+96,788 件（96.8%）が重なった。全域の評価セルを使う結果（7.2節）の新旧の差には、値の変化と標本の入れ替わりの
+両方が含まれる。外れた・加わったセルの位置と、有効・無効が入れ替わった理由は確かめていない（**未確認**。
+有効域の境界で `LST_VALID_RATIO` が閾値をまたいだセルと考えられる）。
+
+## 7. 分析結果の新旧比較
+
+各ランは、旧版の結果 JSON に記録された実行条件（データセット・分析範囲・解像度・サンプル数・乱数シード・
+CV の分割数とブロックの大きさ・評価セル）のまま、同じ出力先に再実行した。80 本すべてで、新旧の実行条件が一致し、
+結果 JSON の来歴（コードの未コミットの変更なし・入力の SHA-256 が新しいデータセットと一致）を確かめた。
+差は新版 − 旧版である。R² は Spatial CV の fold の平均、SHAP の順位は平均絶対 SHAP の降順（1 が最大）である。
+
+### 7.1 RQ1・RQ3 の主なラン（30 m）
+
+| シナリオ | 範囲 | 評価セル | RF の R² | MLR の R² | SHAP の上位3変数（旧版 → 新版） |
+|---|---|---|---|---|---|
+| 衛星データのみ | 全域 | なし | 0.7475 → 0.7524 | 0.6855 → 0.6870 | NDBI・NDWI・NDVI（変わらない） |
+| 衛星データのみ | 全域 | あり | 0.7528 → 0.7547 | 0.6935 → 0.6938 | NDBI・NDWI・NDVI（変わらない） |
+| 衛星データのみ | 測量範囲 | なし | 0.8311 → 0.8269 | 0.7819 → 0.7832 | NDBI・NDVI・NDWI（変わらない） |
+| 衛星データのみ | 測量範囲 | あり | 0.7710 → 0.7762 | 0.7110 → 0.7189 | NDBI・NDVI・NDWI（変わらない） |
+| 衛星＋公開GISデータ | 全域 | なし | 0.8392 → 0.8420 | 0.7652 → 0.7704 | NDBI・LULC_BUILT_COV・POP_DEN_WORLDPOP2020 → NDBI・LULC_BUILT_COV・ELEV_MEAN |
+| 衛星＋公開GISデータ | 全域 | あり | 0.8399 → 0.8386 | 0.7662 → 0.7661 | NDBI・LULC_BUILT_COV・ELEV_MEAN → NDBI・LULC_BUILT_COV・POP_DEN_WORLDPOP2020 |
+| 衛星＋公開GISデータ | 測量範囲 | なし・あり | 0.8519 → 0.8548 | 0.8494 → 0.8517 | LULC_BUILT_COV・NDBI・POP_DEN_WORLDPOP2020 → **NDBI**・LULC_BUILT_COV・POP_DEN_WORLDPOP2020 |
+
+- 表の RF の R² の変化は −0.004〜+0.005、MLR の R² の変化は −0.0001〜+0.008 で、衛星データのみの変数の順位は全く変わらない
+- 衛星＋公開GISデータの測量範囲では、1位と2位が入れ替わり、1位が `LULC_BUILT_COV` から `NDBI` になった
+  （評価セルの有無で結果は同じ。旧版でも同じだった）
+- 衛星＋公開GISデータの全域では、3位の `POP_DEN_WORLDPOP2020` と `ELEV_MEAN` が入れ替わった（評価セルの有無で逆向き）。
+  順位の Spearman 相関は 0.94〜0.99 である
+
+### 7.2 共通評価セルでのシナリオ比較と反復評価
+
+衛星＋公開GISデータ − 衛星データのみ の差（数値の正本は `evaluation_comparison.csv`）。区間は反復評価では
+反復 k 分割の補正後の 95% 区間、1回の比較では fold の差の補正後の 95% 区間である。
+
+| 範囲 | 比較 | 指標 | 旧版 | 新版 | 新版の区間 |
+|---|---|---|---:|---:|---|
+| 全域 | 1回（シード42） | RF の R² の差 | 0.0871 | 0.0839 | 0.0746〜0.0932 |
+| 全域 | 20 シードの反復 | RF の R² の差 | 0.0861 | 0.0828 | 0.0761〜0.0895 |
+| 全域 | 20 シードの反復 | MLR の R² の差 | 0.0739 | 0.0715 | 0.0564〜0.0865 |
+| 測量範囲 | 1回（シード42） | RF の R² の差 | 0.0808 | 0.0786 | 0.0056〜0.1515 |
+| 測量範囲 | 20 シードの反復 | RF の R² の差 | 0.0765 | 0.0731 | 0.0365〜0.1098 |
+| 測量範囲 | 20 シードの反復 | MLR の R² の差 | 0.1338 | 0.1288 | 0.0764〜0.1812 |
+
+- 6 指標（MLR・RF の R²・RMSE・MAE）× 2 範囲 × 2 比較の 24 項目すべてで、差の向きは変わらず、
+  旧版の差は新版の区間に入る。差の変化は最大で 0.014（測量範囲の MLR の RMSE）である
+- 差の絶対値は 24 項目すべてで少し縮んだ（R² の差で 0.0005〜0.0055）。全域では評価セルがほぼ入れ替わっている（6章）ため、
+  値の変化と標本の入れ替わりのどちらによるかは分けられない
+
+### 7.3 RQ2 のラン
+
+RQ2 の全ラン（解像度 × 範囲の主ラン、ブロック 13.5 km、シード 43〜51、母数をそろえたラン）を作り直した。
+ブロックの基準を満たさないランは 0 本で、旧版と同じである。非空ブロック数は、80 本のうち全域 30 m・90 m の 8 本
+（RQ1・RQ3 のランを含む）で 1〜2 個変わった。
+
+| シナリオ | 範囲 | RF の R²（30 m） | RF の R²（90 m） | RF の R²（300 m） | 1位の変数 |
+|---|---|---|---|---|---|
+| 衛星データのみ | 全域 | 0.7475 → 0.7524 | 0.8089 → 0.8114 | 0.8607 → 0.8609 | NDBI（全解像度で変わらない） |
+| 衛星データのみ | 測量範囲 | 0.8311 → 0.8269 | 0.8350 → 0.8367 | 0.8987 → 0.8942 | NDBI（全解像度で変わらない） |
+| 衛星＋公開GISデータ | 全域 | 0.8392 → 0.8420 | 0.8751 → 0.8792 | 0.9062 → 0.9062 | NDBI（全解像度で変わらない） |
+| 衛星＋公開GISデータ | 測量範囲 | 0.8519 → 0.8548 | 0.8901 → 0.8914 | 0.9246 → 0.9225 | 30 m は LULC_BUILT_COV → **NDBI**、90・300 m は LULC_BUILT_COV のまま |
+
+- シード 43〜51 の測量範囲のランでも、衛星＋公開GISデータの 30 m は 9 本すべてで1位が `LULC_BUILT_COV` から
+  `NDBI` に変わった。シード 42 と合わせ、30 m の測量範囲では新版の 10 シードの1位が `NDBI` にそろう
+  （旧版では 10 シードとも `LULC_BUILT_COV`）。順位の Spearman 相関は 0.96 以上である
+- シードのランの R² の変化は、30 m で衛星データのみ −0.022〜+0.036・衛星＋公開GISデータ −0.003〜+0.011 で、
+  90・300 m では ±0.006 以内である
+- ブロック 13.5 km のランの R² の変化は 0.0002〜0.0230（最大は衛星データのみの 90 m）で、1位は全件 `NDBI` のままである
+- 300 m の有効セル数が旧版と同じため、母数をそろえたラン（30 m を 300 m の有効セル数に抽出）のサンプル数は
+  旧版と同じ（衛星データのみ 34,962・衛星＋公開GISデータ 34,897）で、R² は 0.7461 → 0.7540・0.8337 → 0.8361 である
+- 衛星データのみのランは、80 本の比較のうち全件で変数の順位が旧版と同じである
+
+### 7.4 まとめ
+
+- 衛星＋公開GISデータが衛星データのみより説明力が高いという RQ3 の結論の向きと大きさは、新版でも変わらない
+- 衛星データのみの変数の順位（`NDBI` が1位）は、すべてのランで変わらない
+- 結論に関わる変化は、衛星＋公開GISデータの測量範囲 30 m で1位が `LULC_BUILT_COV` から `NDBI` に替わったことである。
+  旧版で「測量範囲では `LULC_BUILT_COV` が1位」としていた記述は見直しが要る。90・300 m では `LULC_BUILT_COV` が1位のままなので、
+  測量範囲では解像度によって1位が変わることになる
+- 新版の値が旧版の値より正しいとまでは言えない。新版は最近傍法による複製（3章）を含まない点で、入力の作り方として
+  適切である
+
+## 8. 数値の正本とファイル
 
 すべて `data/output/native_grid_replacement/20220906_032358/` にある（Git 管理）。
 
@@ -121,6 +225,10 @@ EM0 版は放射率の感度分析の対照であり、主結果には用いな�
 | `main_diff_map_30m_{LST,NDVI}.png`・`em0_diff_map_30m_LST.png` | 30 m の差の地図 |
 | `selfcheck_cell_comparison.{csv,json}` | 比較の手順の妥当性の確認。旧版どうしを比べ、全スケール・全列で差が 0、有効・無効の入れ替わりが 0 になった |
 | `diff_extremes.json` | 30 m の LST（主結果・EM0 版）の差の絶対値が 1・3・5 °C を超えるセルの件数と上位 20 セル、新版の GeoTIFF 6 ファイルの SHA-256 |
+| `evaluation_population_comparison.{csv,json}` | 共通評価セルの4構成の有効母集団・共通集合の増減と、評価セル（シード 42・10 万件）の重なり（6章） |
+| `analysis_run_comparison.{csv,json}` | 分析ラン 80 本の新旧の指標（母数・サンプル数・ブロック数・Spatial CV とランダム分割の R²・RMSE）と SHAP の上位変数・順位相関（7.1節・7.3節） |
+| `analysis_run_shap_comparison.csv` | ラン × 変数の平均絶対 SHAP と順位の新旧 |
+| `evaluation_comparison.{csv,json}` | 共通評価セルでのシナリオ比較・20 シードの反復評価の新旧（7.2節） |
 
 JSON に記録したファイルの場所は、記録した時点のものである。その後の退避・配置で、次のとおり変わった。
 
@@ -139,6 +247,8 @@ JSON に記録したファイルの場所は、記録した時点のものであ
 | GeoTIFF（`data/satellite/{lst,indices}/2022/`・`data/satellite/lst_emissivity_sensitivity/{ndvi,em0}/2022/`） | `data/satellite/legacy_epsg4326/` の下に同じ構成で |
 | テーブル（`data/output/params/hanoi/{30,90,300}m/` の `lst_20220906_032358`・`idx_20220906_032358`） | `data/output/params_legacy_epsg4326/hanoi/{30,90,300}m/` |
 | EM0 版のテーブル（`data/output/params_lst_em0/hanoi/30m/` の `lst_20220906_032358`・`idx_20220906_032358`） | `data/output/params_lst_em0_legacy_epsg4326/hanoi/30m/` |
+| データセット（`data/output/datasets/` の `dataset_{satellite_only,limited}_20220906_032358_hanoi_30m`・`dataset_{satellite_only,limited}_masksurvey_20220906_032358_hanoi_{30,90,300}m`） | `data/output/datasets_legacy_epsg4326/` |
+| 分析結果（6章・7章で作り直したもの。共通評価セルの CSV `evaluation_cells_seed42.csv` を含む） | 退避せず上書きした。旧版は main の Git 履歴にある。旧版のまま残る `wi_ndwi` のランは、旧版の評価セルによる |
 
 `params_lst_em0/hanoi/30m/idx_20220906_032358.gpkg` は、作り直した `params/hanoi/30m/` の新版をコピーし直した
 （EM0 版の LST と分光指数の格子をそろえるため）。
@@ -155,7 +265,27 @@ python -m src.analysis.urban_params --city hanoi --lst-file data/satellite/lst_e
 # data/output/params/hanoi/30m/idx_20220906_032358.gpkg を data/output/params_lst_em0/hanoi/30m/ へコピー
 ```
 
-格子の確認とセルの値の比較は、Git 管理外の使い捨てスクリプトで行った。比べた列・指標・一致率の数え方は 3章・4章に書いたとおりである。
+データセット・共通評価セル・比較の作り直し（プロジェクトルートで実行）:
+
+```powershell
+# 旧版のデータセット（8章の表の行。masksurvey 版を含む）を先に data/output/datasets_legacy_epsg4326/ へ退避する（手作業。build_dataset は同じ名前のファイルを上書きする）
+python -m src.analysis.build_dataset --city hanoi --scale 30 --scenario satellite_only --tables idx_20220906_032358 lst_20220906_032358 --name satellite_only_20220906_032358
+python -m src.analysis.build_dataset --city hanoi --scale 30 --scenario limited --tables idx_20220906_032358 lst_20220906_032358 --name limited_20220906_032358
+# 30・90・300 m のそれぞれで、測量範囲の列を加えたデータセットを作る（limited も同様）
+python -m src.analysis.build_dataset --city hanoi --scale 30 --scenario satellite_only --tables idx_20220906_032358 lst_20220906_032358 mask_survey --name satellite_only_masksurvey_20220906_032358
+python -m src.analysis.build_common_evaluation_set --satellite-only-dataset data/output/datasets/dataset_satellite_only_20220906_032358_hanoi_30m.gpkg --limited-dataset data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg
+python -m src.analysis.build_common_evaluation_set --satellite-only-dataset data/output/datasets/dataset_satellite_only_masksurvey_20220906_032358_hanoi_30m.gpkg --limited-dataset data/output/datasets/dataset_limited_masksurvey_20220906_032358_hanoi_30m.gpkg --analysis-area survey
+# 分析ラン 80 本: 旧版の結果 JSON に記録された実行条件で、同じ出力先に再実行する（下記）
+python -m src.analysis.compare_common_evaluation --evaluation-cells data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv --satellite-only-results <衛星データのみの評価セルのラン> --limited-results <衛星＋公開GISデータの評価セルのラン>
+python -m src.analysis.repeat_common_evaluation --evaluation-cells data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv --n-seeds 20
+python -m src.analysis.repeat_common_evaluation --evaluation-cells data/output/common_evaluation/20220906_032358_area_survey/evaluation_cells_seed42.csv --n-seeds 20
+python -m src.analysis.summarize_rq2_scale_area --observation 20220906_032358
+```
+
+格子の確認、セルの値の比較、分析ランの再実行と新旧比較は、Git 管理外の使い捨てスクリプトで行った。比べた列・指標・一致率の数え方は 3章・4章・7章に書いたとおりである。
+再実行の引数は、旧版の結果 JSON の `dataset_path`・`analysis_area`・`lst_valid_ratio_threshold`・`run_parameters`・`spatial_cv`・`evaluation_cells`
+（衛星＋公開GISデータは変数の設定も）から組み立て、再現性チェックの 14 構成の引数と一致することを確かめた。
+比較の手順は、旧版どうしを比べて差が 0 になることを確かめた。再実行後の再現性チェック（`scripts/check_reproducibility.py --all`）は 14 構成すべてで一致した。
 
 - 一致率: 隣り合う画素の組のうち、両方が有効な組を母数とし、値が完全に一致する組の割合
 - 差: 両方が有効なセルについての新版 − 旧版

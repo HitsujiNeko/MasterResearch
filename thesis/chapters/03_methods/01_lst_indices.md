@@ -32,4 +32,4 @@ $$ \mathrm{LST} = A\frac{T_b}{\varepsilon} + \frac{B}{\varepsilon} + C $$ {#eq:s
 
 : 算出した分光指数（GREEN・RED・NIR・SWIR1 は Landsat 8/9 のバンド 3・4・5・6） {#tbl:spectral_indices}
 
-NDBI・NDWI・MNDWI は，それぞれ Zha ら (2003)，McFeeters (1996)，Xu (2006) が提案した指数である[要出典]．NDVI と NDWI はどちらも NIR を逆の符号で含むため構造的に強く負に相関し，MNDWI は NIR を含まない．どの指数を説明変数に用いるかは 3.3.3 項で述べる．
+NDVI と NDWI はどちらも NIR を逆の符号で含むため構造的に強く負に相関し，MNDWI は NIR を含まない．どの指数を説明変数に用いるかは 3.3.3 項で述べる．

@@ -20,7 +20,7 @@
 | 標高 | FABDEM v1.2[@hawker2022_fabdem] | 平均標高 | ラスタ・約 30 m | — | CC BY-NC-SA 4.0 |
 | 土地被覆 | GLC_FCS30D[@zhang2024_glc_fcs30d] | 土地被覆クラス別面積率 | ラスタ・30 m | 2022 年 | CC BY 4.0 |
 | 人口 | WorldPop（100 m の人口）[@worldpop_global_100m] | 人口密度 | ラスタ・約 93 m | 2020 年 | CC BY 4.0 |
-| 夜間光 | VIIRS DNB 年次合成 V2.2[@elvidge2021_viirs_vnl] | 夜間光強度 | ラスタ・約 460 m | 2023 年 | [要出典] |
+| 夜間光 | VIIRS DNB 年次合成 V2.2[@elvidge2021_viirs_vnl] | 夜間光強度 | ラスタ・約 460 m | 2023 年 | CC BY 4.0[@eog_products_license] |
 
 : 衛星＋公開GISデータのシナリオで用いる公開 GIS データ {#tbl:open_gis_data}
 
@@ -48,7 +48,7 @@ GIS データの時点は，2020 年（人口）から 2026 年（道路）ま�
 
 **夜間光**には，Suomi NPP 衛星の VIIRS Day/Night Band（DNB）による夜間光の年次合成（V2.2．米国海洋大気庁が提供し，Colorado School of Mines の Earth Observation Group が処理したもの）を用いる（@fig:viirs_dnb）．2023 年の合成を用い，ROI 内に欠測はない．年次合成の元になる雲のない観測は，ROI 内の画素あたり 51〜96 回ある．放射輝度（nW·cm⁻²·sr⁻¹）の中央値は 2.717，95 パーセンタイルは 21.348，最大値は 96.100 であり，中心市街地でも値の飽和は認められない．画素は約 460 m で分析に用いるどのグリッドよりも粗く，セルの値は実質的に内挿になる．
 
-![VIIRS DNB の夜間光（2023 年の年次合成）](images/gis_data/nighttime_lights/nighttime_lights_viirs_dnb_hanoi_2023.png){#fig:viirs_dnb width=60%}
+![VIIRS DNB の夜間光（2023 年の年次合成を ROI で切り出して表示）．This product was made utilizing VIIRS Nighttime Lights (VNL) V2.2 data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.](images/gis_data/nighttime_lights/nighttime_lights_viirs_dnb_hanoi_2023.png){#fig:viirs_dnb width=60%}
 
 ### 2.3.2　感度分析に用いるデータセット
 

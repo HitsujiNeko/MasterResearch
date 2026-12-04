@@ -1,7 +1,7 @@
 # 3 観測の分析結果の比較（主採用・旧採用・比較用の観測）
 
-**最終更新**: 2026-11-21  
-**関連ドキュメント**: [observation_selection.md](../02_methods/observation_selection.md)（8.4・8.5・9.1節）, [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md)（8.5節）, [satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md)（7.5節）, [survey_area_comparison_results.md](survey_area_comparison_results.md), [limited_analysis_legacy_20230707.md](limited_analysis/limited_analysis_legacy_20230707.md)（2.1節）, [analysis_workflow.md](../02_methods/analysis_workflow.md)  
+**最終更新**: 2026-12-04  
+**関連ドキュメント**: [observation_selection.md](../02_methods/observation_selection.md)（8.4・8.5・9.1節）, [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md)（8.5節）, [satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md)（7.5節）, [survey_area_comparison_results.md](survey_area_comparison_results.md), [limited_analysis_legacy_20230707.md](limited_analysis/limited_analysis_legacy_20230707.md)（2.1節）, [analysis_workflow.md](../02_methods/analysis_workflow.md)  
 **前提知識**: [observation_selection.md](../02_methods/observation_selection.md) 8.5節（主採用と比較用の観測、観測どうしで比べる量）、[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.5節（主採用と旧採用の比較の読み方と物差し）  
 **対象RQ**: RQ1（支配的な説明変数）・RQ3（データ制約下での有効性評価）
 
@@ -12,6 +12,8 @@
 比較用の観測 `2024-11-30T03:23:36`（以下 032336。11月・乾季）で、主採用の観測と同じ構成の分析を行った。そのうえで、主採用 `2022-09-06T03:23:58`（以下 032358。9月・雨季）と旧採用 `2023-07-07T03:23:05`（以下 032305。7月・雨季）を加えた 3 観測の結果を、相対的な量で比べる。3 件とも Landsat 8 であり、センサ間の系統差は比較に入らない（[observation_selection.md](../02_methods/observation_selection.md) 8.5節）。
 
 **本ドキュメントは主結果を置き換えない。** 主結果は主採用の観測 032358 による（衛星＋公開GISデータは [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章、衛星データのみは [satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md) 7章）。032358 と 032305 の2観測の比較は両文書（8.5節・7.5節）にあり、本ドキュメントはそれに乾季の 032336 を加えて3観測に広げたものである。
+
+> **032358 の値は、LST・分光指数を本来の格子で出力し直す前（旧格子の版）のランによる。** 主採用の観測 032358 は、のちに LST・分光指数を Landsat の本来の格子で出力し直し、主結果をその版（新版）で作り直した（[lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md)）。本ドキュメントの集計（`data/output/observation_comparison/`）は作り直していない。032305・032336 は旧格子のまま残しており、3観測の LST・分光指数の出力方法をそろえるためである。このため、本ドキュメントの 032358 の値（4章の表）は主結果の文書の現在の値と少し違う（例: 衛星＋公開GISデータの RF R²（Spatial CV）は旧版 0.8392・新版 0.8420。新旧の差は同 7.1節）。旧版のランの結果 JSON は Git の履歴（作り直す前のコミット）に残っている。陳腐化チェックでは、本ドキュメントの集計は入力が変わったため「要再実行」と判定され続ける。
 
 **比べる量と比べない量**: 観測（季節）が違うと LST の分布が違うため、LST の絶対値と、°C を単位に持つ量（RMSE・MAE・平均絶対 SHAP）は観測間で比べない。比べるのは、R²、RMSE を各観測の LST の標準偏差で割った値、変数重要度の順位、平均絶対 SHAP を各観測の LST の標準偏差で割った値である（[observation_selection.md](../02_methods/observation_selection.md) 8.5節）。LST の標準偏差は各ランの最終母数（フィルタ後の全セル）で求めた値を使う。
 
@@ -63,7 +65,7 @@ python -m src.analysis.compare_observations
 
 | 観測 | 衛星データのみ | 衛星＋公開GISデータ |
 |---|---|---|
-| 032358 | `satellite_only_cellbased/20220906_032358/`（7章の主結果） | `limited/20220906_032358/`（8章の主結果） |
+| 032358 | `satellite_only_cellbased/20220906_032358/`（7章の主結果の旧格子の版。1章の注記） | `limited/20220906_032358/`（8章の主結果の旧格子の版。1章の注記） |
 | 032305 | `satellite_only_cellbased/20230707_032305_area_comparison/` の全域ラン | `limited/20230707_032305_area_comparison/` の全域ラン（`..._both_bh_mean_wi_none_results.json`） |
 | 032336 | `satellite_only_cellbased/20241130_032336/` | `limited/20241130_032336/` |
 

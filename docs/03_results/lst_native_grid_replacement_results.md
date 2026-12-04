@@ -268,6 +268,7 @@ python -m src.analysis.urban_params --city hanoi --lst-file data/satellite/lst_e
 データセット・共通評価セル・比較の作り直し（プロジェクトルートで実行）:
 
 ```powershell
+# 旧版のデータセット（8章の表の行。masksurvey 版を含む）を先に data/output/datasets_legacy_epsg4326/ へ退避する（手作業。build_dataset は同じ名前のファイルを上書きする）
 python -m src.analysis.build_dataset --city hanoi --scale 30 --scenario satellite_only --tables idx_20220906_032358 lst_20220906_032358 --name satellite_only_20220906_032358
 python -m src.analysis.build_dataset --city hanoi --scale 30 --scenario limited --tables idx_20220906_032358 lst_20220906_032358 --name limited_20220906_032358
 # 30・90・300 m のそれぞれで、測量範囲の列を加えたデータセットを作る（limited も同様）

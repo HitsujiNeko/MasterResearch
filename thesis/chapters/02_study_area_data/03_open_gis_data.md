@@ -46,7 +46,7 @@ GIS データの時点は，2020 年（人口）から 2026 年（道路）ま�
 
 ![WorldPop の人口密度（2020 年）](images/gis_data/population/population_worldpop_hanoi_2020.png){#fig:worldpop width=60%}
 
-**夜間光**には，Suomi NPP 衛星の VIIRS Day/Night Band（DNB）による夜間光の年次合成（V2.2．米国海洋大気庁が提供し，Colorado School of Mines の Earth Observation Group が処理したもの）を用いる（@fig:viirs_dnb）．2023 年の合成を用い，ROI 内に欠測はない．年次合成の元になる雲のない観測は，ROI 内の画素あたり 51〜96 回ある．放射輝度（nW·cm⁻²·sr⁻¹）の中央値は 2.717，95 パーセンタイルは 21.348，最大値は 96.100 であり，中心市街地でも値の飽和は認められない．画素は約 460 m で分析に用いるどのグリッドよりも粗く，セルの値は実質的に内挿になる．
+**夜間光**には，Suomi NPP 衛星の VIIRS Day/Night Band（DNB）による夜間光の年次合成（V2.2．米国海洋大気庁が提供し，Colorado School of Mines の Earth Observation Group が処理したもの）を用いる（@fig:viirs_dnb）．2023 年の合成を用い，ROI 内に欠測はない．年次合成の元になる雲のない観測は，ROI 内の画素あたり 51〜96 回ある．放射輝度（nW·cm⁻²·sr⁻¹）の中央値は 2.717，95 パーセンタイルは 21.348，最大値は 96.100 であり，中心市街地でも値の飽和は認められない．画素は約 460 m で分析に用いるどのグリッドよりも粗く，セルの値は実質的に内挿になる．VIIRS 夜間光の利用条件に従い，次の表示を記す．This product was made utilizing VIIRS Nighttime Lights (VNL) V2.2 data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.
 
 ![VIIRS DNB の夜間光（2023 年の年次合成を ROI で切り出して表示．Source: EOG, Colorado School of Mines）](images/gis_data/nighttime_lights/nighttime_lights_viirs_dnb_hanoi_2023.png){#fig:viirs_dnb width=60%}
 

@@ -25,8 +25,9 @@
 > **データセット・分析結果の状態**: パラメータテーブルに続いて、データセット（`data/output/datasets/`）、
 > 共通評価セル、RQ1〜RQ3 の主結果（衛星データのみ・衛星＋公開GISデータの通常ラン、全域・測量範囲の比較、
 > 共通評価セルでのシナリオ比較と 20 シードの反復評価、RQ2 の全ランと集計）を新版で作り直した（6章・7章）。
-> 次の結果は旧版のテーブルから作ったままで、作り直すまで陳腐化した状態である: 水域の指標を NDWI にしたラン
-> （`wi_ndwi`）とその比較、水域・水域率の感度分析、放射率の感度分析。
+> 次の結果は旧版のテーブル・GeoTIFF から作ったままで、作り直すまで陳腐化した状態である: 水域の指標を NDWI にしたラン
+> （`wi_ndwi`）とその比較、水域・水域率の感度分析、放射率の感度分析、Spatial CV の設計（ブロックの大きさの感度）、
+> 観測の LST と気温の比較。
 
 ## 2. 実施したこと
 
@@ -152,7 +153,7 @@ CV の分割数とブロックの大きさ・評価セル）のまま、同じ�
 | 衛星＋公開GISデータ | 全域 | あり | 0.8399 → 0.8386 | 0.7662 → 0.7661 | NDBI・LULC_BUILT_COV・ELEV_MEAN → NDBI・LULC_BUILT_COV・POP_DEN_WORLDPOP2020 |
 | 衛星＋公開GISデータ | 測量範囲 | なし・あり | 0.8519 → 0.8548 | 0.8494 → 0.8517 | LULC_BUILT_COV・NDBI・POP_DEN_WORLDPOP2020 → **NDBI**・LULC_BUILT_COV・POP_DEN_WORLDPOP2020 |
 
-- R² の変化は −0.004〜+0.005 で、衛星データのみの変数の順位は全く変わらない
+- 表の RF の R² の変化は −0.004〜+0.005、MLR の R² の変化は −0.0001〜+0.008 で、衛星データのみの変数の順位は全く変わらない
 - 衛星＋公開GISデータの測量範囲では、1位と2位が入れ替わり、1位が `LULC_BUILT_COV` から `NDBI` になった
   （評価セルの有無で結果は同じ。旧版でも同じだった）
 - 衛星＋公開GISデータの全域では、3位の `POP_DEN_WORLDPOP2020` と `ELEV_MEAN` が入れ替わった（評価セルの有無で逆向き）。
@@ -247,7 +248,7 @@ JSON に記録したファイルの場所は、記録した時点のものであ
 | テーブル（`data/output/params/hanoi/{30,90,300}m/` の `lst_20220906_032358`・`idx_20220906_032358`） | `data/output/params_legacy_epsg4326/hanoi/{30,90,300}m/` |
 | EM0 版のテーブル（`data/output/params_lst_em0/hanoi/30m/` の `lst_20220906_032358`・`idx_20220906_032358`） | `data/output/params_lst_em0_legacy_epsg4326/hanoi/30m/` |
 | データセット（`data/output/datasets/` の `dataset_{satellite_only,limited}_20220906_032358_hanoi_30m`・`dataset_{satellite_only,limited}_masksurvey_20220906_032358_hanoi_{30,90,300}m`） | `data/output/datasets_legacy_epsg4326/` |
-| 分析結果（6章・7章で作り直したもの） | 退避せず上書きした。旧版は main の Git 履歴にある |
+| 分析結果（6章・7章で作り直したもの。共通評価セルの CSV `evaluation_cells_seed42.csv` を含む） | 退避せず上書きした。旧版は main の Git 履歴にある。旧版のまま残る `wi_ndwi` のランは、旧版の評価セルによる |
 
 `params_lst_em0/hanoi/30m/idx_20220906_032358.gpkg` は、作り直した `params/hanoi/30m/` の新版をコピーし直した
 （EM0 版の LST と分光指数の格子をそろえるため）。

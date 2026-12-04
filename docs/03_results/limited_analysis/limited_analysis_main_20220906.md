@@ -53,7 +53,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 | Linear Regression | ランダム分割 | 0.7708 | 1.2648 | 0.9505 | 0.479 |
 | Random Forest | ランダム分割 | 0.8567 | 0.9999 | 0.7318 | 0.379 |
 | Linear Regression | Spatial CV（mean） | 0.7704（sd 0.0112） | 1.2580 | 0.9516 | 0.477 |
-| Random Forest | Spatial CV（mean） | **0.8420**（sd 0.0056） | 1.0435 | 0.7789 | 0.396 |
+| Random Forest | Spatial CV（mean） | **0.8420**（sd 0.0056） | 1.0435 | 0.7789 | 0.395 |
 
 - 非空ブロック数（10万件サンプル後）は 505 である
 - **Spatial CV の値は「未知の場所への汎化性能」ではなく、同一ROI内・空間的に近い場所への内挿性能として読む。** ブロックサイズが空間自己相関の到達距離より小さいという制約（3.9節）は本章にもそのまま当てはまる（本観測で LST の比が 0.95 に達する距離は 12,150m）。本観測のブロックサイズ感度は [spatial_cv_design_results.md](../spatial_cv_design_results.md) で測定した。性能値は 13,500m・緩衝帯なしの値を併記する（共通評価セル・2シード平均で RF 0.807・RMSE 1.126°C、2,700m は同じ条件で 0.839・1.058°C。いずれも LST・分光指数を EPSG:4326 へ再サンプリングした旧版のデータセットによる値で、ブロックサイズ感度は本来の格子で作り直していない）
@@ -76,6 +76,8 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 
 ### 8.5 旧採用（ラン13）との比較
 
+> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）のままである。3観測を比べた[observation_comparison_results.md](../observation_comparison_results.md) は出力方法をそろえるために 032358 も旧格子の版を使っており、本節とは 032358 の値が少し違う。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。
+
 同じ構成（採用構成）を雨季の2観測で比べる。比較相手は 032305 の新世代の採用構成であるラン13（[observation_selection.md](../../02_methods/observation_selection.md) 9.1節の「新世代のランに限る」による）。
 
 **比較相手の妥当性**: ラン13の `results.json` は `provenance.git.dirty` が真で記録されており（実行時に未コミットと表示されたのは改行コードだけが異なるファイルで、内容の差分は無かった・3.7節）、生成後にコードも変わったため、陳腐化チェックでは「要再実行（コード変更）」と判定される。ただし、クリーンなコミットで生成した全域ラン（`data/output/limited/20230707_032305_area_comparison/` の `..._both_bh_mean_wi_none_results.json`・[survey_area_comparison_results.md](../survey_area_comparison_results.md)）とは、ランダム分割・Spatial CV の R²・RMSE・MAE、母数のファネル、SHAP 平均絶対値がすべて一致する。数値は現行のコードで再現できているため、比較相手として使う。
@@ -88,7 +90,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 | Linear R²（Spatial CV） | 0.7704 | 0.6439 | **+0.1265** |
 | RF R²（ランダム分割） | 0.8567 | 0.7995 | +0.0572 |
 | Linear R²（ランダム分割） | 0.7708 | 0.6536 | +0.1172 |
-| RF の RMSE ÷ LST の標準偏差（Spatial CV） | 0.396 | 0.495 | −0.100 |
+| RF の RMSE ÷ LST の標準偏差（Spatial CV） | 0.395 | 0.495 | −0.100 |
 | Linear の RMSE ÷ LST の標準偏差（Spatial CV） | 0.477 | 0.595 | −0.118 |
 | SHAP 上位4位 | `NDBI`・`LULC_BUILT_COV`・`ELEV_MEAN`・`POP_DEN_WORLDPOP2020` | `NDBI`・`LULC_BUILT_COV`・`POP_DEN_WORLDPOP2020`・`ELEV_MEAN` | 第3・4位が入れ替わり |
 | SHAP `NDBI` ÷ LST の標準偏差 | 0.418 | 0.295 | +0.123 |
@@ -132,7 +134,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 
 いずれも `provenance.git.dirty` は `false` で記録されている。生成コマンドは [analysis_workflow.md](../../02_methods/analysis_workflow.md) 5.3.3節のとおりである（表の1〜4行目は引数がすべて既定値。5行目の感度分析の引数は同節。`ndwi` − 採用構成の差は、保存済みの反復・単発の比較の結果から `compare_water_index_variants.py` で求めた）。20シードの反復は1シードあたり約15分（2シナリオの Spatial CV）かかった。
 
-**2026-12-03 に、LST・分光指数を本来の格子で出力し直したデータセットから、上の表の1〜4行目（評価セル・両シナリオの全工程ラン・単発の比較・反復）を作り直した**（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 6章・7章）。共通集合のセルが数百件増減したため、評価セルの10万件は旧版とほぼ全件が入れ替わった（旧版と重なるのは 3,060件）。本節の数値はすべて作り直した後の値である。
+**2026-12-02〜03 に、LST・分光指数を本来の格子で出力し直したデータセットから、上の表の1〜4行目（評価セル・両シナリオの全工程ラン・単発の比較・反復）を作り直した**（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 6章・7章）。共通集合のセルが数百件増減したため、評価セルの10万件は旧版とほぼ全件が入れ替わった（旧版と重なるのは 3,060件）。本節の数値はすべて作り直した後の値である。
 
 **5行目（分光指数を揃えた感度分析・8.6.6節）は作り直していない。** 旧版のデータセット・旧版の評価セルによる結果のまま残しており、1〜4行目とは評価セルが異なる。`ndwi` − 採用構成の差のファイル（`water_index_comparison_` で始まる3件）は、2026-11-20 に旧版の反復・単発の比較の結果から生成した。
 
@@ -345,7 +347,7 @@ GLC 版のデータセットパスは `dataset_limited_20220906_032358_hanoi_30m
 | JRC Occurrence 50%・正規化 | −0.0007 [−0.0032, +0.0017] | +0.0016 [−0.0101, +0.0134] | +0.0023 [−0.0054, +0.0100] | −0.0048 [−0.0357, +0.0261] |
 | JRC Occurrence 25%・正規化 | +0.0003 [−0.0019, +0.0025] | −0.0014 [−0.0065, +0.0036] | −0.0010 [−0.0079, +0.0060] | +0.0037 [−0.0096, +0.0169] |
 
-- **性能の差は、どの版でも R² で 0.003 未満、RMSE で 0.007°C 未満であり、R²・RMSE の補正 t 区間はすべて0をはさむ。** 衛星データのみとの差（8.6.3節。RF R² +0.087）に比べて1桁以上（30分の1以下）小さい
+- **性能の差は、どの版でも R² で 0.003 未満、RMSE で 0.007°C 未満であり、R²・RMSE の補正 t 区間はすべて0をはさむ。** 衛星データのみとの差（旧版の 8.6.3節の値。RF R² +0.087。作り直した後の 8.6.3節の値とは一致しない）に比べて1桁以上（30分の1以下）小さい
 - 表に載せていない MAE では、線形回帰の MAE で次の2つの版の区間が0を含まない: JRC Occurrence 25%（−0.0044°C [−0.0078, −0.0009]）、同・正規化（−0.0034°C [−0.0057, −0.0010]）。この2つの版の差は 0.005°C 未満と小さい（値は比較 JSON の `spatial_cv_paired`）
 - ランダム分割の差（点推定のみ）も、R² で −0.0012〜+0.0025 にとどまった
 

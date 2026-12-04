@@ -601,4 +601,6 @@ Landsat の本来の格子（EPSG:32648・30 m）で出力し直した版に置�
   セルの値の比較では系統的なずれは見られなかった）
 - 4つの観測を比べた観測の比較（[observation_comparison_results.md](../03_results/observation_comparison_results.md)・
   `data/output/observation_comparison/`）と、主採用以外の観測の GeoTIFF・テーブルは、選定の記録として旧格子のまま残し、出力し直さない
-- テーブルを置き換えた時点では、9.1 の表のデータセットと分析結果は旧版のテーブルから作ったままであり、作り直すまで陳腐化した状態である
+- テーブルを置き換えた後、9.1 の表のデータセットと分析結果を新版で作り直した
+  （[lst_native_grid_replacement_results.md](../03_results/lst_native_grid_replacement_results.md) 6章・7章）。
+  旧版のテーブル・GeoTIFF から作ったまま残る結果は、同 1章に挙げる

@@ -76,7 +76,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 
 ### 8.5 旧採用（ラン13）との比較
 
-> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）のままである。3観測を比べた[observation_comparison_results.md](../observation_comparison_results.md) は出力方法をそろえるために 032358 も旧格子の版を使っており、本節とは 032358 の値が少し違う。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。ただし SHAP の順位は、032358 の全域で格子の新旧により第3位と第4位（`POP_DEN_WORLDPOP2020`・`ELEV_MEAN`）が入れ替わる（同 7.1節）。下の表の第3・4位の入れ替わりは観測の違いではなく格子の違いによるものであり、観測の比較の文書が雨季の2観測で第6位まで順位が一致するとしているのは、旧格子の版どうしの比較である。
+> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）のままである。3観測を比べた[observation_comparison_results.md](../observation_comparison_results.md) は出力方法をそろえるために 032358 も旧格子の版を使っており、本節とは 032358 の値が少し違う。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。ただし SHAP の第3位と第4位（`POP_DEN_WORLDPOP2020`・`ELEV_MEAN`）は、032358 の全域では格子を出し直したとき（標本の入れ替わりを含む）にも、評価セルの有無でも入れ替わる順位である（同 7.1節。入れ替わりの向きは評価セルの有無で逆）。観測の比較の文書では、旧格子の版どうしで 032305 と第6位まで順位が一致しており、下の表の第3・4位の入れ替わりは観測の違いを示すものではない。
 
 同じ構成（採用構成）を雨季の2観測で比べる。比較相手は 032305 の新世代の採用構成であるラン13（[observation_selection.md](../../02_methods/observation_selection.md) 9.1節の「新世代のランに限る」による）。
 

@@ -18,14 +18,14 @@
     "profile_common": {
       "cells": 3456232,
       "means": {
-        "LST": 32.1692568890902,
-        "NDVI": 0.5511008496414822,
+        "LST": 32.169309037759085,
+        "NDVI": 0.5509871904456525,
         "BUILD_COV": 0.07822372427184124,
         "LULC_WATER_COV": 0.05448044939760589
       },
       "missing_counts": {
-        "LST": 226045,
-        "NDVI": 225288,
+        "LST": 225954,
+        "NDVI": 225255,
         "BUILD_COV": 0,
         "LULC_WATER_COV": 0
       }
@@ -33,14 +33,14 @@
     "profile_excluded": {
       "cells": 279295,
       "means": {
-        "LST": 32.696098784504585,
-        "NDVI": 0.48628452445551984,
+        "LST": 32.69243482489067,
+        "NDVI": 0.4868684492901015,
         "BUILD_COV": 0.08248506825091229,
         "LULC_WATER_COV": 0.065348073966909
       },
       "missing_counts": {
-        "LST": 15700,
-        "NDVI": 15671,
+        "LST": 15728,
+        "NDVI": 15706,
         "BUILD_COV": 0,
         "LULC_WATER_COV": 0
       }
@@ -420,38 +420,38 @@
     "datasets": {
       "jrc_monthly_fixed": {
         "path": "data/output/datasets/dataset_limited_20220906_032358_waterjrcmonthly_hanoi_30m.gpkg",
-        "sha256": "8bb6e97508575a02e0bec6af0e0358fa0f15d1dd4b2a6a4960955557281704ba"
+        "sha256": "ab84a3ee45e0a43975070bd861327e6098d5e1c8bbb4e3e77770ef798ae34e0c"
       },
       "jrc_monthly_normalized": {
         "path": "data/output/datasets/dataset_limited_20220906_032358_waterjrcmonthlynorm_hanoi_30m.gpkg",
-        "sha256": "5004716033fc1fb78f92f29c4a249b0b0bf77267e35aecc8a4468cdfa5ec917c"
+        "sha256": "770f1a28ebb429df63a01206db100981bcc219bd1428fbf5a97e445338ca95a9"
       },
       "jrc_occ50_fixed": {
         "path": "data/output/datasets/dataset_limited_20220906_032358_waterjrcocc50_hanoi_30m.gpkg",
-        "sha256": "ad7f412e108104b73565a86aa78f482739ec2efb98fcb83a8521a21af6203be9"
+        "sha256": "b56d0d42eb30d359da9028e5b105a6d446cae4ffd0a7583cc775e110530eb9e4"
       },
       "jrc_occ50_normalized": {
         "path": "data/output/datasets/dataset_limited_20220906_032358_waterjrcocc50norm_hanoi_30m.gpkg",
-        "sha256": "599984835c8485ecc0287c0f373ff27d0608531dac976ba9b248462e1eb2f638"
+        "sha256": "6d61b08cefe4582a0fd57cf3f904646c9755408bb060a910a597ca2715b769af"
       },
       "jrc_occ25_fixed": {
         "path": "data/output/datasets/dataset_limited_20220906_032358_waterjrcocc25_hanoi_30m.gpkg",
-        "sha256": "eae782e1e661e059710a83677853080924645b08345008f80c3887235435e804"
+        "sha256": "13c08ec60bfb616332fccfb5c3e9103f9419d9f17c8fed6a2b5b127bc0cf4d12"
       },
       "jrc_occ25_normalized": {
         "path": "data/output/datasets/dataset_limited_20220906_032358_waterjrcocc25norm_hanoi_30m.gpkg",
-        "sha256": "4b4fb2374a6fa89a1ab28088857f55e0f20021e63a380d1e4de9ff33d207519c"
+        "sha256": "e9bf255a3249612b5834fe06a911646a2a745faa6d21f58b47e2faeb6acbdb8d"
       }
     },
     "summary": "data/output/limited/20220906_032358_water_sensitivity/water_sensitivity_datasets_results.json"
   },
   "provenance": {
     "script": "src.analysis.build_water_sensitivity_datasets",
-    "executed_at": "2026-11-25T21:15:53.556488+00:00",
+    "executed_at": "2026-12-05T04:43:34.455955+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "8ec4c0772beb17906fd69907e77d854efc54c98a",
+      "commit": "7a3b55f554d47ea2a848d7b40bdfd5fbe7cf5a41",
       "dirty": false
     },
     "code": {
@@ -478,15 +478,15 @@
         },
         {
           "path": "src/analysis/build_water_sensitivity_datasets.py",
-          "sha256": "e9550124426ba3b4064eb437a9c25b1cdc9bc2056257f79738d6797fd3102d17"
+          "sha256": "c1d00a8610992b1ee9e655ab7a36e4f039765e4d1932d103733dc4e2ff44010f"
         },
         {
           "path": "src/analysis/compare_lulc_esri_glc.py",
-          "sha256": "a391e5224412dc39fcde48cdb6b227eb1f0393ac601fa5a8ac9e0fbf14d2607f"
+          "sha256": "03617d91e07f47f6864764d9d68f69a8feea8eec791f0289c6c9817489cfbece"
         },
         {
           "path": "src/analysis/compare_water_sources.py",
-          "sha256": "fb3882e8f94d4bb00bc920cf8b0552fb654c776b4e20a16cbbd1426223667b7d"
+          "sha256": "b7d3fb5800a8a6507872178d9f946d28fd654e8506e107c05524c95e35b69745"
         },
         {
           "path": "src/analysis/mask_agreement.py",
@@ -494,7 +494,7 @@
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/analysis/urban_params/config.py",
@@ -506,7 +506,7 @@
         },
         {
           "path": "src/analysis/urban_params/io.py",
-          "sha256": "9d7e6fa31bb6c14e58c0bd6fdb76623d5f06d822ff93a89b1fb84c53304859a6"
+          "sha256": "725619e3a737a96c0b7d6154d600c77b4a308d8cb6eed551f5f4340b91b31aa9"
         },
         {
           "path": "src/analysis/urban_params/params/lulc.py",
@@ -526,7 +526,7 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "bdddc9835be12b6dbb4db03eb2cc65ebc2f248068cb87375fa62abbbd1a85806"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
@@ -542,7 +542,11 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
@@ -562,7 +566,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -570,7 +574,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -578,7 +582,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -594,7 +602,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -602,11 +610,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -645,12 +653,16 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "a66c3fb970482790bbdac3fda72cdc65cb293b9c4f2ec529a55e19abf2f926a2"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         },
         {
           "path": "src/preprocessing/fetch_jrc_gsw_hanoi.py",
-          "sha256": "89871ed43cd3e5f4f7837c9b21bcbdc8f797cdad801bf30021f018a6ea2baee3"
+          "sha256": "4a051525f6fe78af3866192e5ec51bd2d38899f999dab6af04860a2d2425b3cf"
         }
       ]
     },
@@ -668,7 +680,7 @@
     "inputs": [
       {
         "path": "data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+        "sha256": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
       },
       {
         "path": "data/gis/water/jrc_gsw/jrc_gsw_hanoi_y2021_m202109.tif",

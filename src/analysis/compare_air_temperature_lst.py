@@ -14,7 +14,8 @@ ERA5-Land は通過時刻をはさむ2つの毎時値（例 03:00・04:00 UTC）
 エクスポートは行わない。
 
 入力:
-- LST GeoTIFF（EPSG:4326・°C・無効画素は NaN）
+- LST GeoTIFF（°C・無効画素は NaN。2022-09-06 は本来の格子〔EPSG:32648〕、
+  ほかは EPSG:4326。観測所の経緯度はラスタの CRS へ変換して画素を探す）
 - ROI のシェープファイル
 - `src.preprocessing.fetch_isd_hourly_hanoi` で取得した ISD の CSV
 
@@ -37,6 +38,8 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import rasterio
+from rasterio.crs import CRS
+from rasterio.warp import transform as transform_coordinates
 from rasterio.windows import Window
 from shapely.geometry.base import BaseGeometry
 
@@ -101,6 +104,9 @@ ISD_REJECTED_QUALITY_CODES = frozenset({"2", "3", "6", "7"})
 ISD_MAX_OFFSET_MINUTES = 90.0
 
 ROI_SITE_ID = "ROI"
+
+# 観測所の座標の CRS（経緯度）
+WGS84_EPSG = 4326
 
 
 @dataclass(frozen=True)
@@ -361,32 +367,60 @@ def interpolate_era5_to_pass_time(
     return interpolated
 
 
+def to_raster_coordinates(
+    raster_crs: CRS | None, longitude: float, latitude: float
+) -> tuple[float, float]:
+    """経緯度（EPSG:4326）をラスタの CRS の座標へ変換する。
+
+    ラスタを再投影せず、点の座標の方を変換する（画素値の再サンプリングを持ち込まないため）。
+    ラスタが EPSG:4326 なら変換せずにそのまま返す。
+
+    Args:
+        raster_crs: ラスタの CRS。
+        longitude: 経度。
+        latitude: 緯度。
+
+    Returns:
+        ラスタの CRS での (x, y)。
+
+    Raises:
+        ValueError: ラスタに CRS が無い場合（どの画素か決められないため）。
+    """
+    if raster_crs is None:
+        raise ValueError("LST ラスタに CRS がありません")
+    if raster_crs.to_epsg() == WGS84_EPSG:
+        return longitude, latitude
+    xs, ys = transform_coordinates(f"EPSG:{WGS84_EPSG}", raster_crs, [longitude], [latitude])
+    return float(xs[0]), float(ys[0])
+
+
 def read_lst_window(raster_path: Path, longitude: float, latitude: float, size: int) -> np.ndarray:
     """座標を含む画素を中心とする size×size 画素の LST を読む（範囲外は切り詰める）。
 
+    投影座標系のラスタでは、経緯度をラスタの CRS へ変換してから画素を探す。
+
     Args:
-        raster_path: LST GeoTIFF（EPSG:4326）。
-        longitude: 経度。
-        latitude: 緯度。
+        raster_path: LST GeoTIFF（CRS は問わない。CRS が無いものは不可）。
+        longitude: 経度（EPSG:4326）。
+        latitude: 緯度（EPSG:4326）。
         size: 窓の一辺の画素数（正の奇数）。
 
     Returns:
         窓内の LST（°C）。無効画素は NaN。
 
     Raises:
-        ValueError: `size` が正の奇数でない、ラスタが EPSG:4326 でない、または座標が
+        ValueError: `size` が正の奇数でない、ラスタに CRS が無い、または座標が
             ラスタの範囲外の場合。
     """
     if size <= 0 or size % 2 == 0:
         raise ValueError(f"窓の大きさは正の奇数にしてください: {size}")
     half = size // 2
     with rasterio.open(raster_path) as dataset:
-        # 経緯度で画素を探すため、投影座標系のラスタでは例外にならないまま別の画素を読んでしまう
-        if dataset.crs is None or dataset.crs.to_epsg() != 4326:
-            raise ValueError(
-                f"LST ラスタの CRS が EPSG:4326 ではありません（{dataset.crs}）: {raster_path}"
-            )
-        row, col = dataset.index(longitude, latitude)
+        try:
+            x, y = to_raster_coordinates(dataset.crs, longitude, latitude)
+        except ValueError as error:
+            raise ValueError(f"{error}: {raster_path}") from error
+        row, col = dataset.index(x, y)
         if not (0 <= row < dataset.height and 0 <= col < dataset.width):
             raise ValueError(f"座標 ({longitude}, {latitude}) がラスタの範囲外です: {raster_path}")
         row_start, col_start = max(row - half, 0), max(col - half, 0)

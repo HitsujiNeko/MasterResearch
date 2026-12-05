@@ -32,7 +32,7 @@
     ],
     "primary_mndwi_threshold": 0.0,
     "mndwi_threshold_rationale": "MNDWI ≥ 0 は Xu (2006) が示した標準的な水域の閾値。観測日の画像に合わせた閾値として大津の方法の値も併記する。",
-    "otsu_threshold": -0.04983476223424077,
+    "otsu_threshold": -0.04953285679221153,
     "otsu_bins": 256
   },
   "target_cells": 3736107,
@@ -121,110 +121,110 @@
     "mndwi_-0.20": {
       "label": "MNDWI ≥ -0.20（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ -0.20",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 587290,
-      "water_area_km2": 528.561,
-      "water_ratio_in_valid": 0.1680368594397665
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 586708,
+      "water_area_km2": 528.0372,
+      "water_ratio_in_valid": 0.1678704322311413
     },
     "mndwi_-0.15": {
       "label": "MNDWI ≥ -0.15（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ -0.15",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 518053,
-      "water_area_km2": 466.2477,
-      "water_ratio_in_valid": 0.14822659868778518
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 517485,
+      "water_area_km2": 465.7365,
+      "water_ratio_in_valid": 0.14806416585956242
     },
     "mndwi_-0.10": {
       "label": "MNDWI ≥ -0.10（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ -0.10",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 466622,
-      "water_area_km2": 419.9598,
-      "water_ratio_in_valid": 0.133511034455725
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 466012,
+      "water_area_km2": 419.4108,
+      "water_ratio_in_valid": 0.13333657605640048
     },
     "mndwi_-0.05": {
       "label": "MNDWI ≥ -0.05（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ -0.05",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 424005,
-      "water_area_km2": 381.6045,
-      "water_ratio_in_valid": 0.12131735358469954
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 423136,
+      "water_area_km2": 380.8224,
+      "water_ratio_in_valid": 0.12106878244809378
     },
     "mndwi_+0.00": {
       "label": "MNDWI ≥ +0.00（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ +0.00",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 387102,
-      "water_area_km2": 348.3918,
-      "water_ratio_in_valid": 0.1107585764492031
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 385926,
+      "water_area_km2": 347.3334,
+      "water_ratio_in_valid": 0.11042215962495046
     },
     "mndwi_+0.05": {
       "label": "MNDWI ≥ +0.05（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ +0.05",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 353265,
-      "water_area_km2": 317.9385,
-      "water_ratio_in_valid": 0.10107705077557784
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 351811,
+      "water_area_km2": 316.6299,
+      "water_ratio_in_valid": 0.10066108632176492
     },
     "mndwi_+0.10": {
       "label": "MNDWI ≥ +0.10（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ +0.10",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 321477,
-      "water_area_km2": 289.3293,
-      "water_ratio_in_valid": 0.0919817900221659
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 319915,
+      "water_area_km2": 287.9235,
+      "water_ratio_in_valid": 0.09153491912028738
     },
     "mndwi_+0.15": {
       "label": "MNDWI ≥ +0.15（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ +0.15",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 290481,
-      "water_area_km2": 261.4329,
-      "water_ratio_in_valid": 0.0831131382569477
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 289325,
+      "water_area_km2": 260.3925,
+      "water_ratio_in_valid": 0.0827824280651959
     },
     "mndwi_+0.20": {
       "label": "MNDWI ≥ +0.20（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ +0.20",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 258092,
-      "water_area_km2": 232.2828,
-      "water_ratio_in_valid": 0.07384591790517157
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 256890,
+      "water_area_km2": 231.201,
+      "water_ratio_in_valid": 0.07350204076961263
     },
     "mndwi_+0.25": {
       "label": "MNDWI ≥ +0.25（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ +0.25",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 223127,
-      "water_area_km2": 200.8143,
-      "water_ratio_in_valid": 0.06384164609684616
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 222307,
+      "water_area_km2": 200.0763,
+      "water_ratio_in_valid": 0.06360706207859503
     },
     "mndwi_+0.30": {
       "label": "MNDWI ≥ +0.30（2022-09-06）",
       "definition": "観測日のセル MNDWI ≥ +0.30",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 189858,
-      "water_area_km2": 170.8722,
-      "water_ratio_in_valid": 0.054322637980410336
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 189087,
+      "water_area_km2": 170.1783,
+      "water_ratio_in_valid": 0.05410206852350712
     },
     "mndwi_otsu": {
       "label": "MNDWI ≥ 大津の閾値 -0.050（2022-09-06）",
-      "definition": "観測日のセル MNDWI ≥ -0.0498（大津の方法、256 ビン）",
-      "valid_cells": 3495007,
-      "valid_ratio": 0.935467586982921,
-      "water_cells": 423877,
-      "water_area_km2": 381.4893,
-      "water_ratio_in_valid": 0.12128072990983996
+      "definition": "観測日のセル MNDWI ≥ -0.0495（大津の方法、256 ビン）",
+      "valid_cells": 3495005,
+      "valid_ratio": 0.9354670516663468,
+      "water_cells": 422763,
+      "water_area_km2": 380.4867,
+      "water_ratio_in_valid": 0.12096205870950114
     }
   },
   "pairwise_main": [
@@ -244,7 +244,7 @@
       "agreement_given_b": 0.44440173829609947,
       "b_to_a_cell_ratio": 1.7692452783361874,
       "overall_agreement": 0.9353271491316778,
-      "cohens_kappa": 0.5357936168157736,
+      "cohens_kappa": 0.5357936168157739,
       "a_area_km2": 181.3185,
       "b_area_km2": 320.7969
     },
@@ -264,7 +264,7 @@
       "agreement_given_b": 0.7858143982545897,
       "b_to_a_cell_ratio": 0.7192402234636871,
       "overall_agreement": 0.9681876238583969,
-      "cohens_kappa": 0.6412723892446595,
+      "cohens_kappa": 0.6412723892446588,
       "a_area_km2": 181.2375,
       "b_area_km2": 130.3533
     },
@@ -304,7 +304,7 @@
       "agreement_given_b": 0.8909372347331103,
       "b_to_a_cell_ratio": 0.49829563832698864,
       "overall_agreement": 0.9668438874245884,
-      "cohens_kappa": 0.5773358664694018,
+      "cohens_kappa": 0.5773358664694015,
       "a_area_km2": 180.8595,
       "b_area_km2": 90.1215
     },
@@ -324,7 +324,7 @@
       "agreement_given_b": 0.683337312007639,
       "b_to_a_cell_ratio": 1.042660029219198,
       "overall_agreement": 0.9669564401855817,
-      "cohens_kappa": 0.6801399125183761,
+      "cohens_kappa": 0.6801399125183758,
       "a_area_km2": 166.329,
       "b_area_km2": 173.4246
     },
@@ -332,21 +332,21 @@
       "comparison_set": "main",
       "a": "glc",
       "b": "mndwi_+0.00",
-      "valid_cells": 3489453,
-      "a_cells": 188747,
-      "b_cells": 385142,
-      "both_cells": 172923,
-      "a_only_cells": 15824,
-      "b_only_cells": 212219,
-      "neither_cells": 3088487,
-      "iou": 0.43126599262780385,
-      "agreement_given_a": 0.9161629059004911,
-      "agreement_given_b": 0.44898504966999186,
-      "b_to_a_cell_ratio": 2.0405198493221084,
-      "overall_agreement": 0.934647923327811,
-      "cohens_kappa": 0.5715279840082784,
-      "a_area_km2": 169.8723,
-      "b_area_km2": 346.6278
+      "valid_cells": 3489450,
+      "a_cells": 188758,
+      "b_cells": 383941,
+      "both_cells": 170950,
+      "a_only_cells": 17808,
+      "b_only_cells": 212991,
+      "neither_cells": 3087701,
+      "iou": 0.42551443811932327,
+      "agreement_given_a": 0.9056569787770584,
+      "agreement_given_b": 0.44525070258190713,
+      "b_to_a_cell_ratio": 2.0340382924167453,
+      "overall_agreement": 0.9338580578601212,
+      "cohens_kappa": 0.5654822408126019,
+      "a_area_km2": 169.8822,
+      "b_area_km2": 345.5469
     },
     {
       "comparison_set": "main",
@@ -364,7 +364,7 @@
       "agreement_given_b": 0.908778562755271,
       "b_to_a_cell_ratio": 0.40659670501373146,
       "overall_agreement": 0.9361614974811285,
-      "cohens_kappa": 0.49761678113655905,
+      "cohens_kappa": 0.49761678113656016,
       "a_area_km2": 320.8329,
       "b_area_km2": 130.4496
     },
@@ -384,7 +384,7 @@
       "agreement_given_b": 0.4705907583209425,
       "b_to_a_cell_ratio": 1.1887858727150664,
       "overall_agreement": 0.8979137487492709,
-      "cohens_kappa": 0.45465834320651444,
+      "cohens_kappa": 0.4546583432065143,
       "a_area_km2": 317.7171,
       "b_area_km2": 377.6976
     },
@@ -404,7 +404,7 @@
       "agreement_given_b": 0.9845572171067727,
       "b_to_a_cell_ratio": 0.2839535549078095,
       "overall_agreement": 0.9308419116275776,
-      "cohens_kappa": 0.4106065942506416,
+      "cohens_kappa": 0.4106065942506417,
       "a_area_km2": 317.7171,
       "b_area_km2": 90.2169
     },
@@ -424,7 +424,7 @@
       "agreement_given_b": 0.7684131899596957,
       "b_to_a_cell_ratio": 0.5936277921134151,
       "overall_agreement": 0.9359578878024962,
-      "cohens_kappa": 0.5402758791969393,
+      "cohens_kappa": 0.540275879196939,
       "a_area_km2": 292.2786,
       "b_area_km2": 173.5047
     },
@@ -432,21 +432,21 @@
       "comparison_set": "main",
       "a": "esri",
       "b": "mndwi_+0.00",
-      "valid_cells": 3489336,
-      "a_cells": 321827,
-      "b_cells": 385170,
-      "both_cells": 218034,
-      "a_only_cells": 103793,
-      "b_only_cells": 167136,
-      "neither_cells": 3000373,
-      "iou": 0.4459110403036631,
-      "agreement_given_a": 0.6774882157183828,
-      "agreement_given_b": 0.5660721239971961,
-      "b_to_a_cell_ratio": 1.1968231378970688,
-      "overall_agreement": 0.922355141493969,
-      "cohens_kappa": 0.5739757176640029,
-      "a_area_km2": 289.6443,
-      "b_area_km2": 346.653
+      "valid_cells": 3489334,
+      "a_cells": 321862,
+      "b_cells": 383952,
+      "both_cells": 218712,
+      "a_only_cells": 103150,
+      "b_only_cells": 165240,
+      "neither_cells": 3002232,
+      "iou": 0.4490065735718597,
+      "agreement_given_a": 0.6795210369661532,
+      "agreement_given_b": 0.5696337042130266,
+      "b_to_a_cell_ratio": 1.192908762140296,
+      "overall_agreement": 0.9230827430105573,
+      "cohens_kappa": 0.5773261032247037,
+      "a_area_km2": 289.6758,
+      "b_area_km2": 345.5568
     },
     {
       "comparison_set": "main",
@@ -464,7 +464,7 @@
       "agreement_given_b": 0.32338735976653343,
       "b_to_a_cell_ratio": 2.8898679929284383,
       "overall_agreement": 0.9206309065079727,
-      "cohens_kappa": 0.44830690845585797,
+      "cohens_kappa": 0.44830690845585786,
       "a_area_km2": 130.8339,
       "b_area_km2": 378.0927
     },
@@ -484,7 +484,7 @@
       "agreement_given_b": 0.9722291271017072,
       "b_to_a_cell_ratio": 0.6918367487325533,
       "overall_agreement": 0.9863871691828681,
-      "cohens_kappa": 0.7883413617455531,
+      "cohens_kappa": 0.7883413617455537,
       "a_area_km2": 130.8339,
       "b_area_km2": 90.5157
     },
@@ -504,7 +504,7 @@
       "agreement_given_b": 0.6220041204667102,
       "b_to_a_cell_ratio": 1.4199651590994289,
       "overall_agreement": 0.9742761896274967,
-      "cohens_kappa": 0.7168691563060335,
+      "cohens_kappa": 0.7168691563060334,
       "a_area_km2": 122.4423,
       "b_area_km2": 173.8638
     },
@@ -512,21 +512,21 @@
       "comparison_set": "main",
       "a": "jrc_occ50",
       "b": "mndwi_+0.00",
-      "valid_cells": 3489200,
-      "a_cells": 141373,
-      "b_cells": 385264,
-      "both_cells": 127757,
-      "a_only_cells": 13616,
-      "b_only_cells": 257507,
-      "neither_cells": 3090320,
-      "iou": 0.32028931006819095,
-      "agreement_given_a": 0.9036874084867691,
-      "agreement_given_b": 0.33160897462519207,
-      "b_to_a_cell_ratio": 2.7251596839566252,
-      "overall_agreement": 0.9222965149604494,
-      "cohens_kappa": 0.45273810141986087,
-      "a_area_km2": 127.2357,
-      "b_area_km2": 346.7376
+      "valid_cells": 3489198,
+      "a_cells": 141363,
+      "b_cells": 384047,
+      "both_cells": 127271,
+      "a_only_cells": 14092,
+      "b_only_cells": 256776,
+      "neither_cells": 3091059,
+      "iou": 0.31966474020379815,
+      "agreement_given_a": 0.9003133776164909,
+      "agreement_given_b": 0.3313943345475944,
+      "b_to_a_cell_ratio": 2.716743419423753,
+      "overall_agreement": 0.9223695531179371,
+      "cohens_kappa": 0.4520071052158653,
+      "a_area_km2": 127.2267,
+      "b_area_km2": 345.6423
     },
     {
       "comparison_set": "main",
@@ -544,7 +544,7 @@
       "agreement_given_b": 1.0,
       "b_to_a_cell_ratio": 0.23940081360999566,
       "overall_agreement": 0.9136688664854289,
-      "cohens_kappa": 0.35817386071342194,
+      "cohens_kappa": 0.35817386071342094,
       "a_area_km2": 378.0927,
       "b_area_km2": 90.5157
     },
@@ -564,7 +564,7 @@
       "agreement_given_b": 0.9988301066362978,
       "b_to_a_cell_ratio": 0.4984299893956556,
       "overall_agreement": 0.9432153424568109,
-      "cohens_kappa": 0.6372318583920183,
+      "cohens_kappa": 0.6372318583920185,
       "a_area_km2": 348.8193,
       "b_area_km2": 173.862
     },
@@ -572,21 +572,21 @@
       "comparison_set": "main",
       "a": "jrc_yearly_sp",
       "b": "mndwi_+0.00",
-      "valid_cells": 3465099,
-      "a_cells": 368944,
-      "b_cells": 380747,
-      "both_cells": 253320,
-      "a_only_cells": 115624,
-      "b_only_cells": 127427,
-      "neither_cells": 2968728,
-      "iou": 0.5103440773131388,
-      "agreement_given_a": 0.6866082657530682,
-      "agreement_given_b": 0.6653236926357923,
-      "b_to_a_cell_ratio": 1.0319913049134828,
-      "overall_agreement": 0.929857415329259,
-      "cohens_kappa": 0.6364839439304573,
-      "a_area_km2": 332.0496,
-      "b_area_km2": 342.6723
+      "valid_cells": 3465098,
+      "a_cells": 368909,
+      "b_cells": 379466,
+      "both_cells": 250012,
+      "a_only_cells": 118897,
+      "b_only_cells": 129454,
+      "neither_cells": 2966735,
+      "iou": 0.5016664559768683,
+      "agreement_given_a": 0.677706426246039,
+      "agreement_given_b": 0.6588521764795792,
+      "b_to_a_cell_ratio": 1.0286168133604765,
+      "overall_agreement": 0.928327856816748,
+      "cohens_kappa": 0.6279808709816066,
+      "a_area_km2": 332.0181,
+      "b_area_km2": 341.5194
     },
     {
       "comparison_set": "main",
@@ -604,7 +604,7 @@
       "agreement_given_b": 0.4922455740759913,
       "b_to_a_cell_ratio": 2.021409063798173,
       "overall_agreement": 0.9712758792632791,
-      "cohens_kappa": 0.6454396012401088,
+      "cohens_kappa": 0.6454396012401082,
       "a_area_km2": 86.0103,
       "b_area_km2": 173.862
     },
@@ -612,41 +612,41 @@
       "comparison_set": "main",
       "a": "jrc_yearly_p",
       "b": "mndwi_+0.00",
-      "valid_cells": 3465099,
-      "a_cells": 99953,
-      "b_cells": 380747,
-      "both_cells": 98200,
-      "a_only_cells": 1753,
-      "b_only_cells": 282547,
-      "neither_cells": 3082599,
-      "iou": 0.25673202614379087,
-      "agreement_given_a": 0.9824617570258021,
-      "agreement_given_b": 0.2579140479110801,
-      "b_to_a_cell_ratio": 3.809260352365612,
-      "overall_agreement": 0.9179532821428767,
-      "cohens_kappa": 0.3802511586425701,
-      "a_area_km2": 89.9577,
-      "b_area_km2": 342.6723
+      "valid_cells": 3465098,
+      "a_cells": 99954,
+      "b_cells": 379466,
+      "both_cells": 98004,
+      "a_only_cells": 1950,
+      "b_only_cells": 281462,
+      "neither_cells": 3083682,
+      "iou": 0.25694779453405203,
+      "agreement_given_a": 0.9804910258719011,
+      "agreement_given_b": 0.25826819794131756,
+      "b_to_a_cell_ratio": 3.796406346919583,
+      "overall_agreement": 0.918209528273082,
+      "cohens_kappa": 0.3805579876655172,
+      "a_area_km2": 89.9586,
+      "b_area_km2": 341.5194
     },
     {
       "comparison_set": "main",
       "a": "jrc_monthly",
       "b": "mndwi_+0.00",
-      "valid_cells": 3230995,
-      "a_cells": 183164,
-      "b_cells": 348775,
-      "both_cells": 169878,
-      "a_only_cells": 13286,
-      "b_only_cells": 178897,
-      "neither_cells": 2868934,
-      "iou": 0.46919717948080575,
-      "agreement_given_a": 0.9274639121224695,
-      "agreement_given_b": 0.4870704608988603,
-      "b_to_a_cell_ratio": 1.904167849577428,
-      "overall_agreement": 0.9405189423072459,
-      "cohens_kappa": 0.6096976015268865,
-      "a_area_km2": 164.8476,
-      "b_area_km2": 313.8975
+      "valid_cells": 3231028,
+      "a_cells": 183182,
+      "b_cells": 347784,
+      "both_cells": 168269,
+      "a_only_cells": 14913,
+      "b_only_cells": 179515,
+      "neither_cells": 2868331,
+      "iou": 0.46393821840268873,
+      "agreement_given_a": 0.9185891626906574,
+      "agreement_given_b": 0.48383191866215813,
+      "b_to_a_cell_ratio": 1.8985708202771014,
+      "overall_agreement": 0.9398247245149222,
+      "cohens_kappa": 0.6044440866233495,
+      "a_area_km2": 164.8638,
+      "b_area_km2": 313.0056
     }
   ],
   "fraction_comparison": [
@@ -721,11 +721,11 @@
   },
   "provenance": {
     "script": "src.analysis.compare_water_sources",
-    "executed_at": "2026-11-02T07:04:06.061093+00:00",
+    "executed_at": "2026-12-05T07:42:36.276010+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "f8f6803a4fc26a08fa6bbbecd84ef00312624683",
+      "commit": "253c7c1daa8a4a7c0fff30ef70b2add37d83ff84",
       "dirty": false
     },
     "code": {
@@ -746,11 +746,11 @@
       "files": [
         {
           "path": "src/analysis/compare_lulc_esri_glc.py",
-          "sha256": "51c6abddea93d6f73b2f84fee8459da27f9aad4a30c18c1995b7c231c35b650f"
+          "sha256": "03617d91e07f47f6864764d9d68f69a8feea8eec791f0289c6c9817489cfbece"
         },
         {
           "path": "src/analysis/compare_water_sources.py",
-          "sha256": "fb3882e8f94d4bb00bc920cf8b0552fb654c776b4e20a16cbbd1426223667b7d"
+          "sha256": "b7d3fb5800a8a6507872178d9f946d28fd654e8506e107c05524c95e35b69745"
         },
         {
           "path": "src/analysis/mask_agreement.py",
@@ -758,7 +758,7 @@
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/analysis/urban_params/config.py",
@@ -770,7 +770,7 @@
         },
         {
           "path": "src/analysis/urban_params/io.py",
-          "sha256": "9d7e6fa31bb6c14e58c0bd6fdb76623d5f06d822ff93a89b1fb84c53304859a6"
+          "sha256": "725619e3a737a96c0b7d6154d600c77b4a308d8cb6eed551f5f4340b91b31aa9"
         },
         {
           "path": "src/analysis/urban_params/params/lulc.py",
@@ -790,15 +790,15 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "832cb21b5369358d9b25751df85e81e4b28a56713d4cbd4e46305b7d3705c887"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
-          "sha256": "399773496c90b65c7178de037eb2d58d3d31f93fd2dcc605e48579ffd8105939"
+          "sha256": "4004fa79ad1205aad51931e4a47d149b86a8d225c5cedf03dd85a4b3184513d2"
         },
         {
           "path": "src/common/analysis_runs.py",
-          "sha256": "353518344fbed8d7d4b2dfc8b09053eaca9764fe06dbcb708aab0de828a4e58e"
+          "sha256": "0630a624dea648b9191bba6c4b4d4860affd1a7858c2b69dfb970a2bd4e70794"
         },
         {
           "path": "src/common/array_lookup.py",
@@ -806,15 +806,19 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
-          "sha256": "70ee27cb0b376532742e38546ac2ea306dd50da5dd549e6602b38d349af807a2"
+          "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
         },
         {
           "path": "src/common/env_file.py",
-          "sha256": "aee17b664810d38f1ce93153a5cdac001cfcb5c891921cc40f844f4e1ef26d8c"
+          "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
         },
         {
           "path": "src/common/evaluation_cells.py",
@@ -826,7 +830,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -834,7 +838,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -842,7 +846,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -850,7 +858,7 @@
         },
         {
           "path": "src/common/model_metrics.py",
-          "sha256": "20eae9d1bd8dc9622c33952629e87c3d2e4e439a1c05b402c08eb03fc889f14e"
+          "sha256": "0df25c384203ef29a9ee28864418d7beba9b742523a929231cfd3367df70e237"
         },
         {
           "path": "src/common/paired_stats.py",
@@ -858,7 +866,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -866,11 +874,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -881,6 +889,10 @@
           "sha256": "d1a33476a29dd44c8759b2ea3b0d355de7207f774e78910da97eb58f6aabef13"
         },
         {
+          "path": "src/common/residual_autocorrelation.py",
+          "sha256": "ff381822f6e11cd4db5f176c2b6124089a7bcc0b47bd075d9c231850ce32ac99"
+        },
+        {
           "path": "src/common/roi.py",
           "sha256": "69cd9c1fb1fd3550b371e03c0419713e27293e1f37e0a9b0acff94fde4e26dc4"
         },
@@ -889,20 +901,32 @@
           "sha256": "bbe171020c05b2a618a3149408409c4f9d63b1e21cab8db57e2b37f5ce7ad558"
         },
         {
+          "path": "src/common/semivariogram.py",
+          "sha256": "5dea1ec80b3eb611b24075ccc5f96236a43947caf1195cb01be2c7b145ce81ea"
+        },
+        {
           "path": "src/common/shap_report.py",
-          "sha256": "a83224c9b3c934f49d41fe70ca3b3274480ce7d8913492a6cc2cf03f92d3aec2"
+          "sha256": "11a80b8a1b027b4b70a3c659051b21e7a7d1388ffc543685f149008eeb2b967f"
         },
         {
           "path": "src/common/spatial_cv.py",
-          "sha256": "20fdcbb1e9a121cc05839093c72470b1726ab84ba00ac0f43570b1ffacfd2c14"
+          "sha256": "9b11787fc5b15449a9895b76f2ece33489ce41eb5ceead9301dc9fad2799debe"
+        },
+        {
+          "path": "src/common/spatial_points.py",
+          "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
+        },
+        {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
         },
         {
           "path": "src/common/summary.py",
-          "sha256": "136882fd24d78ba6f51ba33f115ba50ff613c35383a10cb0a4e29326a1fff5c5"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         },
         {
           "path": "src/preprocessing/fetch_jrc_gsw_hanoi.py",
-          "sha256": "89871ed43cd3e5f4f7837c9b21bcbdc8f797cdad801bf30021f018a6ea2baee3"
+          "sha256": "4a051525f6fe78af3866192e5ec51bd2d38899f999dab6af04860a2d2425b3cf"
         }
       ]
     },
@@ -913,14 +937,14 @@
       "shap": "0.48.0",
       "geopandas": "1.0.1",
       "rasterio": "1.4.3",
-      "shapely": "2.0.7",
+      "shapely": "2.1.1",
       "pyproj": "3.7.2",
       "pyogrio": "0.11.0"
     },
     "inputs": [
       {
         "path": "data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+        "sha256": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
       },
       {
         "path": "data/gis/lulc/glc_fcs30d/glc_fcs30d_hanoi_2022.tif",

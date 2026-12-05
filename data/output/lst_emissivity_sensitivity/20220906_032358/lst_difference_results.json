@@ -2,18 +2,18 @@
   "description": "放射率（NDVI 由来・ASTER EM0）による LST の差の集計。",
   "delta_direction": "NDVI 版 − EM0 版",
   "grid": {
-    "crs": "EPSG:4326",
+    "crs": "EPSG:32648",
     "transform": [
-      0.00026949458523585647,
+      30.0,
       0.0,
-      105.28803102204105,
+      529905.0,
       0.0,
-      -0.00026949458523585647,
-      21.385473316806156
+      -30.0,
+      2365005.0
     ],
     "shape": [
-      3047,
-      2717
+      2677,
+      2537
     ]
   },
   "inputs": {
@@ -26,13 +26,13 @@
   },
   "reproduction_ndvi_vs_reference": {
     "tolerance": 0.001,
-    "valid_reference": 3762674,
-    "valid_reproduced": 3762674,
-    "valid_both": 3762674,
+    "valid_reference": 3492758,
+    "valid_reproduced": 3492758,
+    "valid_both": 3492758,
     "valid_only_reference": 0,
     "valid_only_reproduced": 0,
     "abs_difference": {
-      "count": 3762674,
+      "count": 3492758,
       "mean": 0.0,
       "std": 0.0,
       "min": 0.0,
@@ -49,133 +49,133 @@
     "reproduced": true
   },
   "valid_pixels": {
-    "reference_lst": 3762674,
-    "ndvi_lst": 3762674,
-    "em0_lst": 3762674,
-    "indices": 3763456
+    "reference_lst": 3492758,
+    "ndvi_lst": 3492758,
+    "em0_lst": 3492758,
+    "indices": 3493450
   },
   "delta_lst_c": {
-    "count": 3762674,
-    "mean": -0.364545266925577,
-    "std": 0.32590939511792444,
-    "min": -41.366910689353745,
-    "max": 0.7751835869772776,
-    "p1": -1.1739128598002344,
-    "p5": -0.8802470339266477,
-    "p25": -0.5848321398400316,
-    "p50": -0.33797027302992433,
-    "p75": -0.07886416673201779,
-    "p95": 0.011771943346786861,
-    "p99": 0.0619007224362463
+    "count": 3492758,
+    "mean": -0.36445025508093687,
+    "std": 0.3245859260683385,
+    "min": -41.28266085998354,
+    "max": 0.775182203496172,
+    "p1": -1.1741128151231386,
+    "p5": -0.8799729736354351,
+    "p25": -0.5846421568396067,
+    "p50": -0.33790863880466304,
+    "p75": -0.07887266115211844,
+    "p95": 0.01172817533522442,
+    "p99": 0.06181516236147509
   },
   "delta_emissivity": {
-    "count": 3762674,
-    "mean": 0.0086195511942714,
-    "std": 0.007700787855738376,
+    "count": 3492758,
+    "mean": 0.008617666745428531,
+    "std": 0.0076925947626894295,
     "min": -0.018111673110720705,
     "max": 0.5136791999999999,
-    "p1": -0.0013456664538472386,
-    "p5": -0.0002573793730885176,
-    "p25": 0.001748201113470238,
-    "p50": 0.0078001702633692105,
-    "p75": 0.01388177934927623,
-    "p95": 0.021198154975039504,
-    "p99": 0.028543600000000002
+    "p1": -0.001343741752321672,
+    "p5": -0.0002568462008301853,
+    "p25": 0.0017485787351916582,
+    "p50": 0.0077992891113109475,
+    "p75": 0.013878354936449927,
+    "p95": 0.021191599999999977,
+    "p99": 0.028544134040407825
   },
   "correlation_with_ndvi": {
     "lst_ndvi_version": {
-      "r": -0.22436937647657657,
-      "count": 3762036
+      "r": -0.22422145358656986,
+      "count": 3492157
     },
     "lst_em0_version": {
-      "r": -0.13573804346793916,
-      "count": 3762036
+      "r": -0.13564874084734763,
+      "count": 3492157
     },
     "delta_lst": {
-      "r": -0.7757997004895775,
-      "count": 3762036
+      "r": -0.778662824159637,
+      "count": 3492157
     }
   },
   "ndvi_classes": [
     {
       "ndvi_lower": -1.0,
       "ndvi_upper": 0.0,
-      "count": 135492,
-      "delta_lst_mean": -0.06314505345676524,
+      "count": 125902,
+      "delta_lst_mean": -0.06328780549135636,
       "delta_lst_median": 0.0,
-      "delta_lst_p5": -0.35837890129448624,
+      "delta_lst_p5": -0.35848971513133565,
       "delta_lst_p95": 0.0,
-      "delta_emissivity_mean": 0.00157762152784897
+      "delta_emissivity_mean": 0.0015812454156528346
     },
     {
       "ndvi_lower": 0.0,
       "ndvi_upper": 0.2,
-      "count": 183123,
-      "delta_lst_mean": 0.006505121838041722,
+      "count": 170143,
+      "delta_lst_mean": 0.006453080131934782,
       "delta_lst_median": 0.0,
-      "delta_lst_p5": -0.0411978551505797,
-      "delta_lst_p95": 0.06517864945293467,
-      "delta_emissivity_mean": -0.0001330337262260833
+      "delta_lst_p5": -0.04130829376898646,
+      "delta_lst_p95": 0.0649494980532836,
+      "delta_emissivity_mean": -0.00013179770001013253
     },
     {
       "ndvi_lower": 0.2,
       "ndvi_upper": 0.4,
-      "count": 592305,
-      "delta_lst_mean": -0.011928470095931485,
-      "delta_lst_median": -0.011203444680290886,
-      "delta_lst_p5": -0.07661355280228008,
-      "delta_lst_p95": 0.05834877371047466,
-      "delta_emissivity_mean": 0.0002600101811453584
+      "count": 549842,
+      "delta_lst_mean": -0.011970732173678927,
+      "delta_lst_median": -0.011242014810676437,
+      "delta_lst_p5": -0.07670704868741608,
+      "delta_lst_p95": 0.058305708335333856,
+      "delta_emissivity_mean": 0.0002609168897201541
     },
     {
       "ndvi_lower": 0.4,
       "ndvi_upper": 0.6,
-      "count": 929253,
-      "delta_lst_mean": -0.1933147287467046,
-      "delta_lst_median": -0.1854301905224247,
-      "delta_lst_p5": -0.35265033109002386,
-      "delta_lst_p95": -0.06019537615551373,
-      "delta_emissivity_mean": 0.004366425755910199
+      "count": 862656,
+      "delta_lst_mean": -0.19336579827412026,
+      "delta_lst_median": -0.1855336825841789,
+      "delta_lst_p5": -0.352709433922044,
+      "delta_lst_p95": -0.060191952816794014,
+      "delta_emissivity_mean": 0.004367667384162804
     },
     {
       "ndvi_lower": 0.6,
       "ndvi_upper": 0.8,
-      "count": 1585500,
-      "delta_lst_mean": -0.5502294251183165,
-      "delta_lst_median": -0.5385740811471464,
-      "delta_lst_p5": -0.8183995348604185,
-      "delta_lst_p95": -0.3216112001821898,
-      "delta_emissivity_mean": 0.01298794937745643
+      "count": 1471455,
+      "delta_lst_mean": -0.550124336835617,
+      "delta_lst_median": -0.538524375256543,
+      "delta_lst_p5": -0.8181783349928935,
+      "delta_lst_p95": -0.32161222737738054,
+      "delta_emissivity_mean": 0.012985549454812619
     },
     {
       "ndvi_lower": 0.8,
       "ndvi_upper": 1.0,
-      "count": 336363,
-      "delta_lst_mean": -0.9070853365616136,
-      "delta_lst_median": -0.8541797280109904,
-      "delta_lst_p5": -1.3531051655395516,
-      "delta_lst_p95": -0.5996492188682969,
-      "delta_emissivity_mean": 0.022109671815908172
+      "count": 312159,
+      "delta_lst_mean": -0.9069146271409377,
+      "delta_lst_median": -0.8540284445866746,
+      "delta_lst_p5": -1.3533338173314973,
+      "delta_lst_p95": -0.5991453814756825,
+      "delta_emissivity_mean": 0.022109388677424683
     }
   ],
   "large_differences": {
     "counts_above_c": {
-      "1": 91769,
-      "2": 3528,
-      "3": 1164,
-      "5": 178,
-      "10": 29
+      "1": 85112,
+      "2": 3278,
+      "3": 1084,
+      "5": 159,
+      "10": 28
     },
-    "valid_pixels": 3762674,
+    "valid_pixels": 3492758,
     "detail_threshold_c": 3.0,
     "detail_em0_emissivity": {
-      "count": 1164,
-      "mean": 0.8821018979381443,
-      "std": 0.053998284683615776,
+      "count": 1084,
+      "mean": 0.8820388201107011,
+      "std": 0.052228556761824294,
       "min": 0.4763208000000001,
       "max": 0.9161046,
-      "p1": 0.6064751460000002,
-      "p5": 0.8225536,
+      "p1": 0.6829149999999999,
+      "p5": 0.8228958000000001,
       "p25": 0.8874864,
       "p50": 0.8949556,
       "p75": 0.9043864,
@@ -183,18 +183,18 @@
       "p99": 0.913543
     },
     "detail_ndvi": {
-      "count": 1164,
-      "mean": 0.856160313252108,
-      "std": 0.0455571738410501,
+      "count": 1084,
+      "mean": 0.8544386674810769,
+      "std": 0.04875992651940515,
       "min": 0.6167913724663645,
-      "max": 0.8945693937984875,
-      "p1": 0.6494203333096219,
-      "p5": 0.7519459241315204,
-      "p25": 0.8589379510197663,
-      "p50": 0.8699791844221463,
-      "p75": 0.876882471981716,
-      "p95": 0.8853137369377208,
-      "p99": 0.888711228973299
+      "max": 0.8929440101315564,
+      "p1": 0.6446358278205204,
+      "p5": 0.7289582539991828,
+      "p25": 0.8585584206270476,
+      "p50": 0.8696887381389333,
+      "p75": 0.8763767838913129,
+      "p95": 0.8843614529939073,
+      "p99": 0.8881057119999366
     }
   },
   "note": "統計は ROI 全体ではなく、各ラスタで有効な画素（雲マスク・ASTER GED の欠測を除く）に限る。相関は画素単位（30 m）で、分析のセル集計・欠測除去を経ていない。",
@@ -205,11 +205,11 @@
   },
   "provenance": {
     "script": "src.analysis.lst_emissivity_sensitivity",
-    "executed_at": "2026-11-14T11:10:01.775377+00:00",
+    "executed_at": "2026-12-05T04:00:43.543392+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "903912b3df8537b6cad7ce4531a7f34a9d85b800",
+      "commit": "6191c112a7fa97adf4d38deee22c277d65b6e60b",
       "dirty": false
     },
     "code": {
@@ -227,11 +227,11 @@
         },
         {
           "path": "src/analysis/lst_emissivity_sensitivity.py",
-          "sha256": "429f51eb142aab069ce32064f29d0285e7e04c7368ee502c50aaf95f9ea2989e"
+          "sha256": "85844bcdac2091a94081ac0216521b9e47dc744323c3f8d2234b632b01a232ab"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -239,7 +239,7 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "bdddc9835be12b6dbb4db03eb2cc65ebc2f248068cb87375fa62abbbd1a85806"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
@@ -255,7 +255,11 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
@@ -275,7 +279,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -283,7 +287,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -291,7 +295,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -307,7 +315,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -315,11 +323,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -358,12 +366,16 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "a66c3fb970482790bbdac3fda72cdc65cb293b9c4f2ec529a55e19abf2f926a2"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         },
         {
           "path": "src/gee/gee_export_lst_emissivity_variants.py",
-          "sha256": "5866ee16df9163ec6961bfbea6e84f47bdb2303f6314c41ac5e661988f7adcd7"
+          "sha256": "30b3ebc093f8833675d930b95f9f84777bb93912477b716bc861351d5873e0f6"
         }
       ]
     },
@@ -381,27 +393,27 @@
     "inputs": [
       {
         "path": "data/satellite/lst/2022/LST_Landsat8_20220906_032358Z.tif",
-        "sha256": "ed7b484ac3504625c9b3e5fdb592dfae12f874c7f9eeefafe91ad0031142fccd"
+        "sha256": "4a5e3b7a3069a3c8d5813993a2c64252e3180eca71d9cdb70b9ed04acedeee26"
       },
       {
         "path": "data/satellite/indices/2022/INDICES_Landsat8_20220906_032358Z.tif",
-        "sha256": "a8c3961946d729f36f4e1bdc383219e845a057ee19704f9a33aec8cfaeff2f34"
+        "sha256": "9b2c289d700ebd2cf8aad68ada021dfd97ef88f55405495be3da551e55b6e2eb"
       },
       {
         "path": "data/satellite/lst_emissivity_sensitivity/ndvi/2022/LST_Landsat8_20220906_032358Z.tif",
-        "sha256": "ed7b484ac3504625c9b3e5fdb592dfae12f874c7f9eeefafe91ad0031142fccd"
+        "sha256": "4a5e3b7a3069a3c8d5813993a2c64252e3180eca71d9cdb70b9ed04acedeee26"
       },
       {
         "path": "data/satellite/lst_emissivity_sensitivity/ndvi/2022/EMIS_Landsat8_20220906_032358Z.tif",
-        "sha256": "af407e127394f5796b14c8ac2dc413eadae2d472fb14b0b4d1eb45d1df0ad246"
+        "sha256": "345ed27f9c0b84220d3e35dcff17a3824d0a486e081f9cb6401b8d5b6ca476c9"
       },
       {
         "path": "data/satellite/lst_emissivity_sensitivity/em0/2022/LST_Landsat8_20220906_032358Z.tif",
-        "sha256": "c7deb25bed1ab0aab6c5e018b9793d0b83526d2674917fea2ef0f0eeb83ddaae"
+        "sha256": "4b512ea33cf6735f2bcbd991b05e5bb74a6e7521275e6c0943c25aeaba7d590e"
       },
       {
         "path": "data/satellite/lst_emissivity_sensitivity/em0/2022/EMIS_Landsat8_20220906_032358Z.tif",
-        "sha256": "9af7558c86b53c4e9c06ceac33f1db6aaa33ae5f4ec1700a28c3b85436f5075a"
+        "sha256": "a26bb918bcaa8b69b1c85b075d786870ea86bbe53dd7a2b03f2564bed61bf37c"
       }
     ]
   }

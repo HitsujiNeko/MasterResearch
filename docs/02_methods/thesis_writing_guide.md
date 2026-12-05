@@ -1,6 +1,6 @@
 # 修士論文 執筆規約
 
-**最終更新**: 2026-11-30  
+**最終更新**: 2026-12-05  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [task-workflow.md](../../.github/task-workflow.md), [CodingRule.md](CodingRule.md), [literature_management_guide.md](../04_archive/literature_management_guide.md)  
 **前提知識**: Markdown の基本記法、コマンドラインでの Python 実行
 
@@ -241,6 +241,24 @@ python -c "import geopandas as gpd; gpd.read_file('data/gis/survey/hanoi_survey_
 ```powershell
 & "C:\OSGeo4W\bin\python-qgis-ltr.bat" -m scripts.make_thesis_lst_map <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg
 ```
+
+### 7.2 論文専用の図（`thesis/figures/`）の生成
+
+2 章の論文専用の図は、次のスクリプトで作る。いずれも conda 環境の Python で実行する。
+
+| 図 | 生成するもの | 出力 |
+|---|---|---|
+| 研究対象地域（ROI と都心部）・気温の観測所 | `src/visualization/roi_location_map.py`（`--overlay survey`・`--overlay stations`） | `roi_survey_map.png`・`stations_map.png` |
+| 道路と建物の拡大図（都心部と郊外） | `scripts/make_thesis_roads_buildings_map.py` | `roads_buildings_zoom.png` |
+
+道路と建物の拡大図は次のコマンドで作る。入力（道路・建物・30 m の分析グリッド・ROI）は `--data-root` のチェックアウトの `data/` から読む。worktree には `data/` が無いため、worktree で作業するときは `data/` のあるチェックアウトのルートを `--data-root` に渡す。
+
+```bash
+python -m scripts.make_thesis_roads_buildings_map --data-root <data/ のあるチェックアウトのルート>
+```
+
+- 下絵の衛星画像（Google Satellite）のタイルは `{--data-root}/data/gis/raw/xyz_tiles/` にキャッシュし、描き直すたびには取りに行かない。キャッシュが無い環境では初回にネットワークから取得する
+- 衛星画像の出典は図の中に書く。出典の文言（画像の提供元）はスクリプトの `GOOGLE_SATELLITE` に置いている。図を作り直すときは、Google マップの衛星写真の表示で提供元が変わっていないかを確かめる
 
 ---
 

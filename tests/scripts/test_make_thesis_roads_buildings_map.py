@@ -7,12 +7,12 @@
 from __future__ import annotations
 
 import importlib.util
-import math
 import sys
 from pathlib import Path
 from types import ModuleType
 
 import geopandas as gpd
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
@@ -115,11 +115,14 @@ class TestMercatorWindow:
         with pytest.raises(ValueError, match="正の値"):
             target.mercator_window(CENTER_LON, CENTER_LAT, 0.0)
 
-    def test_scalebar_span_matches_window(self) -> None:
-        """スケールバーの座標長は、窓と同じ縮尺の伸びで補正する。"""
-        x_min, _, x_max, _ = target.mercator_window(CENTER_LON, CENTER_LAT, 1500.0)
+    def test_scalebar_span_is_ground_length(self) -> None:
+        """スケールバーの座標長を経緯度に戻すと、地上で 500 m になる。"""
         span = target.scalebar_span(CENTER_LAT, 500.0)
-        assert span == pytest.approx((x_max - x_min) / 3.0)
+        x, y = target.xyz_tiles.lonlat_to_mercator(CENTER_LON, CENTER_LAT)
+        west = target.xyz_tiles.mercator_to_lonlat(x - span / 2.0, y)
+        east = target.xyz_tiles.mercator_to_lonlat(x + span / 2.0, y)
+        _, _, distance = Geod(ellps="WGS84").inv(west[0], west[1], east[0], east[1])
+        assert distance == pytest.approx(500.0, rel=0.005)
 
 
 class TestReadWindow:
@@ -160,10 +163,52 @@ class TestReadWindow:
         assert result.crs.to_epsg() == 3857
         assert sorted(result["cell_id"]) == [1, 2]
 
+    def test_rejects_layer_without_crs(self, tmp_path: Path) -> None:
+        """座標系の無いレイヤは、取り違えを防ぐため読まずに止める。"""
+        path = tmp_path / "no_crs.gpkg"
+        gpd.GeoDataFrame({"value": [1]}, geometry=[box(0.0, 0.0, 1.0, 1.0)]).to_file(
+            path, layer="cells"
+        )
+        with pytest.raises(ValueError, match="座標系の無いレイヤ"):
+            target.read_window(path, "cells", (0.0, 0.0, 10.0, 10.0))
+
+    def test_keeps_polygon_type_at_window_edge(self, tmp_path: Path) -> None:
+        """窓の辺に接するだけの面は、線や点として残さない。"""
+        window = target.mercator_window(CENTER_LON, CENTER_LAT, 300.0)
+        x_min, y_min, x_max, y_max = window
+        touching = box(x_max, y_min, x_max + 10.0, y_min + 10.0)
+        inside = box(x_min + 10.0, y_min + 10.0, x_min + 20.0, y_min + 20.0)
+        path = tmp_path / "buildings.gpkg"
+        gpd.GeoDataFrame(
+            {"height": [5.0, 6.0]}, geometry=[touching, inside], crs=target.MAP_CRS
+        ).to_file(path, layer="buildings")
+
+        result = target.read_window(path, "buildings", window)
+        assert set(result.geom_type) == {"Polygon"}
+        assert list(result["height"]) == [6.0]
+
     def test_missing_file(self, tmp_path: Path) -> None:
         """ファイルが無ければ、パスを示して止める。"""
         with pytest.raises(FileNotFoundError, match="入力ファイル"):
             target.read_window(tmp_path / "none.gpkg", "roads", (0.0, 0.0, 1.0, 1.0))
+
+
+class TestRoadLineStyle:
+    """道路の線の書式を検証する。"""
+
+    def test_other_roads_are_dashed(self) -> None:
+        """道路密度に使わない道路だけを破線にする。"""
+        assert target.road_line_style(target.OTHER_ROAD_CLASS)["linestyle"] != "solid"
+        for road_class in target.DENSITY_ROAD_CLASSES:
+            assert target.road_line_style(road_class)["linestyle"] == "solid"
+
+    def test_extra_width_widens_line_and_halo(self) -> None:
+        """凡例用に太くすると、線と縁取りが同じだけ太くなる。"""
+        road_class = target.DENSITY_ROAD_CLASSES[0]
+        base = target.road_line_style(road_class)
+        wide = target.road_line_style(road_class, 0.4)
+        assert wide["linewidth"] == pytest.approx(base["linewidth"] + 0.4)
+        assert wide["color"] == base["color"]
 
 
 class TestHeightClasses:
@@ -241,25 +286,105 @@ class TestBuildFigure:
         roi = gpd.GeoDataFrame(
             geometry=[box(x_min - 5e4, y_min - 5e4, x_max + 5e4, y_max + 5e4)], crs=target.MAP_CRS
         )
-        requested: list[tuple[float, ...]] = []
+        requested: list[int] = []
 
-        def fake_fetch(window: tuple[float, float, float, float]) -> tuple:
+        def fake_fetch(window: tuple[float, float, float, float], width_px: int) -> tuple:
             """単色の画像を、窓をそのまま範囲として返す。"""
-            requested.append(tuple(window))
+            requested.append(width_px)
             return Image.new("RGB", (16, 16), (60, 90, 60)), tuple(window)
 
         output = target.build_figure(tmp_path / "zoom.png", layers, roi, fake_fetch, dpi=60)
         assert output.exists()
-        assert len(requested) == len(areas)
+        # 窓ごとに 1 回、拡大図の幅の画素数（解像度に比例）を渡して画像を取得する
+        layout = target.figure_layout(len(areas))
+        panel_px = layout.panels[0][2] * layout.size_inch[0] * 60
+        assert requested == [pytest.approx(panel_px, abs=1)] * len(areas)
         with Image.open(output) as image:
             width_inch, height_inch = target.figure_layout(len(areas)).size_inch
             assert image.size[0] == pytest.approx(width_inch * 60, abs=1)
             assert image.size[1] == pytest.approx(height_inch * 60, abs=1)
 
+    def test_empty_layers(self, tmp_path: Path) -> None:
+        """建物・道路・セルの無い窓でも図を書き出せる。"""
+        areas = target.ZOOM_AREAS
+        empty = target.AreaLayers(
+            buildings=gpd.GeoDataFrame({"height": []}, geometry=[], crs=target.MAP_CRS),
+            roads=gpd.GeoDataFrame({"highway": [], "z_order": []}, geometry=[], crs=target.MAP_CRS),
+            grid=gpd.GeoDataFrame(geometry=[], crs=target.MAP_CRS),
+        )
+        roi = gpd.GeoDataFrame(geometry=[box(1.17e7, 2.3e6, 1.18e7, 2.45e6)], crs=target.MAP_CRS)
+
+        def fake_fetch(window: tuple[float, float, float, float], width_px: int) -> tuple:
+            """単色の画像を返す。"""
+            return Image.new("RGB", (8, 8), (0, 0, 0)), tuple(window)
+
+        output = target.build_figure(
+            tmp_path / "empty.png", [empty] * len(areas), roi, fake_fetch, dpi=40
+        )
+        assert output.exists()
+
     def test_rejects_mismatched_layers(self, tmp_path: Path) -> None:
         """地物の数と場所の数が違えば止める。"""
         with pytest.raises(ValueError, match="場所の数"):
             target.build_figure(tmp_path / "zoom.png", [], gpd.GeoDataFrame(), lambda w: None)
+
+
+class TestLegend:
+    """凡例を検証する。"""
+
+    def test_lists_every_class(self) -> None:
+        """建物の高さの段階・道路の全区分・分析グリッドを、別々の凡例に載せる。"""
+        figure, axes = plt.subplots()
+        try:
+            legends = target.draw_legend(axes, has_missing_height=False)
+            titles = [legend.get_title().get_text() for legend in legends]
+            texts = [[text.get_text() for text in legend.get_texts()] for legend in legends]
+        finally:
+            plt.close(figure)
+        assert titles == ["建物（GBA の推定高さ）", "道路（OpenStreetMap）", "分析グリッド"]
+        assert texts[0] == target.height_class_labels()
+        road_labels = [c.label for c in (*target.DENSITY_ROAD_CLASSES, target.OTHER_ROAD_CLASS)]
+        assert texts[1] == road_labels
+        assert texts[2] == ["30 m のセルの境界"]
+
+    def test_road_samples_use_drawing_style(self) -> None:
+        """道路の見本の色と線種は、拡大図の描き方と同じにする。"""
+        figure, axes = plt.subplots()
+        try:
+            legends = target.draw_legend(axes, has_missing_height=False)
+            handles = legends[1].legend_handles
+            classes = (*target.DENSITY_ROAD_CLASSES, target.OTHER_ROAD_CLASS)
+            for handle, road_class in zip(handles, classes, strict=True):
+                assert handle.get_color() == road_class.color
+                expected_dashed = road_class is target.OTHER_ROAD_CLASS
+                assert (handle.get_linestyle() != "-") == expected_dashed
+        finally:
+            plt.close(figure)
+
+    def test_missing_height_entry_only_when_present(self) -> None:
+        """高さが欠損の建物を描いたときだけ「高さなし」を載せる。"""
+        figure, axes = plt.subplots()
+        try:
+            legends = target.draw_legend(axes, has_missing_height=True)
+            labels = [text.get_text() for text in legends[0].get_texts()]
+        finally:
+            plt.close(figure)
+        assert labels[-1] == "高さなし"
+
+
+class TestMain:
+    """main の入力の確認を検証する。"""
+
+    def test_missing_input_stops_before_drawing(self, tmp_path: Path) -> None:
+        """--data-root に入力が無ければ、パスを示して止める（図は書き出さない）。"""
+        output = tmp_path / "out.png"
+        # main はフォントの設定を変えるため、他のテストに残らないよう rc_context の中で呼ぶ
+        with (
+            plt.rc_context(),
+            pytest.raises(FileNotFoundError, match="入力ファイル"),
+        ):
+            target.main(["--data-root", str(tmp_path), "--output", str(output)])
+        assert not output.exists()
 
 
 class TestParseArguments:
@@ -282,4 +407,3 @@ def test_attribution_names_google_and_providers() -> None:
     attribution = target.GOOGLE_SATELLITE.attribution
     assert "Google" in attribution
     assert "Maxar Technologies" in attribution
-    assert math.isclose(target.WINDOW_SIZE_M, 1500.0)

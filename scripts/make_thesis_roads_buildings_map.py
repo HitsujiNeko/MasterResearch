@@ -81,9 +81,9 @@ GOOGLE_SATELLITE = xyz_tiles.TileProvider(
     max_zoom=20,
     attribution="Imagery ©2026 Google, Airbus, CNES / Airbus, Maxar Technologies",
 )
-# タイルのズームレベル。1.5 km 四方を拡大図の幅（約 69 mm・300 dpi で約 820 画素）より
-# 細かく描ける最小のレベル（約 1.1 m/画素。1 か所あたり 6〜7 枚四方のタイル）
-TILE_ZOOM = 17
+# タイルのズームレベルは、拡大図の幅の画素数（300 dpi なら約 820 画素）を満たす最小の
+# レベルを xyz_tiles.select_zoom で選ぶ（300 dpi では 17。約 1.1 m/画素で 1 か所あたり
+# 6〜7 枚四方のタイル）。解像度を上げても衛星画像が引き伸ばされないようにするため
 
 # 道路と建物のデータの出典（図の下端に書く）
 DATA_CREDIT = (
@@ -181,10 +181,14 @@ BUILDING_ALPHA = 0.85
 BUILDING_EDGE_COLOR = "#3b0f00"
 BUILDING_EDGE_WIDTH = 0.1
 
-# 30 m の分析グリッドの線
+# 30 m の分析グリッドの線（白い半透明の細線。一般の車道の白い線とは、縁取りの有無と
+# 透明度で見分ける）
 GRID_COLOR = "#ffffff"
 GRID_ALPHA = 0.35
 GRID_WIDTH = 0.2
+# 凡例のグリッドの見本の地色（衛星画像の上の見え方に近い暗い色）と枠の太さ（pt）
+GRID_LEGEND_FACE = "#4f5a45"
+GRID_LEGEND_EDGE_WIDTH = 0.6
 
 # 位置図の配色
 LOCATOR_ROI_FACE = "#ececec"
@@ -217,7 +221,10 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         "--data-root",
         type=Path,
         default=PROJECT_ROOT,
-        help="data/ のあるチェックアウトのルート（入力とタイルのキャッシュの基準）",
+        help=(
+            "data/ のあるチェックアウトのルート（入力とタイルのキャッシュの基準。"
+            "相対パスは現在のディレクトリ基準）"
+        ),
     )
     parser.add_argument(
         "--output",
@@ -225,7 +232,12 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_OUTPUT_PATH,
         help="出力 PNG のパス（相対パスはプロジェクトルート基準）",
     )
-    parser.add_argument("--dpi", type=int, default=300, help="出力解像度")
+    parser.add_argument(
+        "--dpi",
+        type=int,
+        default=300,
+        help="出力解像度（衛星画像のズームレベルもこれに合わせて選ぶ）",
+    )
     return parser.parse_args(argv)
 
 
@@ -333,7 +345,8 @@ def read_window(path: Path, layer: str, window: Sequence[float]) -> gpd.GeoDataF
     frame = gpd.read_file(path, layer=layer, bbox=bbox)
     if frame.crs is None:
         frame = frame.set_crs(source_crs)
-    return gpd.clip(frame.to_crs(MAP_CRS), box(*window))
+    # 窓の辺に接する面が線・点として残ると、建物の色の配列とずれるため、図形の種類を保つ
+    return gpd.clip(frame.to_crs(MAP_CRS), box(*window), keep_geom_type=True)
 
 
 def height_class_index(heights: Sequence[float] | np.ndarray) -> np.ndarray:
@@ -528,6 +541,30 @@ def _draw_buildings(axes: plt.Axes, buildings: gpd.GeoDataFrame) -> None:
     )
 
 
+def road_line_style(road_class: RoadClass, extra_width: float = 0.0) -> dict:
+    """道路の区分の線の書式（色・太さ・線種・縁取り）を返す。
+
+    拡大図と凡例の両方でこの書式を使い、描画と凡例がずれないようにする。
+
+    Args:
+        road_class: 道路の区分。
+        extra_width: 線を太くする量（pt）。凡例の見本を見やすくするために使う。
+    Returns:
+        matplotlib の線の描画関数に渡すキーワード引数。
+    """
+    width = road_class.width + extra_width
+    linestyle = (0, OTHER_ROAD_DASHES) if road_class is OTHER_ROAD_CLASS else "solid"
+    return {
+        "color": road_class.color,
+        "linewidth": width,
+        "linestyle": linestyle,
+        "path_effects": [
+            patheffects.Stroke(linewidth=width + ROAD_HALO_EXTRA_PT, foreground=ROAD_HALO_COLOR),
+            patheffects.Normal(),
+        ],
+    }
+
+
 def _draw_roads(axes: plt.Axes, roads: gpd.GeoDataFrame) -> None:
     """道路を区分ごとに描く（道路密度に使わない道路を下、幹線道路を最上位にする）。
 
@@ -543,20 +580,7 @@ def _draw_roads(axes: plt.Axes, roads: gpd.GeoDataFrame) -> None:
         subset = roads[labels == road_class.label]
         if subset.empty:
             continue
-        linestyle = (0, OTHER_ROAD_DASHES) if road_class is OTHER_ROAD_CLASS else "solid"
-        subset.plot(
-            ax=axes,
-            color=road_class.color,
-            linewidth=road_class.width,
-            linestyle=linestyle,
-            path_effects=[
-                patheffects.Stroke(
-                    linewidth=road_class.width + ROAD_HALO_EXTRA_PT, foreground=ROAD_HALO_COLOR
-                ),
-                patheffects.Normal(),
-            ],
-            zorder=5 + order,
-        )
+        subset.plot(ax=axes, zorder=5 + order, **road_line_style(road_class))
 
 
 def _draw_scalebar(axes: plt.Axes, window: Sequence[float], lat: float) -> None:
@@ -690,12 +714,18 @@ def draw_locator(axes: plt.Axes, roi: gpd.GeoDataFrame, areas: Sequence[ZoomArea
     axes.set_title("位置（ROI 全域）", fontsize=BASE_FONT_PT * 0.85, pad=2)
 
 
-def draw_legend(axes: plt.Axes, has_missing_height: bool) -> None:
-    """凡例（建物の推定高さ・道路の区分・グリッド）を描く。
+# 凡例の道路の見本を太くする量（pt）
+LEGEND_ROAD_EXTRA_PT = 0.4
+
+
+def draw_legend(axes: plt.Axes, has_missing_height: bool) -> list:
+    """凡例（建物の推定高さ・道路の区分・分析グリッド）を描く。
 
     Args:
         axes: 凡例の軸。
         has_missing_height: 高さが欠損の建物を描いたか（描いたときだけ凡例に載せる）。
+    Returns:
+        描いた凡例（建物・道路・分析グリッドの順）。
     """
     axes.set_axis_off()
     building_handles = [
@@ -705,42 +735,20 @@ def draw_legend(axes: plt.Axes, has_missing_height: bool) -> None:
     if has_missing_height:
         building_handles.append(Patch(facecolor=HEIGHT_MISSING_COLOR, label="高さなし"))
     road_handles = [
-        Line2D(
-            [],
-            [],
-            color=road_class.color,
-            linewidth=road_class.width + 0.4,
-            path_effects=[
-                patheffects.Stroke(
-                    linewidth=road_class.width + 0.4 + ROAD_HALO_EXTRA_PT,
-                    foreground=ROAD_HALO_COLOR,
-                ),
-                patheffects.Normal(),
-            ],
-            label=f"{road_class.label}",
-        )
-        for road_class in DENSITY_ROAD_CLASSES
+        Line2D([], [], label=road_class.label, **road_line_style(road_class, LEGEND_ROAD_EXTRA_PT))
+        for road_class in (*DENSITY_ROAD_CLASSES, OTHER_ROAD_CLASS)
     ]
-    road_handles.append(
-        Line2D(
-            [],
-            [],
-            color=OTHER_ROAD_CLASS.color,
-            linewidth=OTHER_ROAD_CLASS.width + 0.4,
-            linestyle=(0, OTHER_ROAD_DASHES),
-            path_effects=[
-                patheffects.Stroke(
-                    linewidth=OTHER_ROAD_CLASS.width + 0.4 + ROAD_HALO_EXTRA_PT,
-                    foreground=ROAD_HALO_COLOR,
-                ),
-                patheffects.Normal(),
-            ],
-            label=OTHER_ROAD_CLASS.label,
+    # グリッドは OpenStreetMap とは別のもののため、道路とは別の凡例にする。見本は
+    # 衛星画像に近い暗い地に白い格子の柄を描く（小さな見本でも見えるよう、図より濃くする）
+    grid_handles = [
+        Patch(
+            facecolor=GRID_LEGEND_FACE,
+            edgecolor=mpl.colors.to_rgba(GRID_COLOR, GRID_ALPHA * 2),
+            linewidth=GRID_LEGEND_EDGE_WIDTH,
+            hatch="+++",
+            label="30 m のセルの境界",
         )
-    )
-    road_handles.append(
-        Patch(facecolor="#4d4d4d", edgecolor=GRID_COLOR, linewidth=0.8, label="30 m の分析グリッド")
-    )
+    ]
     common = {
         "frameon": False,
         "fontsize": BASE_FONT_PT * 0.8,
@@ -749,25 +757,24 @@ def draw_legend(axes: plt.Axes, has_missing_height: bool) -> None:
         "handlelength": 1.8,
         "borderaxespad": 0.0,
     }
-    building_legend = axes.legend(
-        handles=building_handles,
-        title="建物（GBA の推定高さ）",
-        loc="upper left",
-        bbox_to_anchor=(0.0, 1.0),
-        **common,
-    )
-    axes.add_artist(building_legend)
-    axes.legend(
-        handles=road_handles,
-        title="道路（OpenStreetMap）",
-        loc="upper left",
-        bbox_to_anchor=(0.42, 1.0),
-        **common,
-    )
+    legends = []
+    for handles, title, anchor in (
+        (building_handles, "建物（GBA の推定高さ）", (0.0, 1.0)),
+        (road_handles, "道路（OpenStreetMap）", (0.42, 1.0)),
+        (grid_handles, "分析グリッド", (0.42, 0.30)),
+    ):
+        legend = axes.legend(
+            handles=handles, title=title, loc="upper left", bbox_to_anchor=anchor, **common
+        )
+        axes.add_artist(legend)
+        legends.append(legend)
+    return legends
 
 
+# 窓（EPSG:3857）と拡大図の幅の画素数を受け取り、衛星画像のモザイクとその範囲を返す関数
 MosaicFetcher = Callable[
-    [tuple[float, float, float, float]], tuple[Image.Image, tuple[float, float, float, float]]
+    [tuple[float, float, float, float], int],
+    tuple[Image.Image, tuple[float, float, float, float]],
 ]
 
 
@@ -785,7 +792,8 @@ def build_figure(
         output_path: 出力 PNG のパス（親ディレクトリは作成済みであること）。
         area_layers: 各拡大図の地物（``areas`` と同じ順）。
         roi: ROI（EPSG:3857）。
-        fetch_mosaic: 窓（EPSG:3857）を受け取り、衛星画像のモザイクとその範囲を返す関数。
+        fetch_mosaic: 窓（EPSG:3857）と拡大図の幅の画素数を受け取り、衛星画像のモザイクと
+            その範囲を返す関数。
         areas: 拡大する場所。
         dpi: 出力解像度。
     Returns:
@@ -800,7 +808,8 @@ def build_figure(
     try:
         for rect, area, layers in zip(layout.panels, areas, area_layers, strict=True):
             window = mercator_window(area.lon, area.lat, WINDOW_SIZE_M)
-            mosaic, mosaic_extent = fetch_mosaic(window)
+            width_px = math.ceil(rect[2] * layout.size_inch[0] * dpi)
+            mosaic, mosaic_extent = fetch_mosaic(window, width_px)
             draw_zoom_panel(figure.add_axes(rect), area, window, layers, mosaic, mosaic_extent)
         draw_locator(figure.add_axes(layout.locator), roi, areas)
         has_missing = any(layers.buildings["height"].isna().any() for layers in area_layers)
@@ -841,9 +850,11 @@ def main(argv: list[str] | None = None) -> int:
     roi = gpd.read_file(roi_path).to_crs(MAP_CRS)
     cache_dir = data_root / TILE_CACHE_RELATIVE_PATH
 
-    def fetch(window: tuple[float, float, float, float]) -> tuple:
+    def fetch(window: tuple[float, float, float, float], width_px: int) -> tuple:
         """衛星画像のモザイクを取得する（キャッシュがあればそれを使う）。"""
-        return xyz_tiles.fetch_mosaic(window, TILE_ZOOM, GOOGLE_SATELLITE, cache_dir=cache_dir)
+        zoom = xyz_tiles.select_zoom(window, width_px, GOOGLE_SATELLITE)
+        logger.info("衛星画像のズームレベル: %d（拡大図の幅 %d 画素）", zoom, width_px)
+        return xyz_tiles.fetch_mosaic(window, zoom, GOOGLE_SATELLITE, cache_dir=cache_dir)
 
     output = prepare_output_path(args.output)
     build_figure(output, area_layers, roi, fetch, dpi=args.dpi)

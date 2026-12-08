@@ -37,5 +37,3 @@ $$ \operatorname{atanh}(\mathrm{MNDWI}) = \operatorname{atanh}(\mathrm{NDWI}) - 
 衛星＋公開GISデータの 14 変数と，衛星データのみで用いる NDWI の分布を @fig:urban_parameters_all に示す．描き方は 4.1.4 項の @fig:urban_parameters_main と同じで，RQ2 の 300 m のセルで集計した値を，300 m・全域の有効セルについて描いた．NDWI だけは衛星データのみの有効セル，その他の変数は衛星＋公開GISデータの有効セルである．変数の並びは @tbl:urban_parameters に合わせた．
 
 ![説明変数の分布（300 m のセルで集計した値を，300 m・全域の有効セルについて描いた．NDWI は衛星データのみ，その他は衛星＋公開GISデータの有効セル）．建物被覆率と土地被覆クラス別面積率は 0〜1 で，その他の変数は有効セルの値の 2〜98 パーセンタイルで色の範囲を切り，範囲の外の値はカラーバーの端の色で示す．赤線は ROI，灰色は ROI の中で有効セルに含まれない部分を示す](images/results/urban_parameters_all_300m.png){#fig:urban_parameters_all width=100%}
-
-草地・低木と湿地の面積率は，ほとんどのセルで 0 に近い．建物被覆率も，0〜1 の範囲のうち小さい側にほぼ収まる．

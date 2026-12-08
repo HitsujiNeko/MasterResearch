@@ -233,14 +233,14 @@ python -m src.visualization.thesis_results_figures
 - 入力の既定値は、採用構成の保存済み結果（`scripts/reproducibility_targets.json` の対象と同じラン）と、RQ2・RQ3 の集計結果である。採用構成・保存済み結果が変わったら、両方の既定値をそろえて直し、図を作り直す
 - 変数の日本語名は第3章の説明変数の表の呼び方に合わせ、モジュールの `FEATURE_LABELS` に 1 か所だけ置く。対応表に無い列名があると止まる
 
-説明変数の分布図は、保存済みのデータセット（`data/output/datasets/`）の値を、RQ2 の 300 m・全域の分析と同じ有効セルについて描く（値は再計算しない）。有効セルは、保存済み結果 JSON に記録された条件で分析モジュールの関数を呼んで選び、セルの数が結果と一致しなければ止まる。入力は `--data-root` のチェックアウトの `data/` から読む（worktree では `data/` のあるチェックアウトのルートを渡す）。
+説明変数の分布図は、保存済みのデータセット（`data/output/datasets/`）の値を、RQ2 の 300 m・全域の分析と同じ有効セルについて描く（値は再計算しない）。有効セルは、保存済み結果 JSON に記録された条件で分析モジュールの関数を呼んで選ぶ。データセットの SHA-256 が結果 JSON の来歴の記録と一致しない場合（結果を出した後にデータセットを作り直した場合など）と、セルの数が結果と一致しない場合は止まる。入力は `--data-root` のチェックアウトの `data/` から読む（worktree では `data/` のあるチェックアウトのルートを渡す）。
 
 ```bash
 python -m src.visualization.thesis_parameter_maps --data-root <data/ のあるチェックアウトのルート>
 ```
 
 - 既定の入力は `scripts/reproducibility_targets.json` の RQ2（300 m・全域）の 2 シナリオの対象と同じ結果 JSON で、両者がずれていないことをテストで確かめている
-- 本文用の図の変数は、RQ1（衛星＋公開GISデータ・30 m・全域）の平均絶対 SHAP の上位 6 変数を、モジュールの `MAIN_FEATURES` に固定の一覧として置いている。RQ1 の結果が変わって順位が入れ替わったら、一覧を直して図を作り直す
+- 本文用の図の変数は、RQ1（衛星＋公開GISデータ・30 m・全域）の平均絶対 SHAP の上位 6 変数を、モジュールの `MAIN_FEATURES` に固定の一覧として置いている。作図時に RQ1 の保存済み結果の上位 6 変数と顔ぶれを照合し、一致しなければ止まる（順は照合しない）。止まったら一覧を直して図を作り直す
 
 LST の分布図は QGIS 同梱の Python で作る（手順・環境変数・注意点は [qgis_figure_generation.md](qgis_figure_generation.md) の「図の生成手段」）。都心部の範囲（`data/gis/survey/hanoi_survey_extent.gpkg`）は EPSG:5897 で、OSGeo4W の QGIS では EPSG:4326 への再投影に失敗するおそれがあるため、先に conda 環境で EPSG:4326 に変換したファイル（Git 管理外の一時ファイルでよい）を渡す。ランナーは `src` を import するため、リポジトリのルートで `-m` を付けて実行する（QGIS 同梱の Python は `PYTHONPATH` を空にするため、`-m` でカレントディレクトリを import の探索先に入れる）。
 

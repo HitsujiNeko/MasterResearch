@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -184,6 +185,7 @@ def test_default_results_match_reproducibility_targets() -> None:
         == (references["rq2_satellite_only_roi_300m"])
     )
     assert tpm.DEFAULT_RESULTS_JSONS[LIMITED].as_posix() == references["rq2_limited_roi_300m"]
+    assert tpm.DEFAULT_RQ1_RESULTS_JSON.as_posix() == references["rq1_limited_roi_30m"]
 
 
 # ---- 保存済み結果との照合・有効セルの読み込み ----
@@ -208,26 +210,99 @@ def test_check_population_size_rejects_mismatch() -> None:
         tpm.check_population_size(pd.DataFrame({"a": [1, 2]}), 3, Path("r.json"))
 
 
-def _write_results(path: Path, extra: dict[str, object], population_size: int) -> Path:
-    """テスト用の結果 JSON を書く。
+DUMMY_DATASET = "data/output/datasets/dummy.gpkg"
+
+
+def _write_results(
+    path: Path,
+    extra: dict[str, object],
+    population_size: int,
+    recorded_sha256: str | None = None,
+) -> Path:
+    """テスト用の結果 JSON と、その入力のデータセット（中身はダミー）を書く。
+
+    データセットは結果 JSON と同じフォルダを ``data_root`` とみなした位置に置く。
 
     Args:
-        path: 書き出し先。
+        path: 結果 JSON の書き出し先。
         extra: シナリオに固有の項目。
         population_size: 有効セルの数。
+        recorded_sha256: 来歴に記録する SHA-256。``None`` ならダミーのデータセットの値。
     Returns:
         書き出したパス。
     """
+    dataset = path.parent / DUMMY_DATASET
+    dataset.parent.mkdir(parents=True, exist_ok=True)
+    dataset.write_bytes(b"dummy dataset")
+    sha256 = hashlib.sha256(b"dummy dataset").hexdigest()
     results = {
-        "dataset_path": "data/output/datasets/dummy.gpkg",
+        "dataset_path": DUMMY_DATASET,
         "analysis_area": "roi",
         "lst_valid_ratio_threshold": 0.5,
         "required_mask_columns": ["IN_ANALYSIS_AREA", "VALID_SATELLITE_MASK"],
         "filter_dropout": {"stages": {"feature_complete": population_size}},
+        "provenance": {
+            "inputs": [{"path": DUMMY_DATASET, "sha256": recorded_sha256 or sha256}],
+        },
         **extra,
     }
     path.write_text(json.dumps(results), encoding="utf-8")
     return path
+
+
+def test_check_dataset_hash_accepts_recorded_input(tmp_path: Path) -> None:
+    """来歴の SHA-256 と同じデータセットなら通る。"""
+    results_path = _write_results(tmp_path / "r.json", {}, population_size=0)
+    results = json.loads(results_path.read_text(encoding="utf-8"))
+    tpm.check_dataset_hash(tmp_path / DUMMY_DATASET, results, results_path)
+
+
+def test_check_dataset_hash_rejects_rebuilt_dataset(tmp_path: Path) -> None:
+    """結果を出した後に作り直された（SHA-256 が違う）データセットでは止まる。"""
+    results_path = _write_results(
+        tmp_path / "r.json", {}, population_size=0, recorded_sha256="0" * 64
+    )
+    results = json.loads(results_path.read_text(encoding="utf-8"))
+    with pytest.raises(ValueError, match="SHA-256 が異なる"):
+        tpm.check_dataset_hash(tmp_path / DUMMY_DATASET, results, results_path)
+
+
+def test_check_dataset_hash_rejects_missing_record(tmp_path: Path) -> None:
+    """来歴にデータセットの記録が無い結果 JSON では止まる。"""
+    results = {"dataset_path": DUMMY_DATASET, "provenance": {"inputs": []}}
+    with pytest.raises(ValueError, match="記録がありません"):
+        tpm.check_dataset_hash(tmp_path / DUMMY_DATASET, results, Path("r.json"))
+
+
+def _rq1_results(order: list[str]) -> dict[str, object]:
+    """平均絶対 SHAP を、与えた順に大きい値として持つ RQ1 の結果を作る。
+
+    Args:
+        order: 寄与の大きい順の列名。
+    Returns:
+        結果の辞書。
+    """
+    values = {feature: float(len(order) - rank) for rank, feature in enumerate(order)}
+    return {"shap": {"mean_abs_shap": values}}
+
+
+def test_check_main_features_accepts_same_members_in_other_order() -> None:
+    """上位 6 変数の顔ぶれが同じなら、順が違っても通る（3 位と 4 位の入れ替わりなど）。"""
+    order = [*reversed(tpm.MAIN_FEATURES), "BUILD_COV", "ROAD_DEN"]
+    tpm.check_main_features(_rq1_results(order), Path("rq1.json"))
+
+
+def test_check_main_features_rejects_changed_members() -> None:
+    """上位 6 変数の顔ぶれが変わったら止まる。"""
+    order = ["BUILD_COV", *tpm.MAIN_FEATURES]
+    with pytest.raises(ValueError, match="一致しません"):
+        tpm.check_main_features(_rq1_results(order), Path("rq1.json"))
+
+
+def test_check_main_features_rejects_missing_record() -> None:
+    """平均絶対 SHAP の記録が無い結果では止まる。"""
+    with pytest.raises(ValueError, match="記録がありません"):
+        tpm.check_main_features({}, Path("rq1.json"))
 
 
 def test_load_valid_cells_passes_recorded_conditions_limited(
@@ -259,11 +334,7 @@ def test_load_valid_cells_passes_recorded_conditions_limited(
         population_size=2,
     )
     cells = tpm.load_valid_cells(LIMITED, results_path, tmp_path)
-    assert calls["load"] == (
-        tmp_path / "data/output/datasets/dummy.gpkg",
-        ["worldpop2020"],
-        "roi",
-    )
+    assert calls["load"] == (tmp_path / DUMMY_DATASET, ["worldpop2020"], "roi")
     assert calls["build"] == (["NDVI", "LST"], 0.5, ("IN_ANALYSIS_AREA", "VALID_SATELLITE_MASK"))
     # モデルに入れなかった列（定数で除いた裸地）は返さない
     assert list(cells.columns) == ["lon", "lat", "NDVI"]

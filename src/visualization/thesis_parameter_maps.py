@@ -8,7 +8,10 @@
   下限・品質列・人口のソース）で、分析モジュールの関数を呼んで選ぶ。有効セルの定義
   （建物高さの補完を含む）を本モジュールで書き直さないためである。選んだセルの数が結果
   JSON の母数と一致しなければ止める
-- 描く変数は結果 JSON の ``features``（モデルに実際に入れた列）から取る
+- データセットは、結果 JSON の来歴に記録された SHA-256 と一致しなければ止める
+  （結果を出した後に作り直されたデータセットを描かないため）
+- 描く変数は結果 JSON の ``features``（モデルに実際に入れた列）から取る。本文の図の
+  6 変数は固定の一覧とし、RQ1 の結果の上位 6 変数と顔ぶれが一致しなければ止める
 
 描く図（既定の出力先は ``images/results/``）:
 
@@ -53,6 +56,7 @@ from pyproj import Transformer
 
 from src.analysis import analysis_rq3_limited, analysis_rq3_satellite_only
 from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.summary import compute_file_sha256
 from src.visualization.thesis_results_figures import (
     LIMITED,
     SATELLITE_ONLY,
@@ -85,6 +89,14 @@ DEFAULT_RESULTS_JSONS: dict[str, Path] = {
         "_hanoi_300m_both_bh_mean_wi_none_results.json"
     ),
 }
+# 本文の図の変数を確かめる RQ1（衛星＋公開GISデータ・30 m・全域）の保存済み結果
+# （scripts/reproducibility_targets.json の rq1_limited_roi_30m の reference_results と同じ）
+DEFAULT_RQ1_RESULTS_JSON = (
+    OUTPUT_ROOT
+    / "limited"
+    / PRIMARY_OBSERVATION_ID
+    / f"dataset_limited_{PRIMARY_OBSERVATION_ID}_hanoi_30m_both_bh_mean_wi_none_results.json"
+)
 ROI_PATH = Path("data") / "gis" / "boundaries" / "hanoi" / "hanoi_ROI_EPSG4326.shp"
 SURVEY_EXTENT_PATH = Path("data") / "gis" / "survey" / "hanoi_survey_extent.gpkg"
 
@@ -93,8 +105,9 @@ MAIN_FIGURE_NAME = "urban_parameters_main_300m.png"
 ALL_FIGURE_NAME = "urban_parameters_all_300m.png"
 
 # 本文の図の変数: 保存済みの RQ1（衛星＋公開GISデータ・30 m・全域）の平均絶対 SHAP の
-# 上位 6 変数（順位の順）。作図のたびに結果から選ぶと、結果の更新で本文の図の変数が
-# 黙って変わるため、固定の一覧にする
+# 上位 6 変数（作図時点の結果の順）。作図のたびに結果から選ぶと、結果の更新で本文の図の
+# 変数が黙って変わるため、固定の一覧にし、作図時に結果の上位 6 変数と顔ぶれが一致するかを
+# 確かめる（順は確かめない。3 位と 4 位は差が小さく、順位として読まないため）
 MAIN_FEATURES: tuple[str, ...] = (
     "NDBI",
     "LULC_BUILT_COV",
@@ -247,8 +260,8 @@ def expected_population_size(results: Mapping[str, object], source: Path) -> int
 def check_population_size(population: pd.DataFrame, expected: int, source: Path) -> None:
     """選んだ有効セルの数が、保存済み結果の母数と一致するかを確かめる。
 
-    データセットが結果を出した後に作り直された場合などに、結果と違うセルを図に
-    持ち込まないために止める。
+    有効セルの条件の読み違いなどで、分析と違うセルを図に持ち込まないために止める
+    （データセットそのものが結果と同じかは ``check_dataset_hash`` で確かめる）。
 
     Args:
         population: 選んだ有効セル。
@@ -266,11 +279,71 @@ def check_population_size(population: pd.DataFrame, expected: int, source: Path)
         )
 
 
+def check_dataset_hash(dataset_path: Path, results: Mapping[str, object], source: Path) -> None:
+    """データセットが、保存済み結果を出したときの入力と同じファイルかを確かめる。
+
+    結果 JSON の来歴（``provenance.inputs``）に記録された SHA-256 と、手元のデータセットの
+    SHA-256 を比べる。結果を出した後にデータセットが作り直されていると、セルの数が同じでも
+    値が違いうるため、図に分析と違う値を持ち込まないよう止める。
+
+    Args:
+        dataset_path: 手元のデータセットのパス。
+        results: 結果の辞書。
+        source: エラーメッセージに出す結果 JSON のパス。
+    Returns:
+        None
+    Raises:
+        ValueError: 来歴にデータセットの記録が無い場合、SHA-256 が一致しない場合。
+        FileNotFoundError: データセットが無い場合。
+    """
+    recorded_path = str(results.get("dataset_path"))
+    provenance = results.get("provenance")
+    inputs = provenance.get("inputs", []) if isinstance(provenance, Mapping) else []
+    recorded = [entry.get("sha256") for entry in inputs if entry.get("path") == recorded_path]
+    if len(recorded) != 1 or not recorded[0]:
+        raise ValueError(
+            f"{source} の来歴にデータセットの SHA-256 の記録がありません: {recorded_path}"
+        )
+    actual = compute_file_sha256(dataset_path)
+    if actual != recorded[0]:
+        raise ValueError(
+            f"データセットが保存済み結果の入力と一致しません（SHA-256 が異なる）: {dataset_path}。"
+            "結果を出した後にデータセットが作り直されていないか確かめてください"
+        )
+
+
+def check_main_features(rq1_results: Mapping[str, object], source: Path) -> None:
+    """本文の図の変数が、RQ1 の平均絶対 SHAP の上位 6 変数と同じ顔ぶれかを確かめる。
+
+    順は確かめない（3 位と 4 位は差が小さく、順位として読まないため）。
+
+    Args:
+        rq1_results: RQ1（衛星＋公開GISデータ・30 m・全域）の結果の辞書。
+        source: エラーメッセージに出す結果 JSON のパス。
+    Returns:
+        None
+    Raises:
+        ValueError: 平均絶対 SHAP の記録が無い場合、上位の顔ぶれが一致しない場合。
+    """
+    try:
+        mean_abs_shap = dict(rq1_results["shap"]["mean_abs_shap"])
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"{source} に平均絶対 SHAP の記録がありません") from error
+    ranked = sorted(mean_abs_shap, key=lambda feature: mean_abs_shap[feature], reverse=True)
+    top = set(ranked[: len(MAIN_FEATURES)])
+    if top != set(MAIN_FEATURES):
+        raise ValueError(
+            f"本文の図の変数（MAIN_FEATURES）が RQ1 の上位 {len(MAIN_FEATURES)} 変数と"
+            f"一致しません: 結果 {ranked[: len(MAIN_FEATURES)]}（{source}）。一覧を直してください"
+        )
+
+
 def load_valid_cells(scenario: str, results_path: Path, data_root: Path) -> pd.DataFrame:
     """保存済み結果の条件で、データセットから有効セルを選ぶ。
 
     有効セルの選び方は分析モジュールの関数をそのまま呼ぶ。条件（分析対象範囲・LST の
     有効画素率の下限・品質列・人口のソース・非 NULL を求める列）は結果 JSON の記録を使う。
+    読む前に、データセットが結果を出したときの入力と同じファイルかを SHA-256 で確かめる。
 
     Args:
         scenario: ``satellite_only`` または ``limited``。
@@ -280,10 +353,16 @@ def load_valid_cells(scenario: str, results_path: Path, data_root: Path) -> pd.D
     Returns:
         有効セルの ``lon``・``lat`` と、モデルに入れた説明変数の列。
     Raises:
-        ValueError: シナリオが不正な場合、有効セルの数が結果と一致しない場合。
+        ValueError: シナリオが不正な場合、データセットが結果の入力と一致しない場合、
+            有効セルの数が結果と一致しない場合。
+        KeyError: 結果 JSON に必要な項目（データセットのパス・条件・変数）が無い場合。
+        FileNotFoundError: データセットが無い場合。
     """
+    if scenario not in (SATELLITE_ONLY, LIMITED):
+        raise ValueError(f"対応していないシナリオです: {scenario}")
     results = load_results(results_path)
     dataset_path = data_root / str(results["dataset_path"])
+    check_dataset_hash(dataset_path, results, results_path)
     analysis_area = str(results["analysis_area"])
     threshold = float(results["lst_valid_ratio_threshold"])
     mask_columns = tuple(results["required_mask_columns"])
@@ -293,15 +372,13 @@ def load_valid_cells(scenario: str, results_path: Path, data_root: Path) -> pd.D
         population = analysis_rq3_satellite_only.build_valid_population(
             dataframe, threshold, mask_columns
         )
-    elif scenario == LIMITED:
+    else:
         dataframe = analysis_rq3_limited.load_scenario_dataset(
             dataset_path, list(results["population_sources"]), analysis_area
         )
         population = analysis_rq3_limited.build_valid_population(
             dataframe, list(results["filter_columns"]), threshold, mask_columns
         ).population
-    else:
-        raise ValueError(f"対応していないシナリオです: {scenario}")
     check_population_size(population, expected_population_size(results, results_path), results_path)
     logger.info("%s の有効セル: %d セル（%s）", scenario, len(population), dataset_path.name)
     return population[["lon", "lat", *features]].reset_index(drop=True)
@@ -480,8 +557,9 @@ def draw_panel(
     west, south, east, north = roi.total_bounds
     ax.set_xlim(west, east)
     ax.set_ylim(south, north)
-    # 軸の枠の大きさをそろえ（題目とカラーバーの位置を揃えるため）、縦横比はデータの範囲で合わせる
-    ax.set_aspect("equal", adjustable="datalim")
+    # 縦横比は軸の枠で合わせる（範囲を固定したまま枠を縮める。全パネルで範囲が同じため、
+    # 枠の大きさもそろう）
+    ax.set_aspect("equal", adjustable="box")
     ax.set_axis_off()
     # y を明示して題目の自動の位置調整を止め、同じ行の題目の高さをそろえる
     ax.set_title(panel_title(feature), fontsize=8, pad=2, y=1.0)
@@ -617,6 +695,8 @@ def main(argv: list[str] | None = None) -> list[Path]:
     args = parse_arguments(argv)
     data_root = args.data_root.resolve()
     logger.info("和文フォント: %s", configure_fonts())
+    rq1_path = data_root / DEFAULT_RQ1_RESULTS_JSON
+    check_main_features(load_results(rq1_path), rq1_path)
     cells = {
         scenario: load_valid_cells(scenario, data_root / path, data_root)
         for scenario, path in DEFAULT_RESULTS_JSONS.items()

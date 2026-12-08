@@ -39,6 +39,8 @@ import numpy as np
 import pandas as pd
 import pyogrio
 from matplotlib import patheffects
+from matplotlib.legend import Legend
+from matplotlib.legend_handler import HandlerBase
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
 from PIL import Image
@@ -135,7 +137,9 @@ class RoadClass:
     width: float
 
 
-# 道路密度の算出に使う道路の 3 区分。3 区分の和集合は、道路密度の算出
+# 道路密度の算出に使う道路の 3 区分。区分の境界は道路データの説明
+# （docs/01_planning/gis_data/gis_data_roads.md の 2.2 節）の分類に合わせ、地区幹線
+# （tertiary）は一般の車道に入れる。3 区分の和集合は、道路密度の算出
 # （src/analysis/urban_params/params/roads.py）の VEHICLE_ROAD_TAGS と一致させる
 # （道路密度の定義と図がずれないよう、テストで確かめる）
 DENSITY_ROAD_CLASSES: tuple[RoadClass, ...] = (
@@ -151,8 +155,6 @@ DENSITY_ROAD_CLASSES: tuple[RoadClass, ...] = (
                 "primary_link",
                 "secondary",
                 "secondary_link",
-                "tertiary",
-                "tertiary_link",
             }
         ),
         "#00c8ff",
@@ -160,7 +162,7 @@ DENSITY_ROAD_CLASSES: tuple[RoadClass, ...] = (
     ),
     RoadClass(
         "一般の車道",
-        frozenset({"residential", "unclassified", "living_street"}),
+        frozenset({"tertiary", "tertiary_link", "residential", "unclassified", "living_street"}),
         "#ffffff",
         0.45,
     ),
@@ -186,9 +188,12 @@ BUILDING_EDGE_WIDTH = 0.1
 GRID_COLOR = "#ffffff"
 GRID_ALPHA = 0.35
 GRID_WIDTH = 0.2
-# 凡例のグリッドの見本の地色（衛星画像の上の見え方に近い暗い色）と枠の太さ（pt）
+# 凡例のグリッドの見本の地色（衛星画像の上の見え方に近い暗い色）、線の不透明度と太さ（pt）、
+# 見本の中の格子の数（横・縦）。小さな見本でも見えるよう、線は図より濃く太くする
 GRID_LEGEND_FACE = "#4f5a45"
-GRID_LEGEND_EDGE_WIDTH = 0.6
+GRID_LEGEND_ALPHA = 0.8
+GRID_LEGEND_LINE_WIDTH = 0.5
+GRID_LEGEND_CELLS = (4, 2)
 
 # 位置図の配色
 LOCATOR_ROI_FACE = "#ececec"
@@ -718,6 +723,58 @@ def draw_locator(axes: plt.Axes, roi: gpd.GeoDataFrame, areas: Sequence[ZoomArea
 LEGEND_ROAD_EXTRA_PT = 0.4
 
 
+class GridSample:
+    """凡例で分析グリッドの見本を表す目印（描き方は :class:`GridLegendHandler` が決める）。"""
+
+
+class GridLegendHandler(HandlerBase):
+    """分析グリッドの見本（暗い地に白い格子線）を凡例に描く。"""
+
+    def create_artists(
+        self,
+        legend: Legend,
+        orig_handle: object,
+        xdescent: float,
+        ydescent: float,
+        width: float,
+        height: float,
+        fontsize: float,
+        trans: object,
+    ) -> list:
+        """見本の地と格子線を作る。
+
+        Args:
+            legend: 凡例。
+            orig_handle: 見本の目印（:class:`GridSample`）。
+            xdescent: 見本の左端のずれ。
+            ydescent: 見本の下端のずれ。
+            width: 見本の幅。
+            height: 見本の高さ。
+            fontsize: 凡例の文字サイズ。
+            trans: 見本の座標変換。
+        Returns:
+            地の矩形と格子線のリスト。
+        """
+        left, bottom = -xdescent, -ydescent
+        artists: list = [
+            Rectangle((left, bottom), width, height, facecolor=GRID_LEGEND_FACE, linewidth=0)
+        ]
+        line_color = mpl.colors.to_rgba(GRID_COLOR, GRID_LEGEND_ALPHA)
+        columns, rows = GRID_LEGEND_CELLS
+        for i in range(columns + 1):
+            x = left + width * i / columns
+            artists.append(Line2D([x, x], [bottom, bottom + height]))
+        for j in range(rows + 1):
+            y = bottom + height * j / rows
+            artists.append(Line2D([left, left + width], [y, y]))
+        for artist in artists:
+            artist.set_transform(trans)
+            if isinstance(artist, Line2D):
+                artist.set_color(line_color)
+                artist.set_linewidth(GRID_LEGEND_LINE_WIDTH)
+        return artists
+
+
 def draw_legend(axes: plt.Axes, has_missing_height: bool) -> list:
     """凡例（建物の推定高さ・道路の区分・分析グリッド）を描く。
 
@@ -738,17 +795,7 @@ def draw_legend(axes: plt.Axes, has_missing_height: bool) -> list:
         Line2D([], [], label=road_class.label, **road_line_style(road_class, LEGEND_ROAD_EXTRA_PT))
         for road_class in (*DENSITY_ROAD_CLASSES, OTHER_ROAD_CLASS)
     ]
-    # グリッドは OpenStreetMap とは別のもののため、道路とは別の凡例にする。見本は
-    # 衛星画像に近い暗い地に白い格子の柄を描く（小さな見本でも見えるよう、図より濃くする）
-    grid_handles = [
-        Patch(
-            facecolor=GRID_LEGEND_FACE,
-            edgecolor=mpl.colors.to_rgba(GRID_COLOR, GRID_ALPHA * 2),
-            linewidth=GRID_LEGEND_EDGE_WIDTH,
-            hatch="+++",
-            label="30 m のセルの境界",
-        )
-    ]
+    # グリッドは OpenStreetMap とは別のもののため、道路とは別の凡例にする
     common = {
         "frameon": False,
         "fontsize": BASE_FONT_PT * 0.8,
@@ -757,14 +804,24 @@ def draw_legend(axes: plt.Axes, has_missing_height: bool) -> list:
         "handlelength": 1.8,
         "borderaxespad": 0.0,
     }
+    groups = (
+        (building_handles, [h.get_label() for h in building_handles], "建物（GBA の推定高さ）"),
+        (road_handles, [h.get_label() for h in road_handles], "道路（OpenStreetMap）"),
+        ([GridSample()], ["30 m のセルの境界"], "分析グリッド"),
+    )
+    anchors = ((0.0, 1.0), (0.42, 1.0), (0.42, 0.30))
     legends = []
-    for handles, title, anchor in (
-        (building_handles, "建物（GBA の推定高さ）", (0.0, 1.0)),
-        (road_handles, "道路（OpenStreetMap）", (0.42, 1.0)),
-        (grid_handles, "分析グリッド", (0.42, 0.30)),
-    ):
-        legend = axes.legend(
-            handles=handles, title=title, loc="upper left", bbox_to_anchor=anchor, **common
+    for (handles, labels, title), anchor in zip(groups, anchors, strict=True):
+        # axes.legend() は直前の凡例を置き換えるため、Legend を直接作って 1 回だけ加える
+        legend = Legend(
+            axes,
+            handles,
+            labels,
+            title=title,
+            loc="upper left",
+            bbox_to_anchor=anchor,
+            handler_map={GridSample: GridLegendHandler()},
+            **common,
         )
         axes.add_artist(legend)
         legends.append(legend)

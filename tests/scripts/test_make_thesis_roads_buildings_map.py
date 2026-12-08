@@ -16,6 +16,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.lines import Line2D
+from matplotlib.patches import Rectangle
 from PIL import Image
 from pyproj import Geod
 from shapely.geometry import LineString, box
@@ -59,7 +61,9 @@ class TestRoadClasses:
         ("highway", "expected"),
         [
             ("primary", "幹線道路"),
-            ("tertiary_link", "幹線道路"),
+            ("secondary_link", "幹線道路"),
+            ("tertiary", "一般の車道"),
+            ("tertiary_link", "一般の車道"),
             ("residential", "一般の車道"),
             ("living_street", "一般の車道"),
             ("service", "サービス道路"),
@@ -361,6 +365,33 @@ class TestLegend:
         finally:
             plt.close(figure)
 
+    def test_grid_sample_draws_grid_lines(self) -> None:
+        """グリッドの見本は、暗い地の上に縦横の白い格子線を描く。"""
+        handler = target.GridLegendHandler()
+        artists = handler.create_artists(
+            None, target.GridSample(), 0.0, 0.0, 20.0, 10.0, 6.4, plt.gca().transData
+        )
+        plt.close("all")
+        assert isinstance(artists[0], Rectangle)
+        lines = [a for a in artists if isinstance(a, Line2D)]
+        columns, rows = target.GRID_LEGEND_CELLS
+        vertical = [line for line in lines if line.get_xdata()[0] == line.get_xdata()[1]]
+        horizontal = [line for line in lines if line.get_ydata()[0] == line.get_ydata()[1]]
+        assert len(vertical) == columns + 1
+        assert len(horizontal) == rows + 1
+        for line in lines:
+            assert line.get_color()[:3] == (1.0, 1.0, 1.0)
+
+    def test_each_legend_is_added_once(self) -> None:
+        """3 つの凡例を 1 回ずつ図に加える（同じ凡例を 2 度描かない）。"""
+        figure, axes = plt.subplots()
+        try:
+            legends = target.draw_legend(axes, has_missing_height=False)
+            added = [a for a in axes.artists if a in legends]
+        finally:
+            plt.close(figure)
+        assert len(added) == len(legends) == 3
+
     def test_missing_height_entry_only_when_present(self) -> None:
         """高さが欠損の建物を描いたときだけ「高さなし」を載せる。"""
         figure, axes = plt.subplots()
@@ -372,8 +403,79 @@ class TestLegend:
         assert labels[-1] == "高さなし"
 
 
+def _write_synthetic_inputs(data_root: Path) -> None:
+    """main が読む入力（建物・道路・グリッド・ROI）を、拡大する 2 か所の近くに作る。"""
+    buildings, roads, grids = [], [], []
+    for area in target.ZOOM_AREAS:
+        lon, lat = area.lon, area.lat
+        buildings.append(box(lon, lat, lon + 0.0002, lat + 0.0002))
+        roads.append(LineString([(lon - 0.003, lat), (lon + 0.003, lat)]))
+        grids.append((lon, lat))
+    paths = {
+        "buildings": data_root / target.BUILDINGS_RELATIVE_PATH,
+        "roads": data_root / target.ROADS_RELATIVE_PATH,
+        "grid": data_root / target.GRID_RELATIVE_PATH,
+        "roi": data_root / target.ROI_RELATIVE_PATH,
+    }
+    for path in paths.values():
+        path.parent.mkdir(parents=True, exist_ok=True)
+    gpd.GeoDataFrame({"height": [6.0, 25.0]}, geometry=buildings, crs="EPSG:4326").to_file(
+        paths["buildings"], layer=target.BUILDINGS_LAYER
+    )
+    gpd.GeoDataFrame(
+        {"highway": ["tertiary", "footway"], "z_order": [0, 0]}, geometry=roads, crs="EPSG:4326"
+    ).to_file(paths["roads"], layer=target.ROADS_LAYER)
+    # グリッドは本番と同じく EPSG:5897 で書く
+    cells = gpd.GeoSeries(
+        [box(lon, lat, lon + 0.0003, lat + 0.0003) for lon, lat in grids], crs="EPSG:4326"
+    ).to_crs("EPSG:5897")
+    gpd.GeoDataFrame(geometry=cells).to_file(paths["grid"], layer=target.GRID_LAYER)
+    gpd.GeoDataFrame(geometry=[box(105.2, 20.5, 106.1, 21.4)], crs="EPSG:4326").to_file(
+        paths["roi"]
+    )
+
+
 class TestMain:
-    """main の入力の確認を検証する。"""
+    """main を合成データで最後まで通す。"""
+
+    def test_writes_figure_from_inputs(self, tmp_path: Path, monkeypatch) -> None:
+        """入力を読み、キャッシュの場所を渡して画像を取得し、図を書き出す。"""
+        _write_synthetic_inputs(tmp_path)
+        calls: list[tuple] = []
+
+        def fake_fetch_mosaic(window, zoom, provider, cache_dir=None) -> tuple:
+            """ネットワークに出ず、単色の画像を返す。"""
+            calls.append((zoom, provider, cache_dir))
+            return Image.new("RGB", (8, 8), (40, 60, 40)), tuple(window)
+
+        monkeypatch.setattr(target.xyz_tiles, "fetch_mosaic", fake_fetch_mosaic)
+        output = tmp_path / "out" / "zoom.png"
+        with plt.rc_context():
+            code = target.main(
+                ["--data-root", str(tmp_path), "--output", str(output), "--dpi", "40"]
+            )
+        assert code == 0
+        assert output.exists()
+        assert len(calls) == len(target.ZOOM_AREAS)
+        for zoom, provider, cache_dir in calls:
+            assert provider is target.GOOGLE_SATELLITE
+            assert 0 <= zoom <= provider.max_zoom
+            assert Path(cache_dir) == tmp_path.resolve() / target.TILE_CACHE_RELATIVE_PATH
+
+    def test_missing_roi_stops_before_drawing(self, tmp_path: Path, monkeypatch) -> None:
+        """ROI のファイルが無ければ、画像を取得せず図も書き出さずに止める。"""
+        _write_synthetic_inputs(tmp_path)
+        for path in (tmp_path / target.ROI_RELATIVE_PATH).parent.iterdir():
+            path.unlink()
+        monkeypatch.setattr(
+            target.xyz_tiles,
+            "fetch_mosaic",
+            lambda *args, **kwargs: pytest.fail("画像を取得してはいけない"),
+        )
+        output = tmp_path / "zoom.png"
+        with plt.rc_context(), pytest.raises(FileNotFoundError, match="ROI"):
+            target.main(["--data-root", str(tmp_path), "--output", str(output)])
+        assert not output.exists()
 
     def test_missing_input_stops_before_drawing(self, tmp_path: Path) -> None:
         """--data-root に入力が無ければ、パスを示して止める（図は書き出さない）。"""

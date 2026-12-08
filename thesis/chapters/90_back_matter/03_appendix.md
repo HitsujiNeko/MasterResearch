@@ -4,6 +4,7 @@
 依拠する正本:
   - docs/03_results/limited_analysis/limited_analysis_multicollinearity.md @ 5d2eaf93f2
   - docs/03_results/spatial_cv_design_results.md @ 8f171b7531
+  - docs/03_results/rq2_scale_area_results.md @ 01474d2770
 -->
 
 # 付録
@@ -30,3 +31,9 @@ $$ \operatorname{atanh}(\mathrm{NDWI}) = \frac{1}{2}\ln\frac{G}{R} - \operatorna
 $$ \operatorname{atanh}(\mathrm{MNDWI}) = \operatorname{atanh}(\mathrm{NDWI}) - \operatorname{atanh}(\mathrm{NDBI}) $$ {#eq:mndwi_identity}
 
 したがって，NDVI と NDBI をモデルに含めると，NDWI と MNDWI がそれ以上に加える情報は，いずれも緑と赤の反射率の比だけである．MNDWI が NIR を含まないことは，NDVI との 2 変数の相関を下げても，3 つの指数の組での共線性を断つ理由にはならない．セルで平均した値では近似になるが，比較用の観測（2023 年 7 月 7 日）の標本でほぼ成り立つことを確かめた．ただし，この関係が示すのは，NDWI を除くと失われる成分を緑と赤の比として書けることまでであり，その成分が水域の情報を含まないことは示さない．
+
+## 付録 C　説明変数の分布図
+
+衛星＋公開GISデータの 14 変数と，衛星データのみで用いる NDWI の分布を @fig:urban_parameters_all に示す．描き方は 4.1.4 項の @fig:urban_parameters_main と同じで，RQ2 の 300 m のセルで集計した値を，300 m・全域の有効セルについて描いた．NDWI だけは衛星データのみの有効セル，その他の変数は衛星＋公開GISデータの有効セルである．変数の並びは @tbl:urban_parameters に合わせた．
+
+![説明変数の分布（300 m のセルで集計した値を，300 m・全域の有効セルについて描いた．NDWI は衛星データのみ，その他は衛星＋公開GISデータの有効セル）．建物被覆率と土地被覆クラス別面積率は 0〜1 で，その他の変数は有効セルの値の 2〜98 パーセンタイルで色の範囲を切り，範囲の外の値はカラーバーの端の色で示す．赤線は ROI，灰色は ROI の中で有効セルに含まれない部分を示す](images/results/urban_parameters_all_300m.png){#fig:urban_parameters_all width=100%}

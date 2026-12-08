@@ -1,6 +1,6 @@
 # 研究計画書
 
-**最終更新**: 2026-12-02  
+**最終更新**: 2026-12-08  
 **関連ドキュメント**: [research_positioning.md](research_positioning.md)（4章の分割先）, [analysis_workflow.md](../02_methods/analysis_workflow.md), [urban_structure_parameters.md](urban_structure_parameters.md), [available_gis_data.md](available_gis_data.md), [previous_studies_report.md](../04_archive/previous_studies_report.md), [CLAUDE.md](../../CLAUDE.md)  
 **前提知識**: LST・ROI・データシナリオ（衛星データのみ／衛星＋公開GISデータ、付録の測量建物置き換え）の定義（[CLAUDE.md](../../CLAUDE.md) 最小用語集）
 
@@ -32,7 +32,7 @@
 
 ### 3.1 研究目的
 
-本研究の目的は都市を構成する物理的要素が地表面温度分布に与える影響を定量的に明らかにしヒートアイランド現象の発生要因を空間的に把握することである。また途上国大都市を対象とすることで社会主義国家や途上国といった要因によるデータ制約下における分析手法の有効性を検証することも重要な目的の一つである。
+本研究の目的は植生・水域などの土地被覆、建物・道路などの人工構造物、人口と人間活動、地形といった都市を構成する要素が地表面温度分布に与える影響を定量的に明らかにしヒートアイランド現象の発生要因を空間的に把握することである。また途上国大都市を対象とすることで社会主義国家や途上国といった要因によるデータ制約下における分析手法の有効性を検証することも重要な目的の一つである。
 
 ### 3.2 研究課題（Research Questions）
 

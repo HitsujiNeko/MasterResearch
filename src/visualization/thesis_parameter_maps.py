@@ -634,7 +634,7 @@ def build_parameter_figure(
         fontsize=7,
         frameon=False,
     )
-    fig.tight_layout(rect=(0, 0.04, 1, 1), h_pad=1.2, w_pad=0.4)
+    fig.tight_layout(rect=(0, 0.04, 1, 1), h_pad=2.0, w_pad=0.4)
     return fig
 
 

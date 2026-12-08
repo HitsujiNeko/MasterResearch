@@ -239,7 +239,7 @@ python -m src.visualization.thesis_results_figures
 python -m src.visualization.thesis_parameter_maps --data-root <data/ のあるチェックアウトのルート>
 ```
 
-- 既定の入力は `scripts/reproducibility_targets.json` の RQ2（300 m・全域）の 2 シナリオの対象と同じ結果 JSON で、両者がずれていないことをテストで確かめている
+- 既定の入力は `scripts/reproducibility_targets.json` の RQ2（300 m・全域）の 2 シナリオの対象と同じ結果 JSON（本文の図の変数の照合に使う RQ1 の結果 JSON も、同じファイルの RQ1 の対象と同じ）で、両者がずれていないことをテストで確かめている
 - 本文用の図の変数は、RQ1（衛星＋公開GISデータ・30 m・全域）の平均絶対 SHAP の上位 6 変数を、モジュールの `MAIN_FEATURES` に固定の一覧として置いている。作図時に RQ1 の保存済み結果の上位 6 変数と顔ぶれを照合し、一致しなければ止まる（順は照合しない）。止まったら一覧を直して図を作り直す
 
 LST の分布図は QGIS 同梱の Python で作る（手順・環境変数・注意点は [qgis_figure_generation.md](qgis_figure_generation.md) の「図の生成手段」）。都心部の範囲（`data/gis/survey/hanoi_survey_extent.gpkg`）は EPSG:5897 で、OSGeo4W の QGIS では EPSG:4326 への再投影に失敗するおそれがあるため、先に conda 環境で EPSG:4326 に変換したファイル（Git 管理外の一時ファイルでよい）を渡す。ランナーは `src` を import するため、リポジトリのルートで `-m` を付けて実行する（QGIS 同梱の Python は `PYTHONPATH` を空にするため、`-m` でカレントディレクトリを import の探索先に入れる）。

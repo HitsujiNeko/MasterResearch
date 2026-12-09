@@ -1,6 +1,6 @@
 # 水域データ（近接距離・面積率）の調査・評価
 
-**最終更新**: 2026-12-08  
+**最終更新**: 2026-12-09  
 **関連ドキュメント**: [available_gis_data.md](../available_gis_data.md), [gis_data_lulc.md](gis_data_lulc.md), [urban_structure_parameters.md](../urban_structure_parameters.md), [research_guide.md](../research_guide.md), [calc_urban_params_guide.md](../../02_methods/calc_urban_params_guide.md)  
 **前提知識**: RQ1-RQ3の理解、都市構造パラメータの定義（NDWIとの違い）
 
@@ -139,7 +139,7 @@ ROI 内の画素数は 4,015,081（GLC_FCS30D の 4,015,086 とほぼ同じ格�
 | MNDWI | 観測日のセル MNDWI が閾値以上。**主は 0**（Xu, 2006 の標準閾値）、感度として −0.20〜+0.30（0.05刻み）と大津の閾値 |
 
 - **指標**: IoU、各データ基準の一致率（A 基準＝A が水域としたセルのうち B も水域とした割合）、画素数比、Cohen's kappa、水域面積率どうしの相関。真値が無いため、**精度ではなく一致度**として扱う。比較は**両者とも有効なセル**に限るため、ペアごとに対象セル数が異なる
-- **MNDWI は独立な参照ではない**。LST と同じ観測画像から算出しており、観測日の水域の目安として使う
+- **MNDWI は独立な参照ではない**。LST と同じ観測画像から算出しており、観測日の水域の目安として使う。値はデータセットの `MNDWI` 列（セル値）で、Landsat の本来の格子（EPSG:32648・30 m）で出力し直した分光指数から集計した版である（2026-12-05 に作り直した。[lst_native_grid_replacement_results.md](../../03_results/lst_native_grid_replacement_results.md) 9章）
 - **出力**（来歴つき）: `data/output/open_gis/water_sources_agreement_hanoi_20220906_results.json`・`_pairwise.csv`・`_threshold_sensitivity.csv`・`_confusion.csv`。セル単位の水域マスク `data/gis/water/comparison/water_masks_hanoi_20220906.tif`（EPSG:5897・Git管理外。QGIS で背景地図と重ねて確認する用）。結果 JSON は分析結果の陳腐化チェックの対象である
 
 ### 7.2 各データの水域の量

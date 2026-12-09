@@ -1,6 +1,6 @@
 # LST・分光指数の本来の格子での出力し直しと旧版との比較 結果
 
-**最終更新**: 2026-12-08  
+**最終更新**: 2026-12-09  
 **関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_air_temperature_comparison.md](observation_air_temperature_comparison.md), [gis_data_water.md](../01_planning/gis_data/gis_data_water.md)  
 **対象RQ**: RQ1〜RQ3 に共通する入力（目的変数 `LST` と分光指数）の作り直し  
 **前提知識**: 正準グリッドと `cell_id`、`urban_params` によるラスタの集計（`Resampling.average`）
@@ -323,7 +323,7 @@ python -m src.analysis.summarize_rq2_scale_area --observation 20220906_032358
 | 水域データの一致度 | 変わったのは MNDWI に関わる値だけである。GLC と MNDWI 0 以上の IoU 0.431 → 0.426、MNDWI 0 以上の水域セル 387,102 → 385,926。GLC との IoU が最大になる MNDWI の閾値: +0.15〜+0.20（同値）→ +0.20 | 閾値の調整だけでは食い違いが解消しないことは変わらない |
 | 気温との比較 | 主採用の観測の観測所付近の LST − 気温: ハドン +6.66 → +6.91°C。全観測での幅 +3.8〜+6.7 → +3.8〜+6.9°C | LST がどの地点・観測でも気温より高いことは変わらない |
 | 水指数を NDWI にしたラン | `ndwi` − 採用構成の RF の RMSE（20 シードの平均）: 全域 −0.0075 → −0.0074°C、都心部 −0.004°C 前後で変わらない。都心部の上位変数の1位: `LULC_BUILT_COV` → `NDBI`（採用構成と同じ。7.4節） | 採用構成（`NDWI` を除外）の主結果は「わずかに控えめな見積もり」という読みは変わらない |
-| Spatial CV の設計 | LST の比が 0.95 に達する距離: 12,150m（3本とも）→ 12,150〜13,050m。RF のシナリオ間の差（緩衝帯 2,700m まで）: 0.066〜0.088 → 0.062〜0.084。線形モデルで順位が逆転する設定: 緩衝帯 2,700m では 2,700m・13,500m のブロック → 13,500m のブロックだけ（緩衝帯 12,150m は両版とも逆転） | ブロック 13,500m・緩衝帯なしを既定とする判断は、新しい数値でも成り立つため据え置く |
+| Spatial CV の設計 | LST の比が 0.95 に達する距離: 12,150m（3本とも）→ 12,150〜13,050m。RF のシナリオ間の差（緩衝帯 2,700m まで）: 0.066〜0.088 → 0.062〜0.084。線形モデルで順位が逆転する設定: 緩衝帯 2,700m では 2,700m・13,500m のブロック → 13,500m のブロックだけ（緩衝帯 12,150m は両版とも逆転）。2,700m の fold 間の sd（衛星＋公開GISデータの RF）: 0.003 → 0.018 | ブロック 13,500m・緩衝帯なしを既定とする判断は、新しい数値でも成り立つため据え置く |
 
 ### 9.3 まとめ
 

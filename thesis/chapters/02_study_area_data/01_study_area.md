@@ -2,10 +2,10 @@
 見出し: 2.1　研究対象地域
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 6fdaafb572
-  - docs/02_methods/analysis_workflow.md @ bd608e3a75
+  - docs/01_planning/research_guide.md @ 2daae06da0
+  - docs/02_methods/analysis_workflow.md @ 8ca1de52d1
   - docs/01_planning/gis_data/gis_data_population.md @ 03aa9ef16e
-  - docs/03_results/survey_area_comparison_results.md @ 1a5ba8f0b4
+  - docs/03_results/survey_area_comparison_results.md @ aa6943c2f2
   - docs/03_results/survey_gis_data_preparation_status.md @ ce2ba4090a
   - docs/02_methods/calc_urban_params/calc_urban_params_cli_verification.md @ 264c26d332
 -->

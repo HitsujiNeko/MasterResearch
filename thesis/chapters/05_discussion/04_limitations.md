@@ -2,11 +2,11 @@
 見出し: 5.4　研究の限界
 状態: 初稿
 依拠する正本:
-  - docs/02_methods/observation_selection.md
-  - docs/01_planning/gis_data/gis_data_buildings.md
-  - docs/01_planning/gis_data/gis_data_population.md
-  - docs/03_results/spatial_cv_design_results.md
-  - docs/03_results/rq2_scale_area_results.md
+  - docs/02_methods/observation_selection.md @ ca0bd14795
+  - docs/01_planning/gis_data/gis_data_buildings.md @ 910b11b113
+  - docs/01_planning/gis_data/gis_data_population.md @ 03aa9ef16e
+  - docs/03_results/spatial_cv_design_results.md @ 3de579caf4
+  - docs/03_results/rq2_scale_area_results.md @ 01474d2770
 -->
 
 ## 5.4　研究の限界

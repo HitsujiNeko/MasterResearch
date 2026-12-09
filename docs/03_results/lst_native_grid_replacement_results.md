@@ -1,7 +1,7 @@
 # LST・分光指数の本来の格子での出力し直しと旧版との比較 結果
 
-**最終更新**: 2026-12-04  
-**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md)  
+**最終更新**: 2026-12-08  
+**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_air_temperature_comparison.md](observation_air_temperature_comparison.md), [gis_data_water.md](../01_planning/gis_data/gis_data_water.md)  
 **対象RQ**: RQ1〜RQ3 に共通する入力（目的変数 `LST` と分光指数）の作り直し  
 **前提知識**: 正準グリッドと `cell_id`、`urban_params` によるラスタの集計（`Resampling.average`）
 
@@ -25,9 +25,9 @@
 > **データセット・分析結果の状態**: パラメータテーブルに続いて、データセット（`data/output/datasets/`）、
 > 共通評価セル、RQ1〜RQ3 の主結果（衛星データのみ・衛星＋公開GISデータの通常ラン、全域・測量範囲の比較、
 > 共通評価セルでのシナリオ比較と 20 シードの反復評価、RQ2 の全ランと集計）を新版で作り直した（6章・7章）。
-> 次の結果は旧版のテーブル・GeoTIFF から作ったままで、作り直すまで陳腐化した状態である: 水域の指標を NDWI にしたラン
-> （`wi_ndwi`）とその比較、水域・水域率の感度分析、放射率の感度分析、Spatial CV の設計（ブロックの大きさの感度）、
-> 観測の LST と気温の比較。
+> 続いて、主結果に付随する分析（水域の指標を NDWI にしたランとその比較、水域率の感度分析、水域データの一致度、
+> 放射率の感度分析、Spatial CV の設計、観測の LST と気温の比較）も新版で作り直した（9章）。
+> 主採用の観測の結果で旧版のまま残るのは、上記の観測の比較だけである。
 
 ## 2. 実施したこと
 
@@ -248,7 +248,7 @@ JSON に記録したファイルの場所は、記録した時点のものであ
 | テーブル（`data/output/params/hanoi/{30,90,300}m/` の `lst_20220906_032358`・`idx_20220906_032358`） | `data/output/params_legacy_epsg4326/hanoi/{30,90,300}m/` |
 | EM0 版のテーブル（`data/output/params_lst_em0/hanoi/30m/` の `lst_20220906_032358`・`idx_20220906_032358`） | `data/output/params_lst_em0_legacy_epsg4326/hanoi/30m/` |
 | データセット（`data/output/datasets/` の `dataset_{satellite_only,limited}_20220906_032358_hanoi_30m`・`dataset_{satellite_only,limited}_masksurvey_20220906_032358_hanoi_{30,90,300}m`） | `data/output/datasets_legacy_epsg4326/` |
-| 分析結果（6章・7章で作り直したもの。共通評価セルの CSV `evaluation_cells_seed42.csv` を含む） | 退避せず上書きした。旧版は main の Git 履歴にある。旧版のまま残る `wi_ndwi` のランは、旧版の評価セルによる |
+| 分析結果（6章・7章で作り直したもの。共通評価セルの CSV `evaluation_cells_seed42.csv` を含む） | 退避せず上書きした。旧版は Git の履歴にある。9章で作り直した付随する分析も同じ |
 
 `params_lst_em0/hanoi/30m/idx_20220906_032358.gpkg` は、作り直した `params/hanoi/30m/` の新版をコピーし直した
 （EM0 版の LST と分光指数の格子をそろえるため）。
@@ -290,3 +290,43 @@ python -m src.analysis.summarize_rq2_scale_area --observation 20220906_032358
 - 一致率: 隣り合う画素の組のうち、両方が有効な組を母数とし、値が完全に一致する組の割合
 - 差: 両方が有効なセルについての新版 − 旧版
 - 有効・無効の入れ替わり: 値が欠損（NaN）かどうかが旧版と新版で異なるセルの件数
+
+## 9. 付随する分析の作り直し
+
+主結果に付随する分析を、新版のテーブル・データセット・GeoTIFF で作り直した（2026-12-05〜08）。
+**分析の設定は変えず、入力だけを新版にして、旧版と同じ場所に上書きした**（旧版は Git の履歴にある）。
+数値の正本は各分析の結果 JSON・CSV で、本章は新旧の違いの要約である。差は新版 − 旧版で読む。
+
+### 9.1 作り直した分析と確かめたこと
+
+| 分析 | 作り直した結果 | 数値を更新した文書 |
+|---|---|---|
+| 放射率の感度（EM0 版） | `lst_emissivity_sensitivity/20220906_032358/`、EM0 版のデータセット2本とラン2本 | [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md) |
+| 水域率の感度 | 派生データセット6本、評価セル、7版のラン、比較（`limited/20220906_032358_water{,_sensitivity}/`） | [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.7節 |
+| 水域データの一致度 | `open_gis/water_sources_agreement_hanoi_20220906_*`、食い違いの図 | [gis_data_water.md](../01_planning/gis_data/gis_data_water.md) 7章 |
+| 気温との比較 | `air_temperature/` | [observation_air_temperature_comparison.md](observation_air_temperature_comparison.md) |
+| 水指数を NDWI にしたラン（`wi_ndwi`） | 全域・都心部の全工程ラン、単発の比較、20 シードの反復、採用構成との差 | [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.6.6節、[survey_area_comparison_results.md](survey_area_comparison_results.md) 7.6.5節 |
+| Spatial CV の設計 | `spatial_cv_design/20220906_032358/`（セミバリオグラム、3本の掃引、学習量の対照の図） | [spatial_cv_design_results.md](spatial_cv_design_results.md) |
+
+- 各結果 JSON で、来歴の `git.dirty` が `false`、入力のハッシュが新版のデータセット・ラン結果と一致し、実行条件（引数・`run_parameters`）が旧版の来歴と同じであることを確かめた
+- 気温との比較は、LST の GeoTIFF が投影座標系になったため、観測所の経緯度をラスタの CRS へ変換して画素を探すようにコードを直してから実行した。2023・2024年の観測（EPSG:4326）の出力は、直す前と同じだった
+- 都心部の `wi_ndwi` の反復は途中で止まったため、シード 42〜47 は完了済みの途中結果（標本・実行条件・コードのダイジェストが一致）を再利用し、48〜61 を計算し直した
+- Spatial CV の設計の掃引は、旧版の途中結果があると実行条件の違いで止まるため、外してから全 50 設定を計算し直した（約 8 時間）
+- 作り直した後の陳腐化チェック（`scripts/check_result_staleness.py`、2026-12-08）では、主採用の観測（032358）の結果は観測の比較を除いてすべて最新だった。観測の比較は1章の決定どおり旧格子のまま残る
+
+### 9.2 新旧の違い
+
+| 分析 | 主な数値（旧版 → 新版） | 結論 |
+|---|---|---|
+| 放射率の感度 | EM0 版 − NDVI 版の RF の R²（Spatial CV）: 衛星＋公開GISデータ −0.0240 → −0.0229、衛星データのみ −0.0319 → −0.0307。平均 \|SHAP\| の順位の Spearman 相関（衛星＋公開GISデータ）0.978 → 0.996。`NDVI` の平均 \|SHAP\| の変化率: 衛星＋公開GISデータ −20% → −2%、衛星データのみ −17% → −9% | 上位5変数の順位が放射率の取り方によらないこと、植生域の `NDVI` の傾きが EM0 版で消えることは変わらない。**`NDVI` の寄与の大きさが下がるという旧版の所見は、衛星＋公開GISデータでほぼ消えた**。弱さは主に植生域の傾きとして読む |
+| 水域率の感度 | JRC 版 − GLC 版の性能の差: R² で 0.003 未満 → 0.004 未満。線形回帰の MAE で区間が0を含まない版: 2つ → 3つ（差は 0.013°C 未満）。水域率 +0.1 あたりの LST の変化: −0.13〜−0.19°C → −0.12〜−0.18°C | 性能の差が小さいこと、上位5変数の顔ぶれ、水域の係数の符号（負）は変わらない。GLC を継続する方針は据え置く |
+| 水域データの一致度 | 変わったのは MNDWI に関わる値だけである。GLC と MNDWI 0 以上の IoU 0.431 → 0.426、MNDWI 0 以上の水域セル 387,102 → 385,926。GLC との IoU が最大になる MNDWI の閾値: +0.15〜+0.20（同値）→ +0.20 | 閾値の調整だけでは食い違いが解消しないことは変わらない |
+| 気温との比較 | 主採用の観測の観測所付近の LST − 気温: ハドン +6.66 → +6.91°C。全観測での幅 +3.8〜+6.7 → +3.8〜+6.9°C | LST がどの地点・観測でも気温より高いことは変わらない |
+| 水指数を NDWI にしたラン | `ndwi` − 採用構成の RF の RMSE（20 シードの平均）: 全域 −0.0075 → −0.0074°C、都心部 −0.004°C 前後で変わらない。都心部の上位変数の1位: `LULC_BUILT_COV` → `NDBI`（採用構成と同じ。7.4節） | 採用構成（`NDWI` を除外）の主結果は「わずかに控えめな見積もり」という読みは変わらない |
+| Spatial CV の設計 | LST の比が 0.95 に達する距離: 12,150m（3本とも）→ 12,150〜13,050m。RF のシナリオ間の差（緩衝帯 2,700m まで）: 0.066〜0.088 → 0.062〜0.084。線形モデルで順位が逆転する設定: 緩衝帯 2,700m では 2,700m・13,500m のブロック → 13,500m のブロックだけ（緩衝帯 12,150m は両版とも逆転） | ブロック 13,500m・緩衝帯なしを既定とする判断は、新しい数値でも成り立つため据え置く |
+
+### 9.3 まとめ
+
+- 付随する分析の結論は、放射率の感度の1点を除いて変わらなかった
+- 変わった1点は、放射率を EM0 にしたときの `NDVI` の平均 \|SHAP\| の下がり方である。旧版では衛星＋公開GISデータで約2割下がったが、新版では 2% だった。植生域の傾きが消えることは変わらないため、「植生域での `NDVI` の効き方は頑健でない」という読みは保つ
+- Spatial CV の設計は数値が変わったが、判断の根拠（0.95 到達距離以上のブロック、RF の順位が設計によらないこと）は保たれた

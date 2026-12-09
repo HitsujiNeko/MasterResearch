@@ -1,6 +1,6 @@
 # 衛星＋公開GISデータのシナリオ 分析結果：ラン間で共通の処理条件と診断
 
-**最終更新**: 2026-11-19  
+**最終更新**: 2026-12-09  
 **関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_main_20220906.md](limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md), [limited_analysis_multicollinearity.md](limited_analysis_multicollinearity.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md)  
 **前提知識**: [limited_analysis_results.md](../limited_analysis_results.md) 1章（位置づけ・数値の正本・現行の定義・データセットの世代）  
 **対象RQ**: RQ3（データ制約下での有効性評価）
@@ -319,9 +319,9 @@ python -m src.analysis.analysis_rq3_limited --block-size-m 5400 --rf-trees 100 -
 
 **結果の読み方（重要）**: いずれの解釈でも帰結は同じで、**本ドキュメントが報告する Spatial CV の R² を「未知の場所への汎化性能」として読んではならない**。同一ROI内・空間的に近い場所への内挿性能として読む。ブロックサイズ自体の見直し（適切なサイズ・緩衝帯の要否）は [spatial_cv_design_results.md](../spatial_cv_design_results.md) で行った。
 
-**主採用の観測での測り直し（2026-11-04 追記）**: 上の表と本文は 032305 の記録として残す。セミバリオグラムはスクリプトで算出し直し、数値と測定条件は [spatial_cv_design_results.md](../spatial_cv_design_results.md) 3節・4.1節を出典とする。032305 の 1,800〜2,700m のラグの値は 0.685〜0.691 で「69%」を再現し、「sill に達するのは15〜30km」も矛盾しない（3本の平均曲線で、比が 1 に達するのは 18,450m、最大は 31,950m）。032358 では同じラグが 0.743〜0.751、比が 0.95 に達する距離が 12,150m である。
+**主採用の観測での測り直し（2026-11-04 追記）**: 上の表と本文は 032305 の記録として残す。セミバリオグラムはスクリプトで算出し直し、数値と測定条件は [spatial_cv_design_results.md](../spatial_cv_design_results.md) 3節・4.1節を出典とする。032305 の 1,800〜2,700m のラグの値は 0.685〜0.691 で「69%」を再現し、「sill に達するのは15〜30km」も矛盾しない（3本の平均曲線で、比が 1 に達するのは 18,450m、最大は 31,950m）。032358 では同じラグが 0.742〜0.757、比が 0.95 に達する距離が 12,150〜13,050m である。
 
-一方、**ブロックサイズに対する低下は 032358 ではかなり弱い。** RF は 2,700m の 0.839 から 21,600m の 0.797 への低下にとどまり、RF が線形を上回る幅も +0.073 から +0.064 への縮小にとどまる（共通評価セル・2シード平均・RF 300本）。**上の「RFの優位の相当部分は、非線形性の捕捉ではなく空間自己相関の利用」という読みは、032358 では支持されにくい。** 032305 と違う理由は切り分けていない（未確認）。
+一方、**ブロックサイズに対する低下は 032358 ではかなり弱い。** RF は 2,700m の 0.840 から 21,600m の 0.797 への低下にとどまり、RF が線形を上回る幅も +0.074 から +0.069 への縮小にとどまる（共通評価セル・2シード平均・RF 300本）。**上の「RFの優位の相当部分は、非線形性の捕捉ではなく空間自己相関の利用」という読みは、032358 では支持されにくい。** 032305 と違う理由は切り分けていない（未確認）。
 
 #### 建物高さ0補完の構造的な従属
 
@@ -335,7 +335,7 @@ LST は SMW 法で算出しており、地表面放射率を**同じシーンの
 
 **訂正（2026-11-13）**: 本項の旧記述は「USGS Level-2 の地表面温度プロダクト（`ST_B10`）をスケーリングして用いており、コード内で植生指数から放射率を算出してはいない」としていたが、誤りだった。確認した 2 観測（032305・032358）の LST の算出には、`ST_B10` のスケーリング（`calculate_lst_simple`）は使われていない（他の観測は未確認）。
 
-放射率を NDVI に依存させない対照（ASTER GEDv3 の静的な放射率）で LST を作り直して比べた結果、主採用の観測では**平均 |SHAP| の上位 5 変数の順位は変わらなかった**（下位の変数どうしの入れ替わりや、Permutation 重要度などでの一部の順位の変化はあった）が、NDVI の寄与の大きさ、特に植生域で冷却効果に見える傾きは弱まった。RQ1 では順位の頑健性を記述し、NDVI の寄与の大きさは限界として扱う（同ドキュメント 6章）。
+放射率を NDVI に依存させない対照（ASTER GEDv3 の静的な放射率）で LST を作り直して比べた結果、主採用の観測では**平均 |SHAP| の上位 5 変数の順位は変わらなかった**（下位の変数どうしの入れ替わりや、Permutation 重要度などでの一部の順位の変化はあった）が、植生域で冷却効果に見える NDVI の負の傾きは消えた（衛星＋公開GISデータの NDVI の平均 |SHAP| はほぼ変わらない）。RQ1 では順位の頑健性を記述し、植生域での NDVI の効き方は限界として扱う（同ドキュメント 6章）。
 
 #### 変数分布の性質
 

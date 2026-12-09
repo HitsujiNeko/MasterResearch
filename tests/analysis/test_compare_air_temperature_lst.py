@@ -17,6 +17,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
+from pyproj import Transformer
 from rasterio.transform import from_origin
 from shapely.geometry import box
 
@@ -408,10 +409,55 @@ class TestReadLstWindow:
         assert np.isnan(window[0, 0])
         assert np.isfinite(window).sum() == 7
 
-    def test_non_geographic_raster_raises(self, tmp_path: Path) -> None:
-        """EPSG:4326 でないラスタは、経緯度で画素を探せないため例外。"""
-        path = _write_lst_raster(tmp_path / "lst.tif", np.zeros((5, 5)), crs="EPSG:32648")
-        with pytest.raises(ValueError, match="EPSG:4326"):
+    @pytest.mark.parametrize(
+        ("row", "col", "expected_slice"),
+        [
+            (2, 2, (slice(1, 4), slice(1, 4))),
+            (0, 4, (slice(0, 2), slice(3, 5))),
+        ],
+    )
+    def test_projected_raster_reads_same_pixel(
+        self, tmp_path: Path, row: int, col: int, expected_slice: tuple[slice, slice]
+    ) -> None:
+        """投影座標系（EPSG:32648）のラスタでも、経緯度の点を含む画素を中心に読む。
+
+        点の UTM 座標を pyproj で求め、その点が画素 (row, col) の中心に来るように格子を置く。
+        経緯度のまま画素を探すと、ラスタの範囲外として例外になる。
+        """
+        longitude, latitude = 105.8, 21.0
+        x, y = Transformer.from_crs("EPSG:4326", "EPSG:32648", always_xy=True).transform(
+            longitude, latitude
+        )
+        resolution = 30.0
+        origin_x = x - (col + 0.5) * resolution
+        origin_y = y + (row + 0.5) * resolution
+        values = np.arange(25, dtype=np.float64).reshape(5, 5)
+        path = write_test_raster(
+            tmp_path / "lst.tif",
+            values,
+            transform=from_origin(origin_x, origin_y, resolution, resolution),
+            crs="EPSG:32648",
+            dtype="float64",
+        )
+        window = target.read_lst_window(path, longitude, latitude, size=3)
+        np.testing.assert_array_equal(window, values[expected_slice])
+
+    def test_projected_raster_outside_raises(self, tmp_path: Path) -> None:
+        """投影座標系のラスタでも、範囲外の座標は例外。"""
+        path = write_test_raster(
+            tmp_path / "lst.tif",
+            np.zeros((5, 5)),
+            transform=from_origin(580000.0, 2325000.0, 30.0, 30.0),
+            crs="EPSG:32648",
+            dtype="float64",
+        )
+        with pytest.raises(ValueError, match="範囲外"):
+            target.read_lst_window(path, 105.0, 21.0, size=3)
+
+    def test_raster_without_crs_raises(self, tmp_path: Path) -> None:
+        """CRS の無いラスタは、どの画素か決められないため例外。"""
+        path = _write_lst_raster(tmp_path / "lst.tif", np.zeros((5, 5)), crs=None)
+        with pytest.raises(ValueError, match="CRS がありません"):
             target.read_lst_window(path, *_pixel_center(2, 2), size=3)
 
     def test_outside_raises(self, tmp_path: Path) -> None:

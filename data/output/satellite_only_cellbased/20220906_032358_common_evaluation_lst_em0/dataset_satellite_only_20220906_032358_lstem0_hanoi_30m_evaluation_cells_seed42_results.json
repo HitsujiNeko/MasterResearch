@@ -30,35 +30,35 @@
     "stages": {
       "dataset_row_count": 3739454,
       "mask_passed": 3736107,
-      "target_available": 3492215,
-      "feature_complete": 3491872,
+      "target_available": 3492264,
+      "feature_complete": 3491970,
       "sampled": 100000
     },
     "base_stage": "target_available",
-    "dropped_count": 343,
-    "dropped_ratio": 9.82184659306486e-05,
+    "dropped_count": 294,
+    "dropped_ratio": 8.418607527953213e-05,
     "columns": {
       "NDVI": {
-        "null_count": 343,
+        "null_count": 294,
         "exclusive_null_count": 0,
-        "target_mean": 29.783733367919922
+        "target_mean": 29.738401412963867
       },
       "NDBI": {
-        "null_count": 343,
+        "null_count": 294,
         "exclusive_null_count": 0,
-        "target_mean": 29.783733367919922
+        "target_mean": 29.738401412963867
       },
       "NDWI": {
-        "null_count": 343,
+        "null_count": 294,
         "exclusive_null_count": 0,
-        "target_mean": 29.783733367919922
+        "target_mean": 29.738401412963867
       }
     },
     "column_groups": {
       "spectral_indices": {
-        "null_count": 343,
-        "exclusive_null_count": 343,
-        "target_mean": 29.783733367919922
+        "null_count": 294,
+        "exclusive_null_count": 294,
+        "target_mean": 29.738401412963867
       }
     },
     "dropped_summary": {
@@ -68,8 +68,8 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": 0.5462073087692261,
-          "non_null_count": 3491872
+          "mean": 0.5461479425430298,
+          "non_null_count": 3491970
         }
       },
       "NDBI": {
@@ -78,8 +78,8 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": -0.25275537371635437,
-          "non_null_count": 3491872
+          "mean": -0.25277572870254517,
+          "non_null_count": 3491970
         }
       },
       "NDWI": {
@@ -88,36 +88,36 @@
           "non_null_count": 0
         },
         "final": {
-          "mean": -0.5061774253845215,
-          "non_null_count": 3491872
+          "mean": -0.5061293244361877,
+          "non_null_count": 3491970
         }
       }
     },
     "missing_summary_columns": [],
     "target_distribution": {
       "before": {
-        "count": 3492215,
-        "mean": 32.57451629638672,
-        "std": 2.529998302459717,
-        "min": 23.843746185302734,
-        "p1": 27.194488105773925,
-        "p25": 30.823487281799316,
-        "p50": 32.21736145019531,
-        "p75": 33.985107421875,
-        "p99": 39.28554985046386,
-        "max": 69.7379150390625
+        "count": 3492264,
+        "mean": 32.57420349121094,
+        "std": 2.5292558670043945,
+        "min": 23.852054595947266,
+        "p1": 27.198646125793456,
+        "p25": 30.823959350585938,
+        "p50": 32.21759033203125,
+        "p75": 33.98316764831543,
+        "p99": 39.287067832946775,
+        "max": 69.4665756225586
       },
       "after": {
-        "count": 3491872,
-        "mean": 32.574764251708984,
-        "std": 2.5299072265625,
-        "min": 23.843746185302734,
-        "p1": 27.194455680847167,
-        "p25": 30.823837280273438,
-        "p50": 32.21763229370117,
-        "p75": 33.98536682128906,
-        "p99": 39.28556823730469,
-        "max": 69.7379150390625
+        "count": 3491970,
+        "mean": 32.57443618774414,
+        "std": 2.5291764736175537,
+        "min": 23.852054595947266,
+        "p1": 27.198602619171144,
+        "p25": 30.824209690093994,
+        "p50": 32.217796325683594,
+        "p75": 33.98335933685303,
+        "p99": 39.287080955505374,
+        "max": 69.4665756225586
       }
     },
     "spatial_blocks": {
@@ -126,8 +126,8 @@
       "dropped_ratio": {
         "median": 0.0,
         "p90": 0.0,
-        "p99": 0.00365312917746633,
-        "max": 0.010505944152612634
+        "p99": 0.0031233244459370536,
+        "max": 0.008839779005524906
       },
       "blocks_over_50pct": 0
     },
@@ -136,64 +136,64 @@
   "evaluation_cells": {
     "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
     "metadata_path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42_results.json",
-    "digest": "aa9ad8a222e8c564a19df96133894fa13ea12796d8085a267c99de210d1f5170",
+    "digest": "f43eee8817efce44846501d15c675d65944eebdc80e66cdc98eedffa975c8212",
     "row_count": 100000,
-    "population_size": 3491872,
-    "common_size": 3422216,
+    "population_size": 3491970,
+    "common_size": 3422243,
     "note": "標本と Spatial CV の fold は評価セル CSV から固定した（抽出・GroupKFold は行っていない）。population_size は本シナリオの有効母集団、common_size は評価セルを抽出した全構成の共通集合の母数。"
   },
   "random_split": {
     "linear_regression": {
       "metrics": {
-        "r2": 0.6653957366943359,
-        "rmse": 1.4484819456851052,
-        "mae": 1.0910792350769043
+        "r2": 0.6730741858482361,
+        "rmse": 1.4412406681549412,
+        "mae": 1.0835232734680176
       },
       "standardized_coefficients": {
-        "NDVI": -0.22159868478775024,
-        "NDBI": 0.8047530055046082,
-        "NDWI": -0.33034753799438477
+        "NDVI": -0.23953212797641754,
+        "NDBI": 0.8033607006072998,
+        "NDWI": -0.3556620478630066
       }
     },
     "random_forest": {
       "metrics": {
-        "r2": 0.7244963914624639,
-        "rmse": 1.3143499283750326,
-        "mae": 0.9890360918141045
+        "r2": 0.72978023858564,
+        "rmse": 1.310299128382928,
+        "mae": 0.98661448698411
       },
       "feature_importance": {
-        "NDVI": 0.10043141818618809,
-        "NDBI": 0.7914504845027239,
-        "NDWI": 0.10811809731108797
+        "NDVI": 0.1022474475751389,
+        "NDBI": 0.7925273747268509,
+        "NDWI": 0.10522517769801039
       },
       "permutation_importance": {
-        "NDVI": 0.09321998514313473,
-        "NDBI": 1.03075664138836,
-        "NDWI": 0.1955176247592875
+        "NDVI": 0.08357616055112393,
+        "NDBI": 1.0533236117565905,
+        "NDWI": 0.17420948671377168
       }
     }
   },
   "spatial_cv": {
     "cv_splits": 5,
     "linear_regression": {
-      "r2_mean": 0.6669874429702759,
-      "r2_std": 0.011554085628530433,
-      "rmse_mean": 1.4508660359634675,
-      "rmse_std": 0.061523208256777796,
-      "mae_mean": 1.0906278371810914,
-      "mae_std": 0.02154215001393099
+      "r2_mean": 0.6687979221343994,
+      "r2_std": 0.020638367839633586,
+      "rmse_mean": 1.4428848715479077,
+      "rmse_std": 0.027883968239861164,
+      "mae_mean": 1.0857535362243653,
+      "mae_std": 0.031100814959011742
     },
     "random_forest": {
-      "r2_mean": 0.7208911888923246,
-      "r2_std": 0.00869619500063791,
-      "rmse_mean": 1.3278923850825604,
-      "rmse_std": 0.04379145822719534,
-      "mae_mean": 1.000613567078103,
-      "mae_std": 0.019048319381848935
+      "r2_mean": 0.7240255217367254,
+      "r2_std": 0.013638628391378759,
+      "rmse_mean": 1.317593708859752,
+      "rmse_std": 0.02518630067934534,
+      "mae_mean": 0.9923188770761293,
+      "mae_std": 0.030738458882634236
     },
     "block_definition": {
       "block_size_m": 2700,
-      "n_blocks": 502
+      "n_blocks": 500
     },
     "outputs": {
       "fold_metrics_csv": "data/output/satellite_only_cellbased/20220906_032358_common_evaluation_lst_em0/dataset_satellite_only_20220906_032358_lstem0_hanoi_30m_evaluation_cells_seed42_spatial_cv_folds.csv",
@@ -201,18 +201,18 @@
     }
   },
   "vif": {
-    "NDVI": 36.304908610993635,
-    "NDBI": 1.6623580638333662,
-    "NDWI": 33.89976884469472
+    "NDVI": 36.63269084623653,
+    "NDBI": 1.6557127019418605,
+    "NDWI": 34.28277139234366
   },
   "vif_non_finite_features": [],
   "shap": {
     "sample_size": 2000,
     "background_size": 500,
     "mean_abs_shap": {
-      "NDBI": 1.3295664526598816,
-      "NDWI": 0.3172275070090502,
-      "NDVI": 0.2658720971257472
+      "NDBI": 1.4007937950483786,
+      "NDWI": 0.3030021716563402,
+      "NDVI": 0.26624293250386233
     },
     "outputs": {
       "shap_importance_csv": "data/output/satellite_only_cellbased/20220906_032358_common_evaluation_lst_em0/dataset_satellite_only_20220906_032358_lstem0_hanoi_30m_evaluation_cells_seed42_shap_importance.csv",
@@ -232,11 +232,11 @@
   },
   "provenance": {
     "script": "src.analysis.analysis_rq3_satellite_only",
-    "executed_at": "2026-11-13T12:24:38.363794+00:00",
+    "executed_at": "2026-12-05T04:12:53.489021+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "fc8738911dc992e3b3242f804b6bcd7466ba2e03",
+      "commit": "6191c112a7fa97adf4d38deee22c277d65b6e60b",
       "dirty": false
     },
     "code": {
@@ -248,11 +248,11 @@
       "files": [
         {
           "path": "src/analysis/analysis_rq3_satellite_only.py",
-          "sha256": "77907beea028a1c61a6c758a17ba2bbfde8a5d7c047c10f6c6a2ed35ccb4432d"
+          "sha256": "01ee0e35afc168831fe39932c6c7858ba2aa22b2e73d553299828381f1ad7ee2"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -260,7 +260,7 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "bdddc9835be12b6dbb4db03eb2cc65ebc2f248068cb87375fa62abbbd1a85806"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
@@ -276,7 +276,11 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
@@ -296,7 +300,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -304,7 +308,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -312,7 +316,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -328,7 +336,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -336,11 +344,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -379,8 +387,12 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "a66c3fb970482790bbdac3fda72cdc65cb293b9c4f2ec529a55e19abf2f926a2"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },
@@ -399,15 +411,15 @@
     "inputs": [
       {
         "path": "data/output/datasets/dataset_satellite_only_20220906_032358_lstem0_hanoi_30m.gpkg",
-        "sha256": "d175ef04cabf58133afded20e84cbdf7d108956f3c6a5f2d68e7ebe9d5814440"
+        "sha256": "56561d53252fc5a6d8bdd452ca542945be8474434ce2d85e81984fe87da9c752"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
-        "sha256": "194b6f5d208599152ffdb92f5925b2dc532aac9640371e0ff4ec9237db7b025d"
+        "sha256": "0cb1993a70ac9235d05c58cc0406347691df689b935f4e4c7c5c155de4af6daa"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42_results.json",
-        "sha256": "b95ceabb7149eb243e8f2ee5097dda1e4444983ea8d05f2ae16f9e43f0fece34"
+        "sha256": "31d35bd14eb7a92c8e5e6963754df144d68917ac203101cf7d3839c572ef10bd"
       }
     ]
   }

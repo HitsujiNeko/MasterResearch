@@ -1,6 +1,6 @@
 # 分析ワークフロー仕様書
 
-**最終更新**: 2026-12-02  
+**最終更新**: 2026-12-09  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [urban_structure_parameters.md](../01_planning/urban_structure_parameters.md), [calc_urban_params_guide.md](calc_urban_params_guide.md), [available_gis_data.md](../01_planning/available_gis_data.md), [survey_gis_data_preparation_status.md](../03_results/survey_gis_data_preparation_status.md), [spatial_cv_design_results.md](../03_results/spatial_cv_design_results.md), [CodingRule.md](CodingRule.md)  
 **前提知識**: RQ1–RQ3の理解（research_guide.md § 3–5 参照）
 
@@ -574,9 +574,9 @@ python -m src.analysis.compare_water_index_variants --evaluation-cells data/outp
 
 既定は **ブロック 2,700m・緩衝帯なし・Group K-Fold 5分割** とする。衛星＋公開GISデータ・衛星データのみ・共通評価セル構築の3スクリプトで同じ値を使う。論文の性能値には **13,500m・緩衝帯なしの値を併記**する。決定の根拠と数値は [spatial_cv_design_results.md](../03_results/spatial_cv_design_results.md) 5章を正本とする。
 
-- **読み方**: 2,700m の R² は「未知の場所への汎化性能」ではなく、同一ROI内・空間的に近い場所への内挿性能として読む。LST の比が 0.95 に達する距離（主採用の観測で 12,150m）より小さいブロックだからである
+- **読み方**: 2,700m の R² は「未知の場所への汎化性能」ではなく、同一ROI内・空間的に近い場所への内挿性能として読む。LST の比が 0.95 に達する距離（主採用の観測で 12,150〜13,050m）より小さいブロックだからである
 - **既定を広げない理由**: 都心部は 2,700m でも24ブロックしかなく、広げると全域と同じ設計で比べられなくなる
-- **緩衝帯を既定にしない理由**: 学習セルが大きく減る（2,700m ブロック・2,700m 緩衝帯で23.1%）
+- **緩衝帯を既定にしない理由**: 学習セルが大きく減る（2,700m ブロック・2,700m 緩衝帯で23.0%まで減る）
 - **既存台帳**: 遡及修正しない。比較可能性を保つため既定値も変えない
 - **解像度との関係**: 区画長は解像度に合わせて変えず、**物理的な長さ（m）で固定する**。空間自己相関の到達距離は物理的な距離の量であり、解像度で変わるのは区画あたりのセル数だからである。90m・300m では区画あたりのセル数が減るため、ブロック判定（非空ブロック数 10 以上・fold のテストセル数の最大/最小 1.5 以下）を満たすかを確認してから評価する
 - **診断の手段**: `src/analysis/diagnose_spatial_cv_design.py`（LST のセミバリオグラム、ブロック × 緩衝帯の掃引、学習量の対照、残差の Moran's I）。緩衝帯は `src/common/spatial_cv.py`、セミバリオグラムは `src/common/semivariogram.py`、Moran's I は `src/common/residual_autocorrelation.py` にある

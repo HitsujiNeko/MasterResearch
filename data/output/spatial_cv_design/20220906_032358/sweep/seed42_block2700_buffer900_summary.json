@@ -3,8 +3,12 @@
   "block_size_m": 2700,
   "buffer_m": 900.0,
   "thinned_to_buffer_m": 0.0,
-  "digest": "aa9ad8a222e8c564a19df96133894fa13ea12796d8085a267c99de210d1f5170",
+  "digest": "f43eee8817efce44846501d15c675d65944eebdc80e66cdc98eedffa975c8212",
   "run_conditions": {
+    "evaluation_cells": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
+    "evaluation_cells_digest": "f43eee8817efce44846501d15c675d65944eebdc80e66cdc98eedffa975c8212",
+    "sample_size": 100000,
+    "analysis_area": "roi",
     "rf_trees": 300,
     "cv_splits": 5,
     "limited_configuration": {
@@ -41,66 +45,82 @@
     "residual_max_lag_m": 13500.0,
     "cumulative_max_lag_m": 4500.0,
     "permutations": 99,
-    "code_digest": "061921a84a2c573e49c71ebf77dbff4ac6ec7b5256e4f41ae2525c2fe3433a01",
+    "code_digest": "18340db24591717857e3a4400431918cdb091440f58d4118f6b6cee1731e4c5e",
     "dataset_sha256": {
-      "satellite_only": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec",
-      "limited": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+      "satellite_only": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4",
+      "limited": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+    },
+    "python_version": "3.11.15",
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.9.0",
+      "shap": "0.48.0",
+      "geopandas": "1.0.1",
+      "rasterio": "1.4.3",
+      "shapely": "2.1.1",
+      "pyproj": "3.7.2",
+      "pyogrio": "0.11.0",
+      "esda": "2.7.1",
+      "libpysal": "4.14.1",
+      "scikit-gstat": "1.0.22",
+      "scipy": "1.17.1"
     }
   },
   "sample": {
     "row_count": 100000,
-    "n_blocks": 502,
+    "n_blocks": 500,
     "fold_sizes": {
-      "1": 20001,
-      "2": 20000,
+      "1": 19999,
+      "2": 20001,
       "3": 19999,
-      "4": 20000,
-      "5": 20000
+      "4": 19999,
+      "5": 20002
     }
   },
   "block_design": {
-    "n_blocks": 502,
+    "n_blocks": 500,
     "fold_test_sizes": {
-      "1": 20001,
-      "2": 20000,
+      "1": 19999,
+      "2": 20001,
       "3": 19999,
-      "4": 20000,
-      "5": 20000
+      "4": 19999,
+      "5": 20002
     },
-    "fold_size_ratio": 1.00010000500025,
+    "fold_size_ratio": 1.000150007500375,
     "meets_min_blocks": true,
     "meets_fold_size_ratio": true
   },
   "buffer": [
     {
-      "n_train_before": 79999,
-      "n_train_after": 57002,
-      "n_excluded": 22997,
-      "n_test": 20001
-    },
-    {
-      "n_train_before": 80000,
-      "n_train_after": 58389,
-      "n_excluded": 21611,
-      "n_test": 20000
-    },
-    {
       "n_train_before": 80001,
-      "n_train_after": 59275,
-      "n_excluded": 20726,
+      "n_train_after": 57992,
+      "n_excluded": 22009,
       "n_test": 19999
     },
     {
-      "n_train_before": 80000,
-      "n_train_after": 58218,
-      "n_excluded": 21782,
-      "n_test": 20000
+      "n_train_before": 79999,
+      "n_train_after": 59434,
+      "n_excluded": 20565,
+      "n_test": 20001
     },
     {
-      "n_train_before": 80000,
-      "n_train_after": 57769,
-      "n_excluded": 22231,
-      "n_test": 20000
+      "n_train_before": 80001,
+      "n_train_after": 59110,
+      "n_excluded": 20891,
+      "n_test": 19999
+    },
+    {
+      "n_train_before": 80001,
+      "n_train_after": 58276,
+      "n_excluded": 21725,
+      "n_test": 19999
+    },
+    {
+      "n_train_before": 79998,
+      "n_train_after": 58564,
+      "n_excluded": 21434,
+      "n_test": 20002
     }
   ],
   "limited_features": [
@@ -125,28 +145,28 @@
       "lag_width_m": 900.0,
       "max_lag_m": 13500.0,
       "estimator": "matheron",
-      "variance": 2.1314231125212375,
-      "n_pairs_total": 1727302,
+      "variance": 2.0282259145459762,
+      "n_pairs_total": 1757172,
       "empirical_range_ratio": 0.95,
       "empirical_range_m": 11250.0,
       "models": [
         {
           "model": "spherical",
-          "effective_range_m": 8003.559588097928,
-          "partial_sill": 0.7257346686386982,
-          "nugget": 1.2735651386905578,
-          "total_sill": 1.999299807329256,
+          "effective_range_m": 8361.192299490587,
+          "partial_sill": 0.7440236567393674,
+          "nugget": 1.1724650011312456,
+          "total_sill": 1.916488657870613,
           "range_at_upper_bound": false,
-          "rmse": 0.03928111610481387
+          "rmse": 0.03826836988697894
         },
         {
           "model": "exponential",
-          "effective_range_m": 8753.736849633233,
-          "partial_sill": 0.9366930187341563,
-          "nugget": 1.0959062336171719,
-          "total_sill": 2.032599252351328,
+          "effective_range_m": 9121.79022595938,
+          "partial_sill": 0.9594236389739084,
+          "nugget": 0.9919015316310404,
+          "total_sill": 1.9513251706049488,
           "range_at_upper_bound": false,
-          "rmse": 0.017606590015435596
+          "rmse": 0.0203663525547169
         }
       ],
       "definitions": {
@@ -163,28 +183,28 @@
       "lag_width_m": 900.0,
       "max_lag_m": 13500.0,
       "estimator": "matheron",
-      "variance": 1.773319356811852,
-      "n_pairs_total": 1727302,
+      "variance": 1.6513249057235435,
+      "n_pairs_total": 1757172,
       "empirical_range_ratio": 0.95,
       "empirical_range_m": 7650.0,
       "models": [
         {
           "model": "spherical",
-          "effective_range_m": 8781.73594414478,
-          "partial_sill": 0.5640050630028209,
-          "nugget": 1.1555789092309092,
-          "total_sill": 1.71958397223373,
+          "effective_range_m": 9389.274407434306,
+          "partial_sill": 0.4957169242711715,
+          "nugget": 1.1110132980980787,
+          "total_sill": 1.6067302223692501,
           "range_at_upper_bound": false,
-          "rmse": 0.030499230756726305
+          "rmse": 0.025490947145649406
         },
         {
           "model": "exponential",
-          "effective_range_m": 9918.741515369622,
-          "partial_sill": 0.7229578534612165,
-          "nugget": 1.028807942457864,
-          "total_sill": 1.7517657959190807,
+          "effective_range_m": 11017.032078943039,
+          "partial_sill": 0.6314149065010162,
+          "nugget": 1.0098906919655024,
+          "total_sill": 1.6413055984665186,
           "range_at_upper_bound": false,
-          "rmse": 0.014772641951998962
+          "rmse": 0.012903317857793497
         }
       ],
       "definitions": {
@@ -201,28 +221,28 @@
       "lag_width_m": 900.0,
       "max_lag_m": 13500.0,
       "estimator": "matheron",
-      "variance": 1.6590644514072264,
-      "n_pairs_total": 1727302,
+      "variance": 1.5639694566199092,
+      "n_pairs_total": 1757172,
       "empirical_range_ratio": 0.95,
-      "empirical_range_m": 11250.0,
+      "empirical_range_m": 10350.0,
       "models": [
         {
           "model": "spherical",
-          "effective_range_m": 8814.199107838627,
-          "partial_sill": 0.5215945848739315,
-          "nugget": 1.0335467172200912,
-          "total_sill": 1.5551413020940226,
+          "effective_range_m": 8737.35499559219,
+          "partial_sill": 0.5616422811340775,
+          "nugget": 0.9261962058092453,
+          "total_sill": 1.487838486943323,
           "range_at_upper_bound": false,
-          "rmse": 0.03268410376112671
+          "rmse": 0.03576489700372452
         },
         {
           "model": "exponential",
-          "effective_range_m": 9680.954413312389,
-          "partial_sill": 0.676451462461292,
-          "nugget": 0.9059742695400639,
-          "total_sill": 1.5824257320013557,
+          "effective_range_m": 9606.507383614204,
+          "partial_sill": 0.7271107128357389,
+          "nugget": 0.7898066264264263,
+          "total_sill": 1.5169173392621653,
           "range_at_upper_bound": false,
-          "rmse": 0.01683933536954472
+          "rmse": 0.02075371176207622
         }
       ],
       "definitions": {
@@ -239,28 +259,28 @@
       "lag_width_m": 900.0,
       "max_lag_m": 13500.0,
       "estimator": "matheron",
-      "variance": 1.1871389694449068,
-      "n_pairs_total": 1727302,
+      "variance": 1.108145930576942,
+      "n_pairs_total": 1757172,
       "empirical_range_ratio": 0.95,
       "empirical_range_m": 7650.0,
       "models": [
         {
           "model": "spherical",
-          "effective_range_m": 9810.001385299336,
-          "partial_sill": 0.34664287225531537,
-          "nugget": 0.8223698631339382,
-          "total_sill": 1.1690127353892537,
+          "effective_range_m": 10487.659135379421,
+          "partial_sill": 0.3351556126369583,
+          "nugget": 0.7791934706884789,
+          "total_sill": 1.1143490833254373,
           "range_at_upper_bound": false,
-          "rmse": 0.023195879347459356
+          "rmse": 0.024498404269260986
         },
         {
           "model": "exponential",
-          "effective_range_m": 11380.80825858886,
-          "partial_sill": 0.4466486201720415,
-          "nugget": 0.7472345702083562,
-          "total_sill": 1.1938831903803977,
+          "effective_range_m": 12115.231327240685,
+          "partial_sill": 0.43383072209772344,
+          "nugget": 0.7055676355421974,
+          "total_sill": 1.1393983576399207,
           "range_at_upper_bound": false,
-          "rmse": 0.012959090316442353
+          "rmse": 0.015620118016442544
         }
       ],
       "definitions": {
@@ -273,5 +293,5 @@
       }
     }
   },
-  "elapsed_seconds": 714.1046035000181
+  "elapsed_seconds": 564.173162400024
 }

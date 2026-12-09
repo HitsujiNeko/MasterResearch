@@ -1,6 +1,6 @@
 # 観測（シーン）選定基準とROIカバー率
 
-**最終更新**: 2026-12-01
+**最終更新**: 2026-12-08
 **関連ドキュメント**: [calc_urban_params_guide.md](calc_urban_params_guide.md), [satellite_only_analysis_results.md](../03_results/satellite_only_analysis_results.md), [observation_comparison_results.md](../03_results/observation_comparison_results.md), [gee_calc_LST.md](gee_calc_LST.md), [CodingRule.md](CodingRule.md), [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md)
 **前提知識**: ROIと有効カバレッジの違い（本ファイル冒頭の[用語]参照）、Landsat 8 / 9シーン探索の基本フロー（[gee_search_satellite_data.py](../../src/gee/gee_search_satellite_data.py)）
 
@@ -603,4 +603,4 @@ Landsat の本来の格子（EPSG:32648・30 m）で出力し直した版に置�
   `data/output/observation_comparison/`）と、主採用以外の観測の GeoTIFF・テーブルは、選定の記録として旧格子のまま残し、出力し直さない
 - テーブルを置き換えた後、9.1 の表のデータセットと分析結果を新版で作り直した
   （[lst_native_grid_replacement_results.md](../03_results/lst_native_grid_replacement_results.md) 6章・7章）。
-  旧版のテーブル・GeoTIFF から作ったまま残る結果は、同 1章に挙げる
+  主結果に付随する分析も新版で作り直した（同 9章）。主採用の観測の結果で旧格子のまま残るのは、上記の観測の比較だけである

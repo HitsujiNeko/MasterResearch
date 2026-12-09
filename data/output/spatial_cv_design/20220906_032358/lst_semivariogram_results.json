@@ -7,8 +7,8 @@
   "scale_m": 30,
   "lag_width_m": 900.0,
   "max_lag_m": 40500.0,
-  "population_size": 3422216,
-  "population_variance": 6.963160241127444,
+  "population_size": 3422243,
+  "population_variance": 6.959133461355766,
   "sample_size": 10000,
   "repeats": [
     {
@@ -16,28 +16,28 @@
       "lag_width_m": 900.0,
       "max_lag_m": 40500.0,
       "estimator": "matheron",
-      "variance": 7.151490718342614,
-      "n_pairs_total": 34873834,
+      "variance": 6.954513069662632,
+      "n_pairs_total": 34803141,
       "empirical_range_ratio": 0.95,
       "empirical_range_m": 12150.0,
       "models": [
         {
           "model": "spherical",
-          "effective_range_m": 22962.558290096425,
-          "partial_sill": 3.069383129067285,
-          "nugget": 4.571533597002586,
-          "total_sill": 7.640916726069871,
+          "effective_range_m": 23532.146657126264,
+          "partial_sill": 2.869548177188131,
+          "nugget": 4.560891527823157,
+          "total_sill": 7.430439705011288,
           "range_at_upper_bound": false,
-          "rmse": 0.27409708230027413
+          "rmse": 0.28535783784835406
         },
         {
           "model": "exponential",
-          "effective_range_m": 22824.76122774323,
-          "partial_sill": 3.8943524818053845,
-          "nugget": 3.813540060809405,
-          "total_sill": 7.70789254261479,
+          "effective_range_m": 22455.836917695528,
+          "partial_sill": 3.690109061637245,
+          "nugget": 3.785629357670432,
+          "total_sill": 7.475738419307677,
           "range_at_upper_bound": false,
-          "rmse": 0.23735461530726834
+          "rmse": 0.24940652003786742
         }
       ],
       "definitions": {
@@ -49,35 +49,35 @@
         "fit_bounds": "当てはめの上限は range が最大ラグ、partial_sill が経験半分散の最大値、nugget が経験半分散の最大値の0.99倍（下限はいずれも0）"
       },
       "seed": 42,
-      "elapsed_seconds": 36.63497149999603
+      "elapsed_seconds": 31.148916499922052
     },
     {
       "n_points": 10000,
       "lag_width_m": 900.0,
       "max_lag_m": 40500.0,
       "estimator": "matheron",
-      "variance": 6.901663209104785,
-      "n_pairs_total": 34447698,
+      "variance": 6.766956029620314,
+      "n_pairs_total": 34378402,
       "empirical_range_ratio": 0.95,
       "empirical_range_m": 12150.0,
       "models": [
         {
           "model": "spherical",
-          "effective_range_m": 21051.4509447424,
-          "partial_sill": 2.997391709463974,
-          "nugget": 4.367493689724556,
-          "total_sill": 7.36488539918853,
+          "effective_range_m": 21433.89681038852,
+          "partial_sill": 2.9282820373120484,
+          "nugget": 4.284008829021885,
+          "total_sill": 7.212290866333934,
           "range_at_upper_bound": false,
-          "rmse": 0.27962533755232977
+          "rmse": 0.27017452444679485
         },
         {
           "model": "exponential",
-          "effective_range_m": 20165.456634194565,
-          "partial_sill": 3.8559391102098712,
-          "nugget": 3.554281897424756,
-          "total_sill": 7.410221007634627,
+          "effective_range_m": 20678.69731851902,
+          "partial_sill": 3.7542839023333285,
+          "nugget": 3.505521091845134,
+          "total_sill": 7.259804994178463,
           "range_at_upper_bound": false,
-          "rmse": 0.23940544091424096
+          "rmse": 0.2328528074950329
         }
       ],
       "definitions": {
@@ -89,35 +89,35 @@
         "fit_bounds": "当てはめの上限は range が最大ラグ、partial_sill が経験半分散の最大値、nugget が経験半分散の最大値の0.99倍（下限はいずれも0）"
       },
       "seed": 43,
-      "elapsed_seconds": 31.17928650000249
+      "elapsed_seconds": 28.73634280008264
     },
     {
       "n_points": 10000,
       "lag_width_m": 900.0,
       "max_lag_m": 40500.0,
       "estimator": "matheron",
-      "variance": 6.862756888004571,
-      "n_pairs_total": 34526281,
+      "variance": 6.8012499541621345,
+      "n_pairs_total": 34549108,
       "empirical_range_ratio": 0.95,
-      "empirical_range_m": 12150.0,
+      "empirical_range_m": 13050.0,
       "models": [
         {
           "model": "spherical",
-          "effective_range_m": 22293.284779273185,
-          "partial_sill": 2.988550705991414,
-          "nugget": 4.37500224643836,
-          "total_sill": 7.363552952429774,
+          "effective_range_m": 23868.408394221104,
+          "partial_sill": 2.825385013493293,
+          "nugget": 4.4284664539900485,
+          "total_sill": 7.253851467483342,
           "range_at_upper_bound": false,
-          "rmse": 0.27060852135802443
+          "rmse": 0.25790692417240063
         },
         {
           "model": "exponential",
-          "effective_range_m": 21969.506865390773,
-          "partial_sill": 3.7710329169518375,
-          "nugget": 3.646785329678597,
-          "total_sill": 7.417818246630434,
+          "effective_range_m": 23628.418974284275,
+          "partial_sill": 3.5831686311710964,
+          "nugget": 3.7312872915900575,
+          "total_sill": 7.314455922761153,
           "range_at_upper_bound": false,
-          "rmse": 0.25892958480929795
+          "rmse": 0.22991936345804548
         }
       ],
       "definitions": {
@@ -129,25 +129,25 @@
         "fit_bounds": "当てはめの上限は range が最大ラグ、partial_sill が経験半分散の最大値、nugget が経験半分散の最大値の0.99倍（下限はいずれも0）"
       },
       "seed": 44,
-      "elapsed_seconds": 31.71194530001958
+      "elapsed_seconds": 28.976862199837342
     }
   ],
   "spread": {
     "empirical_range_m": [
       12150.0,
       12150.0,
-      12150.0
+      13050.0
     ],
     "effective_range_m": {
       "spherical": [
-        22962.558290096425,
-        21051.4509447424,
-        22293.284779273185
+        23532.146657126264,
+        21433.89681038852,
+        23868.408394221104
       ],
       "exponential": [
-        22824.76122774323,
-        20165.456634194565,
-        21969.506865390773
+        22455.836917695528,
+        20678.69731851902,
+        23628.418974284275
       ]
     }
   },
@@ -157,11 +157,11 @@
   },
   "provenance": {
     "script": "src.analysis.diagnose_spatial_cv_design",
-    "executed_at": "2026-11-03T10:34:21.742431+00:00",
+    "executed_at": "2026-12-08T05:27:54.187140+00:00",
     "python_version": "3.11.15",
-    "platform": "Windows-10-10.0.26200-SP0",
+    "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "1322bee3524206aecd3670fec858f6cd113266ee",
+      "commit": "c84399c80265cab3129a1b99a078aea0b26daebe",
       "dirty": false
     },
     "code": {
@@ -177,11 +177,11 @@
       "files": [
         {
           "path": "src/analysis/analysis_rq3_limited.py",
-          "sha256": "4a98008d3e0ec363eff44012217930ea1c8c4cea7aade5d1fb95438080080370"
+          "sha256": "7e550ac33920f84c57f0631b896afaaecc3be3c9573b395e14991e00b4b74c04"
         },
         {
           "path": "src/analysis/analysis_rq3_satellite_only.py",
-          "sha256": "cb7089805138e28872fd07bc467b7d3ac5431861a791b169bc84949cdceba07f"
+          "sha256": "01ee0e35afc168831fe39932c6c7858ba2aa22b2e73d553299828381f1ad7ee2"
         },
         {
           "path": "src/analysis/build_common_evaluation_set.py",
@@ -189,15 +189,15 @@
         },
         {
           "path": "src/analysis/diagnose_spatial_cv_design.py",
-          "sha256": "f30626782adc06a3e6181d796d4fe091329e926e07df97e724f5b68ca551bbd7"
+          "sha256": "0cfefa3eb239fed388e3a0d99a3b291532d338bab300d42f11ccaeec25d3b9eb"
         },
         {
           "path": "src/analysis/repeat_common_evaluation.py",
-          "sha256": "00c3332fb77ff44576c34d0d60f65e52a3713eab1323ee57f1975143b5eaa0aa"
+          "sha256": "448b81a8e808cc14407559a5222b10e31a400288d6e77d46f79bb0d1b57a8989"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "4fef2c2f86ada7e63bed7d7847d2fc6bcb0c582f8f8777a89fbd275ff4ee9b60"
+          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
         },
         {
           "path": "src/common/__init__.py",
@@ -205,15 +205,15 @@
         },
         {
           "path": "src/common/analysis_dataset.py",
-          "sha256": "832cb21b5369358d9b25751df85e81e4b28a56713d4cbd4e46305b7d3705c887"
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
         },
         {
           "path": "src/common/analysis_plots.py",
-          "sha256": "399773496c90b65c7178de037eb2d58d3d31f93fd2dcc605e48579ffd8105939"
+          "sha256": "4004fa79ad1205aad51931e4a47d149b86a8d225c5cedf03dd85a4b3184513d2"
         },
         {
           "path": "src/common/analysis_runs.py",
-          "sha256": "353518344fbed8d7d4b2dfc8b09053eaca9764fe06dbcb708aab0de828a4e58e"
+          "sha256": "0630a624dea648b9191bba6c4b4d4860affd1a7858c2b69dfb970a2bd4e70794"
         },
         {
           "path": "src/common/array_lookup.py",
@@ -221,15 +221,19 @@
         },
         {
           "path": "src/common/config.py",
-          "sha256": "f0422f3d03c88bb4faeb30843b22fd0006f90dadbd4b7688d873d8601a13a51b"
+          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
-          "sha256": "70ee27cb0b376532742e38546ac2ea306dd50da5dd549e6602b38d349af807a2"
+          "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
         },
         {
           "path": "src/common/env_file.py",
-          "sha256": "aee17b664810d38f1ce93153a5cdac001cfcb5c891921cc40f844f4e1ef26d8c"
+          "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
         },
         {
           "path": "src/common/evaluation_cells.py",
@@ -241,7 +245,7 @@
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "be928a1058b24d4b0e940c3877d4c5cc1a4d38c8f0283c9d30058b0a8f3b4dd4"
+          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
         },
         {
           "path": "src/common/gee_raster.py",
@@ -249,7 +253,7 @@
         },
         {
           "path": "src/common/geo_metadata.py",
-          "sha256": "5a4a21ee1ec05261bb58ba2b18f976ddcf2fbc898c5af2503ae9919d29d981e2"
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
         },
         {
           "path": "src/common/geopackage.py",
@@ -257,7 +261,11 @@
         },
         {
           "path": "src/common/http_fetch.py",
-          "sha256": "8a6b51619d5bb27a4580b1d7f8d879db6ad6bb84e5acd28e6c58d3798291522b"
+          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -265,7 +273,7 @@
         },
         {
           "path": "src/common/model_metrics.py",
-          "sha256": "20eae9d1bd8dc9622c33952629e87c3d2e4e439a1c05b402c08eb03fc889f14e"
+          "sha256": "0df25c384203ef29a9ee28864418d7beba9b742523a929231cfd3367df70e237"
         },
         {
           "path": "src/common/paired_stats.py",
@@ -273,7 +281,7 @@
         },
         {
           "path": "src/common/paths.py",
-          "sha256": "790b3d49ac70bbba8a9842159c18f655d018aed9d5a5182bb88a698991464fd7"
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
         },
         {
           "path": "src/common/raster_area.py",
@@ -281,11 +289,11 @@
         },
         {
           "path": "src/common/raster_classes.py",
-          "sha256": "7351e66837ea46d8e1f08d73acd4c416677fbc250462f2a59d68f239cd909b36"
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
         },
         {
           "path": "src/common/raster_grid.py",
-          "sha256": "abe72e4cb3df72f36466e43b7afa176bb0b15ae7878674a9f9d0de2721f69791"
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
         },
         {
           "path": "src/common/raster_stats.py",
@@ -313,7 +321,7 @@
         },
         {
           "path": "src/common/shap_report.py",
-          "sha256": "a83224c9b3c934f49d41fe70ca3b3274480ce7d8913492a6cc2cf03f92d3aec2"
+          "sha256": "11a80b8a1b027b4b70a3c659051b21e7a7d1388ffc543685f149008eeb2b967f"
         },
         {
           "path": "src/common/spatial_cv.py",
@@ -324,8 +332,12 @@
           "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
         },
         {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
           "path": "src/common/summary.py",
-          "sha256": "136882fd24d78ba6f51ba33f115ba50ff613c35383a10cb0a4e29326a1fff5c5"
+          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
         }
       ]
     },
@@ -347,19 +359,19 @@
     "inputs": [
       {
         "path": "data/output/datasets/dataset_satellite_only_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "43628af2bcd6599a37edd685bb7a8250693eb12de5a20ac4c0e382466407c4ec"
+        "sha256": "bb7e22b62dc3cb01523068402dc4fbf6b1c0465b89831de6c17db7fc5523b6e4"
       },
       {
         "path": "data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg",
-        "sha256": "4c19aab0cc89943ef87d2d267774aa907a6fc30333aab09d67452f6f3092eef7"
+        "sha256": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv",
-        "sha256": "194b6f5d208599152ffdb92f5925b2dc532aac9640371e0ff4ec9237db7b025d"
+        "sha256": "0cb1993a70ac9235d05c58cc0406347691df689b935f4e4c7c5c155de4af6daa"
       },
       {
         "path": "data/output/common_evaluation/20220906_032358/evaluation_cells_seed42_results.json",
-        "sha256": "b95ceabb7149eb243e8f2ee5097dda1e4444983ea8d05f2ae16f9e43f0fece34"
+        "sha256": "31d35bd14eb7a92c8e5e6963754df144d68917ac203101cf7d3839c572ef10bd"
       }
     ]
   }

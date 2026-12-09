@@ -1,6 +1,6 @@
 # 衛星データのみの分析結果（cell_id結合経路）
 
-**最終更新**: 2026-12-04  
+**最終更新**: 2026-12-09  
 **関連ドキュメント**: [limited_analysis_results.md](limited_analysis_results.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [satellite_only_analysis_results.md](satellite_only_analysis_results.md), [satellite_only_analysis_results_cellbased_20230707_032329.md](../04_archive/satellite_only_analysis_results_cellbased_20230707_032329.md), [analysis_rq3_satellite_only_guide.md](../02_methods/analysis_rq3_satellite_only_guide.md), [calc_urban_params_io_spec.md](../02_methods/calc_urban_params/calc_urban_params_io_spec.md) 6.7節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md)  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 
@@ -193,7 +193,7 @@ python -m src.analysis.build_dataset --city hanoi --scale 30 --scenario satellit
 
 random split から Spatial CV への変化は RF `0.6376 → 0.6297`（-0.008）、線形 `0.4828 → 0.4767`（-0.006）である。
 
-**この低下の小ささを「空間自己相関による過大評価が無い」根拠として読んではならない。** [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.9節の実測（衛星＋公開GISデータ・同じ観測 032305）では、LST のセミバリアンスは 2,700m 地点で全体分散の69%にとどまり、sill に達するのは15〜30kmである。またブロックを広げると R² は単調に低下する。**目的変数（LST）とブロック定義は本シナリオと共通であり、2,700m のブロックで LST の空間自己相関が残る可能性は本シナリオにもある。** ただし、このセミバリアンスは衛星＋公開GISデータの有効母集団で測ったもので、有効母集団が異なる本シナリオでは確かめていない。また、本シナリオで低下が小さい原因を切り分けた測定も無い。ブロックが小さく学習側と評価側が空間的に近いままであることは原因の候補だが、それが低下の小ささをどこまで説明するかは確かめていない。本シナリオのブロックサイズ感度は、主採用の観測で [spatial_cv_design_results.md](spatial_cv_design_results.md) に測定した（共通評価セル・2シード平均の RF で 2,700m が 0.751、13,500m が 0.727、21,600m が 0.715）。本節の値は遡及修正せず、この読み方の注意に留める。
+**この低下の小ささを「空間自己相関による過大評価が無い」根拠として読んではならない。** [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.9節の実測（衛星＋公開GISデータ・同じ観測 032305）では、LST のセミバリアンスは 2,700m 地点で全体分散の69%にとどまり、sill に達するのは15〜30kmである。またブロックを広げると R² は単調に低下する。**目的変数（LST）とブロック定義は本シナリオと共通であり、2,700m のブロックで LST の空間自己相関が残る可能性は本シナリオにもある。** ただし、このセミバリアンスは衛星＋公開GISデータの有効母集団で測ったもので、有効母集団が異なる本シナリオでは確かめていない。また、本シナリオで低下が小さい原因を切り分けた測定も無い。ブロックが小さく学習側と評価側が空間的に近いままであることは原因の候補だが、それが低下の小ささをどこまで説明するかは確かめていない。本シナリオのブロックサイズ感度は、主採用の観測で [spatial_cv_design_results.md](spatial_cv_design_results.md) に測定した（共通評価セル・2シード平均の RF で 2,700m が 0.756、13,500m が 0.732、21,600m が 0.713）。本節の値は遡及修正せず、この読み方の注意に留める。
 
 fold別の値は `*_spatial_cv_folds.csv` にある。RF の R² は fold 1〜3 が 0.583〜0.620、fold 4・5 が 0.681・0.673 と二分され、線形も同じ向きに分かれる（fold 1〜3 が 0.442〜0.449、fold 4・5 が 0.522・0.523）。**両モデルで同じ fold が高いことから、これはモデルの性質ではなく fold の地域差による。** fold間sd（RF 0.040）はこの偏りを反映している。
 
@@ -275,7 +275,7 @@ NDVI・NDWI の VIF（26.83・25.15）は慣例的な危険水準（VIF > 10）�
 - **衛星＋公開GISデータとの改善幅の評価（測量建物置き換えは付録）**: 主採用の観測 032358 では、衛星＋公開GISデータとの比較を両シナリオに共通する評価セルと fold で行った（[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.6節）。分光指数の扱いをシナリオ間で揃えた比較は感度分析として行った（同 8.6.6節）。測量建物置き換えとの比較は残っている。測量建物置き換えを加えるときは同じ共通評価セルの仕組みを使う（[analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節）
 - **Spatial CV の設計**: シナリオ横断の方法論として見直し、設計を決定した（[spatial_cv_design_results.md](spatial_cv_design_results.md) 5章）
 - **分光指数間の共線性の解消**: `NDVI` 26.83・`NDWI` 25.15 の VIF は未解決である。衛星＋公開GISデータでは水指数の構成を同一セル上で比較し NDWI を除外する構成を採用したが（[limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md) 6.5節）、本シナリオでは構成比較は未実施である。シナリオ間の比較では本シナリオを3変数のまま使うと判断した（[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.6.6節）。本シナリオ単独の結果で `NDVI`・`NDWI` の係数・寄与を個別に読まない方針（5.3節）は変わらない
-- **LST の放射率と NDVI の依存**: 確認済み。LST は同じシーンの NDVI から放射率を求めている（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.9節）。主採用の観測で依存を外した対照（ASTER GEDv3 の静的な放射率）と比べると、本シナリオの寄与の順位は4指標とも変わらず、Spatial CV の RF の R² は 0.032 下がり、`NDVI` の平均 \|SHAP\| は約 17% 下がった（[lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md) 5章）
+- **LST の放射率と NDVI の依存**: 確認済み。LST は同じシーンの NDVI から放射率を求めている（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.9節）。主採用の観測で依存を外した対照（ASTER GEDv3 の静的な放射率）と比べると、本シナリオの寄与の順位は4指標とも変わらず、Spatial CV の RF の R² は 0.031 下がり、`NDVI` の平均 \|SHAP\| は約 9% 下がった（[lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md) 5章）
 - **30mでの観測日拡張**: `20230723_032309` / `20241130_032336` の `idx_*` / `lst_*` テーブル算出は別途扱う。複数観測日が揃った時点で、同一経路での複数日比較を実施する
 
 ---

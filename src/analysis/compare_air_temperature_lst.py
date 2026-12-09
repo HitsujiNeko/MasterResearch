@@ -14,8 +14,8 @@ ERA5-Land は通過時刻をはさむ2つの毎時値（例 03:00・04:00 UTC）
 エクスポートは行わない。
 
 入力:
-- LST GeoTIFF（°C・無効画素は NaN。2022-09-06 は本来の格子〔EPSG:32648〕、
-  ほかは EPSG:4326。観測所の経緯度はラスタの CRS へ変換して画素を探す）
+- LST GeoTIFF（°C・無効画素は NaN。CRS は問わない。観測所の経緯度はラスタの CRS へ
+  変換して画素を探す）
 - ROI のシェープファイル
 - `src.preprocessing.fetch_isd_hourly_hanoi` で取得した ISD の CSV
 

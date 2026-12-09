@@ -2,9 +2,9 @@
 見出し: 2.3　公開GISデータ
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/available_gis_data.md @ b3e64b0219
-  - docs/01_planning/urban_structure_parameters.md @ ed1d775c08
-  - docs/01_planning/gis_data/ @ 965332a635
+  - docs/01_planning/available_gis_data.md @ f19e46384a
+  - docs/01_planning/urban_structure_parameters.md @ 9dd24dbf7b
+  - docs/01_planning/gis_data/ @ 79d36565ab
 -->
 
 ## 2.3　公開GISデータ

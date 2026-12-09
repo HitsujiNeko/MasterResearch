@@ -2,13 +2,13 @@
 見出し: 3.6　比較の設計
 状態: 初稿
 依拠する正本:
-  - docs/02_methods/analysis_workflow.md @ bd608e3a75
-  - docs/03_results/rq2_scale_area_results.md @ d7189dc3a9
-  - docs/03_results/survey_area_comparison_results.md @ 1a5ba8f0b4
-  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d7878b36a7
-  - docs/03_results/lst_emissivity_sensitivity_results.md @ 5546885886
-  - docs/03_results/observation_comparison_results.md @ 6d17528c7e
-  - docs/01_planning/urban_structure_parameters.md @ ed1d775c08
+  - docs/02_methods/analysis_workflow.md @ 8ca1de52d1
+  - docs/03_results/rq2_scale_area_results.md @ 01474d2770
+  - docs/03_results/survey_area_comparison_results.md @ aa6943c2f2
+  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d3921da9bd
+  - docs/03_results/lst_emissivity_sensitivity_results.md @ dc4b10e9ea
+  - docs/03_results/observation_comparison_results.md @ a316bdcef0
+  - docs/01_planning/urban_structure_parameters.md @ 9dd24dbf7b
 -->
 
 ## 3.6　比較の設計
@@ -34,7 +34,7 @@ RQ3 では，衛星データのみと衛星＋公開GISデータを，30 m の�
 | LST の放射率 | NDVI で補正しない ASTER GED v3 の放射率で LST を算出し直し，共通評価セルで分析する | NDVI が LST の算出式に入ることの影響 |
 | 分光指数 | 衛星＋公開GISデータに NDWI を加えた構成（15 変数）で，共通評価セルで衛星データのみと比べる | シナリオの差のうち，分光指数の扱いの違いによる部分 |
 | 水域の面積率 | JRC Global Surface Water から求めた値に替える | 水域のデータと定義による違い（30 m・全域のみ） |
-| 観測（季節） | 比較用の 2 観測（雨季・乾季．2.2.3 項）で同じ分析を行う | 季節による違い |
+| 観測（季節） | 比較用の 2 観測（雨季・乾季．2.2.3 項）で同じ分析を行う（主採用の観測も出力の格子をそろえた版を用いる．3.1.3 項） | 季節による違い |
 
 : 感度分析 {#tbl:sensitivity}
 

@@ -2,8 +2,8 @@
 見出し: 3.2　分析グリッドと都市構造パラメータ
 状態: 初稿
 依拠する正本:
-  - docs/02_methods/analysis_workflow.md @ bd608e3a75
-  - docs/01_planning/urban_structure_parameters.md @ ed1d775c08
+  - docs/02_methods/analysis_workflow.md @ 8ca1de52d1
+  - docs/01_planning/urban_structure_parameters.md @ 9dd24dbf7b
   - docs/02_methods/calc_urban_params_guide.md @ 27ee0ebabf
   - docs/02_methods/calc_urban_params/ @ ed0d6ec9dd
 -->

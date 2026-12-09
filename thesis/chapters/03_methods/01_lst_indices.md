@@ -2,9 +2,10 @@
 見出し: 3.1　LST と分光指数の算出
 状態: 初稿
 依拠する正本:
-  - docs/02_methods/gee_calc_LST.md @ bd8fe85c24
+  - docs/02_methods/gee_calc_LST.md @ 72659c88f0
   - docs/02_methods/calc_LST_report.md @ 20fe1daab8
   - docs/02_methods/gee_calc_satellite_indices.md @ 480391cc6b
+  - docs/02_methods/observation_selection.md @ ca0bd14795
 -->
 
 ## 3.1　LST と分光指数の算出
@@ -33,3 +34,7 @@ $$ \mathrm{LST} = A\frac{T_b}{\varepsilon} + \frac{B}{\varepsilon} + C $$ {#eq:s
 : 算出した分光指数（GREEN・RED・NIR・SWIR1 は Landsat 8/9 のバンド 3・4・5・6） {#tbl:spectral_indices}
 
 NDVI と NDWI はどちらも NIR を逆の符号で含むため構造的に強く負に相関し，MNDWI は NIR を含まない．どの指数を説明変数に用いるかは 3.3.3 項で述べる．
+
+### 3.1.3　出力の格子
+
+LST と分光指数は，主採用の観測については，Landsat の元の格子（UTM 第 48 帯（EPSG:32648）・30 m）のまま GeoTIFF に出力し，分析グリッドへの集計（3.2 節）で他のラスタと同じく面積で重み付けて平均した．経緯度の格子（EPSG:4326）で出力すると，GEE が最近傍法で再サンプリングする際に一部の画素が隣へ複製される（主採用の観測の NDVI では，東西に隣り合う画素の 6.62% が同じ値になっていた）ためである．比較用の 2 つの観測（2.2.3 項）は，経緯度の格子で出力した版を用いる．このため，観測を比べる感度分析（4.5.4 項）では，出力方法をそろえるため主採用の観測も経緯度の格子の版を用いた．

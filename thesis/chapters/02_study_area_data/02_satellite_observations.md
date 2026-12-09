@@ -2,13 +2,13 @@
 見出し: 2.2　衛星データと観測の選定
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 6fdaafb572
-  - docs/01_planning/urban_structure_parameters.md @ ed1d775c08
-  - docs/02_methods/observation_selection.md @ f8ecdc8c71
-  - docs/02_methods/gee_calc_LST.md @ bd8fe85c24
+  - docs/01_planning/research_guide.md @ 2daae06da0
+  - docs/01_planning/urban_structure_parameters.md @ 9dd24dbf7b
+  - docs/02_methods/observation_selection.md @ ca0bd14795
+  - docs/02_methods/gee_calc_LST.md @ 72659c88f0
   - docs/02_methods/calc_LST_report.md @ 20fe1daab8
   - docs/02_methods/gee_calc_satellite_indices.md @ 480391cc6b
-  - docs/03_results/observation_air_temperature_comparison.md @ 4ce9d456a4
+  - docs/03_results/observation_air_temperature_comparison.md @ 59aab2a1ef
 -->
 
 ## 2.2　衛星データと観測の選定
@@ -70,7 +70,7 @@ LST は SMW 法で算出する．SMW 法は，Climate Monitoring Satellite Appli
 +================+==============+===============:+===============:+=============================:+
 | 2022-09-06     | ノイバイ     | 32.0           | 37.6           | +5.6                         |
 |                +--------------+----------------+----------------+------------------------------+
-|                | ハドン       | 31.6           | 38.3           | +6.7                         |
+|                | ハドン       | 31.6           | 38.5           | +6.9                         |
 |                +--------------+----------------+----------------+------------------------------+
 |                | ROI の平均   | 31.7           | 32.2           | +0.5                         |
 +----------------+--------------+----------------+----------------+------------------------------+
@@ -89,4 +89,4 @@ LST は SMW 法で算出する．SMW 法は，Climate Monitoring Satellite Appli
 
 : 衛星の通過時刻の気温と LST（差は丸める前の値から求めた） {#tbl:air_temperature}
 
-気温は，雨季の 2 件で 31.6〜34.0 °C，乾季の 2024 年 11 月 30 日で 21.7〜23.0 °C であった．LST はどの地点・観測でも気温より高く，観測所付近では 3.8〜6.7 °C，ROI の平均では 0.5〜3.0 °C 高かった．観測所の気温は，ノイバイが通過の約 6〜7 分後の値（整数 °C で報告される），ハドンが約 24 分前の値である．午前の昇温期にあたるため，ハドンの LST − 気温は 0.4〜0.5 °C 程度大きめに出ていると考えられる．また，ERA5-Land の格子は約 9〜11 km であり，ROI 内の都市と郊外の気温差は表せない．気温と LST は別の物理量であり，この対比は観測条件の記述であって LST の妥当性の検証ではない．
+気温は，雨季の 2 件で 31.6〜34.0 °C，乾季の 2024 年 11 月 30 日で 21.7〜23.0 °C であった．LST はどの地点・観測でも気温より高く，観測所付近では 3.8〜6.9 °C，ROI の平均では 0.5〜3.0 °C 高かった．観測所の気温は，ノイバイが通過の約 6〜7 分後の値（整数 °C で報告される），ハドンが約 24 分前の値である．午前の昇温期にあたるため，ハドンの LST − 気温は 0.4〜0.5 °C 程度大きめに出ていると考えられる．また，ERA5-Land の格子は約 9〜11 km であり，ROI 内の都市と郊外の気温差は表せない．気温と LST は別の物理量であり，この対比は観測条件の記述であって LST の妥当性の検証ではない．

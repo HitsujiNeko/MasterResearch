@@ -3,7 +3,7 @@
 状態: 執筆中
 依拠する正本:
   - docs/03_results/limited_analysis/limited_analysis_multicollinearity.md @ 5d2eaf93f2
-  - docs/03_results/spatial_cv_design_results.md @ 8f171b7531
+  - docs/03_results/spatial_cv_design_results.md @ 3de579caf4
   - docs/03_results/rq2_scale_area_results.md @ 01474d2770
 -->
 

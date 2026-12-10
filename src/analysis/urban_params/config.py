@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-from src.common.config import PROJECT_ROOT  # noqa: F401  # io.py/run.py へ再エクスポート
+from src.common.config import PROJECT_ROOT  # io.py/run.py へ再エクスポート
 
 # 衛星指標ラスタのバンド説明として検出対象とするキー一覧。
 # MNDWI は NDWI を部分文字列として含むため、ファイル名による判定では

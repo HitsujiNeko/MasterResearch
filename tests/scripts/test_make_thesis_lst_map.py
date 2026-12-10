@@ -39,7 +39,7 @@ class _FakeCrs:
         """EPSG の識別子を返す。"""
         return self._authid
 
-    def toProj(self) -> str:  # noqa: N802  # QGIS の API 名に合わせる
+    def toProj(self) -> str:  # QGIS の API 名に合わせる
         """PROJ 文字列を返す。"""
         return self._proj
 
@@ -55,7 +55,7 @@ class _FakeLayer:
         """座標系を返す。"""
         return self._crs
 
-    def setCrs(self, crs: _FakeCrs) -> None:  # noqa: N802  # QGIS の API 名に合わせる
+    def setCrs(self, crs: _FakeCrs) -> None:  # QGIS の API 名に合わせる
         """座標系を設定する。"""
         self.assigned = crs
 

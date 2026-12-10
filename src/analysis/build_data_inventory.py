@@ -109,7 +109,7 @@ def inspect_file(path: Path) -> dict[str, Any] | None:
             entry.update(read_raster_metadata(path))
         else:
             entry.update(read_vector_metadata(path))
-    except Exception as exc:  # noqa: BLE001 - 1ファイルの失敗で全体を止めない
+    except Exception as exc:  # 1ファイルの失敗で全体を止めない
         entry["error"] = f"メタデータ読み取り失敗 ({type(exc).__name__}): {exc}"
 
     return entry

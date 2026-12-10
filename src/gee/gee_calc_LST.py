@@ -112,7 +112,7 @@ def load_roi_from_shapefile(shapefile_path: str) -> ee.Geometry:
             logger.info("ROIの読み込み完了（単一地物）")
         else:
             # 複数地物は1つのROIとして扱うため統合する。
-            roi_geom = boundary_df.geometry.unary_union
+            roi_geom = boundary_df.geometry.union_all()
             logger.info("ROIの読み込み完了（複数地物を統合, 件数: %s）", len(boundary_df))
 
         ee_geom = ee.Geometry(roi_geom.__geo_interface__)

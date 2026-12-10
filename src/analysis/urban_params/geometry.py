@@ -60,7 +60,7 @@ def project_geometry_safe(
 
     try:
         geom = shape(geometry)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
         dropped[DROP_REASON_CONVERT] += 1
         return None
 
@@ -70,14 +70,14 @@ def project_geometry_safe(
 
     try:
         is_valid = bool(getattr(geom, "is_valid", True))
-    except Exception:
+    except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
         dropped[DROP_REASON_REPAIR] += 1
         return None
 
     if not is_valid:
         try:
             geom = make_valid(geom)
-        except Exception:
+        except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
             dropped[DROP_REASON_REPAIR] += 1
             return None
 
@@ -87,7 +87,7 @@ def project_geometry_safe(
 
     try:
         projected = shp_transform(to_analysis.transform, geom)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
         dropped[DROP_REASON_PROJECT] += 1
         return None
 
@@ -614,7 +614,7 @@ def compute_line_length(
                     isect = projected.intersection(cell_box)
                     if not isect.is_empty:
                         length_array[r, c] += isect.length
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - 1セルの失敗で算出を止めず、件数を数える
                     failed_intersections += 1
                     if not first_failure:
                         first_failure = f"row={r}, col={c}: {exc}"

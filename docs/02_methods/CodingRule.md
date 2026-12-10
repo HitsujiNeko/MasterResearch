@@ -364,10 +364,11 @@ PR作成時・`main` へのpush時にも自動実行される（[setup.md 12章]
 - 新しい書き方への統一（`UP`。`list[str]` などの組み込みジェネリクス、`collections.abc`、`datetime.UTC` など）
 - `zip()` の `strict` の指定（`B905`）。長さが必ず等しいなら `strict=True`、違うことがあるなら `strict=False` とし理由をコメントに書く
 - 相対 import の禁止（`TID252`。`tests/` も対象）
-- 効いていない `noqa` の検出（`RUF100`）。`noqa` は上の規則を実際に止める行にだけ書き、検査していない規則（`BLE001` など）について理由を残すときは普通のコメントにする
+- 効いていない `noqa` の検出（`RUF100`）。`noqa` は上の規則を実際に止める行にだけ書き、検査していない規則（`S110` など）について理由を残すときは普通のコメントにする
+- 広すぎる `except`（`except Exception` など）の禁止（`BLE001`）。捕まえる例外を絞り、絞れない場合は `# noqa: BLE001 - 理由` を付ける。例外をログに出して送出し直すだけの場合は対象外
 - `ruff format` によるフォーマット統一
 
-`tests/` では、型ヒント（`ANN`）、パッケージ（`__init__.py`）と `__init__` メソッドの docstring（`D104`・`D107`）、外部ライブラリ（GEE・GDAL・QGIS など）の API 名に合わせた偽オブジェクトのメソッド名（`N802`）を検査しない。それ以外の docstring（モジュール・`test_` 関数・fixture・補助関数・クラス・メソッド。名前が `_` で始まるものを除く）は検査する（11.1）。また、モジュール名に大文字を含む `src/gee/gee_calc_LST.py` とそのテストは、モジュール名（`N999`）を検査しない。危険操作を止める hook の `.claude/hooks/dangerous_command_guard.py` は、書き換えずに残すため `RUF100` を検査しない。除外の設定は `pyproject.toml` の `per-file-ignores` にある
+`tests/` では、型ヒント（`ANN`）、パッケージ（`__init__.py`）と `__init__` メソッドの docstring（`D104`・`D107`）、外部ライブラリ（GEE・GDAL・QGIS など）の API 名に合わせた偽オブジェクトのメソッド名（`N802`）を検査しない。それ以外の docstring（モジュール・`test_` 関数・fixture・補助関数・クラス・メソッド。名前が `_` で始まるものを除く）は検査する（11.1）。また、モジュール名に大文字を含む `src/gee/gee_calc_LST.py` とそのテストは、モジュール名（`N999`）を検査しない。除外の設定は `pyproject.toml` の `per-file-ignores` にある
 
 ### markdownlintで保証される項目（Markdown）
 

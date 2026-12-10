@@ -329,7 +329,7 @@ def _load_tile(
     if path.exists():
         try:
             return _decode_tile(path.read_bytes(), provider)
-        except Exception as error:  # 壊れ方を問わず取得し直す
+        except Exception as error:  # noqa: BLE001 - 壊れ方を問わず取得し直す
             # 壊れたキャッシュが残っていても、取得し直して上書きすれば復旧できる。
             # ここで失敗させると、キャッシュを手で消すまで図を描けなくなる。
             logger.warning(

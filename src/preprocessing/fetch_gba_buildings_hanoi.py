@@ -276,7 +276,7 @@ def _clip_to_roi(geom: Any, roi_union: Any, dropped: Counter[str] | None = None)
         if not geom.intersects(roi_union):
             return None
         clipped = geom.intersection(roi_union)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 1件の失敗で取得全体を止めず、件数を数える
         if dropped is not None:
             dropped["クリップ"] += 1
         return None
@@ -326,7 +326,7 @@ def parse_feature(
 
     try:
         geom = shape(geometry_dict)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 1件の失敗で取得全体を止めず、件数を数える
         if dropped is not None:
             dropped["変換"] += 1
         return None

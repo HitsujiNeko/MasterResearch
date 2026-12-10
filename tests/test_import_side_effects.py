@@ -8,6 +8,8 @@ CodingRule.md 5.2 は、import しただけで他のモジュールやテスト�
 - `src/` のコードから `warnings.filterwarnings`・`warnings.simplefilter` が呼ばれない
   （ライブラリが import 時に足すフィルタは対象外とするため、呼び出し元のファイルで判定する）
 - 作業ディレクトリにファイル・ディレクトリが作られない
+- `matplotlib` の描画のバックエンドが切り替わらない。画面の無い環境では最初から `Agg` に
+  なり `matplotlib.use("Agg")` を検出できないため、子プロセスは `MPLBACKEND=pdf` で動かす
 
 実行環境に無いライブラリを必要とするモジュールは import できないため数えない。CI は
 `requirements.txt` だけを入れるため、QGIS と GDAL の Python バインディング（`osgeo`）が無い。
@@ -33,6 +35,8 @@ import sys
 import warnings
 from pathlib import Path
 
+import matplotlib
+
 project_root = Path(sys.argv[1]).resolve()
 src_root = project_root / "src"
 calls = []
@@ -54,6 +58,8 @@ def _record(function_name, original):
 logging.basicConfig = _record("logging.basicConfig", logging.basicConfig)
 warnings.filterwarnings = _record("warnings.filterwarnings", warnings.filterwarnings)
 warnings.simplefilter = _record("warnings.simplefilter", warnings.simplefilter)
+# 切り替えたファイルが分かるように、呼び出しも記録する
+matplotlib.use = _record("matplotlib.use", matplotlib.use)
 
 modules = sorted(
     ".".join(path.relative_to(project_root).with_suffix("").parts)
@@ -77,6 +83,7 @@ print(
             "missing_dependencies": missing_dependencies,
             "calls": calls,
             "root_handler_count": len(logging.getLogger().handlers),
+            "backend": matplotlib.get_backend(),
         }
     )
 )
@@ -90,11 +97,13 @@ def _import_all_src_modules(work_dir: Path) -> dict:
         work_dir: 子プロセスの作業ディレクトリ（ファイルが作られないことを確かめる場所）
     Returns:
         import できたモジュール・依存が無く import できなかったモジュール・
-        `src/` のコードからの設定関数の呼び出し・ルートロガーのハンドラ数
+        `src/` のコードからの設定関数の呼び出し・ルートロガーのハンドラ数・
+        import 後の描画のバックエンド
     """
     env = dict(os.environ)
     env["PYTHONPATH"] = str(PROJECT_ROOT)
     env["PYTHONUTF8"] = "1"
+    env["MPLBACKEND"] = "pdf"
     completed = subprocess.run(
         [sys.executable, "-c", _CHILD_SCRIPT, str(PROJECT_ROOT)],
         cwd=work_dir,
@@ -111,7 +120,7 @@ def _import_all_src_modules(work_dir: Path) -> dict:
 
 
 def test_importing_src_modules_has_no_side_effects(tmp_path: Path) -> None:
-    """`src/` の全モジュールの import で、ログ設定・警告の抑止・ファイル作成が起きない。"""
+    """`src/` の全モジュールの import で、ログ設定・警告の抑止・ファイル作成などが起きない。"""
     result = _import_all_src_modules(tmp_path)
 
     # 確認の対象が実際に import されていること（かつて副作用のあった主要なスクリプト）
@@ -127,4 +136,5 @@ def test_importing_src_modules_has_no_side_effects(tmp_path: Path) -> None:
     assert set(result["missing_dependencies"].values()) <= {"qgis", "osgeo"}
     assert result["calls"] == []
     assert result["root_handler_count"] == 0
+    assert result["backend"] == "pdf"
     assert list(tmp_path.iterdir()) == []

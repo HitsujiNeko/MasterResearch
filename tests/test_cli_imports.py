@@ -27,14 +27,6 @@ ALLOWED_IMPORTS = {
     ("src.analysis.urban_params.run", "src.analysis.urban_params.__main__"): (
         "パッケージの実行入口が本体の main を呼ぶ"
     ),
-    (
-        "src.visualization.water_source_disagreement_map",
-        "src.visualization.thesis_figure_parts",
-    ): "和文フォントの設定は図の共通部品へ移す予定",
-    (
-        "src.visualization.water_source_disagreement_map",
-        "scripts.make_thesis_roads_buildings_map",
-    ): "和文フォントの設定は図の共通部品へ移す予定",
 }
 
 

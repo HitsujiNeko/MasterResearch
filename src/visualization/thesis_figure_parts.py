@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
 from src.common.paths import prepare_output_path
-from src.visualization.water_source_disagreement_map import configure_japanese_font
+from src.visualization.figure_layout import configure_japanese_font
 
 SATELLITE_ONLY = "satellite_only"
 

@@ -297,7 +297,7 @@ def build_gis_figure(
         [_require_layer(prj, name) for name in background_layer_names],
     )
     roi_ext = roi_layer.extent()
-    extent = fl.roi_extent_with_margin(
+    extent = fl.expand_extent(
         (roi_ext.xMinimum(), roi_ext.yMinimum(), roi_ext.xMaximum(), roi_ext.yMaximum()),
         roi_margin,
     )

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 from src.preprocessing.black_marble import (
     listing,
@@ -143,3 +146,38 @@ class TestCollectAttributeWarnings:
     def test_tolerates_missing_metadata(self) -> None:
         """メタデータが欠けていても落ちない。"""
         assert target.collect_attribute_warnings({}) == []
+
+
+class TestLogResults:
+    """log_results のテスト。"""
+
+    def test_warns_with_source_specific_messages(self, caplog: pytest.LogCaptureFixture) -> None:
+        """無効画素と被覆不足の警告を、このデータソースの文言と自分のロガーで出す。"""
+        stats: dict[str, Any] = {
+            "valid_pixel_ratio": 0.5,
+            "valid_pixels": 5,
+            "roi_pixels": 10,
+            "total_pixels": 20,
+            "covers_requested_area": False,
+            "saturation": {},
+        }
+        for band in target.BAND_DEFINITIONS:
+            stats[band.output_name] = {
+                "valid_pixels": 4,
+                "valid_pixel_ratio": 0.4,
+                "min": 0.1,
+                "median": 0.2,
+                "p95": 0.3,
+                "p99": 0.4,
+                "max": 0.5,
+            }
+
+        with caplog.at_level(logging.WARNING, logger=target.logger.name):
+            target.log_results(stats)
+
+        assert [record.name for record in caplog.records] == [target.logger.name] * 2
+        assert [record.getMessage() for record in caplog.records] == [
+            "範囲内に無効画素があります（有効率 0.5000）。データ提供範囲の限界を確認してください。",
+            "出力が要求範囲を覆いきれていません。有効率は覆えた範囲内でしか評価されていない"
+            "ため、タイルの選択が正しいか確認してください。",
+        ]

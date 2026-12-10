@@ -27,7 +27,7 @@ import ee
 import pandas as pd
 from tqdm import tqdm
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import PROJECT_ROOT, WGS84_EPSG
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.gee.gee_calc_LST import (
@@ -396,7 +396,7 @@ def process_image(
     valid_ratio = calculate_valid_pixel_ratio(image, roi, band_name="NDVI")
     stats = calculate_index_stats(image, roi, band_names=band_names)
 
-    output_epsg = int(config.get("output_epsg", 4326))
+    output_epsg = int(config.get("output_epsg", WGS84_EPSG))
     valid_threshold = float(config.get("valid_pixel_threshold", 50))
     drive_folder = build_indices_drive_export_folder(config, date_text)
 

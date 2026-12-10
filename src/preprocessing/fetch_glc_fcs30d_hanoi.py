@@ -32,11 +32,9 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import geopandas as gpd
 import numpy as np
 import rasterio
 from rasterio.features import geometry_mask
-from rasterio.mask import mask
 
 from src.common.config import (
     DEFAULT_HANOI_ROI_PATH,
@@ -52,6 +50,7 @@ from src.common.http_fetch import (
 )
 from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
+from src.common.raster_area import clip_single_band_to_area
 from src.common.raster_classes import build_class_distribution
 from src.common.roi import load_roi_geometry
 from src.common.summary import save_summary
@@ -596,64 +595,6 @@ def extract_tile_member(
     return cache_path
 
 
-def clip_band_to_roi(
-    tile_path: Path,
-    roi_gdf: gpd.GeoDataFrame,
-    band_index: int,
-    output_path: Path,
-) -> dict[str, Any]:
-    """タイルの対象バンドを ROI ポリゴンでクリップして GeoTIFF に保存する。
-
-    Args:
-        tile_path (Path): 入力タイルの GeoTIFF パス。
-        roi_gdf (gpd.GeoDataFrame): ROI（EPSG:4326）。
-        band_index (int): 読み出すバンド番号（1 始まり）。
-        output_path (Path): 出力 GeoTIFF パス。
-
-    Returns:
-        dict[str, Any]: 出力ラスタの諸元（CRS・解像度・bounds・画素数）。
-    """
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with rasterio.open(tile_path) as source:
-        roi_in_source_crs = roi_gdf.to_crs(source.crs)
-        clipped_array, clipped_transform = mask(
-            source,
-            shapes=[geometry.__geo_interface__ for geometry in roi_in_source_crs.geometry],
-            crop=True,
-            indexes=[band_index],
-            nodata=OUTPUT_NODATA,
-        )
-        profile = source.profile.copy()
-
-    profile.update(
-        count=1,
-        height=clipped_array.shape[1],
-        width=clipped_array.shape[2],
-        transform=clipped_transform,
-        nodata=OUTPUT_NODATA,
-    )
-    with rasterio.open(output_path, "w", **profile) as destination:
-        destination.write(clipped_array)
-
-    with rasterio.open(output_path) as destination:
-        bounds = destination.bounds
-        return {
-            "crs": destination.crs.to_string() if destination.crs is not None else None,
-            "dtype": str(destination.dtypes[0]),
-            "width": int(destination.width),
-            "height": int(destination.height),
-            "resolution": [float(destination.res[0]), float(destination.res[1])],
-            "bounds": {
-                "minx": float(bounds.left),
-                "miny": float(bounds.bottom),
-                "maxx": float(bounds.right),
-                "maxy": float(bounds.top),
-            },
-            "nodata": float(OUTPUT_NODATA),
-        }
-
-
 def build_summary(
     year: int,
     tile_names: list[str],
@@ -826,11 +767,12 @@ def run(
     )
 
     retrieved_at = datetime.now(UTC).isoformat()
-    raster_profile = clip_band_to_roi(
-        tile_path=tile_path,
-        roi_gdf=roi_gdf,
-        band_index=band_index,
+    raster_profile = clip_single_band_to_area(
+        source_path=tile_path,
+        area_gdf=roi_gdf,
         output_path=resolved_output_path,
+        band_index=band_index,
+        nodata=OUTPUT_NODATA,
     )
     if raster_profile["crs"] != WGS84_CRS:
         logger.warning("出力 CRS が %s ではありません: %s", WGS84_CRS, raster_profile["crs"])

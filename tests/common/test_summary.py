@@ -510,3 +510,49 @@ def test_build_provenance_converts_executed_at_to_utc(tmp_path: Path) -> None:
     )
 
     assert provenance["executed_at"] == "2026-09-26T12:00:00+00:00"
+
+
+class TestComputeCodeDigest:
+    """compute_code_digest のテスト。"""
+
+    SCRIPT = "src.analysis.repeat_common_evaluation"
+
+    def test_is_stable_and_covers_the_provenance_range(self) -> None:
+        """コードを変えなければ同じ値で、来歴と同じ範囲のハッシュ一覧から求める。
+
+        git が無い環境では `None` を返す契約のため、実リポジトリを使う本テストは飛ばす。
+        """
+        if shutil.which("git") is None:
+            pytest.skip("git が利用できない環境")
+        extra = ("src/analysis/build_common_evaluation_set.py",)
+        code = summary_module.describe_code_files(
+            [
+                "src/analysis/repeat_common_evaluation.py",
+                *summary_module.CODE_WATCH_PATHS,
+                *extra,
+            ]
+        )
+        expected = hashlib.sha256(
+            json.dumps(code["files"], ensure_ascii=False, sort_keys=True).encode("utf-8")
+        ).hexdigest()
+
+        assert summary_module.compute_code_digest(self.SCRIPT, extra) == expected
+        assert summary_module.compute_code_digest(self.SCRIPT, extra) == expected
+
+    def test_extra_watch_paths_change_the_digest(self) -> None:
+        """追加の監視パスのファイルも値に反映される。"""
+        if shutil.which("git") is None:
+            pytest.skip("git が利用できない環境")
+
+        without_extra = summary_module.compute_code_digest(self.SCRIPT)
+        with_extra = summary_module.compute_code_digest(
+            self.SCRIPT, ("src/analysis/build_common_evaluation_set.py",)
+        )
+
+        assert without_extra != with_extra
+
+    def test_returns_none_without_git(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """git を利用できなければ `None` を返す。"""
+        monkeypatch.setattr(summary_module, "describe_code_files", lambda *args: None)
+
+        assert summary_module.compute_code_digest(self.SCRIPT) is None

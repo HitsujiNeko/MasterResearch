@@ -33,7 +33,7 @@ from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.patches import Patch
 from pyproj import Transformer
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import PROJECT_ROOT, WGS84_CRS
 from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path
 
@@ -246,7 +246,7 @@ def window_slices(
     Raises:
         ValueError: 窓が配列と重ならない場合。
     """
-    to_mask_crs = Transformer.from_crs("EPSG:4326", crs, always_xy=True)
+    to_mask_crs = Transformer.from_crs(WGS84_CRS, crs, always_xy=True)
     center_x, center_y = to_mask_crs.transform(window.lon, window.lat)
     inverse = ~transform
     col_start, row_start = inverse * (center_x - window.half_size_m, center_y + window.half_size_m)
@@ -291,7 +291,7 @@ def plot_overview(
     axes.imshow(
         counts, cmap=cmap, norm=norm, extent=(left, right, bottom, top), interpolation="nearest"
     )
-    to_mask_crs = Transformer.from_crs("EPSG:4326", crs, always_xy=True)
+    to_mask_crs = Transformer.from_crs(WGS84_CRS, crs, always_xy=True)
     for window in windows:
         x, y = to_mask_crs.transform(window.lon, window.lat)
         size = window.half_size_m

@@ -14,6 +14,8 @@ from rasterio.features import geometry_mask
 from shapely.geometry.base import BaseGeometry
 from shapely.validation import make_valid
 
+from src.common.config import WGS84_EPSG
+
 
 def load_roi_geometry(roi_path: Path) -> tuple[gpd.GeoDataFrame, BaseGeometry]:
     """ROIのShapefileを読み込み、EPSG:4326に正規化する。
@@ -37,7 +39,7 @@ def load_roi_geometry(roi_path: Path) -> tuple[gpd.GeoDataFrame, BaseGeometry]:
     if roi_gdf.crs is None:
         raise ValueError(f"ROIファイルのCRSが未定義です: {roi_path}")
 
-    roi_gdf = roi_gdf.to_crs(epsg=4326)
+    roi_gdf = roi_gdf.to_crs(epsg=WGS84_EPSG)
     roi_union = roi_gdf.geometry.union_all()
     if not roi_union.is_valid:
         roi_union = make_valid(roi_union)

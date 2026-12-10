@@ -33,6 +33,7 @@ import shapely
 from pyproj import CRS, Transformer
 from shapely.geometry.base import BaseGeometry
 
+from src.common.config import WGS84_EPSG
 from src.common.geo_metadata import BBox
 from src.common.geopackage import remove_geopackage, replace_geopackage
 from src.common.paths import resolve_relative_to_project_root
@@ -239,7 +240,7 @@ def build_canonical_grid(
             f" 解析CRSと解像度の組合せを見直してください（row {row_max} / col {col_max}）。"
         )
 
-    to_wgs84 = Transformer.from_crs(analysis_crs, CRS.from_epsg(4326), always_xy=True)
+    to_wgs84 = Transformer.from_crs(analysis_crs, CRS.from_epsg(WGS84_EPSG), always_xy=True)
     return CanonicalGridSpec(
         analysis_crs=analysis_crs,
         to_wgs84=to_wgs84,

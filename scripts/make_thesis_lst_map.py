@@ -26,7 +26,7 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from src.common.config import PRIMARY_OBSERVATION_ID
+from src.common.config import PRIMARY_OBSERVATION_ID, WGS84_CRS
 from src.common.log_setup import configure_logging
 
 logger = logging.getLogger(__name__)
@@ -89,12 +89,12 @@ def set_wgs84_crs(layer: object, crs_class: type) -> None:
         ValueError: レイヤの座標系が WGS84 の経緯度でない場合。
     """
     crs = layer.crs()
-    if crs.authid() == "EPSG:4326":
+    if crs.authid() == WGS84_CRS:
         return
     proj = crs.toProj()
     if not ("+proj=longlat" in proj and "+datum=WGS84" in proj):
         raise ValueError(f"都心部の範囲は EPSG:4326 に変換して渡してください: {proj}")
-    layer.setCrs(crs_class("EPSG:4326"))
+    layer.setCrs(crs_class(WGS84_CRS))
 
 
 def resolve_from_root(path: Path, repo_root: Path) -> Path:

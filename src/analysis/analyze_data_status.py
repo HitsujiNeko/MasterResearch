@@ -11,6 +11,8 @@ from typing import Any
 import geopandas as gpd
 import pandas as pd
 
+from src.common.config import HANOI_VN2000_CRS, HANOI_VN2000_EPSG, WGS84_EPSG
+
 
 def analyze_gis_data() -> dict[str, Any]:
     """GISデータ（gpkg）の分析"""
@@ -82,9 +84,9 @@ def analyze_gis_data() -> dict[str, Any]:
             bounds_wgs84 = None
             crs_assumed = None
             if crs_epsg:
-                if crs_epsg != 4326:
+                if crs_epsg != WGS84_EPSG:
                     try:
-                        gdf_wgs84 = gdf.to_crs(epsg=4326)
+                        gdf_wgs84 = gdf.to_crs(epsg=WGS84_EPSG)
                         bounds_wgs84 = gdf_wgs84.total_bounds
                         print("  空間範囲（WGS84）:")
                         print(f"    経度: {bounds_wgs84[0]:.6f} ～ {bounds_wgs84[2]:.6f}")
@@ -96,13 +98,13 @@ def analyze_gis_data() -> dict[str, Any]:
                 if 400000 < bounds[0] < 800000 and 1500000 < bounds[1] < 2500000:
                     try:
                         print("  → 座標範囲からEPSG:5897 (VN-2000)と推定")
-                        gdf_assumed = gdf.set_crs(epsg=5897, allow_override=True)
-                        gdf_wgs84 = gdf_assumed.to_crs(epsg=4326)
+                        gdf_assumed = gdf.set_crs(epsg=HANOI_VN2000_EPSG, allow_override=True)
+                        gdf_wgs84 = gdf_assumed.to_crs(epsg=WGS84_EPSG)
                         bounds_wgs84 = gdf_wgs84.total_bounds
                         print("  空間範囲（WGS84・推定）:")
                         print(f"    経度: {bounds_wgs84[0]:.6f} ～ {bounds_wgs84[2]:.6f}")
                         print(f"    緯度: {bounds_wgs84[1]:.6f} ～ {bounds_wgs84[3]:.6f}")
-                        crs_assumed = "EPSG:5897"
+                        crs_assumed = HANOI_VN2000_CRS
                     except Exception as e:
                         print(f"  WGS84変換失敗: {e}")
 
@@ -196,7 +198,7 @@ def analyze_lst_data() -> dict[str, Any]:
         for roi_file in roi_files:
             try:
                 gdf = gpd.read_file(roi_file)
-                bounds_wgs84 = gdf.to_crs(epsg=4326).total_bounds
+                bounds_wgs84 = gdf.to_crs(epsg=WGS84_EPSG).total_bounds
 
                 print(f"\n  {roi_file.name}:")
                 print(f"    CRS: EPSG:{gdf.crs.to_epsg()}")

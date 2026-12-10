@@ -18,6 +18,7 @@ from rasterio.crs import CRS
 from rasterio.transform import from_origin
 from shapely.geometry import box
 
+from src.common.raster_area import clip_single_band_to_area
 from src.common.raster_classes import build_class_distribution
 from src.preprocessing import fetch_esri_lulc_hanoi as target
 from tests.helpers import HANOI_ROI_BOUNDS, write_test_raster
@@ -268,7 +269,7 @@ class TestRasterPipelineSmoke:
     """再投影・ROI クリップのスモークテスト（GIS 処理の出力形式を確認する）。
 
     ネットワークは使わず、UTM の小さな合成ラスタから
-    `reproject_to_wgs84` → `clip_to_roi` を通し、出力の CRS・nodata・
+    `reproject_to_wgs84` → `clip_single_band_to_area` を通し、出力の CRS・nodata・
     解像度・dtype が期待どおりかを確認する。
     """
 
@@ -316,7 +317,7 @@ class TestRasterPipelineSmoke:
         # 最近傍のため、元の 5・7（と余白の nodata 0）以外の中間値が現れない
         assert values <= {0, 5, 7}
 
-    def test_clip_to_roi_returns_expected_profile(self, tmp_path: Path) -> None:
+    def test_clip_returns_expected_profile(self, tmp_path: Path) -> None:
         """ROI クリップの返り値が EPSG:4326・nodata=0・10m 相当の諸元を持つ。"""
         source_path = tmp_path / "utm.tif"
         reprojected_path = tmp_path / "wgs84.tif"
@@ -341,8 +342,8 @@ class TestRasterPipelineSmoke:
             crs="EPSG:4326",
         )
 
-        profile = target.clip_to_roi(
-            raster_path=reprojected_path, roi_gdf=roi_gdf, output_path=clipped_path
+        profile = clip_single_band_to_area(
+            reprojected_path, roi_gdf, clipped_path, band_index=1, nodata=target.OUTPUT_NODATA
         )
 
         assert profile["crs"] == "EPSG:4326"
@@ -356,7 +357,7 @@ class TestRasterPipelineSmoke:
             assert profile["width"] < reprojected.width
             assert profile["height"] < reprojected.height
 
-    def test_clip_to_roi_fills_outside_roi_with_nodata(self, tmp_path: Path) -> None:
+    def test_clip_fills_outside_roi_with_nodata(self, tmp_path: Path) -> None:
         """ROI 外のクリップ余白は nodata で埋まる（有効カバレッジ判定の前提）。"""
         source_path = tmp_path / "utm.tif"
         reprojected_path = tmp_path / "wgs84.tif"
@@ -378,11 +379,56 @@ class TestRasterPipelineSmoke:
             crs="EPSG:4326",
         )
 
-        target.clip_to_roi(raster_path=reprojected_path, roi_gdf=roi_gdf, output_path=clipped_path)
+        clip_single_band_to_area(
+            reprojected_path, roi_gdf, clipped_path, band_index=1, nodata=target.OUTPUT_NODATA
+        )
 
         with rasterio.open(clipped_path) as clipped:
             array = clipped.read(1)
         assert (array == target.OUTPUT_NODATA).any()
+
+
+class TestRunClipsReprojectedRaster:
+    """run() が再投影したラスタを ROI で切り抜くことの確認（ネットワークは使わない）。"""
+
+    def test_writes_clipped_raster(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+        """出力はクラス値を保ち、範囲外を OUTPUT_NODATA にする。"""
+        roi_path = tmp_path / "roi.shp"
+        gpd.GeoDataFrame(geometry=[box(105.80, 21.00, 105.81, 21.01)], crs="EPSG:4326").to_file(
+            roi_path
+        )
+        subset_path = tmp_path / "subset.tif"
+        with rasterio.open(
+            subset_path,
+            "w",
+            driver="GTiff",
+            dtype="uint8",
+            count=1,
+            width=100,
+            height=100,
+            crs="EPSG:4326",
+            transform=from_origin(105.79, 21.02, 0.0003, 0.0003),
+        ) as destination:
+            destination.write(np.full((100, 100), 7, dtype=np.uint8), 1)
+        item = _make_item("item-2023", 2023)
+        item["assets"] = {target.DATA_ASSET_KEY: {"href": "href"}}
+        monkeypatch.setattr(target, "search_annual_item", lambda **kwargs: item)
+        monkeypatch.setattr(target, "sign_asset_href", lambda href: "signed")
+        monkeypatch.setattr(target, "fetch_native_subset", lambda **kwargs: subset_path)
+
+        output_path, _ = target.run(
+            roi_path=roi_path,
+            year=2023,
+            output_path=tmp_path / "out.tif",
+            summary_path=tmp_path / "out.json",
+            cache_dir=tmp_path,
+            overwrite=False,
+        )
+
+        with rasterio.open(output_path) as destination:
+            assert destination.nodata == target.OUTPUT_NODATA
+            assert set(np.unique(destination.read(1))) <= {7, target.OUTPUT_NODATA}
+            assert 7 in destination.read(1)
 
 
 class TestClassScheme:

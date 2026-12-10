@@ -40,7 +40,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import time
@@ -75,17 +74,16 @@ from src.common.evaluation_cells import (
 from src.common.paths import to_project_relative_string
 from src.common.regression_models import fit_linear_regression, fit_random_forest
 from src.common.residual_autocorrelation import BAND_TYPES, compute_moran_correlogram
+from src.common.run_parameters import resolve_seeds
 from src.common.semivariogram import build_lag_edges, compute_semivariogram
 from src.common.spatial_cv import apply_spatial_buffer, thin_training_folds
 from src.common.summary import (
-    CODE_WATCH_PATHS,
     DEFAULT_PROVENANCE_PACKAGES,
     build_provenance,
-    describe_code_files,
+    compute_code_digest,
     get_package_versions,
     get_python_version,
     save_summary,
-    script_module_to_path,
 )
 
 SCRIPT_MODULE = "src.analysis.diagnose_spatial_cv_design"
@@ -460,18 +458,6 @@ def run_semivariogram_command(args: argparse.Namespace) -> None:
     print(f"セミバリオグラムを保存しました: {result_path}")
 
 
-def resolve_seeds(first_seed: int, n_seeds: int) -> list[int]:
-    """掃引に使うシードの一覧を求める。
-
-    Args:
-        first_seed: 最初のシード。
-        n_seeds: シード数。
-    Returns:
-        ``first_seed`` からの連番の ``n_seeds`` 個のシード。
-    """
-    return list(range(first_seed, first_seed + n_seeds))
-
-
 def config_key(
     seed: int, block_size_m: int, buffer_m: float, thinned_to_buffer_m: float = 0.0
 ) -> str:
@@ -637,21 +623,6 @@ def analyze_residuals(
         pd.concat(lag_tables, ignore_index=True),
         summaries,
     )
-
-
-def compute_code_digest() -> str | None:
-    """途中結果の再利用判定に使う、結果に効くコードの内容ダイジェストを求める。
-
-    Returns:
-        SHA-256 の16進文字列。git を利用できない場合は ``None``。
-    """
-    code = describe_code_files(
-        [script_module_to_path(SCRIPT_MODULE), *CODE_WATCH_PATHS, *DIAGNOSE_WATCH_PATHS]
-    )
-    if code is None:
-        return None
-    files = json.dumps(code["files"], ensure_ascii=False, sort_keys=True)
-    return hashlib.sha256(files.encode("utf-8")).hexdigest()
 
 
 def load_completed_config(
@@ -967,7 +938,7 @@ def run_sweep_command(args: argparse.Namespace) -> None:
         "residual_max_lag_m": float(args.residual_max_lag_m),
         "cumulative_max_lag_m": float(args.cumulative_max_lag_m),
         "permutations": int(args.permutations),
-        "code_digest": compute_code_digest(),
+        "code_digest": compute_code_digest(SCRIPT_MODULE, DIAGNOSE_WATCH_PATHS),
         "dataset_sha256": repeat.compute_dataset_hashes(metadata),
         "python_version": get_python_version(),
         "packages": get_package_versions(PROVENANCE_PACKAGES),

@@ -63,7 +63,7 @@ from src.analysis.analysis_rq3_limited import (
     POPULATION_SOURCE_COLUMNS,
     TARGET_COLUMN,
 )
-from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT
+from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT, WGS84_CRS
 from src.common.paths import prepare_output_path, resolve_existing_path, to_project_relative_string
 from src.common.roi import load_roi_geometry
 from src.common.summary import build_provenance, save_summary
@@ -237,7 +237,7 @@ def load_dropout_cells(dataset_path: Path, layer: str | None = None) -> gpd.GeoD
     return gpd.GeoDataFrame(
         table,
         geometry=gpd.points_from_xy(table[LON_COLUMN], table[LAT_COLUMN]),
-        crs="EPSG:4326",
+        crs=WGS84_CRS,
     )
 
 
@@ -320,7 +320,7 @@ def resolve_metric_crs(roi_geometry: Any, metric_crs: str | None = None) -> str:
     """
     if metric_crs is not None:
         return metric_crs
-    estimated = gpd.GeoSeries([roi_geometry], crs="EPSG:4326").estimate_utm_crs()
+    estimated = gpd.GeoSeries([roi_geometry], crs=WGS84_CRS).estimate_utm_crs()
     return str(estimated.to_string())
 
 
@@ -343,7 +343,7 @@ def add_roi_edge_distance(
     """
     resolved_crs = resolve_metric_crs(roi_geometry, metric_crs)
     projected = cells.to_crs(resolved_crs)
-    roi_projected = gpd.GeoSeries([roi_geometry], crs="EPSG:4326").to_crs(resolved_crs).iloc[0]
+    roi_projected = gpd.GeoSeries([roi_geometry], crs=WGS84_CRS).to_crs(resolved_crs).iloc[0]
     distance = projected.geometry.distance(roi_projected.boundary)
     inside = projected.geometry.within(roi_projected)
 

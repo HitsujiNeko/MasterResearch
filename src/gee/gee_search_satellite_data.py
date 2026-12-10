@@ -42,7 +42,7 @@ import ee
 import pandas as pd
 from tqdm import tqdm
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import PROJECT_ROOT, WGS84_EPSG
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.gee.gee_calc_LST import (
@@ -853,7 +853,7 @@ def start_scene_exports(
     Raises:
         GridMismatchError: 本来の格子で、SR と TOA の格子が一致しない場合。
     """
-    output_epsg = int(config.get("output_epsg", 4326))
+    output_epsg = int(config.get("output_epsg", WGS84_EPSG))
     lst_drive_folder, indices_drive_folder = build_scene_drive_folders(
         config, observation_datetime_utc[:10], native_grid
     )
@@ -1163,7 +1163,9 @@ def run(
     logger.info("エクスポートモード: %s", "有効" if export_enabled else "無効")
     logger.info(
         "出力の格子: %s",
-        "Landsat の本来の格子" if native_grid else f"EPSG:{config.get('output_epsg', 4326)}・30 m",
+        "Landsat の本来の格子"
+        if native_grid
+        else f"EPSG:{config.get('output_epsg', WGS84_EPSG)}・30 m",
     )
     if target_observation_datetimes:
         logger.info(

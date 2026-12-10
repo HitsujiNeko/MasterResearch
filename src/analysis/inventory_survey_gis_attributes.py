@@ -49,7 +49,7 @@ import pandas as pd
 import pyogrio
 import shapely
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import HANOI_VN2000_CRS, PROJECT_ROOT
 from src.common.paths import resolve_existing_path, to_project_relative_string
 from src.common.summary import build_provenance, save_summary
 
@@ -58,7 +58,7 @@ SCRIPT_NAME = "src.analysis.inventory_survey_gis_attributes"
 # 測量GISのレイヤ略号（ファイル名は merge_{略号}.gpkg）
 SURVEY_LAYER_CODES: tuple[str, ...] = ("CS", "DC", "DH", "GT", "RG", "TH", "TV")
 # ファイルに CRS が無いため付与する座標系（研究者が確認済みの正本）
-SURVEY_CRS = "EPSG:5897"
+SURVEY_CRS = HANOI_VN2000_CRS
 # 文字列列を読む文字コード。すべてのバイトが 1 文字に対応するため、元のバイト列を失わない
 TEXT_READ_ENCODING = "latin-1"
 

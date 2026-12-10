@@ -12,20 +12,15 @@ from pyproj import Transformer
 from rasterio.enums import MergeAlg
 from rasterio.features import rasterize
 from rasterio.transform import Affine
+from shapely import make_valid
 from shapely.geometry import box as shapely_box
 from shapely.geometry import shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import transform as shp_transform
 
+from src.analysis.urban_params.grid import GridSpec
+from src.analysis.urban_params.io import LayerResource, iter_feature_records
 from src.common.geo_metadata import BBox
-
-from .grid import GridSpec
-from .io import LayerResource, iter_feature_records
-
-try:
-    from shapely import make_valid as shapely_make_valid
-except Exception:  # pragma: no cover
-    shapely_make_valid = None
 
 
 def project_geometry_safe(
@@ -59,9 +54,9 @@ def project_geometry_safe(
     except Exception:
         return None
 
-    if not is_valid and shapely_make_valid is not None:
+    if not is_valid:
         try:
-            geom = shapely_make_valid(geom)
+            geom = make_valid(geom)
         except Exception:
             return None
 

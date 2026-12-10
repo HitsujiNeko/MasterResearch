@@ -16,9 +16,8 @@ import rasterio
 from rasterio.enums import Resampling
 from rasterio.warp import reproject, transform_bounds
 
+from src.analysis.urban_params.grid import GridSpec
 from src.common.array_lookup import in_lookup_range
-
-from ..grid import GridSpec
 
 
 def _validate_band_index(src: rasterio.DatasetReader, band_index: int, raster_path: Path) -> None:

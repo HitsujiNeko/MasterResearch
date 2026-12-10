@@ -893,7 +893,7 @@ class _FakeInfo:
     def __init__(self, value: Any) -> None:
         self.value = value
 
-    def getInfo(self) -> Any:  # noqa: N802 - GEE の API 名に合わせる
+    def getInfo(self) -> Any:  # GEE の API 名に合わせる
         return self.value
 
 
@@ -905,12 +905,12 @@ class _FakeSrCollection:
     def size(self) -> _FakeInfo:
         return _FakeInfo(len(self.scene_rows))
 
-    def reduceColumns(  # noqa: N802 - GEE の API 名に合わせる
+    def reduceColumns(  # GEE の API 名に合わせる
         self, reducer: Any, selectors: list[str]
     ) -> dict[str, Any]:
         return {"list": self.scene_rows}
 
-    def toList(self, count: int) -> _FakeImageList:  # noqa: N802 - GEE の API 名に合わせる
+    def toList(self, count: int) -> _FakeImageList:  # GEE の API 名に合わせる
         return _FakeImageList([row[2] for row in self.scene_rows[:count]])
 
 

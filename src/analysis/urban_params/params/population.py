@@ -46,9 +46,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..grid import BBox, GridSpec
-from ..io import RasterResource
-from .raster import aggregate_mean_and_valid_ratio, warn_if_band_description_unexpected
+from src.analysis.urban_params.grid import BBox, GridSpec
+from src.analysis.urban_params.io import RasterResource
+from src.analysis.urban_params.params.raster import (
+    aggregate_mean_and_valid_ratio,
+    warn_if_band_description_unexpected,
+)
 
 # 1 km² あたりのヘクタール数。人/km² をこれで**割る**と人/ha になる。
 # 名前で換算の向きが読めるようにしているのは、単位を2桁誤っても密度としては

@@ -31,9 +31,8 @@ import fiona
 import geopandas as gpd
 from pyproj import CRS, Transformer
 
+from src.analysis.urban_params.config import PROJECT_ROOT, RASTER_KEYS
 from src.common.geo_metadata import BBox, transform_bbox
-
-from .config import PROJECT_ROOT, RASTER_KEYS
 
 
 @dataclass(frozen=True)

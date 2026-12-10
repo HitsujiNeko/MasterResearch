@@ -33,14 +33,13 @@ import shapely
 from pyproj import CRS, Transformer
 from shapely.geometry.base import BaseGeometry
 
+from src.analysis.urban_params.config import ANALYSIS_EXTENT_LAYER_KEY, CITY_CONFIG, PROJECT_ROOT
+from src.analysis.urban_params.io import bbox_from_layer, get_layer_resource, read_layer_dataframe
 from src.common.config import WGS84_EPSG
 from src.common.geo_metadata import BBox
 from src.common.geopackage import remove_geopackage, replace_geopackage
 from src.common.paths import resolve_relative_to_project_root
 from src.common.spatial_cv import assign_spatial_blocks, compute_block_cells
-
-from .config import ANALYSIS_EXTENT_LAYER_KEY, CITY_CONFIG, PROJECT_ROOT
-from .io import bbox_from_layer, get_layer_resource, read_layer_dataframe
 
 # グリッド原点の基準座標（解析用CRS上）。解析範囲に依存させないための定数であり、
 # 実際の原点は snap_origin() で SNAP_UNIT_M の倍数へ切り下げた値を使う。

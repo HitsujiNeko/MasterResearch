@@ -37,8 +37,7 @@ from src.analysis.build_dataset import (
 )
 from src.analysis.urban_params.config import SCENARIO_TABLES
 from src.analysis.urban_params.run import main as run_urban_params
-
-from .conftest import (
+from tests.analysis.conftest import (
     CITY,
     FINE_RES_M,
     LST_FILE_NAME,

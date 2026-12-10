@@ -124,7 +124,7 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from ..geometry import (
+from src.analysis.urban_params.geometry import (
     POLYGON_GEOM_TYPES,
     aggregate_mean_from_fine_mask,
     aggregate_mean_max_from_fine_values,
@@ -132,8 +132,8 @@ from ..geometry import (
     rasterize_binary_mask,
     rasterize_max_value_field,
 )
-from ..grid import BBox, GridSpec, cell_area_ha
-from ..io import LayerResource, list_layer_fields, read_layer_dataframe
+from src.analysis.urban_params.grid import BBox, GridSpec, cell_area_ha
+from src.analysis.urban_params.io import LayerResource, list_layer_fields, read_layer_dataframe
 
 # 建物高さと、その推定分散を保持する属性列の名前。
 HEIGHT_FIELD = "height"

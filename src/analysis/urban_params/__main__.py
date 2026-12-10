@@ -1,5 +1,5 @@
 """``python -m src.analysis.urban_params`` 用のエントリーポイント。"""
 
-from .run import main
+from src.analysis.urban_params.run import main
 
 main()

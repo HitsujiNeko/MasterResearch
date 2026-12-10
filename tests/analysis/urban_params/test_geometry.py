@@ -27,8 +27,7 @@ from src.analysis.urban_params.geometry import (
 )
 from src.analysis.urban_params.grid import build_grid
 from src.analysis.urban_params.io import read_layer_dataframe
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS
 
 
 def test_geometry_predicates() -> None:

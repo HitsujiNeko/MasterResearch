@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from src.common.config import (
     HANOI_VN2000_EPSG,
-    PROJECT_ROOT,  # noqa: F401  # io.py/run.py へ再エクスポート
+    PROJECT_ROOT,  # io.py/run.py へ再エクスポート
     WGS84_EPSG,
 )
 

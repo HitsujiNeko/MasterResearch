@@ -318,7 +318,7 @@ def test_load_valid_cells_passes_recorded_conditions_limited(
         calls["load"] = (dataset_path, population_sources, area)
         return population
 
-    def fake_build(dataframe, filter_columns, threshold, mask_columns):  # noqa: ANN001, ANN202
+    def fake_build(dataframe, filter_columns, threshold, mask_columns):
         calls["build"] = (list(filter_columns), threshold, mask_columns)
         return type("Result", (), {"population": dataframe})()
 
@@ -351,7 +351,7 @@ def test_load_valid_cells_satellite_only_and_count_check(
         calls["load"] = (dataset_path, area)
         return population
 
-    def fake_build(dataframe, threshold, mask_columns):  # noqa: ANN001, ANN202
+    def fake_build(dataframe, threshold, mask_columns):
         calls["build"] = (threshold, mask_columns)
         return dataframe
 

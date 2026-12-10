@@ -38,17 +38,14 @@ import numpy as np
 import pandas as pd
 from pyproj import CRS
 
-from src.common.geo_metadata import BBox
-from src.common.paths import resolve_relative_to_project_root
-
-from .canonical_grid import (
+from src.analysis.urban_params.canonical_grid import (
     SNAP_UNIT_M,
     CanonicalGridSpec,
     build_canonical_grid,
     is_supported_resolution,
     resolve_output_path,
 )
-from .config import (
+from src.analysis.urban_params.config import (
     ANALYSIS_EXTENT_LAYER_KEY,
     CITY_CONFIG,
     LST_COLUMNS,
@@ -61,8 +58,8 @@ from .config import (
     grid_layer_name,
     resolve_table_path,
 )
-from .grid import GridSpec
-from .io import (
+from src.analysis.urban_params.grid import GridSpec
+from src.analysis.urban_params.io import (
     LayerResource,
     RasterResource,
     bbox_from_layer,
@@ -71,8 +68,18 @@ from .io import (
     get_optional_raster_resource,
     layer_cache,
 )
-from .params import buildings, elevation, lst, lulc, mask, nightlight, population, raster, roads
-from .tables import (
+from src.analysis.urban_params.params import (
+    buildings,
+    elevation,
+    lst,
+    lulc,
+    mask,
+    nightlight,
+    population,
+    raster,
+    roads,
+)
+from src.analysis.urban_params.tables import (
     CELL_ID_COLUMN,
     aligned_bbox,
     build_aligned_grid,
@@ -81,6 +88,8 @@ from .tables import (
     require_grid_layers,
     write_attribute_table,
 )
+from src.common.geo_metadata import BBox
+from src.common.paths import resolve_relative_to_project_root
 
 # ``ParamSet.module_name`` から実体への対応。config.py が直接モジュールを保持すると
 # params/* -> io -> config の循環importになるため、解決はここで行う。

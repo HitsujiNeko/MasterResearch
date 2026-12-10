@@ -27,8 +27,7 @@ from src.analysis.urban_params.io import (
     resolve_layer_name,
 )
 from src.common.geo_metadata import BBox
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS, _make_layer_resource
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS, _make_layer_resource
 
 # ---------------------------------------------------------------------------
 # resolve_layer_name

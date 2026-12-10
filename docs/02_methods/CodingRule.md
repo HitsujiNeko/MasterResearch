@@ -1,6 +1,6 @@
 # コーディング・ドキュメント記法規約（研究プロジェクト用）
 
-**最終更新**: 2026-11-30  
+**最終更新**: 2026-12-10  
 **関連ドキュメント**:  
 
 - AI指示書 → [CLAUDE.md](../../CLAUDE.md)
@@ -99,6 +99,7 @@ def calculate_mean(values: list[float]) -> float:
 - 共通化の対象は関数だけでなく**定数**（CRS・デフォルトパス・プロジェクトルート等）も含む
 - 共通モジュールの配置場所は `src/common/`、対応するテストは `tests/common/` に**必須**（[11. テスト方針](#11-テスト方針)に従う）
 - import は `from src.common.{モジュール} import ...` の絶対importに統一する（`__init__.py` での再エクスポートはしない。利用側は必要なサブモジュールだけをimportし、不要な依存伝播を防ぐ）
+- 相対 import（`from .x import`・`from ..x import`）は使わず、`src.` / `tests.` から始まる絶対 import にする
 - 実行は `python -m src.{パッケージ}.{スクリプト名}` 形式（[docs/setup.md](../setup.md) 6章、[5.4](#54-cli-スクリプトの構成雛形)参照）
 
 ### 5.2 モジュールの最上位に書くもの（import 時の副作用の禁止）
@@ -362,9 +363,11 @@ PR作成時・`main` へのpush時にも自動実行される（[setup.md 12章]
 - 命名規則（`N`。変数・関数はスネークケース、クラスはキャメルケース）
 - 新しい書き方への統一（`UP`。`list[str]` などの組み込みジェネリクス、`collections.abc`、`datetime.UTC` など）
 - `zip()` の `strict` の指定（`B905`）。長さが必ず等しいなら `strict=True`、違うことがあるなら `strict=False` とし理由をコメントに書く
+- 相対 import の禁止（`TID252`。`tests/` も対象）
+- 効いていない `noqa` の検出（`RUF100`）。`noqa` は上の規則を実際に止める行にだけ書き、検査していない規則（`BLE001` など）について理由を残すときは普通のコメントにする
 - `ruff format` によるフォーマット統一
 
-`tests/` では、型ヒント（`ANN`）、パッケージ（`__init__.py`）と `__init__` メソッドの docstring（`D104`・`D107`）、外部ライブラリ（GEE・GDAL・QGIS など）の API 名に合わせた偽オブジェクトのメソッド名（`N802`）を検査しない。それ以外の docstring（モジュール・`test_` 関数・fixture・補助関数・クラス・メソッド。名前が `_` で始まるものを除く）は検査する（11.1）。また、モジュール名に大文字を含む `src/gee/gee_calc_LST.py` とそのテストは、モジュール名（`N999`）を検査しない。除外の設定は `pyproject.toml` の `per-file-ignores` にある
+`tests/` では、型ヒント（`ANN`）、パッケージ（`__init__.py`）と `__init__` メソッドの docstring（`D104`・`D107`）、外部ライブラリ（GEE・GDAL・QGIS など）の API 名に合わせた偽オブジェクトのメソッド名（`N802`）を検査しない。それ以外の docstring（モジュール・`test_` 関数・fixture・補助関数・クラス・メソッド。名前が `_` で始まるものを除く）は検査する（11.1）。また、モジュール名に大文字を含む `src/gee/gee_calc_LST.py` とそのテストは、モジュール名（`N999`）を検査しない。危険操作を止める hook の `.claude/hooks/dangerous_command_guard.py` は、書き換えずに残すため `RUF100` を検査しない。除外の設定は `pyproject.toml` の `per-file-ignores` にある
 
 ### markdownlintで保証される項目（Markdown）
 

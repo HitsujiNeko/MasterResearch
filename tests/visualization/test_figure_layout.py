@@ -1,22 +1,33 @@
-"""figure_layout.py（QGIS非依存のレイアウト計算）のテスト。"""
+"""figure_layout.py（図の共通部品と、QGIS非依存のレイアウト計算）のテスト。"""
 
 from __future__ import annotations
 
+import logging
+from types import SimpleNamespace
+
+import matplotlib
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
+from matplotlib import font_manager
+from matplotlib.colors import to_rgba
 
 from src.visualization.figure_layout import (
+    JAPANESE_FONT_CANDIDATES,
     LEGEND_ITEMS,
     LEGEND_NONE,
     MAP_TOP_MM,
     NONE_BOTTOM_MM,
     SIDE_MARGIN_MM,
+    configure_japanese_font,
+    draw_split_scalebar_bar,
+    expand_extent,
+    halo,
     layout_geometry,
     map_frame_size,
     map_layer_stack,
     page_size,
     present_class_values,
-    roi_extent_with_margin,
     shorten_label,
     validate_layer_names,
 )
@@ -25,32 +36,32 @@ from src.visualization.figure_layout import (
 HANOI_EXTENT = (105.2515, 20.5235, 106.0566, 21.4262)
 
 
-def test_roi_extent_with_margin_expands_each_side() -> None:
+def test_expand_extent_expands_each_side() -> None:
     """各辺に幅・高さの割合分だけマージンが加わる。"""
-    result = roi_extent_with_margin((0.0, 0.0, 10.0, 20.0), ratio=0.1)
+    result = expand_extent((0.0, 0.0, 10.0, 20.0), ratio=0.1)
     assert result == pytest.approx((-1.0, -2.0, 11.0, 22.0))
 
 
-def test_roi_extent_with_margin_zero_ratio_is_identity() -> None:
+def test_expand_extent_zero_ratio_is_identity() -> None:
     """ratio=0 なら範囲は変わらない。"""
     extent = (105.0, 20.0, 106.0, 21.0)
-    assert roi_extent_with_margin(extent, ratio=0.0) == pytest.approx(extent)
+    assert expand_extent(extent, ratio=0.0) == pytest.approx(extent)
 
 
 @pytest.mark.parametrize(
     "extent",
     [(0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 1.0, 0.0), (1.0, 1.0, 0.0, 0.0)],
 )
-def test_roi_extent_with_margin_rejects_degenerate(extent) -> None:
+def test_expand_extent_rejects_degenerate(extent) -> None:
     """退化した範囲は ValueError。"""
     with pytest.raises(ValueError):
-        roi_extent_with_margin(extent)
+        expand_extent(extent)
 
 
-def test_roi_extent_with_margin_rejects_negative_ratio() -> None:
+def test_expand_extent_rejects_negative_ratio() -> None:
     """負の ratio は ValueError。"""
     with pytest.raises(ValueError):
-        roi_extent_with_margin((0.0, 0.0, 1.0, 1.0), ratio=-0.1)
+        expand_extent((0.0, 0.0, 1.0, 1.0), ratio=-0.1)
 
 
 def test_map_frame_size_matches_extent_aspect() -> None:
@@ -324,3 +335,61 @@ def test_map_layer_stack_accepts_objects_compared_by_identity() -> None:
     assert map_layers == [roi, data, sat]
     with pytest.raises(ValueError, match="重複"):
         map_layer_stack(roi, data, backgrounds=[data])
+
+
+@pytest.mark.parametrize(
+    ("installed", "expected"),
+    [
+        (JAPANESE_FONT_CANDIDATES, JAPANESE_FONT_CANDIDATES[0]),
+        # 候補の並び順で選ぶ（インストール済みフォントの並び順ではない）
+        (("Noto Sans CJK JP", "Meiryo"), "Meiryo"),
+    ],
+)
+def test_configure_japanese_font_uses_first_installed_candidate(
+    monkeypatch: pytest.MonkeyPatch, installed: tuple[str, ...], expected: str
+) -> None:
+    """インストール済みの候補のうち、先頭のものを既定のフォントにする。"""
+    fonts = [SimpleNamespace(name=name) for name in installed]
+    monkeypatch.setattr(font_manager.fontManager, "ttflist", fonts)
+    with matplotlib.rc_context():
+        assert configure_japanese_font() == expected
+        assert matplotlib.rcParams["font.family"] == [expected, "DejaVu Sans"]
+
+
+def test_configure_japanese_font_warns_without_candidates(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """候補が 1 つも無ければ、設定を変えずに警告して None を返す。"""
+    monkeypatch.setattr(font_manager.fontManager, "ttflist", [SimpleNamespace(name="Arial")])
+    with matplotlib.rc_context(), caplog.at_level(logging.WARNING):
+        before = list(matplotlib.rcParams["font.family"])
+        assert configure_japanese_font() is None
+        assert matplotlib.rcParams["font.family"] == before
+    assert "和文フォントが見つかりません" in caplog.text
+
+
+def test_halo_returns_stroke_with_given_color_and_width() -> None:
+    """指定した色と太さの縁取りを 1 つ返す。"""
+    effects = halo("white", 1.6)
+    assert len(effects) == 1
+    # matplotlib は縁取りの設定を非公開属性に持つ
+    assert effects[0]._gc == {"linewidth": 1.6, "foreground": "white"}
+
+
+def test_draw_split_scalebar_bar_draws_two_halves() -> None:
+    """左が黒・右が白の同じ長さの矩形を、指定の位置と重ね順で描く。"""
+    figure, axes = plt.subplots()
+    try:
+        draw_split_scalebar_bar(axes, 10.0, 20.0, 8.0, 2.0, zorder=7)
+        left_half, right_half = axes.patches
+        assert left_half.get_xy() == pytest.approx((10.0, 20.0))
+        assert right_half.get_xy() == pytest.approx((14.0, 20.0))
+        for patch, color in ((left_half, "black"), (right_half, "white")):
+            assert patch.get_width() == pytest.approx(4.0)
+            assert patch.get_height() == pytest.approx(2.0)
+            assert patch.get_facecolor() == to_rgba(color)
+            assert patch.get_edgecolor() == to_rgba("black")
+            assert patch.get_linewidth() == pytest.approx(0.5)
+            assert patch.get_zorder() == 7
+    finally:
+        plt.close(figure)

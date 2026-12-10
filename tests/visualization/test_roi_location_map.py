@@ -28,7 +28,6 @@ from src.visualization.roi_location_map import (
     band_geometries,
     bands_legend_label,
     credit_lines,
-    expand_extent,
     format_latitude,
     format_longitude,
     graticule_ticks,
@@ -113,33 +112,6 @@ def test_format_latitude_marks_hemisphere() -> None:
     """北緯・南緯が記号で書き分けられる。"""
     assert format_latitude(21.0) == "21°N"
     assert format_latitude(-8.5) == "8.5°S"
-
-
-def test_expand_extent_adds_margin_to_each_side() -> None:
-    """各辺に幅・高さの割合分の余白が加わる。"""
-    assert expand_extent((0.0, 0.0, 10.0, 20.0), 0.1) == pytest.approx((-1.0, -2.0, 11.0, 22.0))
-
-
-def test_expand_extent_zero_ratio_is_identity() -> None:
-    """割合0なら範囲は変わらない。"""
-    extent = (105.0, 20.0, 106.0, 21.0)
-    assert expand_extent(extent, 0.0) == pytest.approx(extent)
-
-
-@pytest.mark.parametrize(
-    ("extent", "ratio"),
-    [
-        ((0.0, 0.0, 0.0, 1.0), 0.1),  # 幅が0
-        ((0.0, 0.0, 1.0, 0.0), 0.1),  # 高さが0
-        ((0.0, 0.0, 1.0, 1.0), -0.1),  # 割合が負
-    ],
-)
-def test_expand_extent_rejects_invalid_input(
-    extent: tuple[float, float, float, float], ratio: float
-) -> None:
-    """範囲または割合が不正ならエラーになる。"""
-    with pytest.raises(ValueError):
-        expand_extent(extent, ratio)
 
 
 def test_layout_rects_returns_positive_figure_size() -> None:

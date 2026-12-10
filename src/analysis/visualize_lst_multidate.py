@@ -12,10 +12,6 @@ import pandas as pd
 
 from src.common.config import PROJECT_ROOT
 
-# 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
-# （コマンドとして実行する描画スクリプトなので、最上位で設定してよい）
-matplotlib.use("Agg")
-
 SATELLITE_ONLY_DIR = PROJECT_ROOT / "data" / "output" / "satellite_only"
 DEFAULT_OUTPUT = SATELLITE_ONLY_DIR / "multidate" / "satellite_only_multidate_lst_violin.png"
 DEFAULT_SAMPLE_PATHS = [
@@ -175,6 +171,9 @@ def create_violin_plot(
 def main() -> None:
     """スクリプトのエントリーポイント。"""
 
+    # 画面の無い環境でも描画できるようにする。他から import されるモジュールのため、
+    # 最上位ではなく main() の中で設定する（CodingRule.md 5.2）
+    matplotlib.use("Agg")
     args = parse_args()
     sample_paths = [
         path if path.is_absolute() else PROJECT_ROOT / path for path in args.sample_paths

@@ -36,7 +36,7 @@ from matplotlib.lines import Line2D
 
 from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
 from src.common.paths import prepare_output_path
-from src.visualization.water_source_disagreement_map import configure_japanese_font
+from src.visualization.figure_layout import configure_japanese_font
 
 logger = logging.getLogger(__name__)
 

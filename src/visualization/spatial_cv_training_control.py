@@ -23,10 +23,6 @@ import matplotlib
 import matplotlib.pyplot as plt
 import pandas as pd
 
-# 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
-# （コマンドとして実行する描画スクリプトなので、最上位で設定してよい）
-matplotlib.use("Agg")
-
 SCENARIOS = ("satellite_only", "limited")
 MODELS = ("linear", "rf")
 OUTPUT_NAME = "spatial_cv_training_control.png"
@@ -187,6 +183,9 @@ def main(argv: list[str] | None = None) -> None:
     Returns:
         None
     """
+    # 画面の無い環境でも描画できるようにする。他から import されるモジュールのため、
+    # 最上位ではなく main() の中で設定する（CodingRule.md 5.2）
+    matplotlib.use("Agg")
     args = parse_arguments(argv)
     output = args.output or args.summary_csv.parent / OUTPUT_NAME
     table = select_training_control(pd.read_csv(args.summary_csv))

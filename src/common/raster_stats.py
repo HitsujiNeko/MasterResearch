@@ -3,12 +3,15 @@
 取得元（GEE・HTTP 配布サイト・ローカル）に依存しない画素値の集計処理を集約する。
 入力は「有効画素だけを取り出した 1 次元配列」であり、どの画素を有効とみなすかの
 判断は呼び出し側（データセットごとの nodata・マスクの意味づけ）に委ねる。
+
+あわせて、多バンドの画素統計の要点をログへ出力する関数を提供する。
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import Any
+import logging
+from collections.abc import Mapping, Sequence
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -203,3 +206,88 @@ def build_multiband_pixel_statistics(
         for name in saturation_bands
     }
     return statistics
+
+
+class BandLabel(Protocol):
+    """ログに出すバンドの名前と単位（各データソースのバンド定義が満たす）。"""
+
+    @property
+    def output_name(self) -> str:
+        """バンド名（画素統計のキーにも使う）。"""
+        ...
+
+    @property
+    def unit(self) -> str:
+        """値の単位。"""
+        ...
+
+
+def log_pixel_statistics(
+    logger: logging.Logger,
+    pixel_stats: Mapping[str, Any],
+    band_definitions: Sequence[BandLabel],
+    invalid_pixels_message: str,
+    coverage_message: str,
+) -> None:
+    """`build_multiband_pixel_statistics` の結果の要点をログへ出力する。
+
+    出力元が分かるように、呼び出し側のロガーで出力する。
+
+    Args:
+        logger: 出力に使う呼び出し側のロガー。
+        pixel_stats: 画素統計。
+        band_definitions: バンド別統計を出力するバンドの定義（出力順）。
+        invalid_pixels_message: 有効画素率が 1 未満のときの警告文。有効画素率を埋める
+            ``%.4f`` を 1 つ含める。
+        coverage_message: 出力が要求範囲を覆いきれていないときの警告文。
+    """
+    logger.info(
+        "有効画素率: %.4f（有効 %d / 範囲内 %d、ラスタ全体 %d）",
+        pixel_stats["valid_pixel_ratio"],
+        pixel_stats["valid_pixels"],
+        pixel_stats["roi_pixels"],
+        pixel_stats["total_pixels"],
+    )
+    for band in band_definitions:
+        band_stats = pixel_stats[band.output_name]
+        if "min" not in band_stats:
+            logger.warning("バンド %s に有効画素がありません。", band.output_name)
+            continue
+        logger.info(
+            "%s（%s）: 有効 %d 画素（%.4f） min=%.3f median=%.3f p95=%.3f p99=%.3f max=%.3f",
+            band.output_name,
+            band.unit,
+            band_stats["valid_pixels"],
+            band_stats["valid_pixel_ratio"],
+            band_stats["min"],
+            band_stats["median"],
+            band_stats["p95"],
+            band_stats["p99"],
+            band_stats["max"],
+        )
+
+    for band_name, indicators in pixel_stats["saturation"].items():
+        if indicators is None:
+            continue
+        ratio_text = (
+            "算出不可"
+            if indicators["p99_to_max_ratio"] is None
+            else f"{indicators['p99_to_max_ratio']:.3f}"
+        )
+        # 近傍幅は可変なので、文言に固定値を埋め込まず実際の設定値から組み立てる
+        neighborhood_percent = indicators["neighborhood_ratio"] * 100
+        logger.info(
+            "飽和指標 %s: p99/max=%s、最大値と同値 %d 画素、最大値の%.3g%%以内 %d 画素（%.4f）",
+            band_name,
+            ratio_text,
+            indicators["pixels_at_max"],
+            neighborhood_percent,
+            indicators["pixels_near_max"],
+            indicators["ratio_near_max"],
+        )
+
+    if pixel_stats["valid_pixel_ratio"] < 1.0:
+        logger.warning(invalid_pixels_message, pixel_stats["valid_pixel_ratio"])
+    if not pixel_stats["covers_requested_area"]:
+        # 覆えていない領域は出力にも有効率の分母にも現れないため、別途警告する
+        logger.warning(coverage_message)

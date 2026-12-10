@@ -27,6 +27,7 @@ from src.common.config import (
     DEFAULT_OPEN_GIS_OUTPUT_DIR,
     HANOI_UTM_CRS,
     PROJECT_ROOT,
+    WGS84_CRS,
 )
 from src.common.geopackage import replace_geopackage
 from src.common.http_fetch import fetch_json_with_retry
@@ -59,7 +60,7 @@ MICROSOFT_MISSING_EAST = 105.47
 WFS_NATIVE_CRS = "EPSG:3857"
 
 # EPSG:4326 → EPSG:3857 変換器（モジュールロード時に初期化）
-_TRANSFORMER_4326_TO_3857 = pyproj.Transformer.from_crs("EPSG:4326", "EPSG:3857", always_xy=True)
+_TRANSFORMER_4326_TO_3857 = pyproj.Transformer.from_crs(WGS84_CRS, "EPSG:3857", always_xy=True)
 
 
 logger = logging.getLogger(__name__)
@@ -223,7 +224,7 @@ def build_wfs_url(
         f"&bbox={bbox_str}"
         f"&count={count}"
         f"&outputFormat=application/json"
-        f"&srsName=EPSG:4326"
+        f"&srsName={WGS84_CRS}"
     )
 
 
@@ -426,7 +427,7 @@ def write_records_to_gpkg(
     if not records:
         return
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    tile_gdf = gpd.GeoDataFrame(records, geometry="geometry", crs="EPSG:4326")
+    tile_gdf = gpd.GeoDataFrame(records, geometry="geometry", crs=WGS84_CRS)
     mode = "a" if append_mode else "w"
     tile_gdf.to_file(output_path, layer=layer_name, driver="GPKG", mode=mode)
 
@@ -464,7 +465,7 @@ def compute_missing_area_stats(
 
     # 面積計算のため UTM 投影に変換
     gdf_utm = gdf_in_missing.to_crs(HANOI_UTM_CRS)
-    missing_box_utm = gpd.GeoSeries([missing_box], crs="EPSG:4326").to_crs(HANOI_UTM_CRS).iloc[0]
+    missing_box_utm = gpd.GeoSeries([missing_box], crs=WGS84_CRS).to_crs(HANOI_UTM_CRS).iloc[0]
 
     total_building_area_m2 = float(gdf_utm.geometry.area.sum())
     domain_area_m2 = float(missing_box_utm.area)

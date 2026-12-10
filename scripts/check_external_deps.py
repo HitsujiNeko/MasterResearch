@@ -44,7 +44,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import PROJECT_ROOT, WGS84_CRS
 from src.common.console import force_utf8_output
 from src.common.env_file import DEFAULT_ENV_FILE_PATH, resolve_secret
 
@@ -434,9 +434,9 @@ def judge_proj_db(returncode: int | None, stderr: str, metadata: Mapping[str, st
         return CheckResult(
             name,
             STATUS_FAIL,
-            f"gdalsrsinfo EPSG:4326 が失敗しました: {summarize_error(stderr)}{detail}",
+            f"gdalsrsinfo {WGS84_CRS} が失敗しました: {summarize_error(stderr)}{detail}",
         )
-    return CheckResult(name, STATUS_OK, f"EPSG:4326 を解決できました{detail}")
+    return CheckResult(name, STATUS_OK, f"{WGS84_CRS} を解決できました{detail}")
 
 
 def check_proj_db(
@@ -472,7 +472,7 @@ def check_proj_db(
     metadata = read_proj_db_metadata(root / "share" / "proj" / "proj.db")
     try:
         completed = runner(
-            [str(root / "bin" / "gdalsrsinfo.exe"), "EPSG:4326", "-o", "proj4"],
+            [str(root / "bin" / "gdalsrsinfo.exe"), WGS84_CRS, "-o", "proj4"],
             capture_output=True,
             text=True,
             encoding="utf-8",

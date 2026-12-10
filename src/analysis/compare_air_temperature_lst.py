@@ -43,7 +43,7 @@ from rasterio.warp import transform as transform_coordinates
 from rasterio.windows import Window
 from shapely.geometry.base import BaseGeometry
 
-from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT
+from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT, WGS84_EPSG
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.common.paths import (
@@ -104,9 +104,6 @@ ISD_REJECTED_QUALITY_CODES = frozenset({"2", "3", "6", "7"})
 ISD_MAX_OFFSET_MINUTES = 90.0
 
 ROI_SITE_ID = "ROI"
-
-# 観測所の座標の CRS（経緯度）
-WGS84_EPSG = 4326
 
 
 @dataclass(frozen=True)

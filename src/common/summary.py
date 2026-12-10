@@ -6,6 +6,8 @@
 あわせて、結果JSONへ付与する来歴メタデータ（どのコード・どの環境・どの入力から
 生成されたか）を組み立てる関数を提供する。来歴は `provenance` キーとして
 既存のサマリー辞書へ追加する想定で、既存キーのスキーマは変更しない。
+
+途中結果を再利用してよいかの判定に使う、コードの内容ダイジェストの算出も扱う。
 """
 
 from __future__ import annotations
@@ -222,6 +224,31 @@ def describe_code_files(
             continue
         files.append({"path": relative_path, "sha256": compute_code_sha256(file_path.read_bytes())})
     return {"watch_paths": paths, "files": files}
+
+
+def compute_code_digest(script: str, extra_watch_paths: Iterable[str] = ()) -> str | None:
+    """途中結果の再利用判定に使う、来歴と同じ範囲のコードの内容ダイジェストを求める。
+
+    来歴と同じ範囲（生成スクリプト・`CODE_WATCH_PATHS`（`src/common/` 全体を含む）・
+    `extra_watch_paths`）の git 追跡ファイルのハッシュ一覧（`describe_code_files`。改行は
+    LF にそろえる）から求める。範囲には結果に効かないコードも含むため、それらを変えた
+    場合も途中結果は計算し直しになる。コードが変わった後に、変わる前の途中結果を使い
+    回さないためである。
+
+    Args:
+        script: 実行スクリプトのモジュール名（`build_provenance` の `script` と同じ形）。
+        extra_watch_paths: 追加で対象にするコードのパス（リポジトリルート基準の `/` 区切り）。
+
+    Returns:
+        SHA-256 の16進文字列。git を利用できない場合は `None`。
+    """
+    code = describe_code_files(
+        [script_module_to_path(script), *CODE_WATCH_PATHS, *extra_watch_paths]
+    )
+    if code is None:
+        return None
+    files = json.dumps(code["files"], ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(files.encode("utf-8")).hexdigest()
 
 
 def find_watch_paths_without_files(

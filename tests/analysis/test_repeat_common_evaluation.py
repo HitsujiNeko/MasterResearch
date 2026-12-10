@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 from pathlib import Path
 
 import numpy as np
@@ -21,13 +20,11 @@ from src.analysis.repeat_common_evaluation import (
     REPEAT_WATCH_PATHS,
     RUN_CONDITIONS_KEY,
     build_run_conditions,
-    compute_code_digest,
     load_completed_seed,
     main,
     prepare_limited_sample,
     resolve_limited_feature_columns,
     resolve_output_suffix,
-    resolve_seeds,
     seed_paths,
     summarize_seed_differences,
     summarize_seed_variation,
@@ -112,10 +109,6 @@ def _fold_frame(offset: float) -> pd.DataFrame:
 
 class TestHelpers:
     """補助関数のテスト。"""
-
-    def test_seeds_are_consecutive_from_first_seed(self) -> None:
-        """シードは最初のシードからの連番（既定 42〜61 の20個）。"""
-        assert resolve_seeds(42, 20) == list(range(42, 62))
 
     def test_seed_files_are_not_scanned_as_results(self) -> None:
         """シードごとの途中結果は `_results.json` で終わらない（陳腐化チェックの対象外）。"""
@@ -342,18 +335,6 @@ class TestResume:
 
         assert load_completed_seed(tmp_path, 42, "abc", conditions) is None
 
-    def test_code_digest_is_stable_in_repository(self) -> None:
-        """コードを変えなければ、コードのダイジェストは同じ値になる。
-
-        git が無い環境では `None` を返す契約のため、実リポジトリを使う本テストは飛ばす。
-        """
-        if shutil.which("git") is None:
-            pytest.skip("git が利用できない環境")
-        digest = compute_code_digest()
-
-        assert digest is not None
-        assert compute_code_digest() == digest
-
 
 class TestMain:
     """main() のテスト（合成データで2シードを通す）。"""
@@ -485,7 +466,7 @@ class TestMain:
         main(argv)
         extra_argv = ["--rf-trees", "6"] if change == "rf_trees" else []
         if change == "code":
-            monkeypatch.setattr(repeat, "compute_code_digest", lambda: "changed-code")
+            monkeypatch.setattr(repeat, "compute_code_digest", lambda *args: "changed-code")
         if change == "dataset":
             (tmp_path / "dataset_limited_20220906_032358_hanoi_30m.gpkg").write_bytes(b"rebuilt")
         if change == "packages":

@@ -193,6 +193,7 @@ class TestRun:
         assert metadata["source_details"] == {"download_source": "Google Earth Engine"}
         raster_summary = metadata["raster_summary"]
         assert raster_summary["valid_pixel_count"] > 0
+        assert raster_summary["clip_method"] == "polygon mask with crop=true"
         assert raster_summary["statistics"]["min"] >= 0
 
     def test_nan_project_id_stops_before_authentication(
@@ -279,7 +280,7 @@ class TestRun:
         monkeypatch.setattr(
             target,
             "read_raster_summary",
-            lambda output_path, recorded_path=None: {"statistics": {"mean": np.nan}},
+            lambda *args, **kwargs: {"statistics": {"mean": np.nan}},
         )
 
         with pytest.raises(ValueError, match="NaN"):
@@ -341,7 +342,7 @@ class TestOverwriteKeepsExistingOutputs:
             ("clip_raster_to_roi", _clip_then_fail, RuntimeError),
             (
                 "read_raster_summary",
-                lambda output_path, recorded_path=None: {"statistics": {"mean": np.nan}},
+                lambda *args, **kwargs: {"statistics": {"mean": np.nan}},
                 ValueError,
             ),
         ],

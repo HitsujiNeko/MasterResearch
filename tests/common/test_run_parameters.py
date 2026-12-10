@@ -19,7 +19,11 @@ from src.common.regression_models import (
     RF_MIN_SAMPLES_LEAF,
     fit_random_forest,
 )
-from src.common.run_parameters import build_run_parameters, build_run_parameters_from_args
+from src.common.run_parameters import (
+    build_run_parameters,
+    build_run_parameters_from_args,
+    resolve_seeds,
+)
 
 # 記録するキーの一覧。シナリオ間で同一のキー構成を保証するため、ここで固定する。
 EXPECTED_KEYS = {
@@ -180,3 +184,15 @@ class TestBuildRunParametersFromArgs:
 
         with pytest.raises(ValueError, match="rf_trees"):
             build_run_parameters_from_args(args)
+
+
+class TestResolveSeeds:
+    """resolve_seeds のテスト。"""
+
+    def test_seeds_are_consecutive_from_first_seed(self) -> None:
+        """シードは最初のシードからの連番（既定 42〜61 の20個）。"""
+        assert resolve_seeds(42, 20) == list(range(42, 62))
+
+    def test_no_seeds_when_count_is_zero(self) -> None:
+        """シード数が 0 なら空の一覧になる。"""
+        assert resolve_seeds(42, 0) == []

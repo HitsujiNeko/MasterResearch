@@ -25,7 +25,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 from pyproj import Transformer
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import PROJECT_ROOT, WGS84_CRS
 from src.common.http_fetch import fetch_bytes_with_retry
 
 logger = logging.getLogger(__name__)
@@ -138,7 +138,7 @@ def lonlat_to_mercator(lon: float, lat: float) -> tuple[float, float]:
     if math.isnan(lat):
         raise ValueError(f"緯度が数値ではありません: {lat}")
     lat = max(min(lat, _MAX_LATITUDE), -_MAX_LATITUDE)
-    x, y = _transformer("EPSG:4326", "EPSG:3857").transform(lon, lat)
+    x, y = _transformer(WGS84_CRS, "EPSG:3857").transform(lon, lat)
     return float(x), float(y)
 
 
@@ -161,7 +161,7 @@ def mercator_to_lonlat(x: float, y: float) -> tuple[float, float]:
         raise ValueError(f"メルカトル X が世界範囲（±{ORIGIN_SHIFT} m）の外です: {x}")
     if not math.isfinite(y):
         raise ValueError(f"メルカトル Y が有限の数値ではありません: {y}")
-    lon, lat = _transformer("EPSG:3857", "EPSG:4326").transform(x, y)
+    lon, lat = _transformer("EPSG:3857", WGS84_CRS).transform(x, y)
     return float(lon), float(lat)
 
 

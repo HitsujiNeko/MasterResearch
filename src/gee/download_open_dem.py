@@ -33,11 +33,12 @@ from rasterio.enums import Resampling
 from rasterio.mask import mask
 from rasterio.warp import calculate_default_transform, reproject
 
-from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT
+from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT, WGS84_CRS
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.http_fetch import fetch_bytes_with_retry
 from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
+from src.common.raster_area import read_raster_summary
 from src.common.roi import load_roi_geometry
 from src.common.staged_output import replace_file, staging_path
 from src.common.summary import save_summary
@@ -203,7 +204,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-crs",
-        default="EPSG:4326",
+        default=WGS84_CRS,
         help="出力GeoTIFFのCRS。",
     )
     parser.add_argument(
@@ -413,50 +414,6 @@ def clip_raster_to_roi(
             dst.write(reprojected_array)
 
 
-def read_raster_summary(output_path: Path, recorded_path: Path | None = None) -> dict[str, Any]:
-    """保存済みGeoTIFFのメタデータと基本統計を取得する。
-
-    Args:
-        output_path: 読み込む GeoTIFF のパス。
-        recorded_path: メタデータの ``path`` に記録するパス。一時ファイルを読んで
-            最終の出力先を記録する場合に渡す。``None`` なら ``output_path`` を記録する。
-
-    Returns:
-        CRS・解像度・範囲・基本統計などを持つ辞書。
-    """
-    with rasterio.open(output_path) as src:
-        masked_array = src.read(1, masked=True).astype(np.float32)
-        valid_values = masked_array.compressed()
-        bounds = src.bounds
-        summary = {
-            "path": to_project_relative_string(recorded_path or output_path),
-            "crs": src.crs.to_string() if src.crs is not None else None,
-            "resolution": [float(src.res[0]), float(src.res[1])],
-            "width": int(src.width),
-            "height": int(src.height),
-            "bounds": {
-                "minx": float(bounds.left),
-                "miny": float(bounds.bottom),
-                "maxx": float(bounds.right),
-                "maxy": float(bounds.top),
-            },
-            "dtype": str(src.dtypes[0]),
-            "nodata": None if src.nodata is None else float(src.nodata),
-            "valid_pixel_count": int(valid_values.size),
-            "clip_method": "polygon mask with crop=true",
-        }
-        if valid_values.size == 0:
-            summary["statistics"] = None
-        else:
-            summary["statistics"] = {
-                "min": float(valid_values.min()),
-                "max": float(valid_values.max()),
-                "mean": float(valid_values.mean()),
-                "std": float(valid_values.std()),
-            }
-    return summary
-
-
 def build_metadata(
     dataset_config: DemDatasetConfig,
     roi_path: Path,
@@ -581,7 +538,11 @@ def run(
                 )
             source_details = {"download_source": "Google Earth Engine"}
 
-        raster_summary = read_raster_summary(temp_output_path, recorded_path=resolved_output_path)
+        raster_summary = read_raster_summary(
+            temp_output_path,
+            recorded_path=resolved_output_path,
+            extra_fields={"clip_method": "polygon mask with crop=true"},
+        )
         metadata = build_metadata(
             dataset_config=dataset_config,
             roi_path=roi_path,

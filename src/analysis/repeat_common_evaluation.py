@@ -33,7 +33,6 @@ SHA-256・Python と主要ライブラリのバージョンを含め、条件の
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import time
 from collections.abc import Mapping, Sequence
@@ -69,15 +68,14 @@ from src.common.evaluation_cells import (
     select_evaluation_rows,
 )
 from src.common.paths import to_project_relative_string
+from src.common.run_parameters import resolve_seeds
 from src.common.summary import (
-    CODE_WATCH_PATHS,
     build_provenance,
+    compute_code_digest,
     compute_file_sha256,
-    describe_code_files,
     get_package_versions,
     get_python_version,
     save_summary,
-    script_module_to_path,
 )
 
 SCRIPT_MODULE = "src.analysis.repeat_common_evaluation"
@@ -174,18 +172,6 @@ def resolve_output_suffix(water_index_mode: str) -> str:
     return f"_wi_{water_index_mode}"
 
 
-def resolve_seeds(first_seed: int, n_seeds: int) -> list[int]:
-    """反復に使うシードの一覧を求める。
-
-    Args:
-        first_seed: 最初のシード。
-        n_seeds: シード数。
-    Returns:
-        `first_seed` から連番の `n_seeds` 個のシード。
-    """
-    return list(range(first_seed, first_seed + n_seeds))
-
-
 def resolve_limited_feature_columns(
     water_index_mode: str = _LIMITED_DEFAULTS.water_index,
 ) -> list[str]:
@@ -270,27 +256,6 @@ def build_limited_configuration(
         "water_index_mode": water_index_mode,
         "population_sources": list(_LIMITED_DEFAULTS.population_source),
     }
-
-
-def compute_code_digest() -> str | None:
-    """途中結果の再利用判定に使う、来歴と同じ範囲のコードの内容ダイジェストを求める。
-
-    来歴と同じ範囲（本スクリプト・既定の監視パス（`src/common/` 全体を含む）・
-    `REPEAT_WATCH_PATHS`）の git 追跡ファイルのハッシュ一覧（`describe_code_files`。改行は
-    LF にそろえる）から求める。範囲には結果に効かないコードも含むため、それらを変えた
-    場合も途中結果は計算し直しになる。コードが変わった後に、変わる前の途中結果を使い
-    回さないためである。
-
-    Returns:
-        SHA-256 の16進文字列。git を利用できない場合は `None`。
-    """
-    code = describe_code_files(
-        [script_module_to_path(SCRIPT_MODULE), *CODE_WATCH_PATHS, *REPEAT_WATCH_PATHS]
-    )
-    if code is None:
-        return None
-    files = json.dumps(code["files"], ensure_ascii=False, sort_keys=True)
-    return hashlib.sha256(files.encode("utf-8")).hexdigest()
 
 
 def resolve_dataset_paths(metadata: Mapping[str, Any]) -> dict[str, Path]:
@@ -605,7 +570,7 @@ def main(argv: list[str] | None = None) -> None:
         args.rf_trees,
         metadata["cv_splits"],
         limited_feature_columns,
-        compute_code_digest(),
+        compute_code_digest(SCRIPT_MODULE, REPEAT_WATCH_PATHS),
         dataset_hashes,
         args.water_index,
     )

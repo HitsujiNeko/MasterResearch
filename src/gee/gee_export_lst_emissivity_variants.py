@@ -38,7 +38,7 @@ from typing import Any
 
 import ee
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import PROJECT_ROOT, WGS84_EPSG
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path, resolve_existing_path
@@ -376,7 +376,7 @@ def run_export(
     ensure_writable(summary_path, overwrite)
 
     config, roi, roi_path = load_gee_context(config_path)
-    output_epsg = int(config.get("output_epsg", 4326))
+    output_epsg = int(config.get("output_epsg", WGS84_EPSG))
     raw_sr_image, collection_toa = fetch_observation(observation_datetime_utc, roi, sensor)
     scene_index = get_scene_index(raw_sr_image)
     grid = resolve_native_grid(raw_sr_image, collection_toa) if native_grid else None

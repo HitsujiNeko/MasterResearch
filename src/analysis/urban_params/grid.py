@@ -13,6 +13,7 @@ import numpy as np
 from pyproj import CRS, Transformer
 from rasterio.transform import Affine, from_origin
 
+from src.common.config import WGS84_EPSG
 from src.common.geo_metadata import BBox
 
 
@@ -76,7 +77,7 @@ def build_grid(
     if factor <= 0 or abs(coarse_res_m - (factor * fine_res_m)) > 1e-6:
         raise ValueError("coarse_res_m は fine_res_m の整数倍で指定してください。")
 
-    wgs84 = CRS.from_epsg(4326)
+    wgs84 = CRS.from_epsg(WGS84_EPSG)
     to_wgs84 = Transformer.from_crs(analysis_crs, wgs84, always_xy=True)
     fine_width = int(math.ceil((bbox_analysis.maxx - bbox_analysis.minx) / fine_res_m))
     fine_height = int(math.ceil((bbox_analysis.maxy - bbox_analysis.miny) / fine_res_m))

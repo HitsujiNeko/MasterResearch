@@ -6,7 +6,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
-from src.common.config import PROJECT_ROOT  # io.py/run.py へ再エクスポート
+from src.common.config import (
+    HANOI_VN2000_EPSG,
+    PROJECT_ROOT,  # io.py/run.py へ再エクスポート
+    WGS84_EPSG,
+)
 
 # 衛星指標ラスタのバンド説明として検出対象とするキー一覧。
 # MNDWI は NDWI を部分文字列として含むため、ファイル名による判定では
@@ -83,49 +87,49 @@ def resolve_table_path(
 
 CITY_CONFIG: dict[str, dict[str, Any]] = {
     "hanoi": {
-        "analysis_epsg": 5897,
+        "analysis_epsg": HANOI_VN2000_EPSG,
         "layers": {
             "roi": {
                 "path": "data/gis/boundaries/hanoi/hanoi_ROI_EPSG4326.shp",
                 "layer": "hanoi_ROI_EPSG4326",
-                "crs_epsg": 4326,
+                "crs_epsg": WGS84_EPSG,
             },
             "open_buildings": {
                 "path": "data/gis/buildings/hanoi_gba_buildings.gpkg",
                 "layer": "buildings",
-                "crs_epsg": 4326,
+                "crs_epsg": WGS84_EPSG,
             },
             "open_roads": {
                 "path": "data/gis/roads/hanoi_osm_roads.gpkg",
                 "layer": "roads",
-                "crs_epsg": 4326,
+                "crs_epsg": WGS84_EPSG,
             },
             # 測量GISの有効域（CS の図郭内枠80図葉の和集合、単一ポリゴン）。
             # src.preprocessing.build_survey_extent_hanoi が CS から生成する。
             "survey_extent": {
                 "path": "data/gis/survey/hanoi_survey_extent.gpkg",
                 "layer": "survey_extent",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
             "rg": {
                 "path": "整備データ/merge/merge_RG.gpkg",
                 "layer": "elements",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
             "cs": {
                 "path": "整備データ/merge/merge_CS.gpkg",
                 "layer": "elements",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
             "dc": {
                 "path": "整備データ/merge/merge_DC.gpkg",
                 "layer": "elements",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
             "gt": {
                 "path": "整備データ/merge/merge_GT.gpkg",
                 "layer": "elements",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
             # 現在どのシナリオからも参照していない。水域パラメータ（水域被覆率・
             # 水域近接距離）の採否が保留であり、採用時に full シナリオの参照先と
@@ -133,12 +137,12 @@ CITY_CONFIG: dict[str, dict[str, Any]] = {
             "th": {
                 "path": "整備データ/merge/merge_TH.gpkg",
                 "layer": "elements",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
             "tv": {
                 "path": "整備データ/merge/merge_TV.gpkg",
                 "layer": "elements",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
             # 現在どのシナリオからも参照していない。full シナリオの標高を
             # 測量DH（点・等高線）で算出するかFABDEMの暫定適用とするかが
@@ -146,7 +150,7 @@ CITY_CONFIG: dict[str, dict[str, Any]] = {
             "dh": {
                 "path": "整備データ/merge/merge_DH.gpkg",
                 "layer": "elements",
-                "crs_epsg": 5897,
+                "crs_epsg": HANOI_VN2000_EPSG,
             },
         },
         # ラスタ入力。レイヤ名・CRS変換器といったベクタ固有の設定項目を持たないため、

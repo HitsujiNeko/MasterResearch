@@ -26,12 +26,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import geopandas as gpd
 import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
-from rasterio.mask import mask
 from rasterio.warp import calculate_default_transform, reproject, transform_bounds
 from rasterio.windows import Window, from_bounds
 
@@ -44,6 +42,7 @@ from src.common.config import (
 from src.common.http_fetch import fetch_json_with_retry
 from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
+from src.common.raster_area import clip_single_band_to_area
 from src.common.raster_classes import build_class_distribution
 from src.common.roi import load_roi_geometry
 from src.common.summary import save_summary
@@ -448,58 +447,6 @@ def reproject_to_wgs84(subset_path: Path, output_path: Path) -> Path:
     return output_path
 
 
-def clip_to_roi(raster_path: Path, roi_gdf: gpd.GeoDataFrame, output_path: Path) -> dict[str, Any]:
-    """ラスタを ROI ポリゴンでクリップして GeoTIFF に保存する。
-
-    Args:
-        raster_path (Path): 入力 GeoTIFF パス。
-        roi_gdf (gpd.GeoDataFrame): ROI（EPSG:4326）。
-        output_path (Path): 出力 GeoTIFF パス。
-
-    Returns:
-        dict[str, Any]: 出力ラスタの諸元（CRS・解像度・bounds・画素数）。
-    """
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with rasterio.open(raster_path) as source:
-        roi_in_source_crs = roi_gdf.to_crs(source.crs)
-        clipped_array, clipped_transform = mask(
-            source,
-            shapes=[geometry.__geo_interface__ for geometry in roi_in_source_crs.geometry],
-            crop=True,
-            indexes=[1],
-            nodata=OUTPUT_NODATA,
-        )
-        profile = source.profile.copy()
-
-    profile.update(
-        count=1,
-        height=clipped_array.shape[1],
-        width=clipped_array.shape[2],
-        transform=clipped_transform,
-        nodata=OUTPUT_NODATA,
-    )
-    with rasterio.open(output_path, "w", **profile) as destination:
-        destination.write(clipped_array)
-
-    with rasterio.open(output_path) as destination:
-        bounds = destination.bounds
-        return {
-            "crs": destination.crs.to_string() if destination.crs is not None else None,
-            "dtype": str(destination.dtypes[0]),
-            "width": int(destination.width),
-            "height": int(destination.height),
-            "resolution": [float(destination.res[0]), float(destination.res[1])],
-            "bounds": {
-                "minx": float(bounds.left),
-                "miny": float(bounds.bottom),
-                "maxx": float(bounds.right),
-                "maxy": float(bounds.top),
-            },
-            "nodata": float(OUTPUT_NODATA),
-        }
-
-
 def build_summary(
     year: int,
     item: dict[str, Any],
@@ -659,8 +606,12 @@ def run(
     # 再投影の中間生成物はキャッシュ側へ置き、data/gis の成果物は ROI クリップ済みのみとする
     reprojected_path = cache_path.with_name(f"{cache_path.stem}_wgs84.tif")
     reproject_to_wgs84(subset_path=subset_path, output_path=reprojected_path)
-    raster_profile = clip_to_roi(
-        raster_path=reprojected_path, roi_gdf=roi_gdf, output_path=resolved_output_path
+    raster_profile = clip_single_band_to_area(
+        source_path=reprojected_path,
+        area_gdf=roi_gdf,
+        output_path=resolved_output_path,
+        band_index=1,
+        nodata=OUTPUT_NODATA,
     )
     if raster_profile["crs"] != WGS84_CRS:
         logger.warning("出力 CRS が %s ではありません: %s", WGS84_CRS, raster_profile["crs"])

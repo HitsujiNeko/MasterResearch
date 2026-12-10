@@ -17,7 +17,7 @@ from rasterio.transform import from_origin
 from shapely.geometry import Polygon, box
 
 from src.common import raster_area as target
-from tests.helpers import HANOI_ROI_BOUNDS
+from tests.helpers import HANOI_ROI_BOUNDS, write_test_raster
 
 
 class TestValidateBbox:
@@ -541,3 +541,163 @@ class TestWriteFloatRaster:
             )
 
         assert not (tmp_path / "out.tif").exists()
+
+
+class TestClipSingleBandToArea:
+    """clip_single_band_to_area のテスト（合成ラスタを使いネットワークは使わない）。"""
+
+    @staticmethod
+    def _write_source_raster(path: Path) -> None:
+        """バンドごとに一定値を持つ 3 バンドの合成ラスタを書き出す。
+
+        バンド n の全画素値を (n * 10) とし、どのバンドを読んだかを値で判別できるようにする。
+        """
+        transform = from_origin(105.0, 21.0, 0.1, 0.1)
+        profile = {
+            "driver": "GTiff",
+            "dtype": "uint8",
+            "count": 3,
+            "width": 10,
+            "height": 10,
+            "crs": "EPSG:4326",
+            "transform": transform,
+        }
+        with rasterio.open(path, "w", **profile) as destination:
+            for band_index in range(1, 4):
+                destination.write(np.full((10, 10), band_index * 10, dtype=np.uint8), band_index)
+
+    @staticmethod
+    def _roi_geodataframe() -> gpd.GeoDataFrame:
+        """合成ラスタの左上 4x4 画素分を覆う ROI を作る。"""
+        return gpd.GeoDataFrame(
+            geometry=[box(105.0, 20.6, 105.4, 21.0)],
+            crs="EPSG:4326",
+        )
+
+    def test_extracts_requested_band_only(self, tmp_path: Path) -> None:
+        """指定したバンドだけが単バンドの出力として書き出される。"""
+        source_path = tmp_path / "source.tif"
+        output_path = tmp_path / "clipped.tif"
+        self._write_source_raster(source_path)
+
+        target.clip_single_band_to_area(
+            source_path, self._roi_geodataframe(), output_path, band_index=2, nodata=0
+        )
+
+        with rasterio.open(output_path) as destination:
+            assert destination.count == 1
+            # バンド2の値（20）だけが現れ、他バンドの値（10・30）は現れない
+            assert set(np.unique(destination.read(1))) <= {20, 0}
+            assert 20 in np.unique(destination.read(1))
+
+    def test_preserves_crs_and_resolution(self, tmp_path: Path) -> None:
+        """出力の CRS（EPSG:4326）と解像度が入力から維持される。"""
+        source_path = tmp_path / "source.tif"
+        output_path = tmp_path / "clipped.tif"
+        self._write_source_raster(source_path)
+
+        raster_profile = target.clip_single_band_to_area(
+            source_path, self._roi_geodataframe(), output_path, band_index=1, nodata=0
+        )
+
+        assert raster_profile["crs"] == "EPSG:4326"
+        assert raster_profile["resolution"] == pytest.approx([0.1, 0.1])
+        assert raster_profile["dtype"] == "uint8"
+        assert raster_profile["nodata"] == float(0)
+
+    def test_crops_to_roi_extent(self, tmp_path: Path) -> None:
+        """出力範囲が ROI の BBOX まで切り詰められる。"""
+        source_path = tmp_path / "source.tif"
+        output_path = tmp_path / "clipped.tif"
+        self._write_source_raster(source_path)
+
+        raster_profile = target.clip_single_band_to_area(
+            source_path, self._roi_geodataframe(), output_path, band_index=1, nodata=0
+        )
+
+        # 元ラスタは 10x10 画素、ROI は 4x4 画素分
+        assert (raster_profile["width"], raster_profile["height"]) == (4, 4)
+        assert raster_profile["bounds"]["minx"] == pytest.approx(105.0)
+        assert raster_profile["bounds"]["maxy"] == pytest.approx(21.0)
+
+    def test_reprojects_roi_given_in_other_crs(self, tmp_path: Path) -> None:
+        """ROI が別 CRS で与えられてもラスタ側の CRS に変換してクリップする。"""
+        source_path = tmp_path / "source.tif"
+        output_path = tmp_path / "clipped.tif"
+        self._write_source_raster(source_path)
+        roi_in_utm = self._roi_geodataframe().to_crs("EPSG:32648")
+
+        raster_profile = target.clip_single_band_to_area(
+            source_path, roi_in_utm, output_path, band_index=1, nodata=0
+        )
+
+        assert raster_profile["crs"] == "EPSG:4326"
+        assert raster_profile["width"] > 0
+
+    def test_fills_outside_polygon_with_given_nodata(self, tmp_path: Path) -> None:
+        """ポリゴン外は引数の nodata で埋まり、出力の nodata にも記録される。"""
+        source_path = tmp_path / "source.tif"
+        output_path = tmp_path / "clipped.tif"
+        self._write_source_raster(source_path)
+        triangle = gpd.GeoDataFrame(
+            geometry=[Polygon([(105.0, 20.6), (105.4, 21.0), (105.0, 21.0)])],
+            crs="EPSG:4326",
+        )
+
+        raster_profile = target.clip_single_band_to_area(
+            source_path, triangle, output_path, band_index=3, nodata=255
+        )
+
+        assert raster_profile["nodata"] == 255.0
+        with rasterio.open(output_path) as destination:
+            assert destination.nodata == 255
+            assert set(np.unique(destination.read(1))) == {30, 255}
+
+
+class TestReadRasterSummary:
+    """read_raster_summary のテスト。"""
+
+    @staticmethod
+    def _write(path: Path, values: np.ndarray) -> None:
+        """nodata=-9999 の 1 バンドの合成ラスタを書き出す。"""
+        write_test_raster(
+            path,
+            values.astype(np.float32),
+            transform=from_origin(105.0, 21.0, 0.1, 0.1),
+            nodata=-9999.0,
+        )
+
+    def test_reports_statistics_of_valid_pixels(self, tmp_path: Path) -> None:
+        """nodata を除いた画素で統計を求める。"""
+        path = tmp_path / "dem.tif"
+        self._write(path, np.array([[1.0, 3.0], [-9999.0, 5.0]]))
+
+        summary = target.read_raster_summary(path)
+
+        assert summary["path"].endswith("dem.tif")
+        assert summary["valid_pixel_count"] == 3
+        assert summary["statistics"]["min"] == 1.0
+        assert summary["statistics"]["max"] == 5.0
+        assert summary["statistics"]["mean"] == pytest.approx(3.0)
+
+    def test_records_given_path_and_extra_fields_before_statistics(self, tmp_path: Path) -> None:
+        """記録するパスを差し替えられ、追加項目は statistics の直前に入る。"""
+        path = tmp_path / "staged.tif"
+        self._write(path, np.ones((2, 2)))
+
+        summary = target.read_raster_summary(
+            path, recorded_path=tmp_path / "final.tif", extra_fields={"clip_method": "polygon"}
+        )
+
+        assert summary["path"].endswith("final.tif")
+        assert list(summary)[-3:] == ["valid_pixel_count", "clip_method", "statistics"]
+
+    def test_returns_no_statistics_without_valid_pixels(self, tmp_path: Path) -> None:
+        """有効画素が無ければ statistics は None になる。"""
+        path = tmp_path / "empty.tif"
+        self._write(path, np.full((2, 2), -9999.0))
+
+        summary = target.read_raster_summary(path)
+
+        assert summary["valid_pixel_count"] == 0
+        assert summary["statistics"] is None

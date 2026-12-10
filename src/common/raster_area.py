@@ -9,6 +9,7 @@ ROI または試行実行用 BBOX から取得対象範囲を作る処理、そ�
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,7 @@ from rasterio.transform import array_bounds
 from shapely.geometry import box
 
 from src.common.config import WGS84_CRS
-from src.common.paths import resolve_existing_path
+from src.common.paths import resolve_existing_path, to_project_relative_string
 from src.common.roi import load_roi_geometry
 
 logger = logging.getLogger(__name__)
@@ -263,6 +264,118 @@ def build_raster_profile_record(raster_path: Path) -> dict[str, Any]:
             },
             "nodata": None if raster.nodata is None else float(raster.nodata),
         }
+
+
+def clip_single_band_to_area(
+    source_path: Path,
+    area_gdf: gpd.GeoDataFrame,
+    output_path: Path,
+    band_index: int,
+    nodata: float,
+) -> dict[str, Any]:
+    """ラスタの 1 バンドを対象範囲のポリゴンで切り抜き、単バンドの GeoTIFF に保存する。
+
+    `read_clipped_float_array` と違って float32 に変換せず、入力の dtype のまま書き出す。
+    土地被覆のように値がクラス番号を表すラスタで使う。
+
+    Args:
+        source_path: 入力 GeoTIFF パス。
+        area_gdf: 切り抜く範囲（CRS はソースへ変換して用いる）。
+        output_path: 出力 GeoTIFF パス。
+        band_index: 読み出すバンド番号（1 始まり）。
+        nodata: 範囲外を埋める無効値（出力の nodata にもする）。
+
+    Returns:
+        出力ラスタの諸元（CRS・dtype・寸法・解像度・範囲・nodata）。
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with rasterio.open(source_path) as source:
+        area_in_source_crs = area_gdf.to_crs(source.crs)
+        clipped_array, clipped_transform = mask(
+            source,
+            shapes=[geometry.__geo_interface__ for geometry in area_in_source_crs.geometry],
+            crop=True,
+            indexes=[band_index],
+            nodata=nodata,
+        )
+        profile = source.profile.copy()
+
+    profile.update(
+        count=1,
+        height=clipped_array.shape[1],
+        width=clipped_array.shape[2],
+        transform=clipped_transform,
+        nodata=nodata,
+    )
+    with rasterio.open(output_path, "w", **profile) as destination:
+        destination.write(clipped_array)
+
+    with rasterio.open(output_path) as destination:
+        bounds = destination.bounds
+        return {
+            "crs": destination.crs.to_string() if destination.crs is not None else None,
+            "dtype": str(destination.dtypes[0]),
+            "width": int(destination.width),
+            "height": int(destination.height),
+            "resolution": [float(destination.res[0]), float(destination.res[1])],
+            "bounds": {
+                "minx": float(bounds.left),
+                "miny": float(bounds.bottom),
+                "maxx": float(bounds.right),
+                "maxy": float(bounds.top),
+            },
+            "nodata": float(nodata),
+        }
+
+
+def read_raster_summary(
+    raster_path: Path,
+    recorded_path: Path | None = None,
+    extra_fields: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """保存済み GeoTIFF の 1 バンド目の諸元と基本統計を取得する。
+
+    Args:
+        raster_path: 読み込む GeoTIFF のパス。
+        recorded_path: 返り値の ``path`` に記録するパス。一時ファイルを読んで
+            最終の出力先を記録する場合に渡す。``None`` なら ``raster_path`` を記録する。
+        extra_fields: 追加で記録する項目。``statistics`` の直前に入る。
+
+    Returns:
+        パス・CRS・解像度・範囲・有効画素数・基本統計などを持つ辞書。
+        有効画素が無い場合、``statistics`` は ``None``。
+    """
+    with rasterio.open(raster_path) as source:
+        valid_values = source.read(1, masked=True).astype(np.float32).compressed()
+        bounds = source.bounds
+        summary = {
+            "path": to_project_relative_string(recorded_path or raster_path),
+            "crs": source.crs.to_string() if source.crs is not None else None,
+            "resolution": [float(source.res[0]), float(source.res[1])],
+            "width": int(source.width),
+            "height": int(source.height),
+            "bounds": {
+                "minx": float(bounds.left),
+                "miny": float(bounds.bottom),
+                "maxx": float(bounds.right),
+                "maxy": float(bounds.top),
+            },
+            "dtype": str(source.dtypes[0]),
+            "nodata": None if source.nodata is None else float(source.nodata),
+            "valid_pixel_count": int(valid_values.size),
+        }
+        summary.update(extra_fields or {})
+        if valid_values.size == 0:
+            summary["statistics"] = None
+        else:
+            summary["statistics"] = {
+                "min": float(valid_values.min()),
+                "max": float(valid_values.max()),
+                "mean": float(valid_values.mean()),
+                "std": float(valid_values.std()),
+            }
+    return summary
 
 
 def write_float_raster(

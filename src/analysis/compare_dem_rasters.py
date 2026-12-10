@@ -22,6 +22,7 @@ from rasterio.warp import reproject
 from scipy.stats import pearsonr
 
 from src.common.paths import to_project_relative_string
+from src.common.raster_area import read_raster_summary
 
 DIFF_NODATA = -9999.0
 
@@ -87,47 +88,6 @@ def ensure_parent_directory(path: Path) -> None:
         path (Path): 保存先ファイルパス。
     """
     path.parent.mkdir(parents=True, exist_ok=True)
-
-
-def read_raster_summary(raster_path: Path) -> dict[str, Any]:
-    """ラスタのメタデータと基本統計を取得する。
-
-    Args:
-        raster_path (Path): 対象ラスタ。
-
-    Returns:
-        dict[str, Any]: メタデータと基本統計。
-    """
-    with rasterio.open(raster_path) as src:
-        masked_array = src.read(1, masked=True).astype(np.float32)
-        valid_values = masked_array.compressed()
-        bounds = src.bounds
-        summary = {
-            "path": to_project_relative_string(raster_path),
-            "crs": src.crs.to_string() if src.crs is not None else None,
-            "resolution": [float(src.res[0]), float(src.res[1])],
-            "width": int(src.width),
-            "height": int(src.height),
-            "bounds": {
-                "minx": float(bounds.left),
-                "miny": float(bounds.bottom),
-                "maxx": float(bounds.right),
-                "maxy": float(bounds.top),
-            },
-            "dtype": str(src.dtypes[0]),
-            "nodata": None if src.nodata is None else float(src.nodata),
-            "valid_pixel_count": int(valid_values.size),
-        }
-        if valid_values.size == 0:
-            summary["statistics"] = None
-        else:
-            summary["statistics"] = {
-                "min": float(valid_values.min()),
-                "max": float(valid_values.max()),
-                "mean": float(valid_values.mean()),
-                "std": float(valid_values.std()),
-            }
-    return summary
 
 
 def read_base_dem(base_dem_path: Path) -> tuple[np.ndarray, dict[str, Any]]:

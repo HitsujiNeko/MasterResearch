@@ -41,9 +41,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..grid import BBox, GridSpec
-from ..io import RasterResource
-from .raster import aggregate_mean_and_valid_ratio, warn_if_band_description_unexpected
+from src.analysis.urban_params.grid import BBox, GridSpec
+from src.analysis.urban_params.io import RasterResource
+from src.analysis.urban_params.params.raster import (
+    aggregate_mean_and_valid_ratio,
+    warn_if_band_description_unexpected,
+)
 
 # 放射輝度の主バンド名。データセット間で異なる（VIIRS DNB: ``avg_radiance`` /
 # Black Marble: ``ntl_near_nadir``）ため候補として列挙する。

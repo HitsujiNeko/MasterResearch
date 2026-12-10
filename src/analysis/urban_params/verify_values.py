@@ -38,13 +38,17 @@ import numpy as np
 import pandas as pd
 from pyproj import CRS
 
+from src.analysis.urban_params.config import CITY_CONFIG, PARAM_SETS, PROJECT_ROOT
+from src.analysis.urban_params.geometry import compute_polygon_coverage
+from src.analysis.urban_params.grid import GridSpec, build_grid, grid_centers_wgs84
+from src.analysis.urban_params.io import (
+    LayerResource,
+    bbox_from_layer,
+    get_layer_resource,
+    layer_cache,
+)
+from src.analysis.urban_params.run import ParamTask, build_param_tasks, validate_computed_columns
 from src.common.geo_metadata import BBox
-
-from .config import CITY_CONFIG, PARAM_SETS, PROJECT_ROOT
-from .geometry import compute_polygon_coverage
-from .grid import GridSpec, build_grid, grid_centers_wgs84
-from .io import LayerResource, bbox_from_layer, get_layer_resource, layer_cache
-from .run import ParamTask, build_param_tasks, validate_computed_columns
 
 # 旧 wide CSV の格納ルート（プロジェクトルートからの相対パス要素）。
 LEGACY_OUTPUT_PARTS = ("data", "output", "urban_params")

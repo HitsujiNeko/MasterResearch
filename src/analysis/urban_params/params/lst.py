@@ -34,9 +34,9 @@ import warnings
 
 import numpy as np
 
-from ..grid import GridSpec
-from ..io import RasterResource
-from .raster import aggregate_mean_and_valid_ratio
+from src.analysis.urban_params.grid import GridSpec
+from src.analysis.urban_params.io import RasterResource
+from src.analysis.urban_params.params.raster import aggregate_mean_and_valid_ratio
 
 # 摂氏として妥当とみなす地表面温度の範囲（°C）。ケルビン取り違え（300前後の値）を
 # 検知するための閾値であり、正常なLST（実データ実測 13.50〜63.27°C）を弾かないよう

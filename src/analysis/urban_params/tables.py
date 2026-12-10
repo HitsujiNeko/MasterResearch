@@ -32,11 +32,10 @@ import numpy as np
 import pandas as pd
 import pyogrio
 
+from src.analysis.urban_params.canonical_grid import CanonicalGridSpec, split_cell_id
+from src.analysis.urban_params.grid import GridSpec, build_grid
 from src.common.geo_metadata import BBox
 from src.common.geopackage import remove_geopackage, replace_geopackage
-
-from .canonical_grid import CanonicalGridSpec, split_cell_id
-from .grid import GridSpec, build_grid
 
 # パラメータテーブルのキー列。パラメータの列名として使うことはできない。
 CELL_ID_COLUMN = "cell_id"

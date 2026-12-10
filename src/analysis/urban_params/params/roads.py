@@ -12,9 +12,9 @@ from typing import Any
 
 import numpy as np
 
-from ..geometry import compute_line_length
-from ..grid import BBox, GridSpec, cell_area_ha
-from ..io import LayerResource
+from src.analysis.urban_params.geometry import compute_line_length
+from src.analysis.urban_params.grid import BBox, GridSpec, cell_area_ha
+from src.analysis.urban_params.io import LayerResource
 
 VEHICLE_ROAD_TAGS: frozenset[str] = frozenset(
     {

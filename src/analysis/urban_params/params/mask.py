@@ -29,9 +29,9 @@ from __future__ import annotations
 import numpy as np
 import pyogrio
 
-from ..geometry import POLYGON_GEOM_TYPES, compute_polygon_coverage
-from ..grid import BBox, GridSpec
-from ..io import LayerResource
+from src.analysis.urban_params.geometry import POLYGON_GEOM_TYPES, compute_polygon_coverage
+from src.analysis.urban_params.grid import BBox, GridSpec
+from src.analysis.urban_params.io import LayerResource
 
 # レイヤ定義のジオメトリ型がこれらの場合は、型の混在がありうるため地物を読んで確かめる。
 MIXED_GEOMETRY_TYPES = frozenset({"Unknown", "GeometryCollection"})

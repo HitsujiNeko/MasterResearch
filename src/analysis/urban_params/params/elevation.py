@@ -26,9 +26,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..grid import BBox, GridSpec
-from ..io import RasterResource
-from .raster import aggregate_mean_and_valid_ratio
+from src.analysis.urban_params.grid import BBox, GridSpec
+from src.analysis.urban_params.io import RasterResource
+from src.analysis.urban_params.params.raster import aggregate_mean_and_valid_ratio
 
 
 def compute(

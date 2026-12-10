@@ -27,6 +27,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from src.analysis.urban_params.grid import BBox, GridSpec
+from src.analysis.urban_params.io import RasterResource
+from src.analysis.urban_params.params.raster import aggregate_class_fractions_to_grid
 from src.common.lulc_classes import (
     CLASS_SCHEMES,
     COMMON_BARE,
@@ -38,10 +41,6 @@ from src.common.lulc_classes import (
     COMMON_WETLAND,
     build_class_lookup,
 )
-
-from ..grid import BBox, GridSpec
-from ..io import RasterResource
-from .raster import aggregate_class_fractions_to_grid
 
 # 出力列名 -> 共通クラスID。列の並び順は io_spec.md 6.4節の表と揃える。
 # config.py の LULC_COLUMNS（列名宣言の正本）との一致は、run.py の

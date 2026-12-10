@@ -12,6 +12,7 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 import geopandas as gpd
 import pytest
@@ -117,6 +118,22 @@ class TestCommonModuleUsage:
         assert target.HANOI_UTM_CRS is config.HANOI_UTM_CRS
         monkeypatch.setattr(sys, "argv", ["fetch_gba_buildings_hanoi.py"])
         assert target.parse_arguments().roi_path == config.DEFAULT_HANOI_ROI_PATH
+
+
+class TestBuildWfsUrl:
+    """build_wfs_url のテスト。"""
+
+    def test_requests_wgs84_output_with_native_crs_bbox(self) -> None:
+        """BBOX は引数の値のまま渡し、応答の座標は EPSG:4326 を指定する。"""
+        url = target.build_wfs_url((11777000.123, 2391000.0, 11778000.0, 2392000.456), 500)
+
+        parsed = urlsplit(url)
+        assert url.startswith(f"{target.WFS_ENDPOINT}?")
+        query = parse_qs(parsed.query)
+        assert query["srsName"] == ["EPSG:4326"]
+        assert query["bbox"] == ["11777000.12,2391000.00,11778000.00,2392000.46"]
+        assert query["count"] == ["500"]
+        assert query["typeNames"] == [target.WFS_LAYER]
 
 
 class TestFetchWfsPage:

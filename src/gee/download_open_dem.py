@@ -33,7 +33,7 @@ from rasterio.enums import Resampling
 from rasterio.mask import mask
 from rasterio.warp import calculate_default_transform, reproject
 
-from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT
+from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT, WGS84_CRS
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.http_fetch import fetch_bytes_with_retry
 from src.common.log_setup import configure_logging
@@ -203,7 +203,7 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--output-crs",
-        default="EPSG:4326",
+        default=WGS84_CRS,
         help="出力GeoTIFFのCRS。",
     )
     parser.add_argument(

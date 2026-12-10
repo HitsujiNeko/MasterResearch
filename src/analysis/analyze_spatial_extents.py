@@ -29,7 +29,7 @@ import fiona
 import rasterio
 from pyproj import CRS, Transformer
 
-from src.common.config import PROJECT_ROOT
+from src.common.config import HANOI_VN2000_EPSG, PROJECT_ROOT, WGS84_EPSG
 from src.common.geo_metadata import BBox, bbox_from_bounds, transform_bbox
 from src.common.paths import to_project_relative_string
 
@@ -154,8 +154,8 @@ def main() -> None:
     """測量 GIS（merge_*.gpkg）と ROI の空間範囲を集めて JSON のレポートに書き出す。"""
     gis_dir = PROJECT_ROOT / "整備データ" / "merge"
     gpkg_paths = sorted(gis_dir.glob("merge_*.gpkg"))
-    source_crs = CRS.from_epsg(5897)
-    output_crs = CRS.from_epsg(4326)
+    source_crs = CRS.from_epsg(HANOI_VN2000_EPSG)
+    output_crs = CRS.from_epsg(WGS84_EPSG)
 
     report: dict[str, Any] = {
         "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),

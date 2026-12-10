@@ -55,7 +55,12 @@ from matplotlib.patches import Patch
 from pyproj import Transformer
 
 from src.analysis import analysis_rq3_limited, analysis_rq3_satellite_only
-from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.config import (
+    HANOI_VN2000_CRS,
+    PRIMARY_OBSERVATION_ID,
+    PROJECT_ROOT,
+    WGS84_CRS,
+)
 from src.common.summary import compute_file_sha256
 from src.visualization.thesis_results_figures import (
     LIMITED,
@@ -68,7 +73,7 @@ from src.visualization.thesis_results_figures import (
 logger = logging.getLogger(__name__)
 
 # 分析グリッドの座標系（VN-2000 TM-3 zone 482）とセルの一辺（m）
-GRID_CRS = "EPSG:5897"
+GRID_CRS = HANOI_VN2000_CRS
 CELL_SIZE_M = 300
 # セル中心の座標が格子の中心から離れてよい量（m）。経緯度との往復の丸め誤差だけを許す
 GRID_SNAP_TOLERANCE_M = 1.0
@@ -410,7 +415,7 @@ def cells_to_grid(
     """
     if len(values) == 0:
         raise ValueError("描くセルがありません")
-    transformer = Transformer.from_crs("EPSG:4326", GRID_CRS, always_xy=True)
+    transformer = Transformer.from_crs(WGS84_CRS, GRID_CRS, always_xy=True)
     x, y = transformer.transform(np.asarray(lon, dtype=float), np.asarray(lat, dtype=float))
     half = cell_size_m / 2.0
     col_float = (x - half) / cell_size_m

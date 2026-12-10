@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
+from src.common.config import WGS84_EPSG
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.log_setup import configure_logging
 from src.landsat.landsat_sensor import (
@@ -103,8 +104,8 @@ def load_roi_from_shapefile(shapefile_path: str) -> ee.Geometry:
         # GEEで扱いやすいよう、必要時のみWGS84へ変換する。
         if boundary_df.crs is None:
             raise ValueError("ShapefileのCRSが未定義です。")
-        if boundary_df.crs.to_epsg() != 4326:
-            boundary_df = boundary_df.to_crs(epsg=4326)
+        if boundary_df.crs.to_epsg() != WGS84_EPSG:
+            boundary_df = boundary_df.to_crs(epsg=WGS84_EPSG)
             logger.info("ROIをEPSG:4326に再投影しました")
 
         if len(boundary_df) == 1:

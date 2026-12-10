@@ -47,7 +47,12 @@ from matplotlib.path import Path as MplPath
 from pyproj import CRS
 from shapely.geometry import box
 
-from src.common.config import DEFAULT_HANOI_ROI_PATH, HANOI_UTM_CRS, PROJECT_ROOT
+from src.common.config import (
+    DEFAULT_HANOI_ROI_PATH,
+    HANOI_UTM_CRS,
+    PROJECT_ROOT,
+    WGS84_CRS,
+)
 from src.visualization import xyz_tiles
 
 # Web メルカトル。XYZ タイルとベクタを重ねるための共通 CRS。
@@ -336,7 +341,7 @@ def band_geometries(
             raise ValueError(f"距離帯の内径・外径が不正です: ({inner}, {outer})")
 
     point = (
-        gpd.GeoSeries.from_xy([center.lon], [center.lat], crs="EPSG:4326")
+        gpd.GeoSeries.from_xy([center.lon], [center.lat], crs=WGS84_CRS)
         .to_crs(projected_crs)
         .iloc[0]
     )

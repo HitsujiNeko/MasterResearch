@@ -37,10 +37,6 @@ from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path
 from src.visualization.figure_layout import configure_japanese_font
 
-# 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
-# （コマンドとして実行する描画スクリプトなので、最上位で設定してよい）
-matplotlib.use("Agg")
-
 DEFAULT_LABEL = "hanoi_20220906"
 DEFAULT_MASK_PATH = (
     PROJECT_ROOT / "data" / "gis" / "water" / "comparison" / f"water_masks_{DEFAULT_LABEL}.tif"
@@ -403,6 +399,9 @@ def run(mask_path: Path, output_dir: Path, label: str) -> tuple[Path, Path]:
 def main() -> None:
     """エントリーポイント。"""
     configure_logging()
+    # 画面の無い環境でも描画できるようにする。他から import されるモジュールのため、
+    # 最上位ではなく main() の中で設定する（CodingRule.md 5.2）
+    matplotlib.use("Agg")
     args = parse_arguments()
     overview_path, zoom_path = run(args.mask_path, args.output_dir, args.label)
     print(f"全域図を保存しました: {overview_path}")

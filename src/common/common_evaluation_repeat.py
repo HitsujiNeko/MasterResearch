@@ -31,9 +31,10 @@ SEED_COLUMN = "seed"
 DIFFERENCE_PERCENTILES = (2.5, 97.5)
 
 
-# 来歴で生成スクリプトと既定の監視パスに加えて監視するコード。両分析スクリプトに加え、
-# 共通集合の求め方（`build_configuration_populations`）と抽出（`draw_evaluation_cells`）を
-# そのまま呼び、結果に直接効くため評価セル生成スクリプトも監視する。
+# 来歴で生成スクリプトと既定の監視パスに加えて監視するコード。共通集合の求め方
+# （`build_configuration_populations`）と抽出（`draw_evaluation_cells`）は `src/common/` に
+# あり既定の監視に含まれる。両分析スクリプトと評価セル生成スクリプトも、陳腐化の見逃しを
+# 避ける側で監視する。
 REPEAT_WATCH_PATHS = (
     *ANALYSIS_SCRIPT_WATCH_PATHS,
     "src/analysis/build_common_evaluation_set.py",

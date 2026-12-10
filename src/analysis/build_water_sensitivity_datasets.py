@@ -85,8 +85,9 @@ from src.common.water_comparison import (
 
 SCRIPT_NAME = "src.analysis.build_water_sensitivity_datasets"
 # 集約・グリッド・書き出し・人口補完の定義が変わると結果が変わるため監視に加える。
-# `WATER_SOURCE_WATCH_PATHS` は compare_water_sources の追加監視パスで、そのスクリプト自体を
-# 含まない。集約の関数・定数を import しているため、compare_water_sources.py も直接書く
+# compare_water_sources.py と build_dataset.py は import していないが、同じ手順で水域率や
+# データセットを作るスクリプトであるため、陳腐化の見逃しを避ける側で監視する。
+# `WATER_SOURCE_WATCH_PATHS` は compare_water_sources の追加監視パス
 WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/compare_water_sources.py",
     "src/analysis/build_dataset.py",

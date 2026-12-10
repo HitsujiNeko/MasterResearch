@@ -50,6 +50,7 @@ src/analysis/
       lulc.py         # 土地被覆クラス別面積率（LULC_*_COV/LULC_VALID_RATIO。雪氷を除く7クラス）
       mask.py         # 解析対象域フラグ（IN_ANALYSIS_AREA）
     run.py            # main(): パラメータセット単位・マルチスケール出力のオーケストレーション
+    tasks.py          # 算出タスクの組み立て（ParamTask）と、算出した列の検査
     verify_values.py  # 旧 wide CSV との値照合（検証専用。11.2節）
   build_dataset.py    # cell_id 結合による分析用データセット生成（6.6節）
 ```
@@ -67,7 +68,7 @@ def compute(
     """列名 -> coarse_shape の2次元配列、を返す。"""
 ```
 
-`elevation.py` のみ第1引数が `RasterResource | None` であり、集約範囲は `grid_spec` が保持するため `bbox_analysis` は参照しない（他モジュールとシグネチャを揃えるために受け取る）。`raster.py` は `bbox_analysis` を取らずラスタ辞書を受け取る別シグネチャであり、`run.py` の `ParamTask` が呼び出し形を揃える。
+`elevation.py` のみ第1引数が `RasterResource | None` であり、集約範囲は `grid_spec` が保持するため `bbox_analysis` は参照しない（他モジュールとシグネチャを揃えるために受け取る）。`raster.py` は `bbox_analysis` を取らずラスタ辞書を受け取る別シグネチャであり、`tasks.py` の `ParamTask` が呼び出し形を揃える。
 
 `resource` が `None`（入力未指定）または未実装の場合は空dict `{}` を返す。
 

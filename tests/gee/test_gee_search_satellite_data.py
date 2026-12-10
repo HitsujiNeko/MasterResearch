@@ -3,8 +3,9 @@
 GEEへの接続を伴わない純粋関数（実効ROIカバー率の算出・再ランキング・
 観測日時指定の日付範囲）のみを対象とし、`ee` 関連のシーン探索処理はテスト対象外とする。
 例外として、観測日時指定の絞り込みは `ee.Filter` を差し替えて組み立て方のみを確かめる。
-本来の格子での出力も、`Export.image.toDrive`・格子の取得を差し替えて、引数の受け渡し
-（`scale` と `crsTransform` の切り替え・出力先・格子の不一致での停止）のみを確かめる。
+本来の格子での出力も、出力関数・格子の取得を差し替えて、引数の受け渡し（出力先・
+格子の受け渡し・格子の不一致での停止）のみを確かめる。`scale` と `crsTransform` の
+切り替えは tests/common/test_gee_scene_export.py で確かめる。
 """
 
 from __future__ import annotations
@@ -428,97 +429,6 @@ def test_run_stops_before_authentication_without_project_id(
 
 
 # --- 本来の格子での出力 ---
-
-
-class FakeExportImage:
-    """`clip`・`select`・`set` を受け付ける、出力する画像の代用。"""
-
-    def clip(self, roi: Any) -> FakeExportImage:
-        """ROI でのクリップの代用。
-
-        Args:
-            roi: ROI。
-
-        Returns:
-            FakeExportImage: 自身。
-        """
-        return self
-
-    def select(self, bands: Any) -> FakeExportImage:
-        """バンドの選択の代用。
-
-        Args:
-            bands: バンド名。
-
-        Returns:
-            FakeExportImage: 自身。
-        """
-        return self
-
-    def set(self, properties: dict[str, Any]) -> FakeExportImage:
-        """属性の設定の代用。
-
-        Args:
-            properties: 属性。
-
-        Returns:
-            FakeExportImage: 自身。
-        """
-        return self
-
-
-def patch_export_to_drive(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
-    """`Export.image.toDrive` を差し替え、渡された引数を記録する。
-
-    Args:
-        monkeypatch: pytest の monkeypatch。
-
-    Returns:
-        list[dict[str, Any]]: `toDrive` へ渡された引数の記録。
-    """
-    calls: list[dict[str, Any]] = []
-
-    class FakeTask:
-        def start(self) -> None:
-            calls[-1]["started"] = True
-
-    def fake_to_drive(**kwargs: Any) -> FakeTask:
-        calls.append(kwargs)
-        return FakeTask()
-
-    monkeypatch.setattr(search.ee.batch.Export.image, "toDrive", fake_to_drive)
-    return calls
-
-
-@pytest.mark.parametrize("export_name", ["lst", "indices"])
-def test_export_functions_switch_grid_parameters(
-    monkeypatch: pytest.MonkeyPatch, export_name: str
-) -> None:
-    """LST・指標の出力関数は、既定では scale=30、本来の格子では crsTransform を渡す。"""
-    calls = patch_export_to_drive(monkeypatch)
-    common = {
-        "image": FakeExportImage(),
-        "roi": "roi",
-        "output_epsg": 4326,
-        "folder_name": "folder",
-        "description": "name",
-        "observation_datetime_utc": "2022-09-06T03:23:58",
-    }
-    export = gee_scene_export.export_lst_to_drive
-    if export_name == "indices":
-        common["band_names"] = ["NDVI"]
-        export = gee_scene_export.export_indices_to_drive
-
-    export(**common)
-    export(**common, native_grid=NATIVE_GRID)
-
-    assert calls[0]["crs"] == "EPSG:4326"
-    assert calls[0]["scale"] == 30
-    assert "crsTransform" not in calls[0]
-    assert calls[1]["crs"] == "EPSG:32648"
-    assert calls[1]["crsTransform"] == NATIVE_TRANSFORM
-    assert "scale" not in calls[1]
-    assert all(call["started"] for call in calls)
 
 
 def test_build_scene_drive_folders_separates_native_grid() -> None:

@@ -20,7 +20,8 @@ LST を計算）と同じ値になる。
 対象シーンは既存の探索結果 CSV とランキング CSV から選ぶ（既定: LST 最小値が閾値未満の
 観測、ランキング上位 20 件、採用観測）。`--scene-indices` で個別に指定することもできる。
 
-依存: earthengine-api, pandas, `src.common.gee`, `src.gee.gee_calc_LST`, `src.landsat.lst_smw`
+依存: earthengine-api, pandas, `src.common.gee`, `src.common.gee_landsat`,
+`src.common.gee_indices`, `src.landsat.lst_smw`
 """
 
 from __future__ import annotations

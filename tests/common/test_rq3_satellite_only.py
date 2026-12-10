@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -16,6 +17,7 @@ from src.common.analysis_dataset import (
 )
 from src.common.rq3_satellite_only import (
     FEATURE_COLUMNS,
+    build_valid_population,
     load_scenario_dataset,
     resolve_output_stem,
     resolve_required_mask_columns,
@@ -90,3 +92,59 @@ class TestLoadScenarioDataset:
 
         with pytest.raises(ValueError, match="mask_survey"):
             load_scenario_dataset(Path("dummy.gpkg"), ANALYSIS_AREA_SURVEY)
+
+
+class TestAnalysisAreaArguments:
+    """--analysis-area の引数解析と出力名のテスト。"""
+
+    def test_roi_keeps_existing_output_stem(self) -> None:
+        """roi は従来と同じ出力名になる（既存出力名との互換の回帰テスト）。"""
+        path = Path("data/output/datasets/dataset_satellite_only_20230707_032305_hanoi_30m.gpkg")
+
+        assert resolve_output_stem(path) == resolve_output_stem(path, ANALYSIS_AREA_ROI)
+        assert (
+            resolve_output_stem(path, ANALYSIS_AREA_ROI)
+            == "dataset_satellite_only_20230707_032305_hanoi_30m"
+        )
+
+    def test_survey_appends_area_suffix(self) -> None:
+        """survey は末尾に _area_survey を付け、全域ランの出力を上書きしない。"""
+        path = Path("dataset_satellite_only_masksurvey_20230707_032305_hanoi_30m.gpkg")
+
+        assert (
+            resolve_output_stem(path, ANALYSIS_AREA_SURVEY)
+            == "dataset_satellite_only_masksurvey_20230707_032305_hanoi_30m_area_survey"
+        )
+
+
+class TestBuildValidPopulation:
+    """build_valid_population のテスト（サンプリング前の有効母集団）。
+
+    `build_filtered_sample` と、共通評価セル集合の生成の両方がこの関数を呼ぶため、
+    両者の母集団が一致することを固定する。
+    """
+
+    def test_excludes_rows_failing_any_condition(self) -> None:
+        """分光指数のNULL・LSTのNULL・品質列0・LST有効率の下限割れをそれぞれ除外する。"""
+        dataframe = _quality_dataframe(n=10)
+        dataframe.loc[0, "NDWI"] = np.nan
+        dataframe.loc[1, "LST"] = np.nan
+        dataframe.loc[2, IN_ANALYSIS_AREA_COLUMN] = 0
+        dataframe.loc[3, "LST_VALID_RATIO"] = 0.4
+
+        population = build_valid_population(dataframe, lst_valid_ratio_threshold=0.5)
+
+        assert list(population["cell_id"]) == [4, 5, 6, 7, 8, 9]
+
+    def test_required_mask_columns_narrow_population(self) -> None:
+        """渡した品質列（測量GISフラグ）で母集団が絞られる。"""
+        dataframe = _quality_dataframe(n=10)
+        dataframe[IN_ANALYSIS_AREA_SURVEY_COLUMN] = [1] * 4 + [0] * 6
+
+        population = build_valid_population(
+            dataframe,
+            lst_valid_ratio_threshold=0.5,
+            required_mask_columns=resolve_required_mask_columns(ANALYSIS_AREA_SURVEY),
+        )
+
+        assert list(population["cell_id"]) == [0, 1, 2, 3]

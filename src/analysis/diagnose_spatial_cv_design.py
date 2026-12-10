@@ -120,7 +120,8 @@ DEFAULT_CUMULATIVE_MAX_LAG_M = 4_500.0
 DEFAULT_PERMUTATIONS = 99
 
 
-# 来歴で監視するコード（共通集合の求め方・特徴量の処理を repeat_common_evaluation から呼ぶ）
+# 来歴で監視するコード。共通集合の求め方と特徴量の処理は common_evaluation_repeat ほかから
+# 呼ぶ。反復の監視パスと反復スクリプトも監視する
 DIAGNOSE_WATCH_PATHS = (
     *repeat.REPEAT_WATCH_PATHS,
     "src/analysis/repeat_common_evaluation.py",

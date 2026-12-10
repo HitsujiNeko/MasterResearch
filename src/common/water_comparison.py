@@ -25,8 +25,9 @@ from src.common.jrc_gsw_bands import (
 from src.common.lulc_classes import build_class_lookup
 
 # 来歴で生成スクリプトと既定の監視パス（`src/common/` 等）に加えて監視するコード。
-# 集約（`LULC_WATER_COV` と同じ関数・グリッドの作り方）、一致度の指標、JRC のバンド定義は
-# いずれも `src/common/` の外にあり、変わると比較結果が変わるため陳腐化として検出する。
+# 集約（`LULC_WATER_COV` と同じ関数・グリッドの作り方）は `src/common/` の外にあり、変わると
+# 比較結果が変わるため陳腐化として検出する。一致度の指標と JRC のバンド定義は `src/common/`
+# にあるが、同じ値を扱うスクリプトも見逃しを避ける側で監視する。
 WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/mask_agreement.py",
     "src/analysis/compare_lulc_esri_glc.py",

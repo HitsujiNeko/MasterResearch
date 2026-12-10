@@ -83,8 +83,9 @@ from src.common.water_comparison import (
 )
 
 SCRIPT_NAME = "src.analysis.compare_water_sensitivity"
-# 比較の定義と、分割の再現の検算で使う建物高さの補完は `src/common/` の外にもあるため
-# 監視に加える
+# 比較と建物高さ補完の定義は `src/common/` にあり、既定の監視に含まれる。次のスクリプトは
+# import していないが、比較する結果を作る側や同じ手順を持つ側であるため、陳腐化の見逃しを
+# 避ける側で監視する
 WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/lst_emissivity_sensitivity.py",
     "src/analysis/compare_common_evaluation.py",

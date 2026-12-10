@@ -13,6 +13,7 @@ from src.common.rq3_limited import (
     POPULATION_SOURCE_MASK_COLUMNS,
     VALID_GIS_MASK_COLUMN,
     VALID_NTL_MASK_COLUMN,
+    resolve_filter_columns,
 )
 
 
@@ -68,3 +69,6 @@ def _quality_dataframe(n: int = 10) -> pd.DataFrame:
             "MNDWI": _values(-0.3, 0.05),
         }
     )
+
+
+DEFAULT_FILTER_COLUMNS = resolve_filter_columns()

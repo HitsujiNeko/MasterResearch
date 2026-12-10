@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 
+import src.gee.gee_search_satellite_data as search
 from src.common import gee_scene_export
 from tests.helpers_gee_scene_export import NATIVE_GRID, NATIVE_TRANSFORM
 
@@ -224,3 +225,94 @@ def test_build_export_grid_parameters_uses_native_grid_without_scale() -> None:
 
     assert parameters == {"crs": "EPSG:32648", "crsTransform": NATIVE_TRANSFORM}
     assert "scale" not in parameters
+
+
+class FakeExportImage:
+    """`clip`・`select`・`set` を受け付ける、出力する画像の代用。"""
+
+    def clip(self, roi: Any) -> FakeExportImage:
+        """ROI でのクリップの代用。
+
+        Args:
+            roi: ROI。
+
+        Returns:
+            FakeExportImage: 自身。
+        """
+        return self
+
+    def select(self, bands: Any) -> FakeExportImage:
+        """バンドの選択の代用。
+
+        Args:
+            bands: バンド名。
+
+        Returns:
+            FakeExportImage: 自身。
+        """
+        return self
+
+    def set(self, properties: dict[str, Any]) -> FakeExportImage:
+        """属性の設定の代用。
+
+        Args:
+            properties: 属性。
+
+        Returns:
+            FakeExportImage: 自身。
+        """
+        return self
+
+
+def patch_export_to_drive(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """`Export.image.toDrive` を差し替え、渡された引数を記録する。
+
+    Args:
+        monkeypatch: pytest の monkeypatch。
+
+    Returns:
+        list[dict[str, Any]]: `toDrive` へ渡された引数の記録。
+    """
+    calls: list[dict[str, Any]] = []
+
+    class FakeTask:
+        def start(self) -> None:
+            calls[-1]["started"] = True
+
+    def fake_to_drive(**kwargs: Any) -> FakeTask:
+        calls.append(kwargs)
+        return FakeTask()
+
+    monkeypatch.setattr(search.ee.batch.Export.image, "toDrive", fake_to_drive)
+    return calls
+
+
+@pytest.mark.parametrize("export_name", ["lst", "indices"])
+def test_export_functions_switch_grid_parameters(
+    monkeypatch: pytest.MonkeyPatch, export_name: str
+) -> None:
+    """LST・指標の出力関数は、既定では scale=30、本来の格子では crsTransform を渡す。"""
+    calls = patch_export_to_drive(monkeypatch)
+    common = {
+        "image": FakeExportImage(),
+        "roi": "roi",
+        "output_epsg": 4326,
+        "folder_name": "folder",
+        "description": "name",
+        "observation_datetime_utc": "2022-09-06T03:23:58",
+    }
+    export = gee_scene_export.export_lst_to_drive
+    if export_name == "indices":
+        common["band_names"] = ["NDVI"]
+        export = gee_scene_export.export_indices_to_drive
+
+    export(**common)
+    export(**common, native_grid=NATIVE_GRID)
+
+    assert calls[0]["crs"] == "EPSG:4326"
+    assert calls[0]["scale"] == 30
+    assert "crsTransform" not in calls[0]
+    assert calls[1]["crs"] == "EPSG:32648"
+    assert calls[1]["crsTransform"] == NATIVE_TRANSFORM
+    assert "scale" not in calls[1]
+    assert all(call["started"] for call in calls)

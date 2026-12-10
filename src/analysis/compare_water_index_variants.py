@@ -89,9 +89,8 @@ REPEATED_RUN_KEYS = ("rf_trees",)
 SEED_RECORDS_KEY = "seed_records"
 # Limited の構成のうち、水指数以外で一致を求める項目。
 LIMITED_SHARED_CONFIGURATION_KEYS = ("variable_set", "building_height_mode", "population_sources")
-# 監視するコード。結果に直接効く関数を呼んでいる2つのスクリプト。`analysis_rq3_limited.py`・
-# `build_common_evaluation_set.py` からは水指数の構成名の定数と既定の評価セルのパスだけを使い、
-# 値の計算には効かないため監視しない（分析スクリプトの変更のたびに陳腐化と判定しないため）。
+# 監視するコード。比較する結果を作る反復と、同じ評価の比較を行うスクリプトである。
+# 使う定義は `src/common/` にあり、既定の監視に含まれる。
 WATCH_PATHS = (
     "src/analysis/repeat_common_evaluation.py",
     "src/analysis/compare_common_evaluation.py",

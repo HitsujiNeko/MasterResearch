@@ -1,8 +1,7 @@
 """compare_water_sources.py（水域データの一致度比較）のテスト。
 
-純粋関数（引き当て表・二値化・大津の閾値・集計）はユニットテストで、正準グリッドへの
-集約は解析CRS（EPSG:5897）の 10m 格子にちょうど載る合成ラスタで検証する。
-後者では、正準グリッドの row（北向きが正）とラスタの行（南向きが正）の向きの対応を確かめる。
+純粋関数（二値化・大津の閾値・集計）と入出力をユニットテストで確かめる。引き当て表と
+正準グリッドへの集約は tests/common/test_water_comparison.py で検証する。
 """
 
 from __future__ import annotations
@@ -15,27 +14,15 @@ import numpy as np
 import pandas as pd
 import pytest
 import rasterio
-from pyproj import CRS
-from rasterio.transform import from_origin
 
 from src.analysis import compare_water_sources as target
-from src.analysis.urban_params.canonical_grid import (
-    CanonicalGridSpec,
-    build_canonical_grid,
-    make_cell_id,
-)
 from src.common import water_comparison
-from src.common.geo_metadata import BBox
 from src.common.lulc_classes import (
     COMMON_BUILT,
     COMMON_CROPLAND,
     COMMON_WATER,
 )
-
-ANALYSIS_CRS = CRS.from_epsg(5897)
-# ハノイ付近の正準グリッドの行・列（EPSG:5897 で x ≈ 585km、y ≈ 2,325km）
-BASE_ROW = 77_500
-BASE_COL = 19_500
+from tests.helpers_water_comparison import _cells_two_by_two, _two_by_two_spec
 
 
 def _layer(
@@ -57,16 +44,6 @@ def _layer(
 
 class TestBinarize:
     """二値化のテスト。"""
-
-    def test_fraction_threshold_and_valid_ratio(self) -> None:
-        """面積率 0.5 ちょうどは水域。有効画素率 0.5 未満・NaN は無効。"""
-        fraction = np.array([0.5, 0.49, 1.0, np.nan, 0.9])
-        valid_ratio = np.array([1.0, 1.0, 0.4, 0.0, 0.5])
-
-        water, valid = water_comparison.binarize_fraction(fraction, valid_ratio)
-
-        assert valid.tolist() == [True, True, False, False, True]
-        assert water.tolist() == [True, False, False, False, True]
 
     def test_values_threshold_is_inclusive_and_nan_is_invalid(self) -> None:
         """MNDWI は閾値以上が水域で、NaN は無効。"""
@@ -212,81 +189,8 @@ class TestComparisons:
         assert result["max_abs_diff"] == 0.0
 
 
-def _two_by_two_spec() -> CanonicalGridSpec:
-    """2x2 セル（row 77,500〜77,501・col 19,500〜19,501）の正準グリッドを作る。"""
-    bbox = BBox(
-        minx=BASE_COL * 30.0,
-        miny=BASE_ROW * 30.0,
-        maxx=(BASE_COL + 2) * 30.0,
-        maxy=(BASE_ROW + 2) * 30.0,
-    )
-    return build_canonical_grid(bbox, ANALYSIS_CRS, 30.0)
-
-
-def _cells_two_by_two() -> np.ndarray:
-    """2x2 セル（row 77,500〜77,501・col 19,500〜19,501）の cell_id を返す。"""
-    return np.array(
-        [
-            make_cell_id(BASE_ROW + 1, BASE_COL),  # 北西
-            make_cell_id(BASE_ROW + 1, BASE_COL + 1),  # 北東
-            make_cell_id(BASE_ROW, BASE_COL),  # 南西
-            make_cell_id(BASE_ROW, BASE_COL + 1),  # 南東
-        ],
-        dtype=np.int64,
-    )
-
-
 class TestGridAndAggregation:
     """正準グリッドの復元と、合成ラスタからの集約のテスト。"""
-
-    def test_grid_orientation(self) -> None:
-        """北側の row が配列の上の行に来る。"""
-        canonical_spec = _two_by_two_spec()
-        grid_spec, flat_indices = water_comparison.locate_cells(_cells_two_by_two(), canonical_spec)
-
-        assert (canonical_spec.n_rows, canonical_spec.n_cols) == (2, 2)
-        assert grid_spec.coarse_shape == (2, 2)
-        assert flat_indices.tolist() == [0, 1, 2, 3]
-        # 左上の座標は北西セルの左上隅
-        assert grid_spec.coarse_transform.c == pytest.approx(BASE_COL * 30.0)
-        assert grid_spec.coarse_transform.f == pytest.approx((BASE_ROW + 2) * 30.0)
-
-    def test_rejects_cells_outside_grid(self) -> None:
-        """グリッドの範囲外の cell_id があれば停止する（データセットとの取り違え）。"""
-        cells = np.append(_cells_two_by_two(), make_cell_id(BASE_ROW + 5, BASE_COL))
-
-        with pytest.raises(ValueError, match="範囲外を指す cell_id"):
-            water_comparison.locate_cells(cells, _two_by_two_spec())
-
-    def test_aggregates_occurrence_into_cells(self, tmp_path: Path) -> None:
-        """10m 格子のラスタを集約すると、北西セルの水域率が 1、南東は 1/9 になる。"""
-        canonical_spec = _two_by_two_spec()
-        grid_spec, flat_indices = water_comparison.locate_cells(_cells_two_by_two(), canonical_spec)
-        occurrence = np.zeros((6, 6), dtype=np.uint8)
-        occurrence[0:3, 0:3] = 80  # 北西セル全体
-        occurrence[5, 5] = 60  # 南東セルの 1 画素
-        occurrence[0, 3] = 255  # 北東セルの 1 画素を無効値に
-        raster_path = tmp_path / "occ.tif"
-        with rasterio.open(
-            raster_path,
-            "w",
-            driver="GTiff",
-            height=6,
-            width=6,
-            count=1,
-            dtype="uint8",
-            crs=ANALYSIS_CRS,
-            transform=from_origin(BASE_COL * 30.0, (BASE_ROW + 2) * 30.0, 10.0, 10.0),
-            nodata=255,
-        ) as destination:
-            destination.write(occurrence, 1)
-
-        fraction, valid_ratio = water_comparison.aggregate_binary_water(
-            raster_path, 1, water_comparison.build_occurrence_lookup(50), grid_spec, flat_indices
-        )
-
-        assert fraction.tolist() == pytest.approx([1.0, 0.0, 0.0, 1 / 9])
-        assert valid_ratio.tolist() == pytest.approx([1.0, 8 / 9, 1.0, 1.0])
 
     def test_write_mask_raster(self, tmp_path: Path) -> None:
         """水域 1・非水域 0・無効 255 で、セルの位置に書き込まれる。"""

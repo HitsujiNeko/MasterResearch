@@ -60,8 +60,6 @@ from src.common.rq3_satellite_only import (
     DEFAULT_OUTPUT_DIR,
     FEATURE_COLUMNS,
     build_valid_population,
-    resolve_output_stem,
-    resolve_required_mask_columns,
 )
 from src.common.run_parameters import build_run_parameters_from_args
 from tests.helpers_rq3_satellite_only import _quality_dataframe
@@ -492,25 +490,6 @@ class TestAnalysisAreaArguments:
         with pytest.raises(SystemExit):
             parse_arguments(["--analysis-area", "full"])
 
-    def test_roi_keeps_existing_output_stem(self) -> None:
-        """roi は従来と同じ出力名になる（既存出力名との互換の回帰テスト）。"""
-        path = Path("data/output/datasets/dataset_satellite_only_20230707_032305_hanoi_30m.gpkg")
-
-        assert resolve_output_stem(path) == resolve_output_stem(path, ANALYSIS_AREA_ROI)
-        assert (
-            resolve_output_stem(path, ANALYSIS_AREA_ROI)
-            == "dataset_satellite_only_20230707_032305_hanoi_30m"
-        )
-
-    def test_survey_appends_area_suffix(self) -> None:
-        """survey は末尾に _area_survey を付け、全域ランの出力を上書きしない。"""
-        path = Path("dataset_satellite_only_masksurvey_20230707_032305_hanoi_30m.gpkg")
-
-        assert (
-            resolve_output_stem(path, ANALYSIS_AREA_SURVEY)
-            == "dataset_satellite_only_masksurvey_20230707_032305_hanoi_30m_area_survey"
-        )
-
 
 class TestBuildFilteredSampleAnalysisArea:
     """build_filtered_sample の required_mask_columns（分析対象範囲の絞り込み）のテスト。"""
@@ -674,18 +653,6 @@ class TestBuildValidPopulation:
     両者の母集団が一致することを固定する。
     """
 
-    def test_excludes_rows_failing_any_condition(self) -> None:
-        """分光指数のNULL・LSTのNULL・品質列0・LST有効率の下限割れをそれぞれ除外する。"""
-        dataframe = _quality_dataframe(n=10)
-        dataframe.loc[0, "NDWI"] = np.nan
-        dataframe.loc[1, "LST"] = np.nan
-        dataframe.loc[2, IN_ANALYSIS_AREA_COLUMN] = 0
-        dataframe.loc[3, "LST_VALID_RATIO"] = 0.4
-
-        population = build_valid_population(dataframe, lst_valid_ratio_threshold=0.5)
-
-        assert list(population["cell_id"]) == [4, 5, 6, 7, 8, 9]
-
     def test_matches_rows_used_by_build_filtered_sample(self) -> None:
         """全件抽出（sample_size=0）の build_filtered_sample と同じ行を同じ順で返す。"""
         dataframe = _quality_dataframe(n=10)
@@ -697,19 +664,6 @@ class TestBuildValidPopulation:
         ).sampled
 
         assert list(population["cell_id"]) == list(sampled["cell_id"])
-
-    def test_required_mask_columns_narrow_population(self) -> None:
-        """渡した品質列（測量GISフラグ）で母集団が絞られる。"""
-        dataframe = _quality_dataframe(n=10)
-        dataframe[IN_ANALYSIS_AREA_SURVEY_COLUMN] = [1] * 4 + [0] * 6
-
-        population = build_valid_population(
-            dataframe,
-            lst_valid_ratio_threshold=0.5,
-            required_mask_columns=resolve_required_mask_columns(ANALYSIS_AREA_SURVEY),
-        )
-
-        assert list(population["cell_id"]) == [0, 1, 2, 3]
 
 
 # 評価セルを使うテストの観測日時と、その観測から作ったデータセットの名前

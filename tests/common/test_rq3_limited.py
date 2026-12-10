@@ -12,7 +12,12 @@ import pytest
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
+from src.analysis.analysis_rq3_limited import (
+    VEGETATION_COVERAGE_COLUMNS,
+    resolve_filter_dropout_column_groups,
+)
 from src.common.analysis_dataset import (
+    ANALYSIS_AREA_ROI,
     ANALYSIS_AREA_SURVEY,
     DEFAULT_REQUIRED_MASK_COLUMNS,
     IN_ANALYSIS_AREA_SURVEY_COLUMN,
@@ -20,8 +25,10 @@ from src.common.analysis_dataset import (
 from src.common.regression_models import fit_linear_regression
 from src.common.rq3_limited import (
     ALL_CANDIDATE_FEATURE_COLUMNS,
+    BASE_FEATURE_COLUMNS,
     BUILD_COVERAGE_COLUMN,
     BUILD_DENSITY_COLUMN,
+    BUILDING_FOOTPRINT_FEATURE_COLUMNS,
     BUILDING_HEIGHT_COLUMNS,
     BUILDING_HEIGHT_MAX_COLUMN,
     BUILDING_HEIGHT_MEAN_COLUMN,
@@ -31,9 +38,12 @@ from src.common.rq3_limited import (
     DEFAULT_BUILDING_HEIGHT_MODE,
     DEFAULT_POPULATION_SOURCES,
     DEFAULT_WATER_INDEX_MODE,
+    LULC_FEATURE_COLUMNS,
+    LULC_REFERENCE_COLUMN,
     MNDWI_COLUMN,
     NDWI_COLUMN,
     NIGHTLIGHT_FEATURE_COLUMNS,
+    OTHER_BASE_FEATURE_COLUMNS,
     POPULATION_SOURCE_MASK_COLUMNS,
     POPULATION_SOURCE_NONE,
     SPECTRAL_FEATURE_COLUMNS,
@@ -46,6 +56,7 @@ from src.common.rq3_limited import (
     add_building_height_pc1,
     add_standardized_pc1,
     add_vegetation_water_pc1,
+    build_valid_population,
     drop_constant_features,
     fill_missing_building_heights,
     load_scenario_dataset,
@@ -57,7 +68,7 @@ from src.common.rq3_limited import (
     resolve_required_mask_columns,
     resolve_spectral_columns,
 )
-from tests.helpers_rq3_limited import _quality_dataframe
+from tests.helpers_rq3_limited import DEFAULT_FILTER_COLUMNS, _quality_dataframe
 
 
 class TestResolveOutputStem:
@@ -1139,3 +1150,373 @@ class TestLoadScenarioDataset:
 
         with pytest.raises(ValueError, match="POP_DEN_LANDSCAN2023"):
             load_scenario_dataset(Path("dummy.gpkg"), ["landscan2023"])
+
+
+class TestResolveFeatureColumns:
+    """resolve_feature_columns のテスト。"""
+
+    def test_variable_set_swaps_only_spectral_and_coverage_blocks(self) -> None:
+        """差し替わるのは分光指数と土地被覆のブロックだけで、共通ベースは全構成に入る。
+
+        比較軸を「分光 vs 被覆率」に絞るための設計を固定する。
+        """
+        common = {*BASE_FEATURE_COLUMNS, *NIGHTLIGHT_FEATURE_COLUMNS, "POP_DEN_WORLDPOP2020"}
+
+        # 建物高さ構成・水指数構成は変数セット軸と独立の軸であるため、ここでは
+        # both・ndwi に固定して「変数セットで差し替わるのは分光・被覆率の2ブロック
+        # だけ」を検証する。
+        spectral = resolve_feature_columns("spectral", DEFAULT_POPULATION_SOURCES, "both", "ndwi")
+        coverage = resolve_feature_columns("coverage", DEFAULT_POPULATION_SOURCES, "both", "ndwi")
+        both = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, "both", "ndwi")
+
+        assert common.issubset(set(spectral))
+        assert common.issubset(set(coverage))
+        assert common.issubset(set(both))
+        assert set(spectral) - common == set(SPECTRAL_FEATURE_COLUMNS)
+        assert set(coverage) - common == set(LULC_FEATURE_COLUMNS)
+        assert set(both) - common == {*SPECTRAL_FEATURE_COLUMNS, *LULC_FEATURE_COLUMNS}
+
+    def test_variable_set_counts(self) -> None:
+        """3構成の名目変数数を固定する。
+
+        水指数 ndwi（分光指数3列）のもとで、建物高さ2列を投入する `both` 構成で
+        11 / 14 / 17、既定（高さ1列）で 10 / 13 / 16 になる。水指数の構成による
+        列数の違いは `TestResolveSpectralColumns` で検証する。
+        """
+        for variable_set, both_count in (("spectral", 11), ("coverage", 14), ("both", 17)):
+            assert (
+                len(
+                    resolve_feature_columns(
+                        variable_set, DEFAULT_POPULATION_SOURCES, "both", "ndwi"
+                    )
+                )
+                == both_count
+            )
+            assert (
+                len(
+                    resolve_feature_columns(
+                        variable_set, DEFAULT_POPULATION_SOURCES, water_index_mode="ndwi"
+                    )
+                )
+                == both_count - 1
+            )
+
+    def test_excludes_lulc_reference_class(self) -> None:
+        """参照クラス（農地）は説明変数に含めない。
+
+        7クラスの面積率の和が有効セルで1になるため、そのまま投入すると
+        ダミー変数トラップと同一構造の完全な線形従属になる。
+        """
+        coverage = resolve_feature_columns("coverage", DEFAULT_POPULATION_SOURCES)
+
+        assert LULC_REFERENCE_COLUMN not in coverage
+        assert LULC_REFERENCE_COLUMN in ALL_CANDIDATE_FEATURE_COLUMNS
+
+    def test_excludes_vegetation_coverage_as_independent_variable(self) -> None:
+        """植生被覆率は独立した説明変数として投入しない（SHAPの事後合算で読む）。"""
+        both = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES)
+
+        assert "LULC_VEGETATION_COV" not in both
+        # 合算の材料となるクラス列そのものは投入される。
+        assert set(VEGETATION_COVERAGE_COLUMNS).issubset(set(both))
+
+    def test_multiple_population_sources_are_all_included(self) -> None:
+        """人口を複数指定すると、指定順にすべて投入される。"""
+        columns = resolve_feature_columns("spectral", ["worldpop2020", "landscan2023"])
+
+        assert "POP_DEN_WORLDPOP2020" in columns
+        assert "POP_DEN_LANDSCAN2023" in columns
+        assert columns.index("POP_DEN_WORLDPOP2020") < columns.index("POP_DEN_LANDSCAN2023")
+
+    def test_population_source_none_drops_population_columns(self) -> None:
+        """none を指定すると人口の列を1つも投入しない。"""
+        columns = resolve_feature_columns("spectral", ["none"])
+
+        assert not [column for column in columns if column.startswith("POP_DEN_")]
+
+    def test_raises_for_unsupported_variable_set(self) -> None:
+        """対応外の変数セットは原因の分かる例外にする。"""
+        with pytest.raises(ValueError, match="対応していない変数セット"):
+            resolve_feature_columns("unknown", DEFAULT_POPULATION_SOURCES)
+
+    def test_raises_for_unknown_population_source(self) -> None:
+        """未知の人口ソースは原因の分かる例外にする。"""
+        with pytest.raises(ValueError, match="未知の人口密度データソース"):
+            resolve_feature_columns("spectral", ["worldpop2019"])
+
+    def test_raises_with_the_right_reason_when_none_is_combined(self) -> None:
+        """none の併用は「未知のデータソース」ではなく併用不可として拒否する。
+
+        CLI経由では parse_arguments が先に弾くが、関数を直接呼ぶ経路で誤った
+        理由のエラーになると原因の特定を誤らせる。
+        """
+        with pytest.raises(ValueError, match="併用できません"):
+            resolve_feature_columns("spectral", ["none", "worldpop2020"])
+
+    def test_omitting_the_building_height_mode_uses_the_default(self) -> None:
+        """建物高さを指定しない場合、既定の構成が使われる。"""
+        explicit = resolve_feature_columns(
+            "both", DEFAULT_POPULATION_SOURCES, DEFAULT_BUILDING_HEIGHT_MODE
+        )
+
+        assert resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES) == explicit
+
+    def test_both_mode_reproduces_the_base_block(self) -> None:
+        """both を指定した場合、共通ベースは従来の並び（高さ2列）のままになる。
+
+        既定が mean へ変わった後も、both 構成そのものは以前と同じ列・同じ順序で
+        再現できる必要がある（ラン1〜10 との比較可能性を保つため）。
+        """
+        columns = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, "both")
+
+        assert columns[: len(BASE_FEATURE_COLUMNS)] == BASE_FEATURE_COLUMNS
+
+    def test_building_height_mode_swaps_only_the_height_block(self) -> None:
+        """差し替わるのは建物高さブロックだけで、他の列は構成間で1つも変わらない。"""
+        height_columns = {*BUILDING_HEIGHT_COLUMNS, BUILDING_HEIGHT_PC1_COLUMN}
+        both = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, "both")
+        non_height_columns = [column for column in both if column not in height_columns]
+
+        for mode, expected_height_columns in (
+            ("both", list(BUILDING_HEIGHT_COLUMNS)),
+            ("mean", [BUILDING_HEIGHT_MEAN_COLUMN]),
+            ("max", [BUILDING_HEIGHT_MAX_COLUMN]),
+            ("pc1", [BUILDING_HEIGHT_PC1_COLUMN]),
+        ):
+            columns = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, mode)
+
+            assert [
+                column for column in columns if column in height_columns
+            ] == expected_height_columns
+            assert [
+                column for column in columns if column not in height_columns
+            ] == non_height_columns
+
+    def test_building_height_mode_keeps_the_column_order(self) -> None:
+        """高さ列は共通ベースの位置のまま差し替わる（重要度CSV等の並びを揃えるため）。
+
+        列順は重要度CSV・VIF・SHAPの並びにそのまま現れるため、構成を変えても
+        建物・道路・標高…の並びが崩れないことを固定する。
+        """
+        columns = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, "pc1")
+
+        footprint_size = len(BUILDING_FOOTPRINT_FEATURE_COLUMNS)
+        assert columns[:footprint_size] == BUILDING_FOOTPRINT_FEATURE_COLUMNS
+        assert columns.index(BUILDING_HEIGHT_PC1_COLUMN) == footprint_size
+        other_start = footprint_size + 1
+        assert columns[other_start : other_start + len(OTHER_BASE_FEATURE_COLUMNS)] == (
+            OTHER_BASE_FEATURE_COLUMNS
+        )
+
+    def test_single_height_column_modes_reduce_the_variable_count_by_one(self) -> None:
+        """mean / max / pc1 は both より1変数少なくなる（水指数 ndwi で 17 → 16）。"""
+        assert (
+            len(resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, "both", "ndwi")) == 17
+        )
+        for mode in ("mean", "max", "pc1"):
+            assert (
+                len(resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, mode, "ndwi")) == 16
+            )
+
+    def test_raises_for_unsupported_building_height_mode(self) -> None:
+        """対応外の建物高さ構成は原因の分かる例外にする。"""
+        with pytest.raises(ValueError, match="対応していない建物高さ構成"):
+            resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES, "median")
+
+
+class TestResolveFilterColumnsWaterIndex:
+    """水指数の構成に対するフィルタ列の不変性のテスト。"""
+
+    def test_always_requires_all_four_spectral_columns(self) -> None:
+        """NDVI・NDBI・NDWI・MNDWI の4列すべてに非NULLを要求する。"""
+        filter_columns = resolve_filter_columns()
+
+        assert set(SPECTRAL_FILTER_COLUMNS).issubset(set(filter_columns))
+        assert MNDWI_COLUMN in filter_columns
+
+    def test_is_a_superset_of_every_water_index_mode_excluding_synthesized_columns(self) -> None:
+        """フィルタ列は、どの水指数構成の投入列も包含する（人口・夜間光・合成列を除く）。"""
+        filter_columns = set(resolve_filter_columns())
+        excluded = {"POP_DEN_WORLDPOP2020", *NIGHTLIGHT_FEATURE_COLUMNS}
+        excluded.add(VEGETATION_WATER_PC1_COLUMN)
+
+        for water_index_mode in WATER_INDEX_MODES:
+            feature_columns = set(
+                resolve_feature_columns(
+                    "both", DEFAULT_POPULATION_SOURCES, water_index_mode=water_index_mode
+                )
+            )
+            assert (feature_columns - excluded).issubset(filter_columns)
+
+    def test_never_requires_the_synthesized_vegetation_water_pc1_column(self) -> None:
+        """合成列 VEG_WATER_PC1 は入力データセットに無いため、フィルタ列に含めない。"""
+        assert VEGETATION_WATER_PC1_COLUMN not in resolve_filter_columns()
+
+    def test_mndwi_is_a_correlation_candidate(self) -> None:
+        """相関行列の候補列に MNDWI を含め、NDVI × MNDWI を全ランで実測できるようにする。"""
+        assert MNDWI_COLUMN in ALL_CANDIDATE_FEATURE_COLUMNS
+        assert VEGETATION_WATER_PC1_COLUMN not in ALL_CANDIDATE_FEATURE_COLUMNS
+
+    def test_mndwi_is_classified_into_the_other_dropout_group(self) -> None:
+        """MNDWI は脱落診断の "other" グループに入る（分類漏れが無い）。"""
+        groups = resolve_filter_dropout_column_groups(resolve_filter_columns())
+
+        assert MNDWI_COLUMN in groups["other"]
+
+
+class TestResolveOutputStemWaterIndex:
+    """resolve_output_stem の水指数の付与規則のテスト。"""
+
+    _DATASET_PATH = Path("data/output/datasets/dataset_limited_20230707_032305_hanoi_30m.gpkg")
+    _STEM = "dataset_limited_20230707_032305_hanoi_30m"
+
+    def _stem(
+        self,
+        variable_set: str,
+        water_index_mode: str | None,
+        population_sources: list[str] | None = None,
+        require_valid_gis_mask: bool = False,
+    ) -> str:
+        """建物高さ mean（既定の人口ソース）で接頭辞を求める。"""
+        return resolve_output_stem(
+            self._DATASET_PATH,
+            variable_set,
+            population_sources or DEFAULT_POPULATION_SOURCES,
+            require_valid_gis_mask=require_valid_gis_mask,
+            building_height_mode="mean",
+            water_index_mode=water_index_mode,
+        )
+
+    def test_omits_the_part_for_ndwi(self) -> None:
+        """ndwi（従来の構成）では付けない（ラン1の出力名と一致する）。"""
+        assert self._stem("both", "ndwi") == f"{self._STEM}_both_bh_mean"
+
+    def test_omits_the_part_for_coverage_without_water_index(self) -> None:
+        """水指数を持たない coverage（None）には付けない。"""
+        assert self._stem("coverage", None) == f"{self._STEM}_coverage_bh_mean"
+
+    @pytest.mark.parametrize("water_index_mode", ["none", "pc1", "mndwi"])
+    def test_appends_the_part_for_other_modes(self, water_index_mode: str) -> None:
+        """ndwi 以外は `_wi_{構成}` を建物高さの後に付ける。"""
+        assert (
+            self._stem("both", water_index_mode)
+            == f"{self._STEM}_both_bh_mean_wi_{water_index_mode}"
+        )
+
+    def test_order_is_building_height_water_index_population_gismask(self) -> None:
+        """付与順は `_bh_*` → `_wi_*` → `_pop_*` → `_gismask`。"""
+        stem = self._stem(
+            "both",
+            "mndwi",
+            population_sources=["landscan2020"],
+            require_valid_gis_mask=True,
+        )
+
+        assert stem == f"{self._STEM}_both_bh_mean_wi_mndwi_pop_landscan2020_gismask"
+
+    def test_water_index_part_is_decided_by_value_not_by_default(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """既定を変えても ndwi の出力名は動かない（省略基準は既定ではなく値）。"""
+        monkeypatch.setattr("src.common.rq3_limited.DEFAULT_WATER_INDEX_MODE", "mndwi")
+
+        assert self._stem("both", "ndwi") == f"{self._STEM}_both_bh_mean"
+        assert self._stem("both", "mndwi") == f"{self._STEM}_both_bh_mean_wi_mndwi"
+
+
+class TestAnalysisAreaArguments:
+    """--analysis-area の引数解析と出力名のテスト。"""
+
+    _DATASET_PATH = Path("dataset_limited_masksurvey_20230707_032305_hanoi_30m.gpkg")
+
+    def test_roi_keeps_existing_output_stem(self) -> None:
+        """roi は従来と同じ出力名になる（既存出力名との互換の回帰テスト）。"""
+        stem_without_area = resolve_output_stem(
+            self._DATASET_PATH,
+            "both",
+            DEFAULT_POPULATION_SOURCES,
+            require_valid_gis_mask=False,
+            building_height_mode="mean",
+            water_index_mode="none",
+        )
+        stem_roi = resolve_output_stem(
+            self._DATASET_PATH,
+            "both",
+            DEFAULT_POPULATION_SOURCES,
+            require_valid_gis_mask=False,
+            building_height_mode="mean",
+            water_index_mode="none",
+            analysis_area=ANALYSIS_AREA_ROI,
+        )
+
+        assert stem_roi == stem_without_area
+        assert (
+            stem_roi == "dataset_limited_masksurvey_20230707_032305_hanoi_30m_both_bh_mean_wi_none"
+        )
+
+    def test_survey_appends_area_suffix_last(self) -> None:
+        """survey は _area_survey を _gismask の後ろ（末尾）に付ける。"""
+        stem = resolve_output_stem(
+            self._DATASET_PATH,
+            "both",
+            DEFAULT_POPULATION_SOURCES,
+            require_valid_gis_mask=True,
+            building_height_mode="mean",
+            water_index_mode="ndwi",
+            analysis_area=ANALYSIS_AREA_SURVEY,
+        )
+
+        assert stem == (
+            "dataset_limited_masksurvey_20230707_032305_hanoi_30m_both_bh_mean_gismask_area_survey"
+        )
+
+
+class TestBuildValidPopulation:
+    """build_valid_population のテスト（建物高さ補完→品質列フィルタの有効母集団）。
+
+    `build_filtered_sample` と、共通評価セル集合の生成の両方がこの関数を呼ぶため、
+    両者の母集団が一致することと、補完がフィルタより前に効くことを固定する。
+    """
+
+    def test_fills_building_heights_before_filtering(self) -> None:
+        """建物が無いセルの高さNULLは0で補完されて残り、真の欠落は除外される。"""
+        dataframe = _quality_dataframe(n=6)
+        # 行0: 建物が無い（被覆率・密度とも0）ため高さを0で補完して残す
+        dataframe.loc[0, [BUILD_COVERAGE_COLUMN, BUILD_DENSITY_COLUMN]] = 0.0
+        dataframe.loc[0, BUILDING_HEIGHT_COLUMNS] = np.nan
+        # 行1: 建物はあるが高さが無い（真の欠落）ため除外する
+        dataframe.loc[1, BUILDING_HEIGHT_COLUMNS] = np.nan
+
+        result = build_valid_population(
+            dataframe,
+            filter_columns=DEFAULT_FILTER_COLUMNS,
+            lst_valid_ratio_threshold=0.5,
+            required_mask_columns=resolve_required_mask_columns(DEFAULT_POPULATION_SOURCES),
+        )
+
+        assert list(result.population["cell_id"]) == [0, 2, 3, 4, 5]
+        assert result.population.loc[0, BUILDING_HEIGHT_MEAN_COLUMN] == 0.0
+        assert result.dataset_filled_cell_count == 1
+        # 補完後・フィルタ前の全行も返す（フィルタ脱落診断が使う）
+        assert len(result.filled) == len(dataframe)
+
+    def test_population_mask_selects_population_source(self) -> None:
+        """人口ソースの品質列を切り替えると、その品質列で母集団が変わる。"""
+        dataframe = _quality_dataframe(n=6)
+        dataframe.loc[0, POPULATION_SOURCE_MASK_COLUMNS["landscan2020"]] = 0
+
+        worldpop = build_valid_population(
+            dataframe,
+            filter_columns=DEFAULT_FILTER_COLUMNS,
+            lst_valid_ratio_threshold=0.5,
+            required_mask_columns=resolve_required_mask_columns(["worldpop2020"]),
+        )
+        landscan = build_valid_population(
+            dataframe,
+            filter_columns=DEFAULT_FILTER_COLUMNS,
+            lst_valid_ratio_threshold=0.5,
+            required_mask_columns=resolve_required_mask_columns(["landscan2020"]),
+        )
+
+        assert len(worldpop.population) == 6
+        assert list(landscan.population["cell_id"]) == [1, 2, 3, 4, 5]

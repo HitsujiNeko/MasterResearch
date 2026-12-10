@@ -72,7 +72,9 @@ EMISSIVITY_BAND = "EM"
 
 EXPORT_SUMMARY_NAME = "export_tasks.json"
 
-# 出力値に影響するが src/common の外にあるコード（来歴の監視対象に加える）
+# 出力値に影響するコード（来歴の監視対象に加える）。算出の関数は `src/common/` にあり既定の
+# 監視に含まれる。GEE の2スクリプトは import していないが、同じ画像を扱うため陳腐化の
+# 見逃しを避ける側で監視する。`src/landsat/` の2つは `src/common/` の外の依存先
 EXTRA_WATCH_PATHS: tuple[str, ...] = (
     "src/gee/gee_calc_LST.py",
     "src/gee/gee_search_satellite_data.py",

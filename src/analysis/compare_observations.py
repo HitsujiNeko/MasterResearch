@@ -590,6 +590,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     summary["provenance"] = build_provenance(
         SCRIPT_NAME,
         input_paths=[spec.results_path for spec in specs],
+        # 集計の関数は src/common にある。同じ形の集計をするスクリプトも監視する
         extra_watch_paths=("src/analysis/summarize_rq2_scale_area.py",),
     )
     results_path = output_dir / RESULTS_FILENAME

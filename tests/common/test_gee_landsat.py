@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
-import pytest
+from pathlib import Path
 
+import geopandas as gpd
+import pytest
+from shapely.geometry import box, shape
+
+import src.gee.gee_calc_LST as calc_lst
 from src.common import gee_landsat
 
 
@@ -104,3 +109,21 @@ def test_cloud_mask_excludes_cirrus_cloud_shadow_snow(qa_value: int, kept: bool)
     assert result is image
     assert image.selected == ["QA_PIXEL"]
     assert bool(image.applied_mask.value) is kept
+
+
+def test_load_roi_from_shapefile_unions_multiple_features(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """複数地物の ROI は、重なりをまとめた 1 つのジオメトリとして GEE へ渡す。"""
+    shapefile_path = tmp_path / "roi.shp"
+    gpd.GeoDataFrame(
+        geometry=[box(105.0, 21.0, 105.2, 21.1), box(105.1, 21.0, 105.3, 21.1)],
+        crs="EPSG:4326",
+    ).to_file(shapefile_path)
+    monkeypatch.setattr(calc_lst.ee, "Geometry", lambda geojson: geojson)
+
+    geojson = gee_landsat.load_roi_from_shapefile(str(shapefile_path))
+
+    roi = shape(geojson)
+    assert roi.geom_type == "Polygon"
+    assert roi.symmetric_difference(box(105.0, 21.0, 105.3, 21.1)).area == pytest.approx(0.0)

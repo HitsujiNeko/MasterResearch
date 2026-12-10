@@ -13,8 +13,9 @@
 2. 指標バンドを含むGeoTIFF（Google Driveへ出力）
 
 設計方針:
-- 設定読込、ROI読込、Driveフォルダ命名は gee_calc_LST.py を、認証は src/common/gee.py を再利用する
-- LST側の安定実装に依存しつつ、指標算出の責務のみ本ファイルに分離する
+- 設定読込とROI読込は src/common/gee_landsat.py、指標の算出とDriveフォルダ命名は
+  src/common/gee_indices.py、認証は src/common/gee.py を使う
+- 指標の算出から出力までの流れは本ファイルが担う
 """
 
 from __future__ import annotations

@@ -44,9 +44,9 @@ DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / "data" / "output" / "common_evaluation"
 
 # 来歴で生成スクリプトと既定の監視パス（`src/common/` 等）に加えて監視するコード。
 # 有効母集団の定義（`build_valid_population`・`resolve_required_mask_columns`）と Limited の
-# 両分析スクリプトであり、評価セル・比較・反復の結果はいずれも
-# これらに依存する。フィルタを広げても既存の評価セルは新しい母集団に含まれ、分析時の
-# 停止条件では検出できないため、来歴の監視で陳腐化として検出する。
+# 構成は `src/common/` にあり既定の監視に含まれる。分析の構成を指定する両分析スクリプトも、
+# 陳腐化の見逃しを避ける側で監視する。フィルタを広げても既存の評価セルは新しい母集団に
+# 含まれ、分析時の停止条件では検出できないため、来歴の監視で陳腐化として検出する。
 ANALYSIS_SCRIPT_WATCH_PATHS = (
     "src/analysis/analysis_rq3_satellite_only.py",
     "src/analysis/analysis_rq3_limited.py",

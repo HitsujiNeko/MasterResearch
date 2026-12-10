@@ -84,7 +84,8 @@ LARGE_DIFFERENCE_DETAIL_THRESHOLD_C = 3.0
 DIFFERENCE_DIRECTION = "EM0 版 − NDVI 版"
 DELTA_DIRECTION = "NDVI 版 − EM0 版"
 
-# 結果に影響する src/common の外のコード（来歴の監視対象に加える）
+# 来歴の監視対象に加えるコード。定義は `src/common/` にあり import はしていないが、比較の
+# 手順や入力の生成に関わるスクリプトであるため、陳腐化の見逃しを避ける側で監視する
 EXTRA_WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/compare_common_evaluation.py",
     "src/gee/gee_export_lst_emissivity_variants.py",

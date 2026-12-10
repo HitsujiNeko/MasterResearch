@@ -175,6 +175,7 @@ def parse_listing_size(raw_size: Any, file_name: str) -> int | None:
                 # NaN は ValueError、inf は OverflowError になるため両方を捕まえる
                 return int(float(text))
             except (ValueError, OverflowError):
+                # 整数にできない値は、この後でまとめて警告する
                 pass
     if raw_size is None:
         return None

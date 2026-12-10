@@ -29,6 +29,10 @@ DEFAULT_SKIP_FILES = [
     "F-48-68-(251-c)_2018_DC.dgn",  # DCでハング
 ]
 
+# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外、
+# 出力を文字列に変換できない）
+_TOOL_ERRORS = (OSError, subprocess.CalledProcessError, UnicodeDecodeError)
+
 
 def get_ogr2ogr_path() -> str:
     """ogr2ogrの実行ファイルパスを取得
@@ -56,8 +60,8 @@ def get_ogr2ogr_path() -> str:
             subprocess.run([path, "--version"], capture_output=True, text=True, check=True)
             logger.info(f"ogr2ogr検出: {path}")
             return path
-        except Exception:
-            pass
+        except _TOOL_ERRORS as error:
+            logger.warning("ogr2ogr の候補を実行できないため使いません（%s）: %s", path, error)
     raise SystemExit("ogr2ogrが見つかりません。")
 
 
@@ -90,8 +94,8 @@ def get_processed_files_from_log(log_file: Path) -> set[str]:
                         if next_line and "成功" in next_line:
                             processed.add(filename)
                             logger.debug(f"処理済み: {filename}")
-    except Exception as e:
-        logger.error(f"ログファイル読み込みエラー: {e}")
+    except OSError as e:
+        logger.error("ログファイル読み込みエラー: %s", e)
 
     logger.info(f"ログから{len(processed)}個の処理済みファイルを検出")
     return processed

@@ -27,6 +27,10 @@ LOG_FILE_PATH = Path("data/output/merge_vector_fixed.log")
 
 SUFFIXES = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
 
+# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外、
+# 出力を文字列に変換できない）
+_TOOL_ERRORS = (OSError, subprocess.CalledProcessError, UnicodeDecodeError)
+
 
 def get_ogrinfo_path(ogr2ogr_path: str) -> str:
     """Resolve the matching ogrinfo executable for the selected ogr2ogr."""
@@ -48,7 +52,10 @@ def has_dgnv8_support(ogrinfo_path: str) -> bool:
         result = subprocess.run(
             [ogrinfo_path, "--formats"], capture_output=True, text=True, check=True
         )
-    except Exception:
+    except _TOOL_ERRORS as error:
+        logger.warning(
+            "ogrinfo を実行できないため DGNv8 非対応とみなします（%s）: %s", ogrinfo_path, error
+        )
         return False
 
     formats_text = f"{result.stdout}\n{result.stderr}".lower()
@@ -93,8 +100,8 @@ def get_ogr2ogr_path(require_dgnv8: bool = True) -> str:
             logger.info(f"バージョン: {version}")
             logger.info(f"DGNv8 support: {dgnv8_supported}")
             return path
-        except Exception:
-            pass
+        except _TOOL_ERRORS as error:
+            logger.warning("ogr2ogr の候補を実行できないため使いません（%s）: %s", path, error)
 
     if require_dgnv8:
         raise SystemExit(

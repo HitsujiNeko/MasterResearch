@@ -7,6 +7,7 @@ ogr2ogr は実行せず、`subprocess.run` を偽物に差し替えて、処理�
 from __future__ import annotations
 
 import importlib
+import logging
 import subprocess
 import sys
 from pathlib import Path
@@ -86,13 +87,21 @@ class TestGetOgr2ogrPath:
         assert target.get_ogr2ogr_path() == "ogr2ogr"
 
     def test_exits_when_no_tool_runs(
-        self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
+        self,
+        target: ModuleType,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """どの ogr2ogr も動かなければ終了する。"""
+        """どの ogr2ogr も動かなければ、候補ごとの理由を警告して終了する。"""
         self._patch(target, monkeypatch, str(Path("qgis") / "ogr2ogr.exe"), set())
 
-        with pytest.raises(SystemExit, match="ogr2ogrが見つかりません"):
+        with (
+            caplog.at_level(logging.WARNING, logger=target.__name__),
+            pytest.raises(SystemExit, match="ogr2ogrが見つかりません"),
+        ):
             target.get_ogr2ogr_path()
+
+        assert caplog.text.count("候補を実行できないため使いません") == 2
 
 
 class TestGetProcessedFilesFromLog:
@@ -126,6 +135,15 @@ class TestGetProcessedFilesFromLog:
         )
 
         assert target.get_processed_files_from_log(log_file) == {"a_DC.dgn", "b_DC.dgn"}
+
+    def test_logs_error_when_log_cannot_be_read(
+        self, target: ModuleType, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """ログを開けなければ（ここではディレクトリ）、エラーを出して空の集合を返す。"""
+        with caplog.at_level(logging.ERROR, logger=target.__name__):
+            assert target.get_processed_files_from_log(tmp_path) == set()
+
+        assert "ログファイル読み込みエラー" in caplog.text
 
 
 class TestAppendRemainingFiles:

@@ -319,7 +319,7 @@ class TestMain:
             hashed.append(path.name)
             return original(path)
 
-        # 反復スクリプトは関数を直接 import しているため、両方の参照を差し替える
+        # common_evaluation_repeat は関数を直接 import しているため、両方の参照を差し替える
         monkeypatch.setattr(common_evaluation_repeat, "compute_file_sha256", _counting)
         monkeypatch.setattr(summary_module, "compute_file_sha256", _counting)
 

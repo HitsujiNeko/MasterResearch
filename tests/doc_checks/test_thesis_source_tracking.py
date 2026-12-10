@@ -25,9 +25,6 @@ from tests.helpers_thesis_source_rules import (
     _write,
 )
 
-# --- 解析 ---
-
-
 # --- 検出 ---
 
 

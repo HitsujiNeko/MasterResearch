@@ -1,6 +1,6 @@
 """文献探索（引用スノーボーリング）の月次報告コメントを生成するスクリプト。
 
-[paper_scout](paper_scout.py) で未登録の文献候補を探索し、**報告 Issue の過去のコメントで
+[scout_search](scout_search.py) で未登録の文献候補を探索し、**報告 Issue の過去のコメントで
 提示済みの候補を除いた**上位候補を、Issue コメント用の Markdown として書き出す。
 `/paper-scout` スキルの「月次自動実行モード」から呼ばれる。
 

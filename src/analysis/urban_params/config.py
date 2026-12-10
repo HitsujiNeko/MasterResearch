@@ -218,7 +218,7 @@ class ParamSet:
     感度分析が結合先の差し替えだけで済むという狙いは、この命名で成立する。
 
     Attributes:
-        module_name: ``params`` 配下のモジュール名。実体への解決は ``run.py`` が
+        module_name: ``params`` 配下のモジュール名。実体への解決は ``tasks.py`` が
             行う。ここでモジュールを直接参照すると、``params/*`` → ``io`` →
             ``config`` の循環importになるためである。
         input_kind: 入力の種別（``layer`` は ``CITY_CONFIG["layers"]``、

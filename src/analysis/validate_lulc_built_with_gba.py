@@ -47,8 +47,8 @@ logger = logging.getLogger(__name__)
 
 SCRIPT_MODULE = "src.analysis.validate_lulc_built_with_gba"
 
-# 結果が依存する、生成スクリプト以外のコード（陳腐化チェックの監視対象）。結合の定義は
-# `src/common/dataset_tables.py` にあり、build_dataset.py は同じ結合でデータセットを作る
+# 結果が依存する、生成スクリプト以外のコード（陳腐化チェックの監視対象）。テーブルの読み込みは
+# `src/common/dataset_tables.py` にあり、build_dataset.py は同じ読み込みでデータセットを作る
 # スクリプトとして監視する。
 WATCH_PATHS = ("src/analysis/build_dataset.py", "src/common/paired_stats.py")
 

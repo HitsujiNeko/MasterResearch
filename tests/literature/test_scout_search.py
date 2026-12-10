@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from src.literature import openalex, paper_scout, scout_search
+from src.literature import openalex, scout_search
 
 
 def test_short_openalex_id() -> None:
@@ -74,7 +74,7 @@ def _work(
 
 def test_add_candidate_excludes_registered_doi() -> None:
     """DOI が登録済みの文献は候補に加えない。"""
-    candidates: dict[str, paper_scout.Candidate] = {}
+    candidates: dict[str, openalex.Candidate] = {}
     work = _work("W1", doi="https://doi.org/10.3390/rs13214256", title="Registered")
     scout_search.add_candidate(candidates, work, "S1", "前方", {"10.3390/rs13214256"}, set())
     assert candidates == {}
@@ -82,7 +82,7 @@ def test_add_candidate_excludes_registered_doi() -> None:
 
 def test_add_candidate_excludes_registered_title() -> None:
     """タイトルが登録済みの文献は候補に加えない。"""
-    candidates: dict[str, paper_scout.Candidate] = {}
+    candidates: dict[str, openalex.Candidate] = {}
     work = _work("W2", doi=None, title="Already Registered Paper")
     scout_search.add_candidate(candidates, work, "S1", "前方", set(), {"already registered paper"})
     assert candidates == {}
@@ -90,7 +90,7 @@ def test_add_candidate_excludes_registered_title() -> None:
 
 def test_add_candidate_merges_via_and_directions() -> None:
     """同じ文献が複数の起点・方向から見つかったら、1 件にまとめて経由と方向を併記する。"""
-    candidates: dict[str, paper_scout.Candidate] = {}
+    candidates: dict[str, openalex.Candidate] = {}
     work = _work("W3", doi="https://doi.org/10.1000/new", title="New Urban Heat Island Study")
     scout_search.add_candidate(candidates, work, "S1", "前方", set(), set())
     scout_search.add_candidate(candidates, work, "S2", "後方", set(), set())

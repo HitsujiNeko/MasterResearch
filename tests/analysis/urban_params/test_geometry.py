@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import logging
 import math
+from collections import Counter
+from typing import Any
 
 import numpy as np
 import pytest
@@ -10,7 +13,12 @@ from pyproj import Transformer
 from rasterio.transform import from_origin
 from shapely.geometry import LineString, MultiPoint, Point, Polygon
 
+from src.analysis.urban_params import geometry as geometry_module
 from src.analysis.urban_params.geometry import (
+    DROP_REASON_CONVERT,
+    DROP_REASON_EMPTY,
+    DROP_REASON_PROJECT,
+    DROP_REASON_REPAIR,
     aggregate_mean_from_fine_mask,
     aggregate_mean_max_from_fine_values,
     aggregate_sum_from_fine_mask,
@@ -306,3 +314,138 @@ def test_compute_line_length_diagonal(diagonal_line_resource) -> None:
 
     expected_total = math.sqrt(80.0**2 + 80.0**2)
     assert length.sum() == pytest.approx(expected_total, rel=1e-6)
+
+
+_BOWTIE = {"type": "Polygon", "coordinates": [[(0, 0), (1, 1), (1, 0), (0, 1), (0, 0)]]}
+_GEOMETRY_LOGGER = "src.analysis.urban_params.geometry"
+
+
+def _raise_error(*_args: Any) -> None:
+    """修復・投影の失敗を再現するために例外を送出する。"""
+    raise RuntimeError("意図的な失敗")
+
+
+class _BrokenTransformer:
+    """投影に必ず失敗する変換器。"""
+
+    transform = staticmethod(_raise_error)
+
+
+@pytest.mark.parametrize(
+    ("geometry", "reason"),
+    [
+        ({"type": "NotAGeometry"}, DROP_REASON_CONVERT),
+        ({"type": "Polygon", "coordinates": []}, DROP_REASON_EMPTY),
+    ],
+)
+def test_project_geometry_safe_counts_drop_reason(geometry: dict, reason: str) -> None:
+    """捨てた地物は理由ごとに数え、カウンタを渡さない場合と同じくNoneを返す。"""
+    identity = Transformer.from_crs(ANALYSIS_CRS, ANALYSIS_CRS, always_xy=True)
+    dropped: Counter[str] = Counter()
+
+    assert project_geometry_safe(geometry, identity, dropped) is None
+    assert project_geometry_safe(geometry, identity) is None
+    assert dropped == {reason: 1}
+
+
+def test_project_geometry_safe_counts_repair_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    """不正なジオメトリの修復に失敗した場合は「修復」に数える。"""
+    identity = Transformer.from_crs(ANALYSIS_CRS, ANALYSIS_CRS, always_xy=True)
+    monkeypatch.setattr(geometry_module, "make_valid", _raise_error)
+    dropped: Counter[str] = Counter()
+
+    assert project_geometry_safe(_BOWTIE, identity, dropped) is None
+    assert dropped == {DROP_REASON_REPAIR: 1}
+
+
+def test_project_geometry_safe_counts_projection_failure() -> None:
+    """投影に失敗した場合は「投影」に数える。"""
+    dropped: Counter[str] = Counter()
+    point = {"type": "Point", "coordinates": (1.0, 2.0)}
+
+    assert project_geometry_safe(point, _BrokenTransformer(), dropped) is None
+    assert dropped == {DROP_REASON_PROJECT: 1}
+
+
+@pytest.mark.parametrize("compute", [compute_polygon_coverage, count_polygon_centroids])
+def test_dropped_features_are_logged_once_per_layer(
+    compute: Any,
+    polygon_resource,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """捨てた地物はレイヤにつき1回、理由ごとの件数で警告し、残りの地物は集計する。"""
+    square = [[(0, 60), (20, 60), (20, 80), (0, 80), (0, 60)]]
+    features = [
+        {"geometry": {"type": "NotAGeometry"}},
+        {"geometry": {"type": "Polygon", "coordinates": square}},
+        {"geometry": {"type": "NotAGeometry"}},
+        {"geometry": {"type": "Polygon", "coordinates": []}},
+    ]
+    monkeypatch.setattr(geometry_module, "iter_feature_records", lambda *_args: iter(features))
+    grid_spec = build_grid(ANALYSIS_BBOX, ANALYSIS_CRS, coarse_res_m=20.0, fine_res_m=10.0)
+
+    with caplog.at_level(logging.WARNING, logger=_GEOMETRY_LOGGER):
+        result = compute(polygon_resource, ANALYSIS_BBOX, grid_spec)
+
+    assert result[0, 0] == pytest.approx(1.0)
+    assert [record.getMessage() for record in caplog.records] == [
+        "形状を処理できない地物を除外しました（polygons.gpkg のレイヤ data）: "
+        "計 3 件（変換 2 件・空の形状 1 件）"
+    ]
+
+
+@pytest.mark.parametrize("compute", [compute_polygon_coverage, count_polygon_centroids])
+def test_no_log_when_nothing_is_dropped(
+    compute: Any, polygon_resource, caplog: pytest.LogCaptureFixture
+) -> None:
+    """捨てた地物が0件なら何も出さない。"""
+    grid_spec = build_grid(ANALYSIS_BBOX, ANALYSIS_CRS, coarse_res_m=20.0, fine_res_m=10.0)
+
+    with caplog.at_level(logging.WARNING, logger=_GEOMETRY_LOGGER):
+        compute(polygon_resource, ANALYSIS_BBOX, grid_spec)
+
+    assert caplog.records == []
+
+
+def test_compute_line_length_logs_dropped_features(
+    line_resource, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """ラインレイヤで捨てた地物も件数を警告する。"""
+    features = [
+        {"geometry": {"type": "NotAGeometry"}},
+        {"geometry": {"type": "LineString", "coordinates": [(0, 65), (80, 65)]}},
+    ]
+    monkeypatch.setattr(geometry_module, "iter_feature_records", lambda *_args: iter(features))
+    grid_spec = build_grid(ANALYSIS_BBOX, ANALYSIS_CRS, coarse_res_m=20.0, fine_res_m=10.0)
+
+    with caplog.at_level(logging.WARNING, logger=_GEOMETRY_LOGGER):
+        length = compute_line_length(line_resource, ANALYSIS_BBOX, grid_spec)
+
+    assert length.sum() == pytest.approx(80.0, rel=1e-6)
+    assert [record.getMessage() for record in caplog.records] == [
+        "形状を処理できない地物を除外しました（lines.gpkg のレイヤ data）: 計 1 件（変換 1 件）"
+    ]
+
+
+def test_compute_line_length_logs_intersection_failures_once(
+    line_resource, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """交差の計算の失敗は件数にまとめて1回警告し、成功したセルの長さは残る。"""
+    original = geometry_module._coarse_cell_box
+
+    def broken_in_first_two_columns(grid_spec: Any, row: int, col: int) -> Any:
+        """左2列のセルだけ、交差の計算ができない値を返す。"""
+        return "セルではない値" if col < 2 else original(grid_spec, row, col)
+
+    monkeypatch.setattr(geometry_module, "_coarse_cell_box", broken_in_first_two_columns)
+    grid_spec = build_grid(ANALYSIS_BBOX, ANALYSIS_CRS, coarse_res_m=20.0, fine_res_m=10.0)
+
+    with caplog.at_level(logging.WARNING, logger=_GEOMETRY_LOGGER):
+        length = compute_line_length(line_resource, ANALYSIS_BBOX, grid_spec)
+
+    assert length.sum() == pytest.approx(40.0, rel=1e-6)
+    assert len(caplog.records) == 1
+    message = caplog.records[0].getMessage()
+    assert "lines.gpkg のレイヤ data" in message
+    assert ": 2 件（最初の例: row=0, col=0: " in message

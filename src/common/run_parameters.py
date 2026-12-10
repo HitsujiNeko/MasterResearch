@@ -1,4 +1,4 @@
-"""分析ランの実行パラメータを `results.json` 用の辞書へまとめる共通モジュール。
+"""分析ランの実行パラメータの解決と、`results.json` 用の辞書への取りまとめ。
 
 RQ3のシナリオ別エントリ（Satellite Only / Limited）は、`main()` で組み立てる
 結果辞書の `run_parameters` キーへ本モジュールの戻り値を格納する。両シナリオで
@@ -38,6 +38,19 @@ import argparse
 
 from src.common.analysis_runs import RANDOM_SPLIT_TEST_FRACTION
 from src.common.regression_models import PERMUTATION_N_REPEATS, RF_MIN_SAMPLES_LEAF
+
+
+def resolve_seeds(first_seed: int, n_seeds: int) -> list[int]:
+    """反復に使うシードの一覧を求める。
+
+    Args:
+        first_seed: 最初のシード。
+        n_seeds: シード数。
+
+    Returns:
+        `first_seed` から連番の `n_seeds` 個のシード。
+    """
+    return list(range(first_seed, first_seed + n_seeds))
 
 
 def build_run_parameters(

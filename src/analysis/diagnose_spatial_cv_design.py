@@ -52,15 +52,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from src.analysis import analysis_rq3_limited as limited
-from src.analysis import analysis_rq3_satellite_only as satellite_only
-from src.analysis import repeat_common_evaluation as repeat
-from src.analysis.build_common_evaluation_set import (
+from src.analysis.urban_params.canonical_grid import SNAP_UNIT_M, split_cell_id
+from src.common import common_evaluation_repeat as repeat
+from src.common import rq3_limited as limited
+from src.common import rq3_satellite_only as satellite_only
+from src.common.analysis_dataset import ANALYSIS_AREA_ROI
+from src.common.analysis_runs import validate_fold_test_sizes
+from src.common.common_evaluation_set import (
     draw_evaluation_cells,
     resolve_default_cells_path,
 )
-from src.analysis.urban_params.canonical_grid import SNAP_UNIT_M, split_cell_id
-from src.common.analysis_runs import validate_fold_test_sizes
 from src.common.config import PROJECT_ROOT
 from src.common.evaluation_cells import (
     BLOCK_ID_COLUMN,
@@ -74,9 +75,19 @@ from src.common.evaluation_cells import (
 from src.common.paths import to_project_relative_string
 from src.common.regression_models import fit_linear_regression, fit_random_forest
 from src.common.residual_autocorrelation import BAND_TYPES, compute_moran_correlogram
+from src.common.rq3_defaults import (
+    DEFAULT_LST_VALID_RATIO_THRESHOLD,
+    DEFAULT_RF_TREES,
+    DEFAULT_SCALE_M,
+)
 from src.common.run_parameters import resolve_seeds
 from src.common.semivariogram import build_lag_edges, compute_semivariogram
-from src.common.spatial_cv import apply_spatial_buffer, thin_training_folds
+from src.common.spatial_cv import (
+    MAX_FOLD_SIZE_RATIO,
+    MIN_BLOCKS,
+    apply_spatial_buffer,
+    thin_training_folds,
+)
 from src.common.summary import (
     DEFAULT_PROVENANCE_PACKAGES,
     build_provenance,
@@ -108,9 +119,6 @@ DEFAULT_RESIDUAL_MAX_LAG_M = 13_500.0
 DEFAULT_CUMULATIVE_MAX_LAG_M = 4_500.0
 DEFAULT_PERMUTATIONS = 99
 
-# ブロック設計の判定基準（docs/03_results/survey_area_comparison_results.md と同じ）
-MIN_BLOCKS = 10
-MAX_FOLD_SIZE_RATIO = 1.5
 
 # 来歴で監視するコード（共通集合の求め方・特徴量の処理を repeat_common_evaluation から呼ぶ）
 DIAGNOSE_WATCH_PATHS = (
@@ -129,8 +137,6 @@ CONFIG_RECORD_KEYS = (
     "buffer",
     "elapsed_seconds",
 )
-# Limited の採用構成・フィルタの既定値（分析スクリプトの引数の既定値）
-_LIMITED_DEFAULTS = limited.parse_arguments([])
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
@@ -182,7 +188,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     sweep.add_argument(
         "--rf-trees",
         type=int,
-        default=_LIMITED_DEFAULTS.rf_trees,
+        default=DEFAULT_RF_TREES,
         help="RF の決定木本数（既定は分析スクリプトの既定値）",
     )
     sweep.add_argument("--residual-sample-size", type=int, default=DEFAULT_RESIDUAL_SAMPLE_SIZE)
@@ -286,17 +292,16 @@ def load_dataset_lst(dataset_path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
     Returns:
         （``cell_id``・``LST`` 列のデータフレーム, 母集団の記録）のタプル。
     """
-    defaults = _LIMITED_DEFAULTS
     print(f"Limited のデータセットを読み込みます: {dataset_path}")
     dataframe = limited.load_scenario_dataset(
-        dataset_path, defaults.population_source, defaults.analysis_area
+        dataset_path, list(limited.DEFAULT_POPULATION_SOURCES), ANALYSIS_AREA_ROI
     )
     population = limited.build_valid_population(
         dataframe,
         filter_columns=limited.resolve_filter_columns(),
-        lst_valid_ratio_threshold=defaults.lst_valid_ratio_threshold,
+        lst_valid_ratio_threshold=DEFAULT_LST_VALID_RATIO_THRESHOLD,
         required_mask_columns=limited.resolve_required_mask_columns(
-            defaults.population_source, defaults.analysis_area
+            list(limited.DEFAULT_POPULATION_SOURCES), ANALYSIS_AREA_ROI
         ),
     ).population
     lst = population[[CELL_ID_COLUMN, limited.TARGET_COLUMN]].reset_index(drop=True)
@@ -304,10 +309,10 @@ def load_dataset_lst(dataset_path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
         "population": "limited_valid_population",
         "dataset": to_project_relative_string(dataset_path),
         "observation": resolve_observation_dir_name(dataset_path.stem),
-        "analysis_area": defaults.analysis_area,
-        "lst_valid_ratio_threshold": defaults.lst_valid_ratio_threshold,
-        "population_sources": list(defaults.population_source),
-        "scale_m": defaults.scale,
+        "analysis_area": ANALYSIS_AREA_ROI,
+        "lst_valid_ratio_threshold": DEFAULT_LST_VALID_RATIO_THRESHOLD,
+        "population_sources": list(limited.DEFAULT_POPULATION_SOURCES),
+        "scale_m": DEFAULT_SCALE_M,
         "input_paths": [dataset_path],
     }
     return lst, record

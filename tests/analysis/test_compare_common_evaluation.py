@@ -14,50 +14,16 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.analysis.build_common_evaluation_set import ANALYSIS_SCRIPT_WATCH_PATHS
 from src.analysis.compare_common_evaluation import (
     main,
     parse_arguments,
     resolve_default_result_paths,
     resolve_folds_path,
-    validate_same_evaluation,
 )
-from src.common.cv_paired_comparison import FOLD_METRIC_COLUMNS
-
-
-def _write_result(
-    tmp_path: Path,
-    name: str,
-    offset: float,
-    digest: str = "abc",
-    random_state: int = 42,
-    rf_trees: int = 300,
-) -> Path:
-    """fold 別指標 CSV と results.json を書き、results.json のパスを返す。"""
-    folds = pd.DataFrame({"fold": [1, 2, 3], "train_size": [70, 60, 70], "test_size": [30, 40, 30]})
-    for column in FOLD_METRIC_COLUMNS:
-        folds[column] = np.array([0.5, 0.6, 0.7]) + offset
-    folds_path = tmp_path / f"{name}_spatial_cv_folds.csv"
-    folds.to_csv(folds_path, index=False)
-    cells_path = tmp_path / "evaluation_cells_seed42.csv"
-    cells_path.write_text("cell_id,block_id,fold\n1,1,1\n", encoding="utf-8")
-    metrics = {"r2": 0.7 + offset, "rmse": 1.0 - offset, "mae": 0.8 - offset}
-    result = {
-        "scenario": name,
-        "features": ["A"],
-        "train_size": 80,
-        "test_size": 20,
-        "run_parameters": {"random_state": random_state, "rf_trees": rf_trees},
-        "evaluation_cells": {"digest": digest, "path": str(cells_path)},
-        "random_split": {
-            "linear_regression": {"metrics": metrics},
-            "random_forest": {"metrics": metrics},
-        },
-        "spatial_cv": {"outputs": {"fold_metrics_csv": str(folds_path)}},
-    }
-    result_path = tmp_path / f"{name}_results.json"
-    result_path.write_text(json.dumps(result), encoding="utf-8")
-    return result_path
+from src.common.common_evaluation_set import (
+    ANALYSIS_SCRIPT_WATCH_PATHS,
+)
+from tests.helpers_evaluation_results import _write_result
 
 
 def _argv(tmp_path: Path, satellite: Path, limited: Path) -> list[str]:
@@ -177,31 +143,3 @@ class TestMain:
 
         with pytest.raises(ValueError, match="evaluation-cells"):
             main(_argv(tmp_path, satellite, limited))
-
-
-class TestValidateSameEvaluation:
-    """validate_same_evaluation のテスト。"""
-
-    def test_rejects_different_random_state(self, tmp_path: Path) -> None:
-        """乱数シードが違えば（ランダム分割の train/test が揃わない）停止する。"""
-        satellite = json.loads(
-            _write_result(tmp_path, "satellite_only", 0.0).read_text(encoding="utf-8")
-        )
-        limited = json.loads(
-            _write_result(tmp_path, "limited", 0.0, random_state=7).read_text(encoding="utf-8")
-        )
-
-        with pytest.raises(ValueError, match="random_state"):
-            validate_same_evaluation(satellite, limited)
-
-    def test_rejects_different_rf_trees(self, tmp_path: Path) -> None:
-        """決定木本数が違えば（モデルの大きさの違いが差に混ざる）停止する。"""
-        satellite = json.loads(
-            _write_result(tmp_path, "satellite_only", 0.0).read_text(encoding="utf-8")
-        )
-        limited = json.loads(
-            _write_result(tmp_path, "limited", 0.0, rf_trees=100).read_text(encoding="utf-8")
-        )
-
-        with pytest.raises(ValueError, match="rf_trees"):
-            validate_same_evaluation(satellite, limited)

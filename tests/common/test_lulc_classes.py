@@ -11,9 +11,15 @@ import numpy as np
 import pytest
 
 from src.common import lulc_classes as target
-from src.preprocessing.fetch_esri_lulc_hanoi import CLASS_LABELS as ESRI_CLASS_LABELS
-from src.preprocessing.fetch_esri_lulc_hanoi import FILLED_VALUES as ESRI_FILLED_VALUES
-from src.preprocessing.fetch_glc_fcs30d_hanoi import CLASS_LABELS as GLC_CLASS_LABELS
+from src.common.esri_lulc_classes import (
+    CLASS_LABELS as ESRI_CLASS_LABELS,
+)
+from src.common.esri_lulc_classes import (
+    FILLED_VALUES as ESRI_FILLED_VALUES,
+)
+from src.common.glc_fcs30d_classes import (
+    CLASS_LABELS as GLC_CLASS_LABELS,
+)
 
 
 class TestClassMappingCoverage:

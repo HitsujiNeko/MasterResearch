@@ -40,15 +40,15 @@ from typing import Any
 
 import pandas as pd
 
-from src.analysis.summarize_rq2_scale_area import (
+from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.paths import to_project_relative_string
+from src.common.run_summary_tables import (
     ADOPTED_LIMITED_CONFIG,
     SCENARIO_LABELS,
     load_json,
     rank_shap,
     to_records,
 )
-from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
-from src.common.paths import to_project_relative_string
 from src.common.summary import build_provenance, save_summary
 
 SCRIPT_NAME = "src.analysis.compare_observations"

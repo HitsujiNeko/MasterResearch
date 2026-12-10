@@ -17,20 +17,23 @@ import pytest
 from src.analysis import build_common_evaluation_set
 from src.analysis import repeat_common_evaluation as repeat
 from src.analysis.repeat_common_evaluation import (
-    REPEAT_WATCH_PATHS,
     RUN_CONDITIONS_KEY,
     build_run_conditions,
     load_completed_seed,
     main,
+    seed_paths,
+    summarize_seed_variation,
+)
+from src.common import common_evaluation_repeat, rq3_limited
+from src.common import summary as summary_module
+from src.common.analysis_dataset import IN_ANALYSIS_AREA_SURVEY_COLUMN
+from src.common.common_evaluation_repeat import (
+    REPEAT_WATCH_PATHS,
     prepare_limited_sample,
     resolve_limited_feature_columns,
     resolve_output_suffix,
-    seed_paths,
     summarize_seed_differences,
-    summarize_seed_variation,
 )
-from src.common import summary as summary_module
-from src.common.analysis_dataset import IN_ANALYSIS_AREA_SURVEY_COLUMN
 from src.common.cv_paired_comparison import FOLD_METRIC_COLUMNS
 from src.common.evaluation_cells import resolve_metadata_path
 from tests.analysis.test_build_common_evaluation_set import (
@@ -51,12 +54,8 @@ def _install_loaders(
 
         return loader
 
-    monkeypatch.setattr(
-        "src.analysis.analysis_rq3_satellite_only.load_analysis_dataset", _fake(satellite)
-    )
-    monkeypatch.setattr(
-        "src.analysis.analysis_rq3_limited.load_analysis_dataset", _fake(limited_df)
-    )
+    monkeypatch.setattr("src.common.rq3_satellite_only.load_analysis_dataset", _fake(satellite))
+    monkeypatch.setattr("src.common.rq3_limited.load_analysis_dataset", _fake(limited_df))
 
 
 def _build_cells(
@@ -121,7 +120,7 @@ class TestHelpers:
         from src.analysis import analysis_rq3_limited as limited
 
         defaults = limited.parse_arguments([])
-        assert resolve_limited_feature_columns() == limited.resolve_feature_columns(
+        assert resolve_limited_feature_columns() == rq3_limited.resolve_feature_columns(
             defaults.variable_set,
             defaults.population_source,
             defaults.building_height,
@@ -149,8 +148,9 @@ class TestHelpers:
 
         assert args.water_index == limited.parse_arguments([]).water_index
         assert args.output_dir == cells.with_name("repeat_evaluation_cells_seed42")
-        assert repeat.build_limited_configuration() == repeat.build_limited_configuration(
-            args.water_index
+        assert (
+            common_evaluation_repeat.build_limited_configuration()
+            == common_evaluation_repeat.build_limited_configuration(args.water_index)
         )
 
     def test_non_adopted_water_index_gets_separate_output_dir(self) -> None:
@@ -179,8 +179,8 @@ class TestHelpers:
         from src.analysis import analysis_rq3_limited as limited
 
         defaults = limited.parse_arguments([])
-        for mode in limited.WATER_INDEX_MODES:
-            assert resolve_limited_feature_columns(mode) == limited.resolve_feature_columns(
+        for mode in rq3_limited.WATER_INDEX_MODES:
+            assert resolve_limited_feature_columns(mode) == rq3_limited.resolve_feature_columns(
                 defaults.variable_set,
                 defaults.population_source,
                 defaults.building_height,
@@ -400,7 +400,7 @@ class TestMain:
             return original(path)
 
         # 反復スクリプトは関数を直接 import しているため、両方の参照を差し替える
-        monkeypatch.setattr(repeat, "compute_file_sha256", _counting)
+        monkeypatch.setattr(common_evaluation_repeat, "compute_file_sha256", _counting)
         monkeypatch.setattr(summary_module, "compute_file_sha256", _counting)
 
         main(["--evaluation-cells", str(cells_path), "--n-seeds", "2", "--rf-trees", "5"])

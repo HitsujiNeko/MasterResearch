@@ -24,13 +24,18 @@ from __future__ import annotations
 
 import argparse
 import logging
-from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlencode
 
 from src.common.config import PROJECT_ROOT
 from src.common.http_fetch import fetch_bytes_with_retry
+from src.common.isd_stations import (
+    ADOPTED_OBSERVATION_DATETIMES,
+    DEFAULT_OUTPUT_DIR,
+    HANOI_ISD_STATIONS,
+    build_output_path,
+)
 from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path, resolve_relative_to_project_root
 
@@ -39,46 +44,12 @@ logger = logging.getLogger(__name__)
 ACCESS_DATA_SERVICE_URL = "https://www.ncei.noaa.gov/access/services/data/v1"
 ISD_DATASET = "global-hourly"
 
-DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "input" / "air_temperature" / "isd"
 
 # 取得する時間帯（UTC）。通過時刻（03:23 UTC 頃）の前後の値を拾えるよう広めに取る
 DEFAULT_START_HOUR = 0
 DEFAULT_END_HOUR = 6
 
 REQUEST_TIMEOUT_SECONDS = 60
-
-
-@dataclass(frozen=True)
-class IsdStation:
-    """ISD の観測所の識別子と位置。
-
-    Attributes:
-        station_id: Access Data Service で指定する番号（USAF 6桁＋WBAN 5桁）。
-        name: isd-history.csv の観測所名。
-        latitude: 緯度（WGS84）。
-        longitude: 経度（WGS84）。
-    """
-
-    station_id: str
-    name: str
-    latitude: float
-    longitude: float
-
-
-# isd-history.csv（2026-10-29 取得）の値を転記した（小数第3位まで）。毎時値の CSV の座標は
-# NOIBAI INTL が 21.221192, 105.807178（転記値との差は約30m）、HA DONG が 20.9666666, 105.7666666
-# （1分単位の丸めで、測器の位置の不確かさは約 ±900m）である
-HANOI_ISD_STATIONS: tuple[IsdStation, ...] = (
-    IsdStation(station_id="48820099999", name="NOIBAI INTL", latitude=21.221, longitude=105.807),
-    IsdStation(station_id="48825099999", name="HA DONG", latitude=20.967, longitude=105.767),
-)
-
-# 採用観測（observation_selection.md 5章）の衛星通過時刻（UTC）
-ADOPTED_OBSERVATION_DATETIMES: tuple[str, ...] = (
-    "2022-09-06T03:23:58",
-    "2023-07-07T03:23:05",
-    "2024-11-30T03:23:36",
-)
 
 
 def build_access_data_url(
@@ -111,20 +82,6 @@ def build_access_data_url(
         "includeStationLocation": "1",
     }
     return f"{ACCESS_DATA_SERVICE_URL}?{urlencode(query)}"
-
-
-def build_output_path(output_dir: Path, station_id: str, target_date: date) -> Path:
-    """保存先のファイルパス（`{観測所番号}_{YYYYMMDD}.csv`）を返す。
-
-    Args:
-        output_dir: 保存先ディレクトリ。
-        station_id: 観測所の番号。
-        target_date: 取得した日付（UTC）。
-
-    Returns:
-        保存先のパス。
-    """
-    return output_dir / f"{station_id}_{target_date:%Y%m%d}.csv"
 
 
 def validate_isd_csv(content: bytes) -> None:

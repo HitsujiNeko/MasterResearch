@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 
 import src.gee.gee_calc_satellite_indices as indices
+from src.common import gee_indices
 from tests.helpers import INVALID_GEE_PROJECT_IDS, forbid_authenticate_gee, write_gee_config_csv
 
 
@@ -103,46 +104,13 @@ def added_bands(
 ) -> dict[str, FakeBand]:
     """偽画像に対して `add_indices` を実行し、追加バンドを名前で引ける形で返す。"""
     monkeypatch.setattr(
-        indices, "get_scaled_optical_bands", lambda image: FakeOpticalImage(optical_bands)
+        gee_indices, "get_scaled_optical_bands", lambda image: FakeOpticalImage(optical_bands)
     )
     monkeypatch.setattr(indices.ee, "Number", float)
 
-    result = indices.add_indices(FakeSourceImage())
+    result = gee_indices.add_indices(FakeSourceImage())
 
     return {band.name: band for band in result.added_bands}
-
-
-def test_definitions_fix_band_pairs() -> None:
-    """各指標のバンドの組（A, B）が定義式どおりである。"""
-    assert indices.NORMALIZED_DIFFERENCE_DEFINITIONS == {
-        "NDVI": ("SR_B5", "SR_B4"),
-        "NDBI": ("SR_B6", "SR_B5"),
-        "NDWI": ("SR_B3", "SR_B5"),
-        "MNDWI": ("SR_B3", "SR_B6"),
-    }
-
-
-def test_definitions_use_only_scaled_optical_bands() -> None:
-    """定義表のバンドはすべてスケーリング対象の光学バンド（SR_B3〜SR_B6）に含まれる。"""
-    scaled_bands = {"SR_B3", "SR_B4", "SR_B5", "SR_B6"}
-    used_bands = {
-        band for pair in indices.NORMALIZED_DIFFERENCE_DEFINITIONS.values() for band in pair
-    }
-
-    assert used_bands <= scaled_bands
-
-
-def test_target_band_names_keep_existing_order_and_append_mndwi() -> None:
-    """既存3指標の順序を保ったまま、MNDWI が末尾に加わる。"""
-    assert indices.get_target_band_names() == ["NDVI", "NDBI", "NDWI", "MNDWI"]
-
-
-def test_target_band_names_returns_copy() -> None:
-    """戻り値を変更しても定数側に影響しない。"""
-    band_names = indices.get_target_band_names()
-    band_names.append("DUMMY")
-
-    assert indices.BASE_INDEX_BANDS == ["NDVI", "NDBI", "NDWI", "MNDWI"]
 
 
 def test_add_indices_adds_bands_in_definition_order(added_bands: dict[str, FakeBand]) -> None:

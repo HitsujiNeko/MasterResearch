@@ -80,7 +80,7 @@ def test_population_param_sets_declare_distinct_columns() -> None:
 def test_population_columns_follow_source_suffix_rule() -> None:
     """人口の宣言列は、基底名へデータソース接尾辞を付けた形になる。
 
-    接尾辞の付与は ``run.py`` の ``apply_column_suffix()`` が行うため、宣言と付与規則が
+    接尾辞の付与は ``tasks.py`` の ``apply_column_suffix()`` が行うため、宣言と付与規則が
     食い違うと ``validate_computed_columns()`` が実行時まで検知できない。
     """
     for name, param_set in _population_param_sets().items():

@@ -55,17 +55,17 @@ import pandas as pd
 import pyogrio
 import rasterio
 
-from src.analysis.analysis_rq3_limited import (
+from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT, WGS84_CRS
+from src.common.paths import prepare_output_path, resolve_existing_path, to_project_relative_string
+from src.common.roi import load_roi_geometry
+from src.common.rq3_limited import (
     DEFAULT_OUTPUT_DIR as DEFAULT_LIMITED_OUTPUT_DIR,
 )
-from src.analysis.analysis_rq3_limited import (
+from src.common.rq3_limited import (
     NIGHTLIGHT_FEATURE_COLUMNS,
     POPULATION_SOURCE_COLUMNS,
     TARGET_COLUMN,
 )
-from src.common.config import DEFAULT_HANOI_ROI_PATH, PROJECT_ROOT, WGS84_CRS
-from src.common.paths import prepare_output_path, resolve_existing_path, to_project_relative_string
-from src.common.roi import load_roi_geometry
 from src.common.summary import build_provenance, save_summary
 
 logger = logging.getLogger(__name__)

@@ -20,7 +20,6 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 
 from src.analysis import compare_water_sensitivity as target
-from src.analysis.analysis_rq3_limited import add_building_height_pc1, add_vegetation_water_pc1
 from src.common.analysis_runs import RANDOM_SPLIT_TEST_FRACTION
 from src.common.config import PROJECT_ROOT
 from src.common.evaluation_cells import (
@@ -31,6 +30,10 @@ from src.common.evaluation_cells import (
     resolve_metadata_path,
 )
 from src.common.regression_models import fit_linear_regression
+from src.common.rq3_limited import (
+    add_building_height_pc1,
+    add_vegetation_water_pc1,
+)
 from src.common.summary import compute_file_sha256
 
 N_CELLS = 200

@@ -31,7 +31,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from src.common.config import PROJECT_ROOT
-from src.doc_checks.thesis_source_tracking import collect_section_files, parse_section_sources
+from src.doc_checks.thesis_source_rules import (
+    collect_section_files,
+    parse_section_sources,
+)
 
 # 旧観測の章（正本のパス → 章番号の集合）。正本のうち、主採用の観測以外の
 # 結果を記録している章を定義する。主採用の章は、ここに無いファイル・章とする。

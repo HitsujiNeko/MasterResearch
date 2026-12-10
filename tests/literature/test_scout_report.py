@@ -1,6 +1,6 @@
 """scout_report.py（文献探索の月次報告コメントの生成）のテスト。
 
-探索本体（``paper_scout.scout``）は monkeypatch で差し替え、ネットワークにアクセスしない。
+探索本体（``scout_search.scout``）は monkeypatch で差し替え、ネットワークにアクセスしない。
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from src.literature import paper_scout, scout_report
+from src.literature import scout_report, scout_search
 from src.literature.openalex import Candidate
 
 
@@ -218,9 +218,9 @@ class TestMain:
         candidates: list[Candidate],
         skipped: list[str] | None = None,
     ) -> None:
-        """paper_scout.scout を固定の結果に差し替える。"""
+        """scout_search.scout を固定の結果に差し替える。"""
         monkeypatch.setattr(
-            paper_scout, "scout", lambda **kwargs: (list(candidates), list(skipped or []))
+            scout_search, "scout", lambda **kwargs: (list(candidates), list(skipped or []))
         )
 
     def test_second_run_excludes_first_run_candidates(
@@ -363,7 +363,7 @@ class TestMain:
         def fail_scout(**kwargs: object) -> None:
             raise AssertionError("既存コメントを読めないのに探索が呼ばれた")
 
-        monkeypatch.setattr(paper_scout, "scout", fail_scout)
+        monkeypatch.setattr(scout_search, "scout", fail_scout)
         comments_path = tmp_path / "comments.json"
         comments_path.write_text(text, encoding="utf-8")
         output = tmp_path / "out.md"
@@ -395,7 +395,7 @@ class TestMain:
         def fail_scout(**kwargs: object) -> None:
             raise AssertionError("既存コメントを読めないのに探索が呼ばれた")
 
-        monkeypatch.setattr(paper_scout, "scout", fail_scout)
+        monkeypatch.setattr(scout_search, "scout", fail_scout)
         output = tmp_path / "out.md"
 
         code = scout_report.main(

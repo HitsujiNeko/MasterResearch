@@ -31,7 +31,7 @@
 
     def validate_resource(resource: LayerResource | RasterResource) -> None:
 
-``run.py`` の ``build_param_tasks()`` が入力解決の直後に1回だけ呼ぶ。``compute()``
+``tasks.py`` の ``build_param_tasks()`` が入力解決の直後に1回だけ呼ぶ。``compute()``
 の中で確かめるとスケールごとに繰り返され、算出を始めてからでないと誤りが分からない。
 現在は ``population.py`` ・ ``nightlight.py`` が、1ファイルに複数バンドを持つ入力で
 バンド番号の取り違えを検知するために提供している。``lulc.py`` はラスタ入力を取る

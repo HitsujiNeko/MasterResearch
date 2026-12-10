@@ -22,7 +22,9 @@ from rasterio.transform import from_origin
 from shapely.geometry import box
 
 import src.analysis.compare_air_temperature_lst as target
-from src.preprocessing.fetch_isd_hourly_hanoi import IsdStation
+from src.common.isd_stations import (
+    IsdStation,
+)
 from tests.helpers import write_test_raster
 
 PASS_TIME = datetime(2022, 9, 6, 3, 23, 58, tzinfo=UTC)

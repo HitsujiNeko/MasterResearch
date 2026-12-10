@@ -40,13 +40,15 @@ from tqdm import tqdm
 
 from src.common.config import PROJECT_ROOT
 from src.common.gee import authenticate_gee, load_gee_project_id
-from src.common.log_setup import configure_logging
-from src.gee.gee_calc_LST import (
+from src.common.gee_indices import (
+    to_float_or_nan,
+)
+from src.common.gee_landsat import (
     get_matching_toa_image,
     load_config,
     load_roi_from_shapefile,
 )
-from src.gee.gee_calc_satellite_indices import to_float_or_nan
+from src.common.log_setup import configure_logging
 from src.landsat.landsat_sensor import get_collection_id
 from src.landsat.lst_smw import calculate_lst_smw
 

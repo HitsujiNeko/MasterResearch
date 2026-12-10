@@ -11,17 +11,19 @@ import pytest
 from matplotlib.figure import Figure
 from matplotlib.text import Text
 
-from src.common.config import PROJECT_ROOT
-from src.visualization.thesis_results_figures import (
-    AREAS,
+from src.visualization.thesis_figure_parts import (
     FEATURE_LABELS,
     LIMITED,
+    SATELLITE_ONLY,
+    save_figure,
+)
+from src.visualization.thesis_results_figures import (
+    AREAS,
     RQ1_SHAP_NAME,
     RQ2_RELATIVE_RMSE_NAME,
     RQ2_SHAP_SHARE_NAME,
     RQ3_DIFFERENCE_NAME,
     RQ3_PANELS,
-    SATELLITE_ONLY,
     SCALES_M,
     SCENARIOS,
     SURVEY,
@@ -29,7 +31,6 @@ from src.visualization.thesis_results_figures import (
     build_scenario_difference_figure,
     build_shap_importance_figure,
     build_shap_share_figure,
-    feature_label,
     highlighted_features,
     load_rq2_relative_rmse,
     load_rq2_shap_shares,
@@ -37,7 +38,6 @@ from src.visualization.thesis_results_figures import (
     load_shap_importance,
     main,
     require_feature_labels,
-    save_figure,
 )
 
 SCENARIO_FEATURES = {
@@ -49,7 +49,6 @@ IDENTIFIERS = [column for column, label in FEATURE_LABELS.items() if column != l
     *SCENARIOS,
     *AREAS,
 ]
-REPRODUCIBILITY_TARGETS = PROJECT_ROOT / "scripts" / "reproducibility_targets.json"
 # テストでは和文フォントを設定しない（rcParams を他のテストに持ち越さないため）。
 # 日本語の字形が無い旨の警告は図の検証に関係しないため抑える
 pytestmark = pytest.mark.filterwarnings("ignore:Glyph .* missing from font")
@@ -171,33 +170,6 @@ def _assert_no_identifiers(fig: Figure) -> None:
     leaked = [(text, ident) for text in texts for ident in IDENTIFIERS if ident in text]
     plt.close(fig)
     assert not leaked
-
-
-class TestFeatureLabel:
-    """変数名の対応表を検証する。"""
-
-    def test_returns_japanese_label(self) -> None:
-        """列名を論文での呼び方に変える。"""
-        assert feature_label("LULC_BUILT_COV") == "市街地の面積率"
-
-    def test_rejects_unknown_column(self) -> None:
-        """対応表に無い列名は例外にする（列名のまま図に残さないため）。"""
-        with pytest.raises(KeyError, match="対応表に無い"):
-            feature_label("UNKNOWN_COLUMN")
-
-    def test_covers_all_adopted_features(self) -> None:
-        """採用構成の保存済み結果に投入した全変数が対応表にある。"""
-        targets = json.loads(REPRODUCIBILITY_TARGETS.read_text(encoding="utf-8"))["targets"]
-        paths = [PROJECT_ROOT / target["reference_results"] for target in targets]
-        existing = [path for path in paths if path.is_file()]
-        if not existing:
-            pytest.skip("採用構成の保存済み結果が無い環境のため確かめられない")
-        features = {
-            feature
-            for path in existing
-            for feature in json.loads(path.read_text(encoding="utf-8"))["features"]
-        }
-        assert features <= set(FEATURE_LABELS)
 
 
 class TestLoadShapImportance:

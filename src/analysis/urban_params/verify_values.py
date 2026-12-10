@@ -47,7 +47,11 @@ from src.analysis.urban_params.io import (
     get_layer_resource,
     layer_cache,
 )
-from src.analysis.urban_params.run import ParamTask, build_param_tasks, validate_computed_columns
+from src.analysis.urban_params.tasks import (
+    ParamTask,
+    build_param_tasks,
+    validate_computed_columns,
+)
 from src.common.geo_metadata import BBox
 
 # 旧 wide CSV の格納ルート（プロジェクトルートからの相対パス要素）。
@@ -353,7 +357,7 @@ def verify_scale(
     Args:
         scale: coarseグリッド解像度（m）。
         args: CLI引数。
-        tasks: 算出タスクの一覧（``run.build_param_tasks()`` の戻り値）。
+        tasks: 算出タスクの一覧（``tasks.build_param_tasks()`` の戻り値）。
         mask_resource: 旧実装と同じ解析範囲レイヤ。
         bbox_analysis: 解析範囲レイヤのBBox（旧仕様のグリッド原点になる）。
         analysis_crs: 解析用CRS。

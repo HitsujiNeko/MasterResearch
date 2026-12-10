@@ -131,7 +131,7 @@ Ermida et al. (2020) に準拠。
 - **emissivity選択**（`EM` バンド）:
   - `use_ndvi=True` → EMd: 観測シーンの FVC で裸地と植生を混合する
     $\varepsilon = 0.99\,FVC + (1 - FVC)\,\varepsilon_{bare}$
-  - `use_ndvi=False` → EM0。EM0 は SR の雲マスクを引き継がないため、雲の画素にも値が入る。呼び出し側で SR の有効画素に限る必要がある（`gee_search_satellite_data.build_lst_image` が行う。8.3節）  
+  - `use_ndvi=False` → EM0。EM0 は SR の雲マスクを引き継がないため、雲の画素にも値が入る。呼び出し側で SR の有効画素に限る必要がある（`gee_scene_export.build_lst_image` が行う。8.3節）  
   ※ `calculate_lst_smw()` の引数。既定は `True`。どちらの場合も、`QA_PIXEL` の水域（bit 7）は 0.99、雪（bit 5）は 0.989 に置き換える。
 - **TPW**:
   - NCEPの当日00:00〜翌日00:00（UTC）を対象
@@ -225,7 +225,7 @@ EMd による LST（NDVI 版）と EM0 による LST（EM0 版）を 1 観測分
 EM0 版は放射率の精度が分析用の LST より高いことを意味しない（ASTER GEDv3 は過去の平均で、観測時点の植生・市街化を反映しない）。
 
 - NDVI 版・EM0 版の LST と放射率（`EM` バンド）を、放射率ごとに別の Drive フォルダ（`MasterResearch_Data_LST_emissivity_{ndvi,em0}_{YYYYMMDD_HHMMSS}`）へ出力する。LST の出力条件（雲マスク・ROI クリップ・格子）とファイル名は `gee_search_satellite_data.py` と同じ。`--native-grid` で本来の格子で出力する（8.4）
-- EM0 は ASTER から直接取るため、SR の雲マスクを引き継がない（NDVI 由来の EMd は NDVI 経由で引き継ぐ）。TOA の B10 も未マスクのため、そのままでは雲の画素にも LST が入る。そこで EM0 版は、全バンドを雲マスク後の SR から求めた NDVI の有効画素に限る（`gee_search_satellite_data.build_lst_image`）。NDVI 版の出力は変わらない
+- EM0 は ASTER から直接取るため、SR の雲マスクを引き継がない（NDVI 由来の EMd は NDVI 経由で引き継ぐ）。TOA の B10 も未マスクのため、そのままでは雲の画素にも LST が入る。そこで EM0 版は、全バンドを雲マスク後の SR から求めた NDVI の有効画素に限る（`gee_scene_export.build_lst_image`）。NDVI 版の出力は変わらない
 - 起動したタスクの一覧は JSON（`data/output/lst_emissivity_sensitivity/{YYYYMMDD_HHMMSS}/export_tasks.json`）に記録する
 - 観測は UTC の観測日時（`--observation-datetime`）で 1 つに特定し、一致するシーンが 1 件でない場合は止める
 - 既存の結果 CSV（`gee_calc_LST_results.csv`・`gee_search_satellite_data_results.csv`）には書き込まない。既存の出力 JSON がある場合は `--overwrite` なしでは止める

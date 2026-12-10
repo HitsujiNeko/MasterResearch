@@ -42,7 +42,7 @@ def validate_resource(resource: LayerResource) -> None:
 
     **``compute()`` ではなく入力解決の段階で呼ぶ。** 線・点を含むレイヤでも算出は
     例外なく終わり、値が 0 に偏るだけなので、出力を見るまで誤りに気づけない。
-    呼び出しは ``run.py`` の ``build_param_tasks()`` が担う。
+    呼び出しは ``tasks.py`` の ``build_param_tasks()`` が担う。
 
     まずレイヤ定義のジオメトリ型で判定し、地物は読まない（範囲レイヤの読み込みを
     算出時の1回に保つため）。定義が型の混在を許す場合（``Unknown`` 等。測量GISの

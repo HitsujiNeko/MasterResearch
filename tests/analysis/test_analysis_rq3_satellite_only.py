@@ -33,20 +33,10 @@ import pytest
 from matplotlib.figure import Figure
 
 from src.analysis.analysis_rq3_satellite_only import (
-    DEFAULT_BLOCK_SIZE_M,
-    DEFAULT_DATASET_PATH,
-    DEFAULT_OUTPUT_DIR,
-    DEFAULT_SCALE_M,
-    FEATURE_COLUMNS,
     build_filtered_sample,
-    build_valid_population,
-    load_scenario_dataset,
     main,
     parse_arguments,
-    resolve_output_stem,
-    resolve_required_mask_columns,
 )
-from src.analysis.build_common_evaluation_set import draw_evaluation_cells
 from src.analysis.urban_params.canonical_grid import make_cell_id
 from src.common.analysis_dataset import (
     ANALYSIS_AREA_ROI,
@@ -57,8 +47,24 @@ from src.common.analysis_dataset import (
     analysis_area_title_part,
 )
 from src.common.analysis_runs import build_observation_label
+from src.common.common_evaluation_set import (
+    draw_evaluation_cells,
+)
 from src.common.evaluation_cells import METADATA_OBSERVATION_KEY, save_evaluation_set
+from src.common.rq3_defaults import (
+    DEFAULT_BLOCK_SIZE_M,
+    DEFAULT_SCALE_M,
+)
+from src.common.rq3_satellite_only import (
+    DEFAULT_DATASET_PATH,
+    DEFAULT_OUTPUT_DIR,
+    FEATURE_COLUMNS,
+    build_valid_population,
+    resolve_output_stem,
+    resolve_required_mask_columns,
+)
 from src.common.run_parameters import build_run_parameters_from_args
+from tests.helpers_rq3_satellite_only import _quality_dataframe
 
 
 class TestParseArguments:
@@ -109,31 +115,6 @@ class TestParseArguments:
         assert args.sample_size == 5000
         assert args.block_size_m == 900
         assert args.lst_valid_ratio_threshold == pytest.approx(0.8)
-
-
-class TestResolveOutputStem:
-    """resolve_output_stem のテスト。"""
-
-    def test_uses_dataset_filename_stem(self) -> None:
-        """データセットファイル名（拡張子を除く）を出力接頭辞として使う。"""
-        path = Path("data/output/datasets/dataset_satellite_only_20230707_032305_hanoi_30m.gpkg")
-
-        assert resolve_output_stem(path) == "dataset_satellite_only_20230707_032305_hanoi_30m"
-
-
-def _quality_dataframe(n: int = 10) -> pd.DataFrame:
-    """フィルタを全件通過する合成データセット。"""
-    return pd.DataFrame(
-        {
-            "cell_id": range(n),
-            "IN_ANALYSIS_AREA": [1] * n,
-            "NDVI": [0.4] * n,
-            "NDBI": [-0.1] * n,
-            "NDWI": [0.2] * n,
-            "LST": [35.0] * n,
-            "LST_VALID_RATIO": [0.9] * n,
-        }
-    )
 
 
 class TestBuildFilteredSample:
@@ -359,7 +340,7 @@ class TestMainRunParameters:
         # --analysis-area survey でも同じ合成データを使えるよう、全行を測量GIS範囲内にする
         dataframe[IN_ANALYSIS_AREA_SURVEY_COLUMN] = 1
         monkeypatch.setattr(
-            "src.analysis.analysis_rq3_satellite_only.load_analysis_dataset",
+            "src.common.rq3_satellite_only.load_analysis_dataset",
             lambda *args, **kwargs: dataframe,
         )
         # データ読込は差し替えるが、来歴（provenance）は入力ファイルの実体をハッシュ
@@ -588,9 +569,7 @@ class TestMainAnalysisArea:
             available = [column for column in captured["columns"] if column in dataframe.columns]
             return dataframe[available].copy()
 
-        monkeypatch.setattr(
-            "src.analysis.analysis_rq3_satellite_only.load_analysis_dataset", fake_loader
-        )
+        monkeypatch.setattr("src.common.rq3_satellite_only.load_analysis_dataset", fake_loader)
         return captured
 
     def _set_argv(
@@ -688,21 +667,6 @@ class TestMainAnalysisArea:
         assert result["sample_size"] == 200
 
 
-class TestResolveRequiredMaskColumns:
-    """resolve_required_mask_columns のテスト（有効母集団の品質列の組み立て）。"""
-
-    def test_roi_requires_only_default_mask_columns(self) -> None:
-        """ROI 全域では既定の品質列（IN_ANALYSIS_AREA）だけを要求する。"""
-        assert resolve_required_mask_columns(ANALYSIS_AREA_ROI) == DEFAULT_REQUIRED_MASK_COLUMNS
-
-    def test_survey_appends_survey_flag_after_default(self) -> None:
-        """測量GIS範囲では、既定の品質列の後ろに測量GISフラグを加える。"""
-        assert resolve_required_mask_columns(ANALYSIS_AREA_SURVEY) == (
-            *DEFAULT_REQUIRED_MASK_COLUMNS,
-            IN_ANALYSIS_AREA_SURVEY_COLUMN,
-        )
-
-
 class TestBuildValidPopulation:
     """build_valid_population のテスト（サンプリング前の有効母集団）。
 
@@ -746,52 +710,6 @@ class TestBuildValidPopulation:
         )
 
         assert list(population["cell_id"]) == [0, 1, 2, 3]
-
-
-class TestLoadScenarioDataset:
-    """load_scenario_dataset のテスト（読込列と分析対象範囲の品質列の検査）。
-
-    読込関数は「指定された列のうち存在する列だけを返す」偽物へ差し替える
-    （`TestMainAnalysisArea` と同じ方針）。
-    """
-
-    def _install_loader(
-        self, monkeypatch: pytest.MonkeyPatch, dataframe: pd.DataFrame
-    ) -> dict[str, list[str]]:
-        """列選択を模した読込関数へ差し替え、要求された列を控える。"""
-        captured: dict[str, list[str]] = {}
-
-        def fake_loader(dataset_path: Path, columns: list[str] | None = None) -> pd.DataFrame:
-            captured["columns"] = list(columns or [])
-            available = [column for column in captured["columns"] if column in dataframe.columns]
-            return dataframe[available].copy()
-
-        monkeypatch.setattr(
-            "src.analysis.analysis_rq3_satellite_only.load_analysis_dataset", fake_loader
-        )
-        return captured
-
-    def test_reads_columns_needed_for_valid_population(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """有効母集団の判定と分析に使う列を要求し、測量GISフラグはROIでは読まない。"""
-        dataframe = _quality_dataframe(n=5)
-        dataframe["lon"] = 0.0
-        dataframe["lat"] = 0.0
-        captured = self._install_loader(monkeypatch, dataframe)
-
-        loaded = load_scenario_dataset(Path("dummy.gpkg"), ANALYSIS_AREA_ROI)
-
-        assert {"cell_id", *FEATURE_COLUMNS, "LST", "LST_VALID_RATIO"}.issubset(loaded.columns)
-        assert IN_ANALYSIS_AREA_COLUMN in captured["columns"]
-        assert IN_ANALYSIS_AREA_SURVEY_COLUMN not in captured["columns"]
-
-    def test_survey_without_flag_column_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """測量GIS範囲を指定し、データセットにフラグ列が無ければ停止する。"""
-        self._install_loader(monkeypatch, _quality_dataframe(n=5))
-
-        with pytest.raises(ValueError, match="mask_survey"):
-            load_scenario_dataset(Path("dummy.gpkg"), ANALYSIS_AREA_SURVEY)
 
 
 # 評価セルを使うテストの観測日時と、その観測から作ったデータセットの名前
@@ -919,9 +837,7 @@ class TestMainEvaluationCells:
         def _fail_if_called(*args: object, **kwargs: object) -> None:
             raise AssertionError("設定が食い違ったままデータセットを読んではならない")
 
-        monkeypatch.setattr(
-            "src.analysis.analysis_rq3_satellite_only.load_analysis_dataset", _fail_if_called
-        )
+        monkeypatch.setattr("src.common.rq3_satellite_only.load_analysis_dataset", _fail_if_called)
         self._set_argv(
             monkeypatch, tmp_path, "--evaluation-cells", str(cells_path), "--block-size-m", "900"
         )

@@ -7,7 +7,7 @@ results.json を読み、GLC 版を基準に JRC 版との差を求める（差�
 出力するもの:
 - 評価指標（ランダム分割・Spatial CV）と差、Spatial CV の fold ごとの対応のある差と
   補正 t 区間、変数の寄与と順位（SHAP・Permutation 重要度・不純度重要度・標準化係数）。
-  いずれも `lst_emissivity_sensitivity.compare_run_pair` を使う。
+  いずれも `run_comparison.compare_run_pair` を使う。
 - 水域率 `LULC_WATER_COV` に絞った要約。各ランでの寄与の値・順位と、線形回帰の係数の
   符号・大きさ（二重計上の相手になりやすい湿地 `LULC_WETLAND_COV` の標準化係数も並べる）。
   係数は標準化係数に加えて、水域率が 0.1（10 ポイント）増えたときの LST の変化（°C）に
@@ -19,7 +19,7 @@ results.json を読み、GLC 版を基準に JRC 版との差を求める（差�
 再現して求める。再現が正しいかは、学習行数に加えて、再現した学習データで全説明変数の線形回帰を
 当て直し、標準化係数が results.json の記録と一致することで確かめる（学習行数は評価セル数だけで
 決まり、行の中身のずれを検出できないため）。当て直しには、分析スクリプトと同じ建物高さの
-欠測補完（`analysis_rq3_limited.fill_missing_building_heights`）と同じ回帰の関数を使う。
+欠測補完（`rq3_limited.fill_missing_building_heights`）と同じ回帰の関数を使う。
 
 精度の優劣ではなく、結論（寄与の順位・係数の符号）が水域データの選択で変わるかを見る。
 
@@ -45,7 +45,21 @@ import pandas as pd
 import pyogrio
 from sklearn.model_selection import train_test_split
 
-from src.analysis.analysis_rq3_limited import (
+from src.common.analysis_runs import RANDOM_SPLIT_TEST_FRACTION
+from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.evaluation_cells import CELL_ID_COLUMN, load_evaluation_set
+from src.common.evaluation_results import (
+    load_result,
+    resolve_recorded_path,
+)
+from src.common.log_setup import configure_logging
+from src.common.paths import (
+    resolve_existing_path,
+    resolve_relative_to_project_root,
+    to_project_relative_string,
+)
+from src.common.regression_models import fit_linear_regression
+from src.common.rq3_limited import (
     BUILD_COVERAGE_COLUMN,
     BUILD_DENSITY_COLUMN,
     BUILDING_HEIGHT_COLUMNS,
@@ -57,25 +71,16 @@ from src.analysis.analysis_rq3_limited import (
     add_vegetation_water_pc1,
     fill_missing_building_heights,
 )
-from src.analysis.compare_common_evaluation import load_result, resolve_recorded_path
-from src.analysis.compare_water_sources import WATER_FRACTION_THRESHOLD
-from src.analysis.lst_emissivity_sensitivity import (
+from src.common.run_comparison import (
     IMPORTANCE_FAMILIES,
     compare_run_pair,
     get_nested,
     rank_features,
 )
-from src.common.analysis_runs import RANDOM_SPLIT_TEST_FRACTION
-from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
-from src.common.evaluation_cells import CELL_ID_COLUMN, load_evaluation_set
-from src.common.log_setup import configure_logging
-from src.common.paths import (
-    resolve_existing_path,
-    resolve_relative_to_project_root,
-    to_project_relative_string,
-)
-from src.common.regression_models import fit_linear_regression
 from src.common.summary import build_provenance, compute_file_sha256, save_summary
+from src.common.water_comparison import (
+    WATER_FRACTION_THRESHOLD,
+)
 
 SCRIPT_NAME = "src.analysis.compare_water_sensitivity"
 # 比較の定義と、分割の再現の検算で使う建物高さの補完は `src/common/` の外にもあるため

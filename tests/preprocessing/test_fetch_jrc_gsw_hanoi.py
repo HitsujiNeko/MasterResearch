@@ -19,6 +19,7 @@ from rasterio.crs import CRS
 from rasterio.transform import from_origin
 from shapely.geometry import box
 
+from src.common import jrc_gsw_bands
 from src.common.raster_area import DEFAULT_RASTER_NODATA
 from src.preprocessing import fetch_jrc_gsw_hanoi as target
 
@@ -298,7 +299,7 @@ class TestBuildJrcImage:
             f"{yearly}.updateMask({yearly}.gt(0).And({has_obs}))",
             f"{monthly}.updateMask({monthly}.gt(0).And({has_obs}))",
         ]
-        assert image.band_names == [band.name for band in target.BAND_DEFINITIONS]
+        assert image.band_names == [band.name for band in jrc_gsw_bands.BAND_DEFINITIONS]
 
 
 class TestCheckBandProjections:
@@ -420,7 +421,9 @@ class TestProcessDownloadedRasters:
             assert source.dtypes == ("uint8", "uint8", "uint8")
             assert source.nodata == target.OUTPUT_NODATA
             assert source.crs.to_epsg() == 4326
-            assert source.descriptions == tuple(band.name for band in target.BAND_DEFINITIONS)
+            assert source.descriptions == tuple(
+                band.name for band in jrc_gsw_bands.BAND_DEFINITIONS
+            )
             assert source.read(2)[2, 0] == target.OUTPUT_NODATA
         assert profile["dtype"] == "uint8"
         assert covers_area

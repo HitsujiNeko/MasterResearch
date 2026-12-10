@@ -18,28 +18,31 @@ import pytest
 from src.analysis import analysis_rq3_limited as limited
 from src.analysis import analysis_rq3_satellite_only as satellite_only
 from src.analysis.build_common_evaluation_set import (
-    ANALYSIS_SCRIPT_WATCH_PATHS,
     BLOCK_DROPOUT_RATIO_THRESHOLD,
-    SATELLITE_ONLY_CONFIGURATION,
     build_configuration_names,
-    build_configuration_populations,
     classify_water_cover,
     compare_common_values,
-    draw_evaluation_cells,
-    intersect_cell_ids,
     main,
     parse_arguments,
     require_consistent_values,
-    resolve_default_output_dir,
     summarize_block_concentration,
     summarize_dropout,
     validate_same_observation,
 )
 from src.analysis.urban_params.canonical_grid import make_cell_id
+from src.common import rq3_defaults, rq3_limited, rq3_satellite_only
 from src.common.analysis_dataset import (
     IN_ANALYSIS_AREA_COLUMN,
     IN_ANALYSIS_AREA_SURVEY_COLUMN,
     LST_VALID_RATIO_COLUMN,
+)
+from src.common.common_evaluation_set import (
+    ANALYSIS_SCRIPT_WATCH_PATHS,
+    SATELLITE_ONLY_CONFIGURATION,
+    build_configuration_populations,
+    draw_evaluation_cells,
+    intersect_cell_ids,
+    resolve_default_output_dir,
 )
 from src.common.config import PROJECT_ROOT
 from src.common.evaluation_cells import (
@@ -76,19 +79,19 @@ def _limited_dataframe(satellite: pd.DataFrame) -> pd.DataFrame:
     """全行が Limited（人口3版）の有効条件を満たす合成データ（LST・NDVI・NDBI は引数と同じ）。"""
     rng = np.random.default_rng(seed=2)
     dataframe = satellite[[CELL_ID_COLUMN, "lon", "lat", "LST", "NDVI", "NDBI", "NDWI"]].copy()
-    for column in limited.resolve_filter_columns():
+    for column in rq3_limited.resolve_filter_columns():
         if column not in dataframe.columns:
             dataframe[column] = rng.uniform(0.01, 0.5, N_CELLS)
-    for column in limited.ALL_CANDIDATE_FEATURE_COLUMNS:
+    for column in rq3_limited.ALL_CANDIDATE_FEATURE_COLUMNS:
         if column not in dataframe.columns:
             dataframe[column] = rng.uniform(1.0, 10.0, N_CELLS)
-    for column in limited.resolve_auxiliary_mask_columns(
+    for column in rq3_limited.resolve_auxiliary_mask_columns(
         ["worldpop2020", "landscan2020", "landscan2023"]
     ):
         dataframe[column] = 1
     dataframe[IN_ANALYSIS_AREA_COLUMN] = 1
     dataframe[LST_VALID_RATIO_COLUMN] = 0.9
-    dataframe[limited.VALID_GIS_MASK_COLUMN] = 1
+    dataframe[rq3_limited.VALID_GIS_MASK_COLUMN] = 1
     return dataframe
 
 
@@ -114,9 +117,9 @@ class TestDefaults:
         """引数の既定値・データセットは分析スクリプトの既定と同じになる。"""
         args = parse_arguments([])
 
-        assert args.satellite_only_dataset == satellite_only.DEFAULT_DATASET_PATH
-        assert args.limited_dataset == limited.DEFAULT_DATASET_PATH
-        assert args.block_size_m == satellite_only.DEFAULT_BLOCK_SIZE_M
+        assert args.satellite_only_dataset == rq3_satellite_only.DEFAULT_DATASET_PATH
+        assert args.limited_dataset == rq3_limited.DEFAULT_DATASET_PATH
+        assert args.block_size_m == rq3_defaults.DEFAULT_BLOCK_SIZE_M
         assert args.analysis_area == "roi"
         assert args.output_dir.name == "20220906_032358"
 
@@ -378,12 +381,8 @@ class TestMain:
 
             return loader
 
-        monkeypatch.setattr(
-            "src.analysis.analysis_rq3_satellite_only.load_analysis_dataset", _fake(satellite)
-        )
-        monkeypatch.setattr(
-            "src.analysis.analysis_rq3_limited.load_analysis_dataset", _fake(limited_df)
-        )
+        monkeypatch.setattr("src.common.rq3_satellite_only.load_analysis_dataset", _fake(satellite))
+        monkeypatch.setattr("src.common.rq3_limited.load_analysis_dataset", _fake(limited_df))
 
     def _argv(self, tmp_path: Path, *extra: str) -> list[str]:
         """ダミーのデータセットファイルを置き、main() の引数を組み立てる。"""

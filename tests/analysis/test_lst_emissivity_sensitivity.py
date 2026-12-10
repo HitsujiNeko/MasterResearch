@@ -18,7 +18,7 @@ from affine import Affine
 from rasterio.crs import CRS
 
 import src.analysis.lst_emissivity_sensitivity as sensitivity
-from src.common import paired_stats
+from src.common import paired_stats, run_comparison
 
 TRANSFORM = Affine(0.5, 0.0, 100.0, 0.0, -0.5, 20.0)
 
@@ -334,36 +334,6 @@ def test_build_reference_paths_matches_export_layout() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_rank_features_by_abs_and_ties() -> None:
-    """標準化係数は絶対値で順位を付け、同値は特徴量名の順にする。"""
-    values = {"NDVI": -0.6, "NDBI": 0.5, "ELEV": 0.5}
-
-    assert sensitivity.rank_features(values, by_abs=True) == {"NDVI": 1, "ELEV": 2, "NDBI": 3}
-    assert sensitivity.rank_features(values, by_abs=False) == {"ELEV": 1, "NDBI": 2, "NDVI": 3}
-
-
-def test_compare_importance_reports_rank_changes() -> None:
-    """寄与の差・順位の変化・上位の一致を求める。"""
-    baseline = {"NDBI": 1.0, "NDVI": 0.5, "ELEV": 0.3, "POP": 0.1}
-    variant = {"NDBI": 0.9, "NDVI": 0.2, "ELEV": 0.4, "POP": 0.1}
-
-    table, summary = sensitivity.compare_importance(baseline, variant, by_abs=False, top_k=2)
-
-    ndvi = table.set_index("feature").loc["NDVI"]
-    assert ndvi["difference"] == pytest.approx(-0.3)
-    assert ndvi["rank_change"] == 1
-    assert summary["baseline_top"] == ["NDBI", "NDVI"]
-    assert summary["variant_top"] == ["NDBI", "ELEV"]
-    assert summary["top_same_set"] is False
-    assert summary["spearman_rank_correlation"] == pytest.approx(0.8)
-
-
-def test_compare_importance_rejects_different_features() -> None:
-    """特徴量の集合が違うランどうしは比べない。"""
-    with pytest.raises(ValueError, match="特徴量"):
-        sensitivity.compare_importance({"NDVI": 1.0}, {"NDBI": 1.0}, by_abs=False)
-
-
 def build_result(tmp_path: Path, name: str, r2_shift: float, ndvi_shap: float) -> Path:
     """比較用の最小限の results.json と fold 別指標 CSV を書く。
 
@@ -445,7 +415,7 @@ def test_run_compare_runs_computes_variant_minus_baseline(tmp_path: Path) -> Non
     )
     assert scenario["importance"]["shap_mean_abs"]["top_same_order"] is True
     importance = pd.read_csv(tmp_path / "out" / "run_comparison_importance.csv")
-    assert set(importance["family"]) == set(sensitivity.IMPORTANCE_FAMILIES)
+    assert set(importance["family"]) == set(run_comparison.IMPORTANCE_FAMILIES)
 
 
 def test_run_compare_runs_rejects_different_features(tmp_path: Path) -> None:

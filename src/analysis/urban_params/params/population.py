@@ -73,7 +73,7 @@ def validate_resource(resource: RasterResource) -> None:
     **``compute()`` ではなく入力解決の段階で呼ぶ。** バンド番号の取り違えは設定の
     誤りであり、他の入力検証と同じくすべてのタスク分をまとめて先に確かめたほうが、
     スケールごとの進捗出力に紛れない。同じファイルをスケールの数だけ開き直さずに
-    済むという利点もある。呼び出しは ``run.py`` の ``build_param_tasks()`` が担う。
+    済むという利点もある。呼び出しは ``tasks.py`` の ``build_param_tasks()`` が担う。
 
     カウントバンド（band 1）を指しても値は出るため、集約後の統計を見ても気づけない。
 
@@ -109,7 +109,7 @@ def compute(
         ``resource`` が ``None`` の場合は空辞書を返す。
 
         **実際に出力される列名はデータソース接尾辞つきになる**（例:
-        ``POP_DEN_LANDSCAN2023``）。付与は ``run.py`` の ``apply_column_suffix()``
+        ``POP_DEN_LANDSCAN2023``）。付与は ``tasks.py`` の ``apply_column_suffix()``
         が担い、本モジュールはどのデータセットを処理しているかを知らない。
     """
     if resource is None:

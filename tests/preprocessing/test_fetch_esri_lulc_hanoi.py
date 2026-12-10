@@ -18,6 +18,7 @@ from rasterio.crs import CRS
 from rasterio.transform import from_origin
 from shapely.geometry import box
 
+from src.common import esri_lulc_classes
 from src.common.raster_area import clip_single_band_to_area
 from src.common.raster_classes import build_class_distribution
 from src.preprocessing import fetch_esri_lulc_hanoi as target
@@ -431,40 +432,6 @@ class TestRunClipsReprojectedRaster:
             assert 7 in destination.read(1)
 
 
-class TestClassScheme:
-    """Esri 9クラス体系の定数（CLASS_LABELS・FILLED_VALUES）のテスト。
-
-    集計ロジック自体は `tests/common/test_raster_classes.py` で検証する。
-    """
-
-    def test_treats_nodata_and_clouds_as_filled(self) -> None:
-        """No Data(0)・Clouds(10) は無効値として扱う。"""
-        array = np.array([[1, 0], [10, 7]], dtype=np.uint8)
-
-        result = build_class_distribution(
-            array, target.CLASS_LABELS, filled_values=target.FILLED_VALUES
-        )
-
-        assert result["filled_pixels"] == 2
-        assert result["valid_pixels"] == 2
-        assert {entry["value"] for entry in result["classes"]} == {1, 7}
-
-    def test_labels_cover_the_nine_class_scheme(self) -> None:
-        """9クラス（1〜11、3・6 は欠番）に No Data(0) を加えたラベルを持つ。"""
-        assert set(target.CLASS_LABELS) == {0, 1, 2, 4, 5, 7, 8, 9, 10, 11}
-        assert target.CLASS_LABELS[7] == "Built area"
-
-    def test_reports_values_outside_class_scheme(self) -> None:
-        """9クラス体系に無い値は unknown_class_values として報告する。"""
-        array = np.array([[7, 200]], dtype=np.uint8)
-
-        result = build_class_distribution(
-            array, target.CLASS_LABELS, filled_values=target.FILLED_VALUES
-        )
-
-        assert result["unknown_class_values"] == [200]
-
-
 class TestResolveOutputPaths:
     """resolve_output_paths のテスト。"""
 
@@ -493,8 +460,8 @@ class TestBuildSummary:
         item = _make_item("48Q-2022", 2022)
         class_distribution = build_class_distribution(
             np.array([[7, 1]], dtype=np.uint8),
-            target.CLASS_LABELS,
-            filled_values=target.FILLED_VALUES,
+            esri_lulc_classes.CLASS_LABELS,
+            filled_values=esri_lulc_classes.FILLED_VALUES,
         )
 
         summary = target.build_summary(

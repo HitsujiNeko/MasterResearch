@@ -16,7 +16,11 @@ from shapely.geometry import box
 
 from src.common.config import PROJECT_ROOT
 from src.visualization import thesis_parameter_maps as tpm
-from src.visualization.thesis_results_figures import FEATURE_LABELS, LIMITED, SATELLITE_ONLY
+from src.visualization.thesis_figure_parts import (
+    FEATURE_LABELS,
+    LIMITED,
+    SATELLITE_ONLY,
+)
 
 # テスト用のセルの原点（EPSG:5897。ハノイ付近の 300 m の格子の角）
 ORIGIN_X = 570_000.0
@@ -322,8 +326,8 @@ def test_load_valid_cells_passes_recorded_conditions_limited(
         calls["build"] = (list(filter_columns), threshold, mask_columns)
         return type("Result", (), {"population": dataframe})()
 
-    monkeypatch.setattr(tpm.analysis_rq3_limited, "load_scenario_dataset", fake_load)
-    monkeypatch.setattr(tpm.analysis_rq3_limited, "build_valid_population", fake_build)
+    monkeypatch.setattr(tpm.rq3_limited, "load_scenario_dataset", fake_load)
+    monkeypatch.setattr(tpm.rq3_limited, "build_valid_population", fake_build)
     results_path = _write_results(
         tmp_path / "limited.json",
         {
@@ -355,8 +359,8 @@ def test_load_valid_cells_satellite_only_and_count_check(
         calls["build"] = (threshold, mask_columns)
         return dataframe
 
-    monkeypatch.setattr(tpm.analysis_rq3_satellite_only, "load_scenario_dataset", fake_load)
-    monkeypatch.setattr(tpm.analysis_rq3_satellite_only, "build_valid_population", fake_build)
+    monkeypatch.setattr(tpm.rq3_satellite_only, "load_scenario_dataset", fake_load)
+    monkeypatch.setattr(tpm.rq3_satellite_only, "build_valid_population", fake_build)
     good = _write_results(tmp_path / "ok.json", {"features": ["NDWI"]}, population_size=1)
     cells = tpm.load_valid_cells(SATELLITE_ONLY, good, tmp_path)
     assert list(cells.columns) == ["lon", "lat", "NDWI"]

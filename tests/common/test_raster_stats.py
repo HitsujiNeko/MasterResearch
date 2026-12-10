@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import logging
+from dataclasses import dataclass
+from typing import Any
+
 import numpy as np
 import pytest
 
@@ -322,3 +326,82 @@ class TestBuildMultibandPixelStatistics:
                 primary_band="primary",
                 nodata=self.NODATA,
             )
+
+
+@dataclass(frozen=True)
+class _Band:
+    """ログ出力のテストに使う最小のバンド定義。"""
+
+    output_name: str
+    unit: str
+
+
+class TestLogPixelStatistics:
+    """log_pixel_statistics のテスト。"""
+
+    LOGGER_NAME = "tests.log_pixel_statistics"
+    BANDS = (_Band("ntl", "nW"), _Band("count", "回"))
+
+    @staticmethod
+    def _stats(valid_ratio: float, covers: bool, p99_to_max: float | None) -> dict[str, Any]:
+        """2 バンドのうち 2 つ目に有効画素が無い画素統計を作る。"""
+        return {
+            "valid_pixel_ratio": valid_ratio,
+            "valid_pixels": 5,
+            "roi_pixels": 10,
+            "total_pixels": 20,
+            "covers_requested_area": covers,
+            "ntl": {
+                "valid_pixels": 4,
+                "valid_pixel_ratio": 0.4,
+                "min": 0.1,
+                "median": 0.2,
+                "p95": 0.3,
+                "p99": 0.4,
+                "max": 0.5,
+            },
+            "count": {"valid_pixels": 0, "valid_pixel_ratio": 0.0},
+            "saturation": {
+                "ntl": {
+                    "p99_to_max_ratio": p99_to_max,
+                    "pixels_at_max": 1,
+                    "neighborhood_ratio": 0.01,
+                    "pixels_near_max": 2,
+                    "ratio_near_max": 0.5,
+                },
+                "count": None,
+            },
+        }
+
+    def _log(self, stats: dict[str, Any], caplog: pytest.LogCaptureFixture) -> list[str]:
+        """ログを出力させて、本文の一覧を返す。"""
+        with caplog.at_level(logging.INFO, logger=self.LOGGER_NAME):
+            target.log_pixel_statistics(
+                logging.getLogger(self.LOGGER_NAME),
+                stats,
+                self.BANDS,
+                invalid_pixels_message="無効画素（有効率 %.4f）",
+                coverage_message="被覆不足",
+            )
+        assert {record.name for record in caplog.records} == {self.LOGGER_NAME}
+        return [record.getMessage() for record in caplog.records]
+
+    def test_logs_statistics_and_saturation_without_warnings_when_complete(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """全域が有効なら、無効画素と被覆の警告は出さない。"""
+        messages = self._log(self._stats(1.0, True, 0.8), caplog)
+
+        assert messages[0] == "有効画素率: 1.0000（有効 5 / 範囲内 10、ラスタ全体 20）"
+        assert messages[1].startswith("ntl（nW）: 有効 4 画素")
+        assert messages[2] == "バンド count に有効画素がありません。"
+        assert messages[3].startswith("飽和指標 ntl: p99/max=0.800、")
+        assert "最大値の1%以内 2 画素" in messages[3]
+        assert len(messages) == 4
+
+    def test_logs_given_warnings_when_incomplete(self, caplog: pytest.LogCaptureFixture) -> None:
+        """有効率が 1 未満で被覆も足りないときは、渡した文言の警告を出す。"""
+        messages = self._log(self._stats(0.5, False, None), caplog)
+
+        assert messages[-2:] == ["無効画素（有効率 0.5000）", "被覆不足"]
+        assert "p99/max=算出不可" in messages[-3]

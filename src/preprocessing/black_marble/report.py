@@ -8,6 +8,7 @@ from typing import Any
 
 from src.common.config import LANDSAT_OBSERVATION_YEAR
 from src.common.paths import to_project_relative_string
+from src.common.raster_stats import log_pixel_statistics
 from src.preprocessing.black_marble.listing import TileFile
 from src.preprocessing.black_marble.product import (
     BAND_DEFINITIONS,
@@ -183,58 +184,15 @@ def log_results(pixel_stats: dict[str, Any]) -> None:
     Args:
         pixel_stats: 画素統計。
     """
-    logger.info(
-        "有効画素率: %.4f（有効 %d / 範囲内 %d、ラスタ全体 %d）",
-        pixel_stats["valid_pixel_ratio"],
-        pixel_stats["valid_pixels"],
-        pixel_stats["roi_pixels"],
-        pixel_stats["total_pixels"],
-    )
-    for band in BAND_DEFINITIONS:
-        band_stats = pixel_stats[band.output_name]
-        if "min" not in band_stats:
-            logger.warning("バンド %s に有効画素がありません。", band.output_name)
-            continue
-        logger.info(
-            "%s（%s）: 有効 %d 画素（%.4f） min=%.3f median=%.3f p95=%.3f p99=%.3f max=%.3f",
-            band.output_name,
-            band.unit,
-            band_stats["valid_pixels"],
-            band_stats["valid_pixel_ratio"],
-            band_stats["min"],
-            band_stats["median"],
-            band_stats["p95"],
-            band_stats["p99"],
-            band_stats["max"],
-        )
-
-    for band_name, indicators in pixel_stats["saturation"].items():
-        if indicators is None:
-            continue
-        ratio_text = (
-            "算出不可"
-            if indicators["p99_to_max_ratio"] is None
-            else f"{indicators['p99_to_max_ratio']:.3f}"
-        )
-        # 近傍幅は可変なので、文言に固定値を埋め込まず実際の設定値から組み立てる
-        neighborhood_percent = indicators["neighborhood_ratio"] * 100
-        logger.info(
-            "飽和指標 %s: p99/max=%s、最大値と同値 %d 画素、最大値の%.3g%%以内 %d 画素（%.4f）",
-            band_name,
-            ratio_text,
-            indicators["pixels_at_max"],
-            neighborhood_percent,
-            indicators["pixels_near_max"],
-            indicators["ratio_near_max"],
-        )
-
-    if pixel_stats["valid_pixel_ratio"] < 1.0:
-        logger.warning(
-            "範囲内に無効画素があります（有効率 %.4f）。データ提供範囲の限界を確認してください。",
-            pixel_stats["valid_pixel_ratio"],
-        )
-    if not pixel_stats["covers_requested_area"]:
-        logger.warning(
+    log_pixel_statistics(
+        logger,
+        pixel_stats,
+        BAND_DEFINITIONS,
+        invalid_pixels_message=(
+            "範囲内に無効画素があります（有効率 %.4f）。データ提供範囲の限界を確認してください。"
+        ),
+        coverage_message=(
             "出力が要求範囲を覆いきれていません。有効率は覆えた範囲内でしか評価されていない"
             "ため、タイルの選択が正しいか確認してください。"
-        )
+        ),
+    )

@@ -13,8 +13,7 @@ from rasterio.transform import from_origin
 from src.analysis.urban_params.grid import GridSpec
 from src.analysis.urban_params.io import RasterResource
 from src.analysis.urban_params.params import elevation
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
 
 
 def _write_dem(

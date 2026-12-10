@@ -10,8 +10,7 @@ import pytest
 from src.analysis.urban_params.geometry import compute_polygon_coverage, count_polygon_centroids
 from src.analysis.urban_params.grid import GridSpec, cell_area_ha
 from src.analysis.urban_params.params import buildings
-
-from .conftest import ANALYSIS_BBOX
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX
 
 EXPECTED_COLUMNS = {"BUILD_COV", "BUILD_DEN", "BUILD_H_MEAN", "BUILD_H_MAX"}
 

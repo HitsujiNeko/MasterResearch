@@ -21,8 +21,7 @@ from src.analysis.urban_params.config import POPULATION_BASE_COLUMNS
 from src.analysis.urban_params.grid import GridSpec
 from src.analysis.urban_params.io import RasterResource
 from src.analysis.urban_params.params import population
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
 
 # 実データと同じバンド構成（band 1: カウント、band 2: 密度）。
 COUNT_BAND = 1

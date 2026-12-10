@@ -34,8 +34,7 @@ from src.analysis.urban_params.verify_values import (
     to_storage_precision,
 )
 from src.analysis.urban_params.verify_values import main as verify_main
-
-from ..conftest import CITY, FINE_RES_M, SCALES
+from tests.analysis.conftest import CITY, FINE_RES_M, SCALES
 
 # ---------------------------------------------------------------------------
 # 定数・パス解決

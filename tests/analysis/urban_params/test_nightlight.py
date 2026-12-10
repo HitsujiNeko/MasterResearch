@@ -21,8 +21,7 @@ from src.analysis.urban_params.config import NIGHTLIGHT_COLUMNS
 from src.analysis.urban_params.grid import GridSpec
 from src.analysis.urban_params.io import RasterResource
 from src.analysis.urban_params.params import nightlight
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
 
 # 実データ（VIIRS DNB）と同じバンド構成。
 RADIANCE_BAND = 1

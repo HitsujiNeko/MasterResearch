@@ -14,8 +14,7 @@ from src.analysis.urban_params.params.roads import (
     _is_vehicle_road,
     compute,
 )
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS, _make_layer_resource
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS, _make_layer_resource
 
 
 def _write_road_gpkg(

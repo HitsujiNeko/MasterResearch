@@ -31,8 +31,7 @@ from src.analysis.urban_params.run import (
 )
 from src.analysis.urban_params.tables import aligned_bbox, build_aligned_grid
 from src.common.geo_metadata import BBox
-
-from ..conftest import (
+from tests.analysis.conftest import (
     ANALYSIS_CRS,
     ANALYSIS_EPSG,
     CITY,

@@ -21,8 +21,7 @@ from src.analysis.urban_params.config import LULC_COLUMNS
 from src.analysis.urban_params.grid import GridSpec
 from src.analysis.urban_params.io import RasterResource
 from src.analysis.urban_params.params import lulc
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS, FINE_RES_M
 
 BAND_INDEX = 1
 

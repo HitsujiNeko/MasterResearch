@@ -10,8 +10,7 @@ import pytest
 
 from src.analysis.urban_params.grid import GridSpec
 from src.analysis.urban_params.params import mask
-
-from .conftest import ANALYSIS_BBOX, ANALYSIS_CRS, _make_layer_resource
+from tests.analysis.urban_params.conftest import ANALYSIS_BBOX, ANALYSIS_CRS, _make_layer_resource
 
 
 def test_compute_flags_covered_cell(polygon_resource, grid_spec: GridSpec) -> None:

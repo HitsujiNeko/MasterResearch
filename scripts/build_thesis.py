@@ -451,7 +451,8 @@ def export_pdf_with_word(docx: Path, pdf: Path) -> None:
         env=env,
         timeout=WORD_TIMEOUT_SECONDS,
         # スクリプトで変えた出力の文字コードは、同じコンソールを使う呼び出し元にも残る。
-        # 呼び出し元を変えないよう、PowerShell は画面に出ない別のコンソールで起動する
+        # 呼び出し元を変えないよう、PowerShell は画面に出ない別のコンソールで起動する。
+        # この場合、Ctrl+C は PowerShell が終わる（最長で上限秒数）まで効かない
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 

@@ -16,7 +16,7 @@ import logging
 import subprocess
 from pathlib import Path
 
-from src.common.gdal_tools import find_gdal_toolset
+from src.common.gdal_tools import get_ogr2ogr_path
 from src.common.log_setup import configure_logging
 
 logger = logging.getLogger(__name__)
@@ -28,51 +28,6 @@ LOG_FILE_PATH = Path("data/output/append_remaining.log")
 DEFAULT_SKIP_FILES = [
     "F-48-68-(251-c)_2018_DC.dgn",  # DCでハング
 ]
-
-# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外）。
-# GDAL はパス・メッセージを UTF-8 で出力するが、属性値は元のバイト列のまま出ることがあり、
-# Windows が返すエラー文（DLL の読み込み失敗など）は cp932 で混ざることもある。
-# 文字に変換できない場合は呼び出し元に例外が届かない（Windows では出力が None になる）ため、
-# 出力は encoding="utf-8"・errors="replace" で読む
-_TOOL_ERRORS = (OSError, subprocess.CalledProcessError)
-
-
-def get_ogr2ogr_path() -> str:
-    """ogr2ogrの実行ファイルパスを取得
-
-    優先順位：
-        1. src.common.gdal_tools が探索するQGIS（3.40以上）/OSGeo4W同梱版
-        2. システムパス上のogr2ogr（1が見つからない場合のフォールバック）
-
-    Returns:
-        ogr2ogrの実行可能パス
-
-    Raises:
-        SystemExit: ogr2ogrが見つからない場合
-    """
-    candidates = []
-    try:
-        common_ogr2ogr_path, _, _ = find_gdal_toolset()
-        candidates.append(str(common_ogr2ogr_path))
-    except FileNotFoundError as error:
-        logger.warning("共通探索でogr2ogrが見つかりませんでした: %s", error)
-    candidates.append("ogr2ogr")
-
-    for path in candidates:
-        try:
-            subprocess.run(
-                [path, "--version"],
-                capture_output=True,
-                text=True,
-                errors="replace",
-                check=True,
-                encoding="utf-8",
-            )
-            logger.info("ogr2ogr検出: %s", path)
-            return path
-        except _TOOL_ERRORS as error:
-            logger.warning("ogr2ogr の候補を実行できないため使いません（%s）: %s", path, error)
-    raise SystemExit("ogr2ogrが見つかりません。")
 
 
 def get_processed_files_from_log(log_file: Path) -> set[str]:
@@ -281,7 +236,7 @@ def main() -> None:
         return
 
     # ogr2ogr取得
-    ogr2ogr_path = get_ogr2ogr_path()
+    ogr2ogr_path = get_ogr2ogr_path(require_dgnv8=False)
 
     # スキップファイルリスト作成
     skip_files = set(DEFAULT_SKIP_FILES)

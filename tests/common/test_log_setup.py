@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -61,6 +62,19 @@ def test_configure_logging_sets_up_root_logger_once() -> None:
         assert len(root.handlers) == 1
         assert root.level == logging.DEBUG
         assert root.handlers[0].formatter._fmt == DEFAULT_LOG_FORMAT
+
+
+@pytest.mark.parametrize("use_log_file", [False, True])
+def test_configure_logging_sends_logs_to_stderr(tmp_path: Path, use_log_file: bool) -> None:
+    """ログは標準エラー出力に出し、標準出力の結果（報告・表）に混ぜない。"""
+    log_file = tmp_path / "script.log" if use_log_file else None
+
+    with empty_root_logger() as root:
+        configure_logging(log_file=log_file)
+        # FileHandler は StreamHandler の派生クラスのため、型が一致するものだけを調べる
+        streams = [h.stream for h in root.handlers if type(h) is logging.StreamHandler]
+
+        assert streams == [sys.stderr]
 
 
 def test_configure_logging_hides_pyogrio_info(monkeypatch: pytest.MonkeyPatch) -> None:

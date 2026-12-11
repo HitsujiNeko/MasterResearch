@@ -80,19 +80,21 @@ def _qgis_tool_paths(root: Path) -> tuple[Path, Path, Path]:
     )
 
 
-def _osgeo4w_tool_paths(root: Path) -> tuple[Path, Path, Path]:
-    """OSGeo4Wのルートから ogr2ogr/ogrinfo/GDAL_DATA のパスを組み立てる。
+def _osgeo4w_tool_paths(root: Path) -> list[tuple[Path, Path, Path]]:
+    """OSGeo4Wのルートから ogr2ogr/ogrinfo/GDAL_DATA のパスの候補を組み立てる。
+
+    GDAL_DATA は現行の OSGeo4W では "apps/gdal/share/gdal"（"etc/ini/gdal.bat" の設定値）、
+    旧構成では "share/gdal" にあるため、この順で両方を候補にする。
 
     Args:
         root: OSGeo4Wインストールのルートディレクトリ。
     Returns:
-        (ogr2ogr_path, ogrinfo_path, gdal_data_path) のタプル。
+        (ogr2ogr_path, ogrinfo_path, gdal_data_path) のタプルのリスト（優先順）。
     """
-    return (
-        root / "bin" / "ogr2ogr.exe",
-        root / "bin" / "ogrinfo.exe",
-        root / "share" / "gdal",
-    )
+    return [
+        (root / "bin" / "ogr2ogr.exe", root / "bin" / "ogrinfo.exe", gdal_data_path)
+        for gdal_data_path in (root / "apps" / "gdal" / "share" / "gdal", root / "share" / "gdal")
+    ]
 
 
 def find_gdal_toolset(
@@ -119,7 +121,8 @@ def find_gdal_toolset(
     candidates: list[tuple[Path, Path, Path]] = [
         _qgis_tool_paths(root) for root in find_qgis_roots(min_qgis_version, program_files_dir)
     ]
-    candidates.extend(_osgeo4w_tool_paths(root) for root in osgeo4w_roots)
+    for root in osgeo4w_roots:
+        candidates.extend(_osgeo4w_tool_paths(root))
 
     for ogr2ogr_path, ogrinfo_path, gdal_data_path in candidates:
         if ogr2ogr_path.exists() and ogrinfo_path.exists() and gdal_data_path.exists():

@@ -20,12 +20,12 @@ def _create_qgis_install(root: Path, folder_name: str, *, with_gdal_data: bool =
     return install_dir
 
 
-def _create_osgeo4w_install(root: Path) -> Path:
+def _create_osgeo4w_install(root: Path, *, gdal_data: str = "apps/gdal/share/gdal") -> Path:
     """テスト用にOSGeo4Wインストールのディレクトリ構造を作成する。"""
     (root / "bin").mkdir(parents=True)
     (root / "bin" / "ogr2ogr.exe").write_text("dummy", encoding="utf-8")
     (root / "bin" / "ogrinfo.exe").write_text("dummy", encoding="utf-8")
-    (root / "share" / "gdal").mkdir(parents=True)
+    (root / gdal_data).mkdir(parents=True)
     return root
 
 
@@ -115,7 +115,30 @@ def test_find_gdal_toolset_falls_back_to_osgeo4w_when_qgis_version_too_old(
 
     assert ogr2ogr_path == osgeo4w_root / "bin" / "ogr2ogr.exe"
     assert ogrinfo_path == osgeo4w_root / "bin" / "ogrinfo.exe"
+    assert gdal_data_path == osgeo4w_root / "apps" / "gdal" / "share" / "gdal"
+
+
+def test_find_gdal_toolset_accepts_osgeo4w_legacy_gdal_data_layout(tmp_path: Path) -> None:
+    """GDAL_DATAが "share/gdal" にある旧構成のOSGeo4Wも採用する。"""
+    osgeo4w_root = _create_osgeo4w_install(tmp_path / "OSGeo4W", gdal_data="share/gdal")
+
+    _, _, gdal_data_path = find_gdal_toolset(
+        program_files_dir=tmp_path, osgeo4w_roots=(osgeo4w_root,)
+    )
+
     assert gdal_data_path == osgeo4w_root / "share" / "gdal"
+
+
+def test_find_gdal_toolset_prefers_current_osgeo4w_gdal_data_layout(tmp_path: Path) -> None:
+    """GDAL_DATAの候補が両方ある場合は、現行構成の "apps/gdal/share/gdal" を採用する。"""
+    osgeo4w_root = _create_osgeo4w_install(tmp_path / "OSGeo4W")
+    (osgeo4w_root / "share" / "gdal").mkdir(parents=True)
+
+    _, _, gdal_data_path = find_gdal_toolset(
+        program_files_dir=tmp_path, osgeo4w_roots=(osgeo4w_root,)
+    )
+
+    assert gdal_data_path == osgeo4w_root / "apps" / "gdal" / "share" / "gdal"
 
 
 def test_find_gdal_toolset_skips_qgis_install_missing_gdal_data(tmp_path: Path) -> None:

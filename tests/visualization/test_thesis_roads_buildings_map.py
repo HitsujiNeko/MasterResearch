@@ -1,4 +1,4 @@
-"""scripts/make_thesis_roads_buildings_map.py のテスト。
+"""src/visualization/thesis_roads_buildings_map.py のテスト。
 
 道路の区分（道路密度の定義との一致）、窓の計算、窓での切り抜き、高さの段階、図の配置と、
 小さな合成データでの作図を検証する。衛星画像のタイルは取得せず、単色の画像で代える。
@@ -6,10 +6,7 @@
 
 from __future__ import annotations
 
-import importlib.util
-import sys
 from pathlib import Path
-from types import ModuleType
 
 import geopandas as gpd
 import matplotlib.pyplot as plt
@@ -23,20 +20,7 @@ from pyproj import Geod
 from shapely.geometry import LineString, box
 
 from src.analysis.urban_params.params.roads import VEHICLE_ROAD_TAGS
-
-SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "make_thesis_roads_buildings_map.py"
-
-
-def _load_target() -> ModuleType:
-    """対象スクリプトをモジュールとして読み込む。"""
-    spec = importlib.util.spec_from_file_location("make_thesis_roads_buildings_map", SCRIPT_PATH)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-target = _load_target()
+from src.visualization import thesis_roads_buildings_map as target
 
 # 旧市街の中心（拡大図 (a) と同じ場所）
 CENTER_LON = 105.8495

@@ -19,7 +19,7 @@ OpenStreetMap の道路と GBA の建物は ROI 全域で描くと線や形が�
 実行例（リポジトリのルートで実行する。worktree で作業中は ``--data-root`` に ``data/`` の
 あるチェックアウトのルートを渡す）::
 
-    python -m scripts.make_thesis_roads_buildings_map \\
+    python -m src.visualization.thesis_roads_buildings_map \\
         --output thesis/figures/roads_buildings_zoom.png
 """
 

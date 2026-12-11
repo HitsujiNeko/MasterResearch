@@ -1,6 +1,6 @@
 # 修士論文 執筆規約
 
-**最終更新**: 2026-12-08  
+**最終更新**: 2026-12-10  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [task-workflow.md](../../.github/task-workflow.md), [CodingRule.md](CodingRule.md), [literature_management_guide.md](../04_archive/literature_management_guide.md)  
 **前提知識**: Markdown の基本記法、コマンドラインでの Python 実行
 
@@ -259,12 +259,12 @@ python -c "import geopandas as gpd; gpd.read_file('data/gis/survey/hanoi_survey_
 | 図 | 生成するもの | 出力 |
 |---|---|---|
 | 研究対象地域（ROI と都心部）・気温の観測所 | `src/visualization/roi_location_map.py`（`--overlay survey`・`--overlay stations`） | `roi_survey_map.png`・`stations_map.png` |
-| 道路と建物の拡大図（都心部と郊外） | `scripts/make_thesis_roads_buildings_map.py` | `roads_buildings_zoom.png` |
+| 道路と建物の拡大図（都心部と郊外） | `src/visualization/thesis_roads_buildings_map.py` | `roads_buildings_zoom.png` |
 
 道路と建物の拡大図は次のコマンドで作る。入力（道路・建物・30 m の分析グリッド・ROI）は `--data-root` のチェックアウトの `data/` から読む。worktree には `data/` が無いため、worktree で作業するときは `data/` のあるチェックアウトのルートを `--data-root` に渡す。
 
 ```bash
-python -m scripts.make_thesis_roads_buildings_map --data-root <data/ のあるチェックアウトのルート>
+python -m src.visualization.thesis_roads_buildings_map --data-root <data/ のあるチェックアウトのルート>
 ```
 
 - 下絵の衛星画像（Google Satellite）のタイルは `{--data-root}/data/gis/raw/xyz_tiles/` にキャッシュし、描き直すたびには取りに行かない。キャッシュが無い環境では初回にネットワークから取得する

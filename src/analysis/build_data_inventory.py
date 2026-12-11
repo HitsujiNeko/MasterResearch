@@ -183,15 +183,14 @@ def _print_single_file(path: Path) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    """インベントリ生成、または単一ファイルのメタデータ出力を行う。
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
 
     Args:
-        argv: コマンドライン引数（省略時は ``sys.argv`` を使用）。
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
     Returns:
-        終了コード（0: 成功、1以上: 失敗）。
+        解析済み引数。
     """
-    configure_logging()
     parser = argparse.ArgumentParser(
         description=(
             "data/ 配下GISデータのインベントリ生成、または単一ファイルのメタデータ出力を行う。"
@@ -206,7 +205,19 @@ def main(argv: list[str] | None = None) -> int:
             "（data_inventory.json は生成しない）。省略時は全走査してインベントリを生成する。"
         ),
     )
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """インベントリ生成、または単一ファイルのメタデータ出力を行う。
+
+    Args:
+        argv: コマンドライン引数（省略時は ``sys.argv`` を使用）。
+    Returns:
+        終了コード（0: 成功、1以上: 失敗）。
+    """
+    configure_logging()
+    args = parse_arguments(argv)
 
     if args.path is not None:
         return _print_single_file(args.path)

@@ -27,8 +27,11 @@ from src.common.raster_area import read_raster_summary
 DIFF_NODATA = -9999.0
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         argparse.Namespace: 解析済み引数。
@@ -64,7 +67,7 @@ def parse_arguments() -> argparse.Namespace:
         default="bilinear",
         help="再投影時の補間方法。",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def resolve_resampling(resampling_name: str) -> Resampling:
@@ -302,9 +305,13 @@ def run(
     return summary_path, diff_path
 
 
-def main() -> None:
-    """エントリーポイント。"""
-    args = parse_arguments()
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
+    args = parse_arguments(argv)
     summary_path, diff_path = run(
         base_dem_path=args.base_dem_path,
         target_dem_path=args.target_dem_path,

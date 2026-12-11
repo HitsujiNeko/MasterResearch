@@ -88,8 +88,11 @@ BRIGHT_CORE_PERCENTILE = 99
 logger = logging.getLogger(__name__)
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         解析済み引数。
@@ -127,7 +130,7 @@ def parse_arguments() -> argparse.Namespace:
         default=None,
         help="比較サマリー JSON の出力パス。未指定時は data/output/open_gis/ 配下へ保存する。",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def resolve_input_paths(
@@ -852,10 +855,14 @@ def log_results(comparisons: list[dict[str, Any]], saturation_by_zone: dict[str,
             )
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
     summary_path = run(
         year=args.year,
         viirs_path=args.viirs_path,

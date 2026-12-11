@@ -666,6 +666,17 @@ def build_argument_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
+    return build_argument_parser().parse_args(argv)
+
+
 def main(argv: list[str] | None = None) -> None:
     """エントリーポイント。
 
@@ -676,7 +687,7 @@ def main(argv: list[str] | None = None) -> None:
     # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする。
     # このモジュールは他の分析スクリプトからも import されるため、最上位ではなくここで設定する
     matplotlib.use("Agg")
-    args = build_argument_parser().parse_args(argv)
+    args = parse_arguments(argv)
     token = build_observation_token(args.observation_datetime)
     if args.command == "lst-diff":
         output_dir = args.output_dir or DEFAULT_OUTPUT_ROOT / token

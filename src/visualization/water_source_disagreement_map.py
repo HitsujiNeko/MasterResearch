@@ -129,8 +129,11 @@ DEFAULT_WINDOWS: tuple[ZoomWindow, ...] = (
 )
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         argparse.Namespace: 解析済み引数。
@@ -139,7 +142,7 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--mask-path", type=Path, default=DEFAULT_MASK_PATH)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--label", default=DEFAULT_LABEL, help="出力ファイル名に使う識別子。")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def read_mask_raster(mask_path: Path) -> tuple[dict[str, np.ndarray], rasterio.Affine, str]:
@@ -396,13 +399,17 @@ def run(mask_path: Path, output_dir: Path, label: str) -> tuple[Path, Path]:
     return overview_path, zoom_path
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
     # 画面の無い環境でも描画できるようにする。他から import されるモジュールのため、
     # 最上位ではなく main() の中で設定する（CodingRule.md 5.2）
     matplotlib.use("Agg")
-    args = parse_arguments()
+    args = parse_arguments(argv)
     overview_path, zoom_path = run(args.mask_path, args.output_dir, args.label)
     print(f"全域図を保存しました: {overview_path}")
     print(f"拡大図を保存しました: {zoom_path}")

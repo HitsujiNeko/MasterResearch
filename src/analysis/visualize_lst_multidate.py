@@ -29,8 +29,12 @@ DEFAULT_SUMMARY_PATH = SATELLITE_ONLY_DIR / "multidate" / "satellite_only_multid
 COLORS = ["#232a8f", "#35d31f", "#f0aa1c"]
 
 
-def parse_args() -> argparse.Namespace:
-    """コマンドライン引数を解析する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
 
     parser = argparse.ArgumentParser(description="Create a multi-date LST violin plot.")
     parser.add_argument(
@@ -52,7 +56,7 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_OUTPUT,
         help="Output path for the PNG figure.",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def extract_date_label(sample_path: Path) -> str:
@@ -168,13 +172,17 @@ def create_violin_plot(
     plt.close(fig)
 
 
-def main() -> None:
-    """スクリプトのエントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """スクリプトのエントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
 
     # 画面の無い環境でも描画できるようにする。他から import されるモジュールのため、
     # 最上位ではなく main() の中で設定する（CodingRule.md 5.2）
     matplotlib.use("Agg")
-    args = parse_args()
+    args = parse_arguments(argv)
     sample_paths = [
         path if path.is_absolute() else PROJECT_ROOT / path for path in args.sample_paths
     ]

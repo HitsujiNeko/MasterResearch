@@ -131,8 +131,11 @@ class WaterLayer:
     fraction: np.ndarray | None = None
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         argparse.Namespace: 解析済み引数。
@@ -157,7 +160,7 @@ def parse_arguments() -> argparse.Namespace:
         help="セル単位の水域マスク GeoTIFF（Git管理外）の出力先。",
     )
     parser.add_argument("--label", default=DEFAULT_LABEL, help="出力ファイル名に使う識別子。")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def load_dataset_cells(dataset_path: Path) -> pd.DataFrame:
@@ -853,10 +856,14 @@ def log_results(
         )
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
     output_paths = run(
         dataset_path=args.dataset_path,
         glc_path=args.glc_path,

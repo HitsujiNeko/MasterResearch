@@ -646,8 +646,11 @@ def write_grid_layers(
     return cell_counts
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """CLI引数を解釈して返す。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         解釈済みの引数。``--scales`` は重複を除いた昇順の一覧に正規化する。
@@ -699,7 +702,7 @@ def parse_arguments() -> argparse.Namespace:
         help="既存の出力ファイルを削除して作り直す。",
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     if any(scale <= 0 for scale in args.scales):
         parser.error("--scales には正の整数のみ指定してください。")
 
@@ -818,15 +821,18 @@ def prepare_mask_geometries(geometries: gpd.GeoSeries) -> np.ndarray:
     return usable.to_numpy()
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """正準グリッドを生成してGeoPackageへ出力する。
 
     CLI引数から都市・スケール・出力範囲を決定し、解析範囲レイヤからBBoxと
     （``--extent mask`` の場合は）マスクポリゴンを取得したうえで、スケールごとの
     レイヤをGeoPackageへ書き出す。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
     """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
     city_cfg = CITY_CONFIG[args.city]
     analysis_crs = CRS.from_epsg(int(city_cfg["analysis_epsg"]))
 

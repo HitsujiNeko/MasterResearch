@@ -54,7 +54,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 from pyproj import Transformer
 
-from src.analysis import analysis_rq3_limited, analysis_rq3_satellite_only
+from src.common import rq3_limited, rq3_satellite_only
 from src.common.config import (
     HANOI_VN2000_CRS,
     PRIMARY_OBSERVATION_ID,
@@ -62,7 +62,7 @@ from src.common.config import (
     WGS84_CRS,
 )
 from src.common.summary import compute_file_sha256
-from src.visualization.thesis_results_figures import (
+from src.visualization.thesis_figure_parts import (
     LIMITED,
     SATELLITE_ONLY,
     configure_fonts,
@@ -373,15 +373,13 @@ def load_valid_cells(scenario: str, results_path: Path, data_root: Path) -> pd.D
     mask_columns = tuple(results["required_mask_columns"])
     features = list(results["features"])
     if scenario == SATELLITE_ONLY:
-        dataframe = analysis_rq3_satellite_only.load_scenario_dataset(dataset_path, analysis_area)
-        population = analysis_rq3_satellite_only.build_valid_population(
-            dataframe, threshold, mask_columns
-        )
+        dataframe = rq3_satellite_only.load_scenario_dataset(dataset_path, analysis_area)
+        population = rq3_satellite_only.build_valid_population(dataframe, threshold, mask_columns)
     else:
-        dataframe = analysis_rq3_limited.load_scenario_dataset(
+        dataframe = rq3_limited.load_scenario_dataset(
             dataset_path, list(results["population_sources"]), analysis_area
         )
-        population = analysis_rq3_limited.build_valid_population(
+        population = rq3_limited.build_valid_population(
             dataframe, list(results["filter_columns"]), threshold, mask_columns
         ).population
     check_population_size(population, expected_population_size(results, results_path), results_path)

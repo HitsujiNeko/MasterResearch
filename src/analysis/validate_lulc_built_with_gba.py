@@ -34,9 +34,11 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from src.analysis.build_dataset import load_param_table
 from src.analysis.urban_params.config import resolve_table_path
 from src.common.config import DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT
+from src.common.dataset_tables import (
+    load_param_table,
+)
 from src.common.log_setup import configure_logging
 from src.common.paired_stats import build_paired_statistics
 from src.common.summary import build_provenance, save_summary
@@ -45,7 +47,9 @@ logger = logging.getLogger(__name__)
 
 SCRIPT_MODULE = "src.analysis.validate_lulc_built_with_gba"
 
-# 結果が依存する、生成スクリプト以外のコード（陳腐化チェックの監視対象）。
+# 結果が依存する、生成スクリプト以外のコード（陳腐化チェックの監視対象）。テーブルの読み込みは
+# `src/common/dataset_tables.py` にあり、build_dataset.py は同じ読み込みでデータセットを作る
+# スクリプトとして監視する。
 WATCH_PATHS = ("src/analysis/build_dataset.py", "src/common/paired_stats.py")
 
 CITY = "hanoi"

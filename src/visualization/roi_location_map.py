@@ -40,9 +40,8 @@ import geopandas as gpd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib import patheffects
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch, PathPatch, Rectangle
+from matplotlib.patches import Patch, PathPatch
 from matplotlib.path import Path as MplPath
 from pyproj import CRS
 from shapely.geometry import box
@@ -54,6 +53,7 @@ from src.common.config import (
     WGS84_CRS,
 )
 from src.visualization import xyz_tiles
+from src.visualization.figure_layout import draw_split_scalebar_bar, expand_extent, halo
 
 # Web メルカトル。XYZ タイルとベクタを重ねるための共通 CRS。
 WEB_MERCATOR_CRS = "EPSG:3857"
@@ -439,31 +439,6 @@ def format_latitude(value: float) -> str:
     return f"{abs(value):g}°{hemisphere}"
 
 
-def expand_extent(
-    extent: tuple[float, float, float, float], ratio: float
-) -> tuple[float, float, float, float]:
-    """範囲の各辺に、幅・高さの割合分の余白を加える。
-
-    Args:
-        extent: ``(x_min, y_min, x_max, y_max)``。
-        ratio: 余白の割合。
-
-    Returns:
-        拡張後の範囲。
-
-    Raises:
-        ValueError: 範囲の幅または高さが正でないとき、割合が負のとき。
-    """
-    x_min, y_min, x_max, y_max = extent
-    if x_max <= x_min or y_max <= y_min:
-        raise ValueError(f"範囲の幅・高さが正ではありません: {extent}")
-    if ratio < 0:
-        raise ValueError(f"余白の割合が負です: {ratio}")
-    pad_x = (x_max - x_min) * ratio
-    pad_y = (y_max - y_min) * ratio
-    return x_min - pad_x, y_min - pad_y, x_max + pad_x, y_max + pad_y
-
-
 def layout_rects(
     map_aspect: float,
     inset_aspect: float,
@@ -531,18 +506,6 @@ def layout_rects(
     return fig_w, fig_h, rects
 
 
-def _halo(linewidth: float = 2.0) -> list:
-    """文字・記号の可読性を確保する白フチ効果を返す。
-
-    Args:
-        linewidth: フチの太さ（pt）。
-
-    Returns:
-        ``path_effects`` に渡すリスト。
-    """
-    return [patheffects.withStroke(linewidth=linewidth, foreground="white")]
-
-
 def _draw_north_arrow(axes: plt.Axes, font_pt: float) -> None:
     """本図の左上に方位記号を描く。
 
@@ -582,7 +545,7 @@ def _draw_north_arrow(axes: plt.Axes, font_pt: float) -> None:
         fontweight="bold",
         color="black",
         zorder=6,
-        path_effects=_halo(),
+        path_effects=halo("white", 2.0),
     )
 
 
@@ -609,19 +572,7 @@ def _draw_scalebar(axes: plt.Axes, center_latitude: float, font_pt: float) -> No
     bottom = y_min + (y_max - y_min) * 0.045
     bar_height = (y_max - y_min) * 0.011
 
-    # 2 分割の白黒バー。片側だけの単色より読み違いが起きにくい。
-    for index, color in enumerate(("black", "white")):
-        axes.add_patch(
-            Rectangle(
-                (left + bar_span / 2.0 * index, bottom),
-                bar_span / 2.0,
-                bar_height,
-                facecolor=color,
-                edgecolor="black",
-                linewidth=0.5,
-                zorder=6,
-            )
-        )
+    draw_split_scalebar_bar(axes, left, bottom, bar_span, bar_height, zorder=6)
     for value, position in ((0, left), (bar_km, left + bar_span)):
         axes.text(
             position,
@@ -631,7 +582,7 @@ def _draw_scalebar(axes: plt.Axes, center_latitude: float, font_pt: float) -> No
             va="bottom",
             fontsize=font_pt * 0.8,
             zorder=6,
-            path_effects=_halo(),
+            path_effects=halo("white", 2.0),
         )
     axes.text(
         left + bar_span * 1.05,
@@ -641,7 +592,7 @@ def _draw_scalebar(axes: plt.Axes, center_latitude: float, font_pt: float) -> No
         va="center",
         fontsize=font_pt * 0.8,
         zorder=6,
-        path_effects=_halo(),
+        path_effects=halo("white", 2.0),
     )
 
 
@@ -767,7 +718,7 @@ def _draw_overlay(axes: plt.Axes, overlay: StudyAreaOverlay, font_pt: float) -> 
             color=STATION_COLOR,
             fontweight="bold",
             zorder=6,
-            path_effects=_halo(),
+            path_effects=halo("white", 2.0),
         )
 
 

@@ -6,10 +6,10 @@ Satellite Only と Limited（人口3版）を「同じセル・同じ fold」の
 
 | 構成 | 有効母集団の求め方 |
 |---|---|
-| `satellite_only` | `analysis_rq3_satellite_only.build_valid_population` |
-| `limited_{人口ソース}` | `analysis_rq3_limited.build_valid_population`（人口ソース別の品質列） |
+| `satellite_only` | `rq3_satellite_only.build_valid_population` |
+| `limited_{人口ソース}` | `rq3_limited.build_valid_population`（人口ソース別の品質列） |
 
-有効条件は各スクリプトの関数をそのまま呼び、ここでは書き直さない（定義が二重に
+有効条件は分析スクリプトと同じ関数をそのまま呼び、ここでは書き直さない（定義が二重に
 なってずれるのを防ぐため）。入力データセットはシナリオごとに別ファイルであるため、
 `cell_id` で突き合わせて積を取り、共通セル上で `LST`・`NDVI`・`NDBI` の値が
 2ファイル間で一致することを検査する（ずれていると、対応のある差が別の目的変数
@@ -25,7 +25,7 @@ Satellite Only と Limited（人口3版）を「同じセル・同じ fold」の
 を、共通集合自体の同じ統計と並べて比べられるようにする。
 
 既定値（LST 有効率の下限・標本サイズ・乱数シード・ブロックサイズ・分割数・解像度）は
-両分析スクリプトの `parse_arguments([])` から読む（既定値を二重に持たないため）。
+両分析スクリプトと同じ定数（`src.common.rq3_defaults` ほか）を使う（二重に持たないため）。
 
 分析対象範囲（`--analysis-area`）は両分析スクリプトと同じ識別子を受け取り、4構成の
 有効母集団すべてに同じ範囲の品質列を課す。`roi` 以外の範囲では、既定の出力先の
@@ -43,35 +43,41 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from src.analysis import analysis_rq3_limited as limited
-from src.analysis import analysis_rq3_satellite_only as satellite_only
 from src.analysis.urban_params.canonical_grid import assign_canonical_blocks
+from src.common import rq3_limited as limited
+from src.common import rq3_satellite_only as satellite_only
 from src.common.analysis_dataset import (
     ANALYSIS_AREA_ROI,
     ANALYSIS_AREAS,
-    analysis_area_output_part,
-    sample_dataset,
 )
 from src.common.analysis_runs import build_observation_label, validate_scale_matches_dataset
-from src.common.config import PROJECT_ROOT
+from src.common.common_evaluation_set import (
+    ANALYSIS_SCRIPT_WATCH_PATHS,
+    CONSISTENCY_COLUMNS,
+    DROPOUT_MEAN_COLUMNS,
+    LIMITED_POPULATION_SOURCES,
+    SATELLITE_ONLY_CONFIGURATION,
+    build_configuration_populations,
+    draw_evaluation_cells,
+    intersect_cell_ids,
+    resolve_cells_path,
+    resolve_default_output_dir,
+)
 from src.common.evaluation_cells import (
     CELL_ID_COLUMN,
-    FOLD_COLUMN,
-    build_evaluation_cells,
-    build_fold_labels,
     save_evaluation_set,
 )
 from src.common.paths import to_project_relative_string
-from src.common.spatial_cv import split_by_spatial_blocks
+from src.common.rq3_defaults import (
+    DEFAULT_BLOCK_SIZE_M,
+    DEFAULT_CV_SPLITS,
+    DEFAULT_LST_VALID_RATIO_THRESHOLD,
+    DEFAULT_RANDOM_STATE,
+    DEFAULT_SAMPLE_SIZE,
+    DEFAULT_SCALE_M,
+)
 from src.common.summary import build_provenance
 
-SATELLITE_ONLY_CONFIGURATION = "satellite_only"
-# Limited で共通集合に含める人口ソース。構成を加える場合はここへ追加する。
-LIMITED_POPULATION_SOURCES = ("worldpop2020", "landscan2020", "landscan2023")
-# 共通セル上で2つのデータセットの値が一致することを検査する列。
-CONSISTENCY_COLUMNS = ("LST", "NDVI", "NDBI")
-# 脱落セルの性格として平均を記録する列（LST は平均・標準偏差を記録する）。
-DROPOUT_MEAN_COLUMNS = ("NDVI", "BUILD_COV", "LULC_WATER_COV")
 WATER_COVER_COLUMN = "LULC_WATER_COV"
 # 水域被覆の階級。結果ドキュメントの「水域被覆の偏り」の表と同じ区切りにする。
 # （階級名, 下限（含む）, 上限（含まない））。「なし」は 0 ちょうどのみ。
@@ -84,19 +90,6 @@ WATER_COVER_CLASSES = (
 )
 # ブロック単位の集中度で「脱落率が高い」とみなす閾値（結果ドキュメントと同じ50%）。
 BLOCK_DROPOUT_RATIO_THRESHOLD = 0.5
-DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / "data" / "output" / "common_evaluation"
-# 来歴で生成スクリプトと既定の監視パス（`src/common/` 等）に加えて監視するコード。
-# 有効母集団の定義（`build_valid_population`・`resolve_required_mask_columns`）と Limited の
-# 採用構成の既定値を持つ両分析スクリプトであり、評価セル・比較・反復の結果はいずれも
-# これらに依存する。フィルタを広げても既存の評価セルは新しい母集団に含まれ、分析時の
-# 停止条件では検出できないため、来歴の監視で陳腐化として検出する。
-ANALYSIS_SCRIPT_WATCH_PATHS = (
-    "src/analysis/analysis_rq3_satellite_only.py",
-    "src/analysis/analysis_rq3_limited.py",
-)
-# 既定値は両分析スクリプトの引数の既定値から読む。
-_SATELLITE_ONLY_DEFAULTS = satellite_only.parse_arguments([])
-_LIMITED_DEFAULTS = limited.parse_arguments([])
 
 
 def build_configuration_names() -> list[str]:
@@ -109,50 +102,6 @@ def build_configuration_names() -> list[str]:
         SATELLITE_ONLY_CONFIGURATION,
         *(f"limited_{source}" for source in LIMITED_POPULATION_SOURCES),
     ]
-
-
-def resolve_default_output_dir(dataset_path: Path, analysis_area: str = ANALYSIS_AREA_ROI) -> Path:
-    """データセット名に含まれる観測日時と分析対象範囲から、既定の出力先を求める。
-
-    Args:
-        dataset_path: Satellite Only のデータセットパス。
-        analysis_area: 分析対象範囲（`ANALYSIS_AREAS` のいずれか）。既定は `roi`。
-    Returns:
-        `data/output/common_evaluation/{日付}_{時刻}`。日時が読めない場合は
-        データセット名をそのまま使う。範囲が `roi` 以外なら末尾に `_area_{範囲}`
-        を付ける（`analysis_area_output_part` の規則）。
-    Raises:
-        ValueError: `analysis_area` が対応外の場合。
-    """
-    stem = dataset_path.stem
-    label = build_observation_label(stem)
-    name = stem if label == stem else label.replace("-", "").replace(":", "").replace(" ", "_")
-    area_part = analysis_area_output_part(analysis_area)
-    return DEFAULT_OUTPUT_ROOT / (f"{name}_{area_part}" if area_part else name)
-
-
-def resolve_cells_path(output_dir: Path, random_state: int) -> Path:
-    """評価セル CSV の保存先を求める。
-
-    比較・反復のスクリプトも同じ規則で既定の入力パスを求めるため、関数にしておく。
-
-    Args:
-        output_dir: 出力先ディレクトリ。
-        random_state: 標本抽出の乱数シード。
-    Returns:
-        `{output_dir}/evaluation_cells_seed{random_state}.csv`。
-    """
-    return output_dir / f"evaluation_cells_seed{random_state}.csv"
-
-
-def resolve_default_cells_path() -> Path:
-    """既定の引数で生成したときの評価セル CSV のパスを求める。
-
-    Returns:
-        `parse_arguments([])` の出力先・乱数シードによる `resolve_cells_path` の値。
-    """
-    defaults = parse_arguments([])
-    return resolve_cells_path(defaults.output_dir, defaults.random_state)
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
@@ -169,50 +118,50 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--satellite-only-dataset",
         type=Path,
-        default=_SATELLITE_ONLY_DEFAULTS.dataset_path,
+        default=satellite_only.DEFAULT_DATASET_PATH,
         help="Satellite Only のデータセット（既定は分析スクリプトの既定と同じ）",
     )
     parser.add_argument(
         "--limited-dataset",
         type=Path,
-        default=_LIMITED_DEFAULTS.dataset_path,
+        default=limited.DEFAULT_DATASET_PATH,
         help="Limited のデータセット（既定は分析スクリプトの既定と同じ）",
     )
     parser.add_argument("--output-dir", type=Path, default=None, help="出力先ディレクトリ")
     parser.add_argument(
         "--lst-valid-ratio-threshold",
         type=float,
-        default=_SATELLITE_ONLY_DEFAULTS.lst_valid_ratio_threshold,
+        default=DEFAULT_LST_VALID_RATIO_THRESHOLD,
         help="LST_VALID_RATIOの下限（両シナリオに同じ値を使う）",
     )
     parser.add_argument(
         "--sample-size",
         type=int,
-        default=_SATELLITE_ONLY_DEFAULTS.sample_size,
+        default=DEFAULT_SAMPLE_SIZE,
         help="共通集合から抽出する標本サイズ",
     )
     parser.add_argument(
         "--random-state",
         type=int,
-        default=_SATELLITE_ONLY_DEFAULTS.random_state,
+        default=DEFAULT_RANDOM_STATE,
         help="標本抽出の乱数シード",
     )
     parser.add_argument(
         "--block-size-m",
         type=int,
-        default=_SATELLITE_ONLY_DEFAULTS.block_size_m,
+        default=DEFAULT_BLOCK_SIZE_M,
         help="Spatial CV のブロックサイズ（m）",
     )
     parser.add_argument(
         "--cv-splits",
         type=int,
-        default=_SATELLITE_ONLY_DEFAULTS.cv_splits,
+        default=DEFAULT_CV_SPLITS,
         help="Spatial CV の分割数",
     )
     parser.add_argument(
         "--scale",
         type=int,
-        default=_SATELLITE_ONLY_DEFAULTS.scale,
+        default=DEFAULT_SCALE_M,
         help="正準グリッドの解像度（m）",
     )
     parser.add_argument(
@@ -250,98 +199,6 @@ def validate_same_observation(satellite_only_path: Path, limited_path: Path) -> 
             f"2つのデータセットの観測日時が一致しない、または読み取れません: {stems}。"
             "同じ観測から作ったデータセットを指定してください。"
         )
-
-
-def build_configuration_populations(
-    satellite_only_dataframe: pd.DataFrame,
-    limited_dataframe: pd.DataFrame,
-    lst_valid_ratio_threshold: float,
-    analysis_area: str = ANALYSIS_AREA_ROI,
-) -> dict[str, pd.DataFrame]:
-    """4構成それぞれの有効母集団を、各分析スクリプトの関数で求める。
-
-    戻り値の各データフレームは、共通集合の生成と脱落セルの集計に使う列だけを持つ。
-    Satellite Only は建物被覆・水域被覆の列を持たないため、Limited のデータセット
-    から `cell_id` で引いて付ける（`attach_limited_land_cover`）。
-
-    Args:
-        satellite_only_dataframe: `satellite_only.load_scenario_dataset` の戻り値。
-        limited_dataframe: `limited.load_scenario_dataset`（人口3版を指定）の戻り値。
-        lst_valid_ratio_threshold: `LST_VALID_RATIO` の下限。
-        analysis_area: 分析対象範囲（`ANALYSIS_AREAS` のいずれか）。全構成に同じ範囲を
-            課す。既定は `roi`。
-    Returns:
-        構成名をキー、有効母集団（`cell_id`・`CONSISTENCY_COLUMNS`・
-        `DROPOUT_MEAN_COLUMNS` の列）を値とする辞書。並びは
-        `build_configuration_names` の順。
-    """
-    value_columns = [CELL_ID_COLUMN, *dict.fromkeys([*CONSISTENCY_COLUMNS, *DROPOUT_MEAN_COLUMNS])]
-    populations: dict[str, pd.DataFrame] = {}
-
-    satellite_population = satellite_only.build_valid_population(
-        satellite_only_dataframe,
-        lst_valid_ratio_threshold=lst_valid_ratio_threshold,
-        required_mask_columns=satellite_only.resolve_required_mask_columns(analysis_area),
-    )
-    populations[SATELLITE_ONLY_CONFIGURATION] = attach_limited_land_cover(
-        satellite_population[[CELL_ID_COLUMN, *CONSISTENCY_COLUMNS]], limited_dataframe
-    )[value_columns]
-
-    filter_columns = limited.resolve_filter_columns()
-    for source in LIMITED_POPULATION_SOURCES:
-        print(f"Limited（{source}）の有効母集団を求めます。")
-        result = limited.build_valid_population(
-            limited_dataframe,
-            filter_columns=filter_columns,
-            lst_valid_ratio_threshold=lst_valid_ratio_threshold,
-            required_mask_columns=limited.resolve_required_mask_columns([source], analysis_area),
-        )
-        # 補完後の全行（filled）は使わないため、母集団の必要な列だけを残す。
-        populations[f"limited_{source}"] = result.population[value_columns].reset_index(drop=True)
-    return populations
-
-
-def attach_limited_land_cover(
-    population: pd.DataFrame, limited_dataframe: pd.DataFrame
-) -> pd.DataFrame:
-    """Satellite Only の母集団へ、Limited のデータセットの建物被覆・水域被覆を付ける。
-
-    Args:
-        population: `cell_id` を持つデータフレーム。
-        limited_dataframe: Limited のデータセット（`cell_id`・`BUILD_COV`・
-            `LULC_WATER_COV` を持つ）。
-    Returns:
-        `population` の行順のまま、2列を左結合したデータフレーム。Limited 側に
-        無いセルは欠測（NaN）になる。
-    """
-    land_cover_columns = [
-        column for column in DROPOUT_MEAN_COLUMNS if column not in population.columns
-    ]
-    return population.merge(
-        limited_dataframe[[CELL_ID_COLUMN, *land_cover_columns]],
-        on=CELL_ID_COLUMN,
-        how="left",
-        validate="one_to_one",
-    )
-
-
-def intersect_cell_ids(populations: Mapping[str, pd.DataFrame]) -> np.ndarray:
-    """全構成の有効母集団に共通する cell_id を、昇順で返す。
-
-    Args:
-        populations: `build_configuration_populations` の戻り値。
-    Returns:
-        共通する cell_id の昇順配列（int64）。
-    Raises:
-        ValueError: 構成が1つも無い場合。
-    """
-    if not populations:
-        raise ValueError("共通集合を取る構成がありません。")
-    common: np.ndarray | None = None
-    for population in populations.values():
-        cell_ids = population[CELL_ID_COLUMN].to_numpy(dtype=np.int64)
-        common = cell_ids if common is None else np.intersect1d(common, cell_ids)
-    return np.unique(common).astype(np.int64)
 
 
 def compare_common_values(
@@ -400,46 +257,6 @@ def require_consistent_values(consistency: Mapping[str, Any]) -> None:
             f"最大絶対差: {consistency['max_abs_difference']}）。同じ観測・同じ衛星指標から"
             "作ったデータセットか確認してください。"
         )
-
-
-def draw_evaluation_cells(
-    common_cell_ids: np.ndarray,
-    sample_size: int,
-    random_state: int,
-    block_size_m: int,
-    scale: int,
-    cv_splits: int,
-) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """共通集合から標本を抽出し、空間ブロックと fold を割り当てる。
-
-    分析スクリプトと同じ順序（抽出 → 抽出後の標本へのブロック割り当て → GroupKFold）
-    で行う。ブロック割り当てを抽出より先にすると各ブロックのセル数が不均等に減り、
-    fold のサイズ均衡が崩れるため（分析スクリプトの `build_filtered_sample` 参照）。
-
-    Args:
-        common_cell_ids: 共通集合の cell_id（昇順）。
-        sample_size: 標本サイズ（0で全件）。
-        random_state: 乱数シード。
-        block_size_m: ブロックの一辺の長さ（m）。
-        scale: 正準グリッドの解像度（m/セル）。
-        cv_splits: 分割数。
-    Returns:
-        評価セル（`build_evaluation_cells` の戻り値）と、標本の概要
-        （行数・非空ブロック数・fold ごとの行数）の辞書のタプル。
-    """
-    common = pd.DataFrame({CELL_ID_COLUMN: np.sort(common_cell_ids)})
-    sampled = sample_dataset(common, sample_size=sample_size, random_state=random_state)
-    cell_ids = sampled[CELL_ID_COLUMN].to_numpy(dtype=np.int64)
-    block_ids, block_info = assign_canonical_blocks(cell_ids, block_size_m, scale)
-    folds = split_by_spatial_blocks(block_ids, n_splits=cv_splits)
-    cells = build_evaluation_cells(cell_ids, block_ids, build_fold_labels(folds, len(cell_ids)))
-    fold_sizes = cells[FOLD_COLUMN].value_counts().sort_index()
-    summary = {
-        "row_count": int(len(cells)),
-        "n_blocks": int(block_info["n_blocks"]),
-        "fold_sizes": {str(int(fold)): int(size) for fold, size in fold_sizes.items()},
-    }
-    return cells, summary
 
 
 def classify_water_cover(values: pd.Series) -> dict[str, int]:

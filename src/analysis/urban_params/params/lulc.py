@@ -43,7 +43,7 @@ from src.common.lulc_classes import (
 )
 
 # 出力列名 -> 共通クラスID。列の並び順は io_spec.md 6.4節の表と揃える。
-# config.py の LULC_COLUMNS（列名宣言の正本）との一致は、run.py の
+# config.py の LULC_COLUMNS（列名宣言の正本）との一致は、tasks.py の
 # validate_computed_columns() が実行時に、tests/analysis/urban_params/test_config.py
 # がユニットテストで静的に突き合わせる（夜間光・人口と同じ担保方法）。
 COLUMN_TO_COMMON_CLASS: dict[str, int] = {
@@ -65,7 +65,7 @@ def validate_resource(resource: RasterResource) -> None:
 
     **``compute()`` ではなく入力解決の段階で呼ぶ。** 未設定・打ち間違いは設定の
     誤りであり、他の入力検証と同じくすべてのタスク分をまとめて先に確かめた
-    ほうが、スケールごとの進捗出力に紛れない。呼び出しは ``run.py`` の
+    ほうが、スケールごとの進捗出力に紛れない。呼び出しは ``tasks.py`` の
     ``build_param_tasks()`` が担う。
 
     画素値の分布から分類体系を推定する経路は採れない（値 10・11 が GLC・Esri

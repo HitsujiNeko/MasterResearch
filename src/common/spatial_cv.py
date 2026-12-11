@@ -24,6 +24,10 @@ import numpy as np
 from scipy.spatial import cKDTree
 from sklearn.model_selection import GroupKFold
 
+# ブロック設計の判定基準（docs/03_results/survey_area_comparison_results.md と同じ）
+MIN_BLOCKS = 10
+MAX_FOLD_SIZE_RATIO = 1.5
+
 
 def compute_block_cells(block_size_m: int, scale: int) -> int:
     """ブロックサイズ（メートル）を1ブロックあたりのセル数に変換する。

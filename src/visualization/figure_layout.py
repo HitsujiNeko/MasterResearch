@@ -1,20 +1,28 @@
-"""QGIS 図（スクリーンショット）の印刷レイアウト寸法を計算する純粋関数群。
+"""図のスクリプトで共有する部品と、QGIS 図の印刷レイアウト寸法の計算。
 
-PyQGIS に依存せず、レイアウトの寸法・位置（mm）だけを算出する。QGIS ランタイム
-非依存なので、通常の ``pytest`` で単体検証できる。実際のレイアウト構築・PNG 出力は
-:mod:`src.visualization.qgis_figure` が本モジュールの計算結果を用いて行う。
+どちらも PyQGIS に依存しないため、通常の ``pytest`` で単体検証できる。
 
-設計の要点:
+- 図の共通部品: 描画範囲の余白と、matplotlib の図で使う和文フォントの設定・縁取り・
+  縮尺のバー。描画のバックエンドは切り替えない（各スクリプトの ``main()`` に任せる）。
+- 印刷レイアウトの寸法・位置（mm）の計算。実際のレイアウト構築・PNG 出力は
+  :mod:`src.visualization.qgis_figure` が本モジュールの計算結果を用いて行う。
+
+印刷レイアウトの設計の要点:
 - 地図フレームの縦横比を描画範囲（ROI）と一致させることで、地図の見切れを防ぐ。
 - 凡例が必要な図はページ自体を縦に伸ばし、地図の下に凡例帯を置く（地図は縮めない）。
 """
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterable, Sequence
 from typing import TypeVar
 
+import matplotlib
 import numpy as np
+from matplotlib import font_manager, patheffects
+from matplotlib.axes import Axes
+from matplotlib.patches import Rectangle
 
 # レイヤを表す任意の型（QgsMapLayer やレイヤ名）。重ね順の関数を QGIS 非依存に保つため
 T = TypeVar("T")
@@ -34,8 +42,71 @@ LEGEND_NONE = "none"  # 凡例なし（単一シンボル）
 LEGEND_ITEMS = "items"  # 項目凡例（カテゴリ値・連続値ラスタ）
 _LEGEND_KINDS = (LEGEND_NONE, LEGEND_ITEMS)
 
+# 和文フォントの候補（先頭から順に、インストールされているものを使う）
+JAPANESE_FONT_CANDIDATES: tuple[str, ...] = ("Yu Gothic", "Meiryo", "MS Gothic", "Noto Sans CJK JP")
 
-def roi_extent_with_margin(
+logger = logging.getLogger(__name__)
+
+
+def configure_japanese_font() -> str | None:
+    """インストールされている和文フォントを matplotlib の既定にする。
+
+    Returns:
+        設定したフォント名。候補が無い場合は None（文字化けの可能性を警告する）。
+    """
+    installed = {font.name for font in font_manager.fontManager.ttflist}
+    for name in JAPANESE_FONT_CANDIDATES:
+        if name in installed:
+            matplotlib.rcParams["font.family"] = [name, "DejaVu Sans"]
+            return name
+    logger.warning("和文フォントが見つかりません。図の日本語が表示されない可能性があります。")
+    return None
+
+
+def halo(color: str, width: float) -> list:
+    """文字・記号を背景から浮かせる縁取りの効果を返す。
+
+    Args:
+        color: 縁取りの色。
+        width: 縁取りの太さ（pt）。
+
+    Returns:
+        ``path_effects`` に渡すリスト。
+    """
+    return [patheffects.withStroke(linewidth=width, foreground=color)]
+
+
+def draw_split_scalebar_bar(
+    axes: Axes, left: float, bottom: float, span: float, height: float, zorder: float
+) -> None:
+    """縮尺記号の、左が黒・右が白の 2 分割のバーを描く。
+
+    片側だけの単色より読み違いが起きにくい。長さの決め方・位置・注記は図ごとに異なる
+    ため、呼び出し側が決める。
+
+    Args:
+        axes: 描画先。
+        left: バーの左端（データ座標）。
+        bottom: バーの下端（データ座標）。
+        span: バー全体の長さ（データ座標）。
+        height: バーの高さ（データ座標）。
+        zorder: 重ね順。
+    """
+    for index, color in enumerate(("black", "white")):
+        axes.add_patch(
+            Rectangle(
+                (left + span / 2.0 * index, bottom),
+                span / 2.0,
+                height,
+                facecolor=color,
+                edgecolor="black",
+                linewidth=0.5,
+                zorder=zorder,
+            )
+        )
+
+
+def expand_extent(
     extent: tuple[float, float, float, float], ratio: float = 0.05
 ) -> tuple[float, float, float, float]:
     """描画範囲に上下左右へ一定割合のマージンを加えて返す。

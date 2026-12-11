@@ -28,7 +28,6 @@ import matplotlib
 import matplotlib.pyplot as plt
 import numpy as np
 import rasterio
-from matplotlib import font_manager
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.patches import Patch
 from pyproj import Transformer
@@ -36,10 +35,7 @@ from pyproj import Transformer
 from src.common.config import PROJECT_ROOT, WGS84_CRS
 from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path
-
-# 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
-# （コマンドとして実行する描画スクリプトなので、最上位で設定してよい）
-matplotlib.use("Agg")
+from src.visualization.figure_layout import configure_japanese_font
 
 DEFAULT_LABEL = "hanoi_20220906"
 DEFAULT_MASK_PATH = (
@@ -74,9 +70,6 @@ PAIR_B_ONLY = 3
 PAIR_INVALID = 4
 PAIR_COLORS = ("#f2f2f2", "#1f4e9c", "#e08b2c", "#3fae7a", "#b0b0b0")
 PAIR_LABELS = ("両方非水域", "両方水域", "GLC のみ水域", "相手のみ水域", "無効")
-
-# 和文フォントの候補（先頭から順に、インストールされているものを使う）
-JAPANESE_FONT_CANDIDATES: tuple[str, ...] = ("Yu Gothic", "Meiryo", "MS Gothic", "Noto Sans CJK JP")
 
 FIGURE_DPI = 200
 
@@ -147,21 +140,6 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--label", default=DEFAULT_LABEL, help="出力ファイル名に使う識別子。")
     return parser.parse_args()
-
-
-def configure_japanese_font() -> str | None:
-    """インストールされている和文フォントを matplotlib の既定にする。
-
-    Returns:
-        設定したフォント名。候補が無い場合は None（文字化けの可能性を警告する）。
-    """
-    installed = {font.name for font in font_manager.fontManager.ttflist}
-    for name in JAPANESE_FONT_CANDIDATES:
-        if name in installed:
-            plt.rcParams["font.family"] = [name, "DejaVu Sans"]
-            return name
-    logger.warning("和文フォントが見つかりません。図の日本語が表示されない可能性があります。")
-    return None
 
 
 def read_mask_raster(mask_path: Path) -> tuple[dict[str, np.ndarray], rasterio.Affine, str]:
@@ -421,6 +399,9 @@ def run(mask_path: Path, output_dir: Path, label: str) -> tuple[Path, Path]:
 def main() -> None:
     """エントリーポイント。"""
     configure_logging()
+    # 画面の無い環境でも描画できるようにする。他から import されるモジュールのため、
+    # 最上位ではなく main() の中で設定する（CodingRule.md 5.2）
+    matplotlib.use("Agg")
     args = parse_arguments()
     overview_path, zoom_path = run(args.mask_path, args.output_dir, args.label)
     print(f"全域図を保存しました: {overview_path}")

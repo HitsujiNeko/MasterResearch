@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -16,27 +15,27 @@ from src.analysis.build_dataset import (
     VALID_NTL_MASK_COLUMN,
     VALID_SATELLITE_MASK_COLUMN,
     WATER_COVERAGE_COLUMN,
-    WATER_DOMINANT_THRESHOLD,
     add_auxiliary_quality_columns,
     add_quality_columns,
     classify_value_columns,
     fill_missing_population_for_water_dominant_cells,
     join_tables,
-    load_param_table,
     main,
     observation_key,
     parse_arguments,
-    population_filled_flag_column,
     report_match_counts,
     report_population_fill,
     resolve_dataset_name,
-    resolve_dataset_path,
     resolve_table_names,
     valid_population_mask_column,
     validate_observation_consistency,
 )
 from src.analysis.urban_params.config import SCENARIO_TABLES
 from src.analysis.urban_params.run import main as run_urban_params
+from src.common.dataset_tables import (
+    WATER_DOMINANT_THRESHOLD,
+    population_filled_flag_column,
+)
 from tests.analysis.conftest import (
     CITY,
     FINE_RES_M,
@@ -46,6 +45,7 @@ from tests.analysis.conftest import (
     SATELLITE_TABLE_NAME,
     SCALES,
 )
+from tests.helpers_dataset_tables import _write_table
 
 # 結合の検証に使うスケール（合成グリッドでは 20m が 6x6 相当）。
 TARGET_SCALE = SCALES[0]
@@ -231,61 +231,6 @@ def test_resolve_dataset_name_prefers_explicit_name() -> None:
     """--name があればそれを使い、無ければシナリオ名を使う。"""
     assert resolve_dataset_name("limited", "") == "limited"
     assert resolve_dataset_name("limited", "custom") == "custom"
-
-
-def test_resolve_dataset_path_includes_city_and_scale(tmp_path: Path) -> None:
-    """出力ファイル名に都市とスケールが含まれる。"""
-    path = resolve_dataset_path("limited", "hanoi", 30, base_dir=tmp_path)
-
-    assert path == tmp_path / "dataset_limited_hanoi_30m.gpkg"
-
-
-# ---------------------------------------------------------------------------
-# load_param_table
-# ---------------------------------------------------------------------------
-
-
-def _write_table(path: Path, layer_name: str, frame: pd.DataFrame) -> None:
-    """属性のみのテーブルを書き出す。"""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    pyogrio.write_dataframe(frame, path, layer=layer_name, driver="GPKG")
-
-
-def test_load_param_table_missing_file_suggests_calculation_command(tmp_path: Path) -> None:
-    """テーブルが無い場合は、算出コマンドを案内するFileNotFoundErrorになる。"""
-    with pytest.raises(FileNotFoundError, match="src.analysis.urban_params"):
-        load_param_table("build_gba", "hanoi", 30, tmp_path)
-
-
-def test_load_param_table_rejects_duplicated_cell_id(tmp_path: Path) -> None:
-    """cell_id に重複があるテーブルはValueErrorになる（結合で行が増えるため）。"""
-    table_path = tmp_path / "hanoi" / "30m" / "build_gba.gpkg"
-    _write_table(
-        table_path,
-        "build_gba",
-        pd.DataFrame(
-            {
-                "cell_id": np.array([1_000_001, 1_000_001], dtype=np.int64),
-                "BUILD_COV": np.array([0.1, 0.2], dtype=np.float32),
-            }
-        ),
-    )
-
-    with pytest.raises(ValueError, match="重複"):
-        load_param_table("build_gba", "hanoi", 30, tmp_path)
-
-
-def test_load_param_table_rejects_table_without_key_column(tmp_path: Path) -> None:
-    """cell_id 列を持たないテーブルはValueErrorになる。"""
-    table_path = tmp_path / "hanoi" / "30m" / "build_gba.gpkg"
-    _write_table(
-        table_path,
-        "build_gba",
-        pd.DataFrame({"BUILD_COV": np.array([0.1, 0.2], dtype=np.float32)}),
-    )
-
-    with pytest.raises(ValueError, match="cell_id 列がありません"):
-        load_param_table("build_gba", "hanoi", 30, tmp_path)
 
 
 # ---------------------------------------------------------------------------
@@ -941,11 +886,6 @@ def test_fill_missing_population_does_not_mutate_input() -> None:
 
     assert pd.isna(dataset.loc[0, "POP_DEN_WORLDPOP2020"])
     assert population_filled_flag_column("WORLDPOP2020") not in dataset.columns
-
-
-def test_population_filled_flag_column_builds_the_expected_name() -> None:
-    """フラグ列名は POP_FILLED_<接尾辞> の形式になる。"""
-    assert population_filled_flag_column("WORLDPOP2020") == "POP_FILLED_WORLDPOP2020"
 
 
 # ---------------------------------------------------------------------------

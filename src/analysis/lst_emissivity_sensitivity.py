@@ -48,28 +48,23 @@ import numpy as np
 import pandas as pd
 import rasterio
 from affine import Affine
-from scipy import stats
 
-from src.analysis.compare_common_evaluation import (
-    load_result,
-    resolve_recorded_path,
-    validate_same_evaluation,
-)
 from src.common.config import PROJECT_ROOT
-from src.common.cv_paired_comparison import (
-    compute_fold_differences,
-    summarize_metric_differences,
+from src.common.gee_landsat import (
+    build_export_description,
 )
 from src.common.log_setup import configure_logging
-from src.common.paired_stats import build_paired_statistics
-from src.common.paths import resolve_existing_path, to_project_relative_string
-from src.common.summary import build_provenance, save_summary
-from src.gee.gee_calc_LST import build_export_description
-from src.gee.gee_export_lst_emissivity_variants import (
+from src.common.lst_emissivity_plan import (
     DEFAULT_OUTPUT_ROOT,
     build_export_plan,
     build_observation_token,
 )
+from src.common.paired_stats import build_paired_statistics
+from src.common.paths import resolve_existing_path, to_project_relative_string
+from src.common.run_comparison import (
+    compare_run_pair,
+)
+from src.common.summary import build_provenance, save_summary
 from src.landsat.landsat_sensor import DEFAULT_SENSOR
 
 SCRIPT_NAME = "src.analysis.lst_emissivity_sensitivity"
@@ -82,8 +77,6 @@ DEFAULT_TOLERANCE_C = 1e-3
 # NDVI 階級の境界（左端の階級のみ下限を含み、他は (下限, 上限]）
 DEFAULT_NDVI_BINS: tuple[float, ...] = (-1.0, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0)
 DESCRIBE_PERCENTILES: tuple[int, ...] = (1, 5, 25, 50, 75, 95, 99)
-# 上位変数の比較に用いる順位の数
-TOP_K = 5
 # |ΔLST| の大きい画素を数える閾値（°C）と、放射率・NDVI の内訳を記録する閾値
 LARGE_DIFFERENCE_THRESHOLDS_C: tuple[float, ...] = (1.0, 2.0, 3.0, 5.0, 10.0)
 LARGE_DIFFERENCE_DETAIL_THRESHOLD_C = 3.0
@@ -91,23 +84,8 @@ LARGE_DIFFERENCE_DETAIL_THRESHOLD_C = 3.0
 DIFFERENCE_DIRECTION = "EM0 版 − NDVI 版"
 DELTA_DIRECTION = "NDVI 版 − EM0 版"
 
-# 比べる変数の寄与の種類 -> (results.json 内の位置, 絶対値で順位を付けるか)
-IMPORTANCE_FAMILIES: dict[str, tuple[tuple[str, ...], bool]] = {
-    "shap_mean_abs": (("shap", "mean_abs_shap"), False),
-    "rf_permutation_importance": (
-        ("random_split", "random_forest", "permutation_importance"),
-        False,
-    ),
-    "rf_impurity_importance": (("random_split", "random_forest", "feature_importance"), False),
-    "lr_standardized_coefficient": (
-        ("random_split", "linear_regression", "standardized_coefficients"),
-        True,
-    ),
-}
-RANDOM_SPLIT_MODELS: tuple[str, ...] = ("linear_regression", "random_forest")
-RANDOM_SPLIT_METRICS: tuple[str, ...] = ("r2", "rmse", "mae")
-SPATIAL_CV_METRICS: tuple[str, ...] = ("r2_mean", "rmse_mean", "mae_mean")
-# 結果に影響する src/common の外のコード（来歴の監視対象に加える）
+# 来歴の監視対象に加えるコード。定義は `src/common/` にあり import はしていないが、比較の
+# 手順や入力の生成に関わるスクリプトであるため、陳腐化の見逃しを避ける側で監視する
 EXTRA_WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/compare_common_evaluation.py",
     "src/gee/gee_export_lst_emissivity_variants.py",
@@ -477,233 +455,6 @@ def save_ndvi_class_plot(class_table: pd.DataFrame, output_path: Path) -> None:
     fig.tight_layout()
     fig.savefig(output_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
-
-
-# ---------------------------------------------------------------------------
-# compare-runs: 分析ランの比較
-# ---------------------------------------------------------------------------
-
-
-def get_nested(result: dict[str, Any], keys: Sequence[str]) -> Any:
-    """入れ子の辞書から値を取り出す。
-
-    Args:
-        result: results.json の辞書。
-        keys: 取り出すキーの並び。
-
-    Returns:
-        Any: 取り出した値。
-
-    Raises:
-        KeyError: キーが無い場合（どの位置が無いかを示す）。
-    """
-    value: Any = result
-    for depth, key in enumerate(keys):
-        if not isinstance(value, dict) or key not in value:
-            raise KeyError(f"results.json に {'.'.join(keys[: depth + 1])} がありません。")
-        value = value[key]
-    return value
-
-
-def rank_features(values: dict[str, float], by_abs: bool) -> dict[str, int]:
-    """寄与の大きい順に 1 から順位を付ける（同値は特徴量名の順）。
-
-    Args:
-        values: 特徴量 -> 寄与。
-        by_abs: 絶対値で順位を付けるか（標準化係数など符号を持つ値に用いる）。
-
-    Returns:
-        dict[str, int]: 特徴量 -> 順位。
-    """
-    ordered = sorted(
-        values, key=lambda name: (-(abs(values[name]) if by_abs else values[name]), name)
-    )
-    return {name: rank for rank, name in enumerate(ordered, start=1)}
-
-
-def compare_importance(
-    baseline: dict[str, float], variant: dict[str, float], by_abs: bool, top_k: int = TOP_K
-) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """2 つのランの変数の寄与と順位を比べる。
-
-    Args:
-        baseline: NDVI 版の特徴量 -> 寄与。
-        variant: EM0 版の特徴量 -> 寄与。
-        by_abs: 絶対値で順位を付けるか。
-        top_k: 上位として比べる順位の数。
-
-    Returns:
-        tuple[pd.DataFrame, dict[str, Any]]: 特徴量ごとの表（寄与・差・順位・順位の変化）と、
-            順位の Spearman 相関・上位 k の一覧と一致の有無の要約。
-
-    Raises:
-        ValueError: 2 つのランの特徴量の集合が一致しない場合。
-    """
-    if set(baseline) != set(variant):
-        raise ValueError(
-            f"2 つのランの特徴量が一致しません: {sorted(set(baseline) ^ set(variant))}"
-        )
-    baseline_rank = rank_features(baseline, by_abs)
-    variant_rank = rank_features(variant, by_abs)
-    features = sorted(baseline, key=lambda name: baseline_rank[name])
-    table = pd.DataFrame(
-        {
-            "feature": features,
-            "baseline": [float(baseline[name]) for name in features],
-            "variant": [float(variant[name]) for name in features],
-            "baseline_rank": [baseline_rank[name] for name in features],
-            "variant_rank": [variant_rank[name] for name in features],
-        }
-    )
-    table["difference"] = table["variant"] - table["baseline"]
-    table["rank_change"] = table["variant_rank"] - table["baseline_rank"]
-    baseline_top = [name for name in features if baseline_rank[name] <= top_k]
-    variant_top = sorted(
-        (name for name in variant if variant_rank[name] <= top_k), key=variant_rank.get
-    )
-    rho = stats.spearmanr(table["baseline_rank"], table["variant_rank"]).statistic
-    summary = {
-        "rank_by_abs": by_abs,
-        "spearman_rank_correlation": float(rho),
-        "top_k": top_k,
-        "baseline_top": baseline_top,
-        "variant_top": variant_top,
-        "top_same_order": baseline_top == variant_top,
-        "top_same_set": set(baseline_top) == set(variant_top),
-    }
-    return table, summary
-
-
-def compare_metrics(baseline: dict[str, Any], variant: dict[str, Any]) -> pd.DataFrame:
-    """ランダム分割と Spatial CV の評価指標を並べ、差（EM0 版 − NDVI 版）を求める。
-
-    Args:
-        baseline: NDVI 版の results.json。
-        variant: EM0 版の results.json。
-
-    Returns:
-        pd.DataFrame: `evaluation`・`model`・`metric`・`baseline`・`variant`・`difference`。
-    """
-    rows: list[dict[str, Any]] = []
-    for model in RANDOM_SPLIT_MODELS:
-        for metric in RANDOM_SPLIT_METRICS:
-            keys = ("random_split", model, "metrics", metric)
-            rows.append(
-                {
-                    "evaluation": "random_split",
-                    "model": model,
-                    "metric": metric,
-                    "baseline": float(get_nested(baseline, keys)),
-                    "variant": float(get_nested(variant, keys)),
-                }
-            )
-        for metric in SPATIAL_CV_METRICS:
-            keys = ("spatial_cv", model, metric)
-            rows.append(
-                {
-                    "evaluation": "spatial_cv",
-                    "model": model,
-                    "metric": metric,
-                    "baseline": float(get_nested(baseline, keys)),
-                    "variant": float(get_nested(variant, keys)),
-                }
-            )
-    table = pd.DataFrame(rows)
-    table["difference"] = table["variant"] - table["baseline"]
-    return table
-
-
-def validate_same_features(baseline: dict[str, Any], variant: dict[str, Any]) -> None:
-    """2 つのランが同じ説明変数（順序を含む）で学習されたことを確かめる。
-
-    Args:
-        baseline: NDVI 版の results.json。
-        variant: EM0 版の results.json。
-
-    Raises:
-        ValueError: `features` が一致しない場合（変数の違いが差に混ざるのを防ぐため）。
-    """
-    if baseline.get("features") != variant.get("features"):
-        raise ValueError(
-            "2 つのランの説明変数が一致しません: "
-            f"{baseline.get('features')} != {variant.get('features')}"
-        )
-
-
-def summarize_target_distribution(result: dict[str, Any]) -> dict[str, Any]:
-    """目的変数（LST）の分布（欠測除去後）を取り出す。
-
-    Args:
-        result: results.json。
-
-    Returns:
-        dict[str, Any]: `filter_dropout.target_distribution.after`。
-    """
-    return get_nested(result, ("filter_dropout", "target_distribution", "after"))
-
-
-def compare_run_pair(
-    name: str, baseline_path: Path, variant_path: Path
-) -> tuple[dict[str, Any], dict[str, pd.DataFrame], list[Path]]:
-    """1 シナリオの NDVI 版・EM0 版のランを比べる。
-
-    Args:
-        name: シナリオの名前（出力の識別用）。
-        baseline_path: NDVI 版の results.json のパス。
-        variant_path: EM0 版の results.json のパス。
-
-    Returns:
-        tuple[dict[str, Any], dict[str, pd.DataFrame], list[Path]]: 要約、表
-            （`metrics`・`importance`・`folds`）、来歴に記録する入力ファイルのパス。
-    """
-    baseline = load_result(baseline_path)
-    variant = load_result(variant_path)
-    validate_same_evaluation(baseline, variant)
-    validate_same_features(baseline, variant)
-
-    metrics = compare_metrics(baseline, variant)
-    baseline_folds_path = resolve_recorded_path(
-        get_nested(baseline, ("spatial_cv", "outputs", "fold_metrics_csv"))
-    )
-    variant_folds_path = resolve_recorded_path(
-        get_nested(variant, ("spatial_cv", "outputs", "fold_metrics_csv"))
-    )
-    folds = compute_fold_differences(
-        pd.read_csv(baseline_folds_path), pd.read_csv(variant_folds_path)
-    )
-
-    importance_tables: list[pd.DataFrame] = []
-    importance_summary: dict[str, Any] = {}
-    for family, (keys, by_abs) in IMPORTANCE_FAMILIES.items():
-        table, summary = compare_importance(
-            get_nested(baseline, keys), get_nested(variant, keys), by_abs
-        )
-        table.insert(0, "family", family)
-        importance_tables.append(table)
-        importance_summary[family] = summary
-
-    summary = {
-        "baseline_results": to_project_relative_string(baseline_path),
-        "variant_results": to_project_relative_string(variant_path),
-        "baseline_dataset": baseline.get("dataset_path"),
-        "variant_dataset": variant.get("dataset_path"),
-        "evaluation_cells_digest": baseline["evaluation_cells"]["digest"],
-        "features": baseline.get("features"),
-        "metrics": metrics.to_dict(orient="records"),
-        "spatial_cv_paired": summarize_metric_differences(folds),
-        "importance": importance_summary,
-        "target_distribution": {
-            "baseline": summarize_target_distribution(baseline),
-            "variant": summarize_target_distribution(variant),
-        },
-    }
-    tables = {
-        "metrics": metrics.assign(scenario=name),
-        "importance": pd.concat(importance_tables, ignore_index=True).assign(scenario=name),
-        "folds": folds.assign(scenario=name),
-    }
-    inputs = [baseline_path, variant_path, baseline_folds_path, variant_folds_path]
-    return summary, tables, inputs
 
 
 # ---------------------------------------------------------------------------

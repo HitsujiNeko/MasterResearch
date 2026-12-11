@@ -39,6 +39,10 @@ from src.common.config import (
     PROJECT_ROOT,
     WGS84_CRS,
 )
+from src.common.esri_lulc_classes import (
+    CLASS_LABELS,
+    FILLED_VALUES,
+)
 from src.common.http_fetch import fetch_json_with_retry
 from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
@@ -65,22 +69,7 @@ FIRST_YEAR = 2017
 LAST_YEAR = 2024
 DEFAULT_YEAR = 2022
 
-# クラス定義（コレクションの item_assets.data.file:values から転記）。3 と 6 は欠番。
-CLASS_LABELS: dict[int, str] = {
-    0: "No Data",
-    1: "Water",
-    2: "Trees",
-    4: "Flooded vegetation",
-    5: "Crops",
-    7: "Built area",
-    8: "Bare ground",
-    9: "Snow/ice",
-    10: "Clouds",
-    11: "Rangeland",
-}
 
-# 無効値。0 は No Data、10 は雲で地表が判定できなかった画素。
-FILLED_VALUES: tuple[int, ...] = (0, 10)
 # 出力 GeoTIFF の nodata。No Data と同じ 0 を使う。
 OUTPUT_NODATA = 0
 

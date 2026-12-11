@@ -63,7 +63,7 @@
 
 **同じ列名の別ソース版を並置できる**（`build_gba` と `build_dc`、`road_osm` と `road_gt`、`ntl_viirs2023` と `ntl_bm2023`）ことが、感度分析を「結合先の差し替えだけ」で済ませる要である。`PARAM_SETS` は各セットが返すべき列を宣言し、`compute()` の戻り値と実行時に突き合わせて、別ソース版どうしで列が食い違う状態を検知する。
 
-**同一データセットへ同時に結合する別版だけは、列名にデータソース接尾辞を付けて区別する。** 該当するのは人口の3版（差し替え候補ではなく、概念も観測年も異なる別変数。6.4節）と、測量GISの有効域フラグ `mask_survey`（ROI の `mask_roi` と同時に結合して「ROI内かつ測量GIS範囲内」で絞るため）である。接尾辞つきの列名は `PARAM_SETS` が宣言し、付与そのものは `run.py: apply_column_suffix()` が担う。`mask_roi` は既存の分析が参照する基準版のため接尾辞を付けず、`mask` モジュールでは「接尾辞なしの基準版1つ＋接尾辞つきの別版」という構成になる（接尾辞を使うモジュールで接尾辞なしを高々1つに限る規約は `tests/analysis/urban_params/test_config.py` が検査する）。
+**同一データセットへ同時に結合する別版だけは、列名にデータソース接尾辞を付けて区別する。** 該当するのは人口の3版（差し替え候補ではなく、概念も観測年も異なる別変数。6.4節）と、測量GISの有効域フラグ `mask_survey`（ROI の `mask_roi` と同時に結合して「ROI内かつ測量GIS範囲内」で絞るため）である。接尾辞つきの列名は `PARAM_SETS` が宣言し、付与そのものは `tasks.py: apply_column_suffix()` が担う。`mask_roi` は既存の分析が参照する基準版のため接尾辞を付けず、`mask` モジュールでは「接尾辞なしの基準版1つ＋接尾辞つきの別版」という構成になる（接尾辞を使うモジュールで接尾辞なしを高々1つに限る規約は `tests/analysis/urban_params/test_config.py` が検査する）。
 
 **シナリオは算出側では扱わない。** シナリオは「どのテーブルを結合するか」の選択へ還元されており、`SCENARIO_TABLES`（シナリオ → 結合するテーブル名の一覧）として結合フェーズが持つ（6.6節）。
 
@@ -257,7 +257,7 @@ LSTは目的変数であり、`idx_*`（説明変数）とは別のテーブル�
   - **算出方法**: 標高・LSTと共通の `aggregate_mean_and_valid_ratio()` により coarse グリッドへ `Resampling.average` で再投影し、得られたセル平均密度（人/km²）を **100 で割って人/ha** とする
   - **`grid.cell_area_ha()` は使わない**: 密度バンドは取得スクリプトが行ごとに WGS84 楕円体上の実面積で算出している（[gis_data_population.md](../../01_planning/gis_data/gis_data_population.md) 6.2節）。平面セル面積で割り直すと、実面積に基づく値を近似で上書きすることになる。1 km² = 100 ha の定数換算で足りる
   - **カウントバンド（band 1）を合計集約する経路は採らない**: カウントは合計保存量であり合計集約を要するが、本経路が集約するのは合計保存量ではない密度であり平均集約が妥当である。本研究はセル単位の密度のみを説明変数に用いるため、人口総数を保存する利点も活かせない
-  - **列名にデータソース接尾辞を付ける**: `POP_DEN_WORLDPOP2020` / `POP_DEN_LANDSCAN2020` / `POP_DEN_LANDSCAN2023`。3版は差し替え候補ではなく、概念（居住人口／実効人口）も観測年も異なる**別変数**であり、説明力の差を分離するには同一データセットへ同時に結合する必要がある。列名を共有すると `build_dataset.py` の `join_tables()` が列名衝突として結合を拒否する。付与は `run.py: apply_column_suffix()` が担い、算出モジュールは自分がどのデータセットを処理しているかを知らない
+  - **列名にデータソース接尾辞を付ける**: `POP_DEN_WORLDPOP2020` / `POP_DEN_LANDSCAN2020` / `POP_DEN_LANDSCAN2023`。3版は差し替え候補ではなく、概念（居住人口／実効人口）も観測年も異なる**別変数**であり、説明力の差を分離するには同一データセットへ同時に結合する必要がある。列名を共有すると `build_dataset.py` の `join_tables()` が列名衝突として結合を拒否する。付与は `tasks.py: apply_column_suffix()` が担い、算出モジュールは自分がどのデータセットを処理しているかを知らない
   - **欠測規約**: 有効カバレッジ外は **NaN**。`0` は「データが無い」ではなく**人口ゼロの実測値**であり、両者を同一視しない
   - **品質管理列との関係**: `VALID_GIS_MASK` の判定材料に**含めない**。連続量であり「0より大きければ有効」という基準が成り立たないためで、標高と同じ理由である（6.3節）
   - **セルの信頼度**: 平均はセル内の**有効画素のみ**で取るため、値の有無だけでは部分被覆セルを判別できない。判別には `POP_VALID_RATIO_{データソース}` を用いる
@@ -332,7 +332,7 @@ LSTは目的変数であり、`idx_*`（説明変数）とは別のテーブル�
     - **市街地は定義が異なる。** GLC の Impervious surfaces は人工被覆、Esri の Built area は建造環境であり、同じ物理量の2通りの推定値ではない
     - **スケール特性も異なる。** GLC の画素実寸はハノイの緯度で約 28.0m × 29.8m（約 836 m²）で、1セルあたり画素数は 30m で 1.08・90m で 9.69・300m で 108 にとどまる（FABDEM と transform が完全一致）。**30m スケールでは面積率が実質的に 0/1 の二値に近づく。** 一方 Esri の画素実寸は約 9.65m × 10.27m（約 99 m²）で 1セルあたり画素数は 30m で 9.08・90m で 81.7・300m で 908 であり、**30m でも真の集約が成立する。** 同じ列名を共有していても 30m での値の性質は両者で大きく異なる
     - 面積率は画素数比として算出してよい。基準グリッドは投影座標系だが入力ラスタは EPSG:4326 であり画素の地上面積は緯度で変わるが、ROI の緯度幅では差は1%未満である
-  - **見直し余地**: 建物フットプリントを基準とした市街地クラスの妥当性検証の結果によって GLC と Esri を同時併存させる必要が生じた場合は、`run.py: apply_column_suffix()` による接尾辞方式へ後付けで切り替えられる（人口密度で実装済みの機構）。列の再設計は不要である。この検証が対象とするのは市街地クラスのみであり、他クラスの代替可能性は検証後も未検証のまま残る。主ソース選択・参照クラス選定（[urban_structure_parameters.md](../../01_planning/urban_structure_parameters.md) §2.2）も、多重共線性の最終診断の結果しだいで見直す余地がある
+  - **見直し余地**: 建物フットプリントを基準とした市街地クラスの妥当性検証の結果によって GLC と Esri を同時併存させる必要が生じた場合は、`tasks.py: apply_column_suffix()` による接尾辞方式へ後付けで切り替えられる（人口密度で実装済みの機構）。列の再設計は不要である。この検証が対象とするのは市街地クラスのみであり、他クラスの代替可能性は検証後も未検証のまま残る。主ソース選択・参照クラス選定（[urban_structure_parameters.md](../../01_planning/urban_structure_parameters.md) §2.2）も、多重共線性の最終診断の結果しだいで見直す余地がある
   - **品質管理列との関係**: `VALID_GIS_MASK` の判定材料に**含めない**。7クラスの和が有効セルで必ず1になるため、判定材料に含めると ROI 内のほぼ全セルが有効と判定され、本列群の「建物・道路データが当該セルに存在するか」という本来の意味が失われる。実装上は `build_dataset.py` の `GIS_INDICATOR_MODULES`（現在 `{"buildings", "roads"}`）に `lulc` を加えないことで実現する
   - **集約経路（実装方法）**: クラスごとに二値マスク（当該クラスへ写像される画素を1、それ以外を0とした配列）を1クラスずつ生成し、`Resampling.average` で coarse グリッドへ再投影する。7クラス分の割合の合計（`fraction_sum`）をクリップ前の値のまま分母として各クラスを正規化するため、有効セルでの合計は構成として厳密に1になる（`np.isclose` で判定）。7マスクを同時に保持すると大きなラスタ（Esri: 約6,980万画素）で約1.95GBに達するため、1クラスずつ生成・再投影してから破棄する。nodata画素は共通クラス配列側でIDを0にすることで除外し、`reproject()` には `src_nodata` を渡さない（渡すとクラスごとに寄与画素集合が変わり「和=1」が壊れる）。実装は `params/lulc.py: compute()` → `params/raster.py: aggregate_class_fractions_to_grid()`
   - **詳細**: [gis_data_lulc.md](../../01_planning/gis_data/gis_data_lulc.md)
@@ -360,14 +360,14 @@ LSTは目的変数であり、`idx_*`（説明変数）とは別のテーブル�
 | `NDVI`, `NDBI`, `NDWI`, `MNDWI` | `idx_*` テーブル | `params/raster.py: compute()` → `aggregate_raster_to_grid()` | 確定・実装済（`--satellite-file` 指定時のみ） |
 | `LST`, `LST_VALID_RATIO` | `lst_*` テーブル | `params/lst.py: compute()` → `params/raster.py: aggregate_raster_to_grid()` / `aggregate_valid_ratio_to_grid()` | 確定・実装済（`--lst-file` 指定時のみ） |
 | `IN_ANALYSIS_AREA` | `mask_roi` テーブル | `params/mask.py: compute()` → `geometry.compute_polygon_coverage()` | 確定・実装済 |
-| `IN_ANALYSIS_AREA_SURVEY` | `mask_survey` テーブル | `params/mask.py: compute()` → `geometry.compute_polygon_coverage()`（接尾辞は `run.py: apply_column_suffix()` が付与） | 確定・実装済 |
+| `IN_ANALYSIS_AREA_SURVEY` | `mask_survey` テーブル | `params/mask.py: compute()` → `geometry.compute_polygon_coverage()`（接尾辞は `tasks.py: apply_column_suffix()` が付与） | 確定・実装済 |
 | `VALID_GIS_MASK`, `MISSING_REASON` | データセット | `build_dataset.add_quality_columns()` | 確定・実装済（判定材料の列がある場合のみ付与。6.3節） |
 | `VALID_SATELLITE_MASK` | データセット | `build_dataset.add_quality_columns()` | 確定・実装済（同上） |
 | `BUILD_COV`, `BUILD_DEN`, `BUILD_H_MEAN`, `BUILD_H_MAX` | `build_gba` / `build_dc` テーブル | `params/buildings.py: compute()` | 確定・実装済 |
 | `ROAD_DEN` | `road_osm` / `road_gt` テーブル | `params/roads.py: compute()` → `geometry.compute_line_length()` / `grid.cell_area_ha()` | **確定・実装済** |
 | `ELEV_MEAN` | `elev_fabdem` テーブル | `params/elevation.py: compute()` → `params/raster.py: aggregate_raster_to_grid()` | **確定・実装済** |
 | `ELEV_VALID_RATIO` | `elev_fabdem` テーブル | `params/elevation.py: compute()` → `params/raster.py: aggregate_valid_ratio_to_grid()` | **確定・実装済**（`ELEV_COUNT` は出力しない） |
-| `POP_DEN_{データソース}`, `POP_VALID_RATIO_{データソース}` | `pop_worldpop2020` / `pop_landscan2020` / `pop_landscan2023` テーブル | `params/population.py: compute()` → `params/raster.py: aggregate_mean_and_valid_ratio()`（接尾辞は `run.py: apply_column_suffix()` が付与） | **確定・実装済** |
+| `POP_DEN_{データソース}`, `POP_VALID_RATIO_{データソース}` | `pop_worldpop2020` / `pop_landscan2020` / `pop_landscan2023` テーブル | `params/population.py: compute()` → `params/raster.py: aggregate_mean_and_valid_ratio()`（接尾辞は `tasks.py: apply_column_suffix()` が付与） | **確定・実装済** |
 | `NTL_MEAN`, `NTL_VALID_RATIO` | `ntl_viirs2023` / `ntl_bm2023` テーブル | `params/nightlight.py: compute()` → `params/raster.py: aggregate_mean_and_valid_ratio()` | **確定・実装済** |
 | `LULC_WATER_COV`, `LULC_TREE_COV`, `LULC_CROP_COV`, `LULC_BUILT_COV`, `LULC_RANGE_COV`, `LULC_WETLAND_COV`, `LULC_BARE_COV`, `LULC_VALID_RATIO` | `lulc_glc2022` / `lulc_esri2022` テーブル | `params/lulc.py: compute()` → `params/raster.py: aggregate_class_fractions_to_grid()` | **確定・実装済** |
 

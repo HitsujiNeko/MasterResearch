@@ -1,6 +1,6 @@
 """文献探索（引用スノーボーリング）の月次報告コメントを生成するスクリプト。
 
-[paper_scout](paper_scout.py) で未登録の文献候補を探索し、**報告 Issue の過去のコメントで
+[scout_search](scout_search.py) で未登録の文献候補を探索し、**報告 Issue の過去のコメントで
 提示済みの候補を除いた**上位候補を、Issue コメント用の Markdown として書き出す。
 `/paper-scout` スキルの「月次自動実行モード」から呼ばれる。
 
@@ -37,7 +37,7 @@ from urllib.parse import quote, unquote
 
 from src.common.console import force_utf8_output
 from src.common.paths import prepare_output_path, resolve_existing_path
-from src.literature import openalex, paper_scout
+from src.literature import openalex, scout_search
 from src.literature.openalex import Candidate
 
 logger = logging.getLogger(__name__)
@@ -66,7 +66,7 @@ def candidate_report_key(candidate: Candidate) -> str | None:
     """
     if candidate.doi:
         return f"doi:{candidate.doi}"
-    short_id = paper_scout.short_openalex_id(candidate.openalex_id)
+    short_id = scout_search.short_openalex_id(candidate.openalex_id)
     return f"openalex:{short_id}" if short_id else None
 
 
@@ -193,7 +193,7 @@ def format_report_comment(
         "- スコアは RQ キーワードの機械的な一致度であり、関連性の最終判断ではない。"
         "採否・精読・登録は研究者が `/add-paper` で行う",
         "",
-        paper_scout.format_table(selected, len(selected)),
+        scout_search.format_table(selected, len(selected)),
     ]
     if skipped:
         lines.extend(["", "<details><summary>解決できなかった起点</summary>", ""])
@@ -264,7 +264,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"既存コメントを読めませんでした: {exc}", file=sys.stderr)
         return 1
     presented_keys = extract_presented_keys(comment_bodies)
-    candidates, skipped = paper_scout.scout(
+    candidates, skipped = scout_search.scout(
         csv_path=resolve_existing_path(Path(args.csv)),
         s_numbers=args.s.split(",") if args.s else None,
         mailto=args.mailto,

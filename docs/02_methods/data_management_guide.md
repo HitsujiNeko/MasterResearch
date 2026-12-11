@@ -249,9 +249,10 @@ JSON として再生成できるインベントリスクリプトを用意して
 - **追加の監視パス**: 共通評価セルの生成（`src.analysis.build_common_evaluation_set`）・比較
   （`src.analysis.compare_common_evaluation`）・反復（`src.analysis.repeat_common_evaluation`）・Spatial CV の診断
   （`src.analysis.diagnose_spatial_cv_design`）は、
-  有効母集団の定義を持つ両分析スクリプト（`analysis_rq3_satellite_only.py`・`analysis_rq3_limited.py`）を追加で監視する
+  両分析スクリプト（`analysis_rq3_satellite_only.py`・`analysis_rq3_limited.py`）を追加で監視する。
+  有効母集団の定義は `src/common/`（`rq3_satellite_only.py`・`rq3_limited.py`）にあり、既定の監視で検出する
   （フィルタを広げても既存の評価セルは新しい母集団に含まれ、分析時の停止条件では検出できないため）。
-  反復と Spatial CV の診断は、共通集合の求め方と標本の抽出をそのまま呼ぶ `build_common_evaluation_set.py` も監視する。診断は `repeat_common_evaluation.py` も監視する
+  反復と Spatial CV の診断は `build_common_evaluation_set.py` も監視する（共通集合の求め方と標本の抽出は `src/common/common_evaluation_set.py` にある）。診断は `repeat_common_evaluation.py` も監視する
 - **記録する入力の範囲**: どのファイルを渡すかは各スクリプトが決める（`build_provenance` は渡されたパスをそのままハッシュする）。
   ただし `known_sha256`（パス → 計算済みの SHA-256）に含まれる入力は、計算し直さずにその値を記録する。
   共通評価の反復は、実行条件の照合のために開始時に求めた両データセットのハッシュを渡す（約1GB を二重に読まないため）。

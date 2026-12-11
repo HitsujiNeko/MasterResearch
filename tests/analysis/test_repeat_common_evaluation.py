@@ -17,26 +17,26 @@ import pytest
 from src.analysis import build_common_evaluation_set
 from src.analysis import repeat_common_evaluation as repeat
 from src.analysis.repeat_common_evaluation import (
-    REPEAT_WATCH_PATHS,
     RUN_CONDITIONS_KEY,
     build_run_conditions,
     load_completed_seed,
     main,
-    prepare_limited_sample,
-    resolve_limited_feature_columns,
-    resolve_output_suffix,
     seed_paths,
-    summarize_seed_differences,
     summarize_seed_variation,
 )
+from src.common import common_evaluation_repeat
 from src.common import summary as summary_module
 from src.common.analysis_dataset import IN_ANALYSIS_AREA_SURVEY_COLUMN
+from src.common.common_evaluation_repeat import (
+    REPEAT_WATCH_PATHS,
+)
 from src.common.cv_paired_comparison import FOLD_METRIC_COLUMNS
 from src.common.evaluation_cells import resolve_metadata_path
 from tests.analysis.test_build_common_evaluation_set import (
     _limited_dataframe,
     _satellite_only_dataframe,
 )
+from tests.helpers_common_evaluation_repeat import _fold_frame
 
 
 def _install_loaders(
@@ -51,12 +51,8 @@ def _install_loaders(
 
         return loader
 
-    monkeypatch.setattr(
-        "src.analysis.analysis_rq3_satellite_only.load_analysis_dataset", _fake(satellite)
-    )
-    monkeypatch.setattr(
-        "src.analysis.analysis_rq3_limited.load_analysis_dataset", _fake(limited_df)
-    )
+    monkeypatch.setattr("src.common.rq3_satellite_only.load_analysis_dataset", _fake(satellite))
+    monkeypatch.setattr("src.common.rq3_limited.load_analysis_dataset", _fake(limited_df))
 
 
 def _build_cells(
@@ -99,14 +95,6 @@ def _build_cells(
     return tmp_path / "common" / "evaluation_cells_seed42.csv"
 
 
-def _fold_frame(offset: float) -> pd.DataFrame:
-    """5 fold の fold 別指標の合成データ。"""
-    frame = pd.DataFrame({"fold": range(1, 6), "train_size": [80] * 5, "test_size": [20] * 5})
-    for column in FOLD_METRIC_COLUMNS:
-        frame[column] = np.linspace(0.5, 0.6, 5) + offset
-    return frame
-
-
 class TestHelpers:
     """補助関数のテスト。"""
 
@@ -115,30 +103,6 @@ class TestHelpers:
         paths = seed_paths(Path("out"), 42)
 
         assert all(not path.name.endswith("_results.json") for path in paths.values())
-
-    def test_limited_features_follow_adopted_configuration(self) -> None:
-        """Limited の投入列は分析スクリプトの既定（採用構成）と同じ。"""
-        from src.analysis import analysis_rq3_limited as limited
-
-        defaults = limited.parse_arguments([])
-        assert resolve_limited_feature_columns() == limited.resolve_feature_columns(
-            defaults.variable_set,
-            defaults.population_source,
-            defaults.building_height,
-            defaults.water_index,
-        )
-
-    def test_prepare_limited_sample_drops_constant_columns(self) -> None:
-        """分散0の列は Limited の関数で除外し、除外した列を返す。"""
-        sample = _limited_dataframe(_satellite_only_dataframe())
-        sample["LULC_BARE_COV"] = 0.0
-        columns = resolve_limited_feature_columns()
-
-        _, kept, dropped = prepare_limited_sample(sample, columns)
-
-        if "LULC_BARE_COV" in columns:
-            assert "LULC_BARE_COV" in dropped
-        assert set(kept) | set(dropped) == set(columns)
 
     def test_default_arguments_keep_adopted_water_index_and_output_dir(self) -> None:
         """既定の引数では、水指数は採用構成のままで、途中結果の保存先も従来の名前になる。"""
@@ -149,8 +113,9 @@ class TestHelpers:
 
         assert args.water_index == limited.parse_arguments([]).water_index
         assert args.output_dir == cells.with_name("repeat_evaluation_cells_seed42")
-        assert repeat.build_limited_configuration() == repeat.build_limited_configuration(
-            args.water_index
+        assert (
+            common_evaluation_repeat.build_limited_configuration()
+            == common_evaluation_repeat.build_limited_configuration(args.water_index)
         )
 
     def test_non_adopted_water_index_gets_separate_output_dir(self) -> None:
@@ -161,43 +126,10 @@ class TestHelpers:
         assert args.water_index == "ndwi"
         assert args.output_dir == cells.with_name("repeat_evaluation_cells_seed42_wi_ndwi")
 
-    def test_output_suffix_is_based_on_value_not_default(self) -> None:
-        """接尾辞は `none` という値のときだけ付けず、他の構成には付ける。対応外は拒否する。"""
-        assert resolve_output_suffix("none") == ""
-        assert resolve_output_suffix("ndwi") == "_wi_ndwi"
-        assert resolve_output_suffix("pc1") == "_wi_pc1"
-        with pytest.raises(ValueError, match="対応していない水指数"):
-            resolve_output_suffix("ndmi")
-
     def test_parse_rejects_unknown_water_index(self) -> None:
         """分析スクリプトが受け付けない水指数の構成は受け付けない。"""
         with pytest.raises(SystemExit):
             repeat.parse_arguments(["--water-index", "ndmi"])
-
-    def test_limited_features_follow_selected_water_index(self) -> None:
-        """水指数の構成を指定すると、分析スクリプトの同じ構成と同じ投入列になる。"""
-        from src.analysis import analysis_rq3_limited as limited
-
-        defaults = limited.parse_arguments([])
-        for mode in limited.WATER_INDEX_MODES:
-            assert resolve_limited_feature_columns(mode) == limited.resolve_feature_columns(
-                defaults.variable_set,
-                defaults.population_source,
-                defaults.building_height,
-                mode,
-            )
-        assert "NDWI" in resolve_limited_feature_columns("ndwi")
-        assert "NDWI" not in resolve_limited_feature_columns("none")
-
-    def test_prepare_limited_sample_adds_pc1_for_pc1_water_index(self) -> None:
-        """水指数が `pc1` のときは、分析スクリプトと同じく合成列を作って投入する。"""
-        sample = _limited_dataframe(_satellite_only_dataframe())
-        columns = resolve_limited_feature_columns("pc1")
-
-        prepared, kept, _ = prepare_limited_sample(sample, columns, "pc1")
-
-        assert "VEG_WATER_PC1" in prepared.columns
-        assert "VEG_WATER_PC1" in kept
 
     def test_run_conditions_record_water_index(self) -> None:
         """実行条件には水指数の構成が入り、構成が違えば再利用の判定で一致しない。"""
@@ -233,18 +165,6 @@ class TestSummaries:
         assert rf_r2["min"] == pytest.approx(0.55)
         assert rf_r2["max"] == pytest.approx(0.57)
         assert rf_r2["sd"] == pytest.approx(np.std([0.55, 0.57], ddof=1))
-
-    def test_seed_differences_report_percentiles(self) -> None:
-        """シードごとの差（fold 平均）の平均・sd・2.5/97.5 パーセンタイルを出す。"""
-        differences = pd.concat(
-            [_fold_frame(offset).assign(seed=seed) for seed, offset in ((1, 0.0), (2, 0.1))],
-            ignore_index=True,
-        )
-
-        summary = summarize_seed_differences(differences)
-
-        assert set(summary["rf_r2"]) == {"mean", "sd", "p2.5", "p97.5"}
-        assert summary["rf_r2"]["mean"] == pytest.approx(0.6)
 
 
 class TestResume:
@@ -399,8 +319,8 @@ class TestMain:
             hashed.append(path.name)
             return original(path)
 
-        # 反復スクリプトは関数を直接 import しているため、両方の参照を差し替える
-        monkeypatch.setattr(repeat, "compute_file_sha256", _counting)
+        # common_evaluation_repeat は関数を直接 import しているため、両方の参照を差し替える
+        monkeypatch.setattr(common_evaluation_repeat, "compute_file_sha256", _counting)
         monkeypatch.setattr(summary_module, "compute_file_sha256", _counting)
 
         main(["--evaluation-cells", str(cells_path), "--n-seeds", "2", "--rf-trees", "5"])

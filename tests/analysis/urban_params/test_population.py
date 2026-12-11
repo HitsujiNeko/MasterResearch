@@ -92,7 +92,7 @@ def test_compute_converts_density_from_per_km2_to_per_hectare(
     result = population.compute(RasterResource(raster_path, DENSITY_BAND), ANALYSIS_BBOX, grid_spec)
 
     # モジュールが返すのは接尾辞を付ける**前**の基底名である。実際の出力列名
-    # （POP_DEN_LANDSCAN2023 等）は run.py の apply_column_suffix() が組み立てる。
+    # （POP_DEN_LANDSCAN2023 等）は tasks.py の apply_column_suffix() が組み立てる。
     assert set(result) == set(POPULATION_BASE_COLUMNS) == {"POP_DEN", "POP_VALID_RATIO"}
     pop_den = result["POP_DEN"]
     assert pop_den.shape == (4, 4)

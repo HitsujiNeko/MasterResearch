@@ -13,6 +13,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 
 import src.preprocessing.fetch_isd_hourly_hanoi as target
+from src.common import isd_stations
 
 VALID_CSV = (
     b'"STATION","DATE","REPORT_TYPE","TMP"\n"48820099999","2022-09-06T03:00:00","FM-15","+0320,1"\n'
@@ -47,15 +48,6 @@ class TestBuildAccessDataUrl:
         """0〜23 の外、または開始が終了より後なら例外。"""
         with pytest.raises(ValueError, match="時の範囲"):
             target.build_access_data_url("x", date(2022, 9, 6), start_hour, end_hour)
-
-
-class TestBuildOutputPath:
-    """保存先のファイル名。"""
-
-    def test_name_has_station_and_date(self, tmp_path: Path) -> None:
-        """`{観測所番号}_{YYYYMMDD}.csv` になる。"""
-        path = target.build_output_path(tmp_path, "48825099999", date(2023, 7, 7))
-        assert path == tmp_path / "48825099999_20230707.csv"
 
 
 class TestValidateIsdCsv:
@@ -106,7 +98,7 @@ class TestFetchStationDay:
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
         """既存ファイルがあり上書き指定が無ければ取得しない。"""
-        existing = target.build_output_path(tmp_path, "48820099999", date(2022, 9, 6))
+        existing = isd_stations.build_output_path(tmp_path, "48820099999", date(2022, 9, 6))
         existing.write_bytes(b"old")
 
         def fail_fetch(url: str, timeout: int) -> bytes:
@@ -120,7 +112,7 @@ class TestFetchStationDay:
 
     def test_overwrite_refetches(self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
         """上書き指定があれば既存ファイルを取得し直す。"""
-        existing = target.build_output_path(tmp_path, "48820099999", date(2022, 9, 6))
+        existing = isd_stations.build_output_path(tmp_path, "48820099999", date(2022, 9, 6))
         existing.write_bytes(b"old")
         monkeypatch.setattr(target, "fetch_bytes_with_retry", lambda url, timeout: VALID_CSV)
         saved = target.fetch_station_day(
@@ -137,7 +129,9 @@ class TestFetchStationDay:
             target.fetch_station_day(
                 "48820099999", date(2022, 9, 6), tmp_path, 0, 6, overwrite=False
             )
-        assert not target.build_output_path(tmp_path, "48820099999", date(2022, 9, 6)).exists()
+        assert not isd_stations.build_output_path(
+            tmp_path, "48820099999", date(2022, 9, 6)
+        ).exists()
 
 
 class TestParseObservationDates:
@@ -152,5 +146,5 @@ class TestParseObservationDates:
 
     def test_adopted_observations_give_three_dates(self) -> None:
         """採用観測3件は3つの日付になる。"""
-        dates = target.parse_observation_dates(list(target.ADOPTED_OBSERVATION_DATETIMES))
+        dates = target.parse_observation_dates(list(isd_stations.ADOPTED_OBSERVATION_DATETIMES))
         assert dates == [date(2022, 9, 6), date(2023, 7, 7), date(2024, 11, 30)]

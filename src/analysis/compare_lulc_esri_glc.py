@@ -37,9 +37,23 @@ from affine import Affine
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
 from rasterio.warp import reproject
-from sklearn.metrics import cohen_kappa_score
 
+from src.common.agreement import (
+    cohens_kappa,
+)
 from src.common.config import DEFAULT_HANOI_ROI_PATH, DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT
+from src.common.esri_lulc_classes import (
+    CLASS_LABELS as ESRI_CLASS_LABELS,
+)
+from src.common.esri_lulc_classes import (
+    FILLED_VALUES as ESRI_FILLED_VALUES,
+)
+from src.common.glc_fcs30d_classes import (
+    CLASS_LABELS as GLC_CLASS_LABELS,
+)
+from src.common.glc_fcs30d_classes import (
+    FILLED_VALUES as GLC_FILLED_VALUES,
+)
 from src.common.log_setup import configure_logging
 from src.common.lulc_classes import (
     COMMON_BUILT,
@@ -52,10 +66,6 @@ from src.common.lulc_classes import (
 from src.common.paths import to_project_relative_string
 from src.common.roi import load_roi_geometry
 from src.common.summary import save_summary
-from src.preprocessing.fetch_esri_lulc_hanoi import CLASS_LABELS as ESRI_CLASS_LABELS
-from src.preprocessing.fetch_esri_lulc_hanoi import FILLED_VALUES as ESRI_FILLED_VALUES
-from src.preprocessing.fetch_glc_fcs30d_hanoi import CLASS_LABELS as GLC_CLASS_LABELS
-from src.preprocessing.fetch_glc_fcs30d_hanoi import FILLED_VALUES as GLC_FILLED_VALUES
 
 DEFAULT_GLC_PATH = (
     PROJECT_ROOT / "data" / "gis" / "lulc" / "glc_fcs30d" / "glc_fcs30d_hanoi_2022.tif"
@@ -271,40 +281,6 @@ def build_confusion_matrix(
     esri_index = lookup[esri_common.astype(np.int64)]
     flat = np.bincount(glc_index * size + esri_index, minlength=size * size)
     return flat.reshape(size, size)
-
-
-def cohens_kappa(confusion: np.ndarray) -> float:
-    """混同行列から Cohen's kappa を求める。
-
-    `sklearn.metrics.cohen_kappa_score` に、行・列の番号を各セルの代表値、セルの画素数を
-    `sample_weight` として渡す。全画素のラベル配列を作らずに済む。
-
-    Args:
-        confusion (np.ndarray): 混同行列。
-
-    Returns:
-        float: kappa 係数。総画素数が 0 または偶然一致率が 1 の場合は 0.0。
-
-    Raises:
-        ValueError: 混同行列が正方の 2 次元配列でない場合（列だけにあるクラスの画素を
-            黙って捨てないため）。
-    """
-    if confusion.ndim != 2 or confusion.shape[0] != confusion.shape[1]:
-        raise ValueError(f"混同行列は正方の 2 次元配列にしてください（形状: {confusion.shape}）。")
-    if confusion.sum() == 0:
-        return 0.0
-    rows, columns = np.indices(confusion.shape)
-    return float(
-        cohen_kappa_score(
-            rows.ravel(),
-            columns.ravel(),
-            labels=np.arange(confusion.shape[0]),
-            # 重みの型による差を持ち込まないよう float64 で渡す（sklearn 1.9.0 は整数の
-            # 重みでも同じ値を返すことを確認済み）
-            sample_weight=confusion.ravel().astype(np.float64),
-            replace_undefined_by=0.0,
-        )
-    )
 
 
 def summarize_classes(confusion: np.ndarray, class_values: list[int]) -> list[dict[str, Any]]:

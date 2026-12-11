@@ -80,7 +80,7 @@ def test_population_param_sets_declare_distinct_columns() -> None:
 def test_population_columns_follow_source_suffix_rule() -> None:
     """人口の宣言列は、基底名へデータソース接尾辞を付けた形になる。
 
-    接尾辞の付与は ``run.py`` の ``apply_column_suffix()`` が行うため、宣言と付与規則が
+    接尾辞の付与は ``tasks.py`` の ``apply_column_suffix()`` が行うため、宣言と付与規則が
     食い違うと ``validate_computed_columns()`` が実行時まで検知できない。
     """
     for name, param_set in _population_param_sets().items():
@@ -105,7 +105,7 @@ def test_column_suffix_is_declared_consistently_within_each_module() -> None:
       ``mask_roi`` に対する ``mask_survey`` がこれに当たる）
     - 接尾辞を宣言しないモジュール（差し替え関係）は、接尾辞なしのセットが複数あってよい
     - 同じモジュール内で接尾辞は重複しない（重複すると接尾辞を付けた後の列名も衝突する）
-    - いずれのモジュールでも、接尾辞を外せば同一の基底名になる。崩れると ``run.py`` の
+    - いずれのモジュールでも、接尾辞を外せば同一の基底名になる。崩れると ``tasks.py`` の
       ``apply_column_suffix()`` が組み立てる列名と宣言列が食い違う
 
     人口のように全セットへ接尾辞が要るモジュールで1つだけ宣言し忘れる誤りは、上記では

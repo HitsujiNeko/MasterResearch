@@ -116,7 +116,7 @@ def calculate_mean(values: list[float]) -> float:
 - `logging.basicConfig` などのログの設定（[5.3](#53-ログと標準出力)）
 - ファイルの読み書き・ネットワーク接続・時間のかかる計算
 
-**例外**: `matplotlib.use("Agg")`（画面の無い環境でも描画できるようにする設定）は、コマンドとして実行する描画スクリプトと、テストの `conftest.py` に限り、最上位に書いてよい。`src/common/` など他から import されるモジュールでは設定せず、呼び出し側に任せる。コマンドとして実行し、かつ他からも import されるスクリプトは、`main()` の中で設定する。最上位に置くときは、すべての import の後に置き、理由をコメントに書く。`matplotlib.pyplot` を import した後に呼んでも切り替わるため import の前に置く必要は無く、`# noqa: E402`（import がファイルの先頭にない）は付けない。
+**例外**: `matplotlib.use("Agg")`（画面の無い環境でも描画できるようにする設定）は、テストの `conftest.py` と、`src/` の外にあって他から import されない描画スクリプトに限り、最上位に書いてよい。`src/common/` など、`main()` を持たず他から import されるモジュールでは設定せず、呼び出し側に任せる。`main()` を持つ `src/` のモジュールと、コマンドとして実行し、かつ他からも import されるスクリプトは、`main()` の中で設定する（`src/` の全モジュールを import してもバックエンドが変わらないことを `tests/test_import_side_effects.py` で確かめる）。最上位に置くときは、すべての import の後に置き、理由をコメントに書く。`matplotlib.pyplot` を import した後に呼んでも切り替わるため import の前に置く必要は無く、`# noqa: E402`（import がファイルの先頭にない）は付けない。
 
 ### 5.3 ログと標準出力
 
@@ -130,6 +130,8 @@ def calculate_mean(values: list[float]) -> float:
 - 引数の解釈は `parse_arguments(argv: list[str] | None = None) -> argparse.Namespace` という名前と形にする。`argv` を受け取るのは、テストから引数を渡せるようにするため
 - parser そのものを別の場所（テストなど）で使い回す場合に限り、`build_argument_parser() -> argparse.ArgumentParser` を分けてよい。その場合も `parse_arguments` がそれを呼んで解釈する
 - `main(argv: list[str] | None = None)` は `argv` を `parse_arguments` に渡す。終了コードを返す場合は戻り値を `int` にし、`raise SystemExit(main())` で呼ぶ
+- CLI スクリプト（`if __name__ == "__main__":` を持つモジュール）を他のモジュールから import しない。共有する定数・関数は CLI ではないモジュールか `src/common/` に置く（テストコードからの import は除く。`tests/test_cli_imports.py` で確かめる）。本体がライブラリで CLI が補助のモジュールなどの例外は、同テストの一覧に理由とともに書く
+- 他のスクリプトも使う引数の既定値は定数で持ち、`parse_arguments` の `default` もその定数を使う。`parse_arguments([])` を既定値の取得元にしない
 - `src/` のスクリプトは `python -m src.{パッケージ}.{スクリプト名}` で実行する。`scripts/` 配下は、`src` を import するものは `python -m scripts.{スクリプト名}`、import しないものは `python scripts/{スクリプト名}.py` で実行する。いずれも `sys.path` を書き換えて `python src/...` などの直接実行に対応させない
 
 新しく CLI スクリプトを書くときは、次の雛形を起点にする（5.2〜5.4、[7章](#7-パスの扱い再現性)の文字コードの指定を満たす最小の形）。

@@ -37,7 +37,6 @@ from __future__ import annotations
 import argparse
 import logging
 import tempfile
-from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
@@ -50,6 +49,9 @@ import rasterio
 from src.common.config import DEFAULT_HANOI_ROI_PATH, DEFAULT_OPEN_GIS_OUTPUT_DIR, PROJECT_ROOT
 from src.common.gee import authenticate_gee, load_gee_project_id
 from src.common.gee_raster import build_native_download_url, download_gee_raster
+from src.common.jrc_gsw_bands import (
+    BAND_DEFINITIONS,
+)
 from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path, to_project_relative_string
 from src.common.raster_area import (
@@ -101,39 +103,6 @@ OCCURRENCE_SUMMARY_THRESHOLDS: tuple[int, ...] = (25, 50, 75, 90)
 REQUEST_TIMEOUT_SECONDS = 300
 
 logger = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class BandDefinition:
-    """出力 GeoTIFF の 1 バンド分の定義。"""
-
-    name: str
-    description: str
-    # 分類バンドのクラス値 -> ラベル（連続量の Occurrence は空）
-    class_labels: dict[int, str]
-
-
-# 出力バンドの並び（1始まりのバンド番号に対応）
-BAND_DEFINITIONS: tuple[BandDefinition, ...] = (
-    BandDefinition(
-        name="occurrence",
-        description=(
-            "1984-03〜2021-12 の水域出現頻度（%、0〜100）。一度も水域にならなかった画素は 0、"
-            "有効な観測が無い画素は無効値"
-        ),
-        class_labels={},
-    ),
-    BandDefinition(
-        name="yearly_water_class",
-        description="年次の水域分類（YearlyHistory の waterClass）。観測なし（0）は無効値",
-        class_labels={1: "非水域", 2: "季節水域", 3: "恒常水域"},
-    ),
-    BandDefinition(
-        name="monthly_water",
-        description="月次の水域履歴（MonthlyHistory の water）。観測なし（0）は無効値",
-        class_labels={1: "非水域", 2: "水域"},
-    ),
-)
 
 
 def parse_arguments() -> argparse.Namespace:

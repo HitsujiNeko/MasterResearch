@@ -19,7 +19,7 @@ OpenStreetMap の道路と GBA の建物は ROI 全域で描くと線や形が�
 実行例（リポジトリのルートで実行する。worktree で作業中は ``--data-root`` に ``data/`` の
 あるチェックアウトのルートを渡す）::
 
-    python -m scripts.make_thesis_roads_buildings_map \\
+    python -m src.visualization.thesis_roads_buildings_map \\
         --output thesis/figures/roads_buildings_zoom.png
 """
 
@@ -50,7 +50,11 @@ from src.common.config import PROJECT_ROOT
 from src.common.log_setup import configure_logging
 from src.common.paths import prepare_output_path
 from src.visualization import xyz_tiles
-from src.visualization.water_source_disagreement_map import configure_japanese_font
+from src.visualization.figure_layout import (
+    configure_japanese_font,
+    draw_split_scalebar_bar,
+    halo,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -479,18 +483,6 @@ def figure_layout(panel_count: int, width_mm: float = FIGURE_WIDTH_MM) -> Figure
     )
 
 
-def _halo(color: str = "black", width: float = 1.6) -> list:
-    """文字・線を背景から浮かせる縁取りの効果を返す。
-
-    Args:
-        color: 縁取りの色。
-        width: 縁取りの太さ（pt）。
-    Returns:
-        ``path_effects`` に渡すリスト。
-    """
-    return [patheffects.withStroke(linewidth=width, foreground=color)]
-
-
 @dataclass(frozen=True)
 class AreaLayers:
     """拡大図 1 枚に描く地物（すべて EPSG:3857）。
@@ -601,18 +593,7 @@ def _draw_scalebar(axes: plt.Axes, window: Sequence[float], lat: float) -> None:
     left = x_min + (x_max - x_min) * 0.05
     bottom = y_min + (y_max - y_min) * 0.07
     height = (y_max - y_min) * 0.012
-    for i, color in enumerate(("black", "white")):
-        axes.add_patch(
-            Rectangle(
-                (left + span / 2.0 * i, bottom),
-                span / 2.0,
-                height,
-                facecolor=color,
-                edgecolor="black",
-                linewidth=0.5,
-                zorder=20,
-            )
-        )
+    draw_split_scalebar_bar(axes, left, bottom, span, height, zorder=20)
     axes.text(
         left + span / 2.0,
         bottom + height * 2.5,
@@ -621,7 +602,7 @@ def _draw_scalebar(axes: plt.Axes, window: Sequence[float], lat: float) -> None:
         va="bottom",
         color="white",
         fontsize=BASE_FONT_PT * 0.8,
-        path_effects=_halo(),
+        path_effects=halo("black", 1.6),
         zorder=20,
     )
 
@@ -663,7 +644,7 @@ def draw_zoom_panel(
         va="bottom",
         color="white",
         fontsize=BASE_FONT_PT * 0.55,
-        path_effects=_halo(width=1.2),
+        path_effects=halo("black", 1.2),
         zorder=21,
     )
     axes.set_xlim(window[0], window[2])
@@ -705,7 +686,7 @@ def draw_locator(axes: plt.Axes, roi: gpd.GeoDataFrame, areas: Sequence[ZoomArea
             color=LOCATOR_MARK_COLOR,
             fontsize=BASE_FONT_PT,
             fontweight="bold",
-            path_effects=_halo("white", 1.6),
+            path_effects=halo("white", 1.6),
         )
     minx, miny, maxx, maxy = roi.total_bounds
     # 位置図の軸は正方形のため、ROI の長い辺に合わせて正方形の範囲にする

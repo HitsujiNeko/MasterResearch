@@ -12,13 +12,13 @@
 **列名にスケールの接尾辞を付けてはならない。** スケールは出力先のディレクトリ階層で
 表現するため、呼び出し側も接尾辞を付与しない。
 
-**返す列は ``config.PARAM_SETS`` の宣言列と厳密に一致させること。** ``run.py`` の
+**返す列は ``config.PARAM_SETS`` の宣言列と厳密に一致させること。** ``tasks.py`` の
 ``validate_computed_columns()`` が両者を突き合わせ、過不足があれば実行を停止する。
 条件によって列を出したり出さなかったりする実装は、この検証で弾かれる。値が求まらない
 セルは列ごと落とすのではなく ``np.nan`` を入れる（GeoPackage の NULL として保存される）。
 
 ``resource`` が ``None`` の場合に空辞書を返す規約は各モジュールが引き続き持つが、
-``run.py`` は ``PARAM_SETS`` から必ずリソースを解決するため ``None`` は渡らない。
+``tasks.py`` は ``PARAM_SETS`` から必ずリソースを解決するため ``None`` は渡らない。
 空辞書は上記の検証が「宣言列の不足」として ``ValueError`` にするため、**未実装の
 モジュールが空辞書を返して黙って列が消える、という逃げ道は無い**。
 
@@ -31,7 +31,7 @@
 
     def validate_resource(resource: LayerResource | RasterResource) -> None:
 
-``run.py`` の ``build_param_tasks()`` が入力解決の直後に1回だけ呼ぶ。``compute()``
+``tasks.py`` の ``build_param_tasks()`` が入力解決の直後に1回だけ呼ぶ。``compute()``
 の中で確かめるとスケールごとに繰り返され、算出を始めてからでないと誤りが分からない。
 現在は ``population.py`` ・ ``nightlight.py`` が、1ファイルに複数バンドを持つ入力で
 バンド番号の取り違えを検知するために提供している。``lulc.py`` はラスタ入力を取る

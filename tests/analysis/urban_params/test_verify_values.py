@@ -19,7 +19,9 @@ from src.analysis.urban_params import verify_values
 from src.analysis.urban_params.geometry import compute_polygon_coverage
 from src.analysis.urban_params.grid import grid_centers_wgs84
 from src.analysis.urban_params.io import bbox_from_layer, get_layer_resource
-from src.analysis.urban_params.run import build_param_tasks
+from src.analysis.urban_params.tasks import (
+    build_param_tasks,
+)
 from src.analysis.urban_params.verify_values import (
     COMPARED_COLUMNS,
     LEGACY_MASK_LAYER_KEYS,

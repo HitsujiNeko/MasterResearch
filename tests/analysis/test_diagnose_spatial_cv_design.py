@@ -15,7 +15,6 @@ import pandas as pd
 import pytest
 
 from src.analysis import diagnose_spatial_cv_design as diagnose
-from src.analysis import repeat_common_evaluation as repeat
 from src.analysis.diagnose_spatial_cv_design import (
     MAX_FOLD_SIZE_RATIO,
     RUN_CONDITIONS_KEY,
@@ -31,6 +30,7 @@ from src.analysis.diagnose_spatial_cv_design import (
     summarize_block_design,
 )
 from src.analysis.urban_params.canonical_grid import make_cell_id
+from src.common import common_evaluation_repeat as repeat
 from src.common.analysis_runs import run_spatial_cv_models
 from src.common.evaluation_cells import (
     BLOCK_ID_COLUMN,

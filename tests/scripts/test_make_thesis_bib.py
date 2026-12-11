@@ -289,7 +289,7 @@ def test_write_bibtex_does_not_write_on_inconsistency(tmp_path):
     assert not output.exists()
 
 
-def test_main_reports_problems_and_returns_error(tmp_path, capsys):
+def test_main_reports_problems_and_returns_error(tmp_path, caplog):
     """不整合は標準エラーに一覧し、終了コード 2 を返す。"""
     database = tmp_path / "db.csv"
     bibliography = tmp_path / "bib.csv"
@@ -304,16 +304,16 @@ def test_main_reports_problems_and_returns_error(tmp_path, capsys):
         str(bibliography),
     ]
     assert target.main(argv) == target.EXIT_ERROR
-    err = capsys.readouterr().err
+    err = caplog.text
     assert "問題があります" in err
     assert "S1: 年が文献 DB と違います" in err
 
 
-def test_main_reports_missing_file(tmp_path, capsys):
+def test_main_reports_missing_file(tmp_path, caplog):
     """CSV が無ければ終了コード 2 を返す。"""
     argv = ["--database", str(tmp_path / "none.csv"), "--output", str(tmp_path / "x.bib")]
     assert target.main(argv) == target.EXIT_ERROR
-    assert "ファイルがありません" in capsys.readouterr().err
+    assert "ファイルがありません" in caplog.text
 
 
 # ---------------------------------------------------------------------------

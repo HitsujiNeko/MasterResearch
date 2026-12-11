@@ -355,7 +355,7 @@ class TestMain:
         tmp_path: Path,
         papers_csv: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
         text: str,
     ) -> None:
         """既存コメントを読めなければ、探索せずに 1 を返し、ファイルを作らない。"""
@@ -381,14 +381,14 @@ class TestMain:
 
         assert code == 1
         assert not output.exists()
-        assert "既存コメントを読めませんでした" in capsys.readouterr().err
+        assert "既存コメントを読めませんでした" in caplog.text
 
     def test_missing_comments_file_returns_one_without_search(
         self,
         tmp_path: Path,
         papers_csv: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """既存コメントの保存ファイルが無ければ、探索せずに 1 を返す（トレースバックにしない）。"""
 
@@ -411,7 +411,7 @@ class TestMain:
 
         assert code == 1
         assert not output.exists()
-        assert "既存コメントを読めませんでした" in capsys.readouterr().err
+        assert "既存コメントを読めませんでした" in caplog.text
 
     def test_search_failure_returns_one(
         self, tmp_path: Path, papers_csv: Path, monkeypatch: pytest.MonkeyPatch

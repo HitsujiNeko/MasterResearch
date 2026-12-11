@@ -79,6 +79,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import logging
 import math
 import re
 import shutil
@@ -93,11 +94,14 @@ from typing import Any
 
 from src.common.config import PROJECT_ROOT
 from src.common.console import force_utf8_output
+from src.common.log_setup import configure_logging
 from src.common.paths import (
     prepare_output_path,
     resolve_required_path,
     to_project_relative_string,
 )
+
+logger = logging.getLogger(__name__)
 
 EXIT_ALL_MATCH = 0
 EXIT_FAILURE = 1
@@ -993,6 +997,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。終了コードはモジュールの説明を参照。"""
+    configure_logging()
     force_utf8_output()
     args = _parse_args(argv)
     project_root = PROJECT_ROOT
@@ -1015,20 +1020,23 @@ def main(argv: list[str] | None = None) -> int:
             work_dir = Path(tempfile.mkdtemp(prefix="reproducibility_"))
             created_temp = True
     except (OSError, ValueError) as exc:
-        print(f"再現性チェックを開始できません: {exc}", file=sys.stderr)
+        logger.error("再現性チェックを開始できません: %s", exc)
         return EXIT_FAILURE
 
     reports: list[TargetReport] = []
     try:
         work_dir.mkdir(parents=True, exist_ok=True)
         for index, target in enumerate(targets, start=1):
-            print(f"[{index}/{len(targets)}] {target.name} を再実行します…", file=sys.stderr)
+            logger.info("[%d/%d] %s を再実行します…", index, len(targets), target.name)
             report = run_target(target, work_dir, project_root, args.timeout, data_root=data_root)
             elapsed = "-" if report.elapsed_seconds is None else f"{report.elapsed_seconds:.1f} 秒"
-            print(
-                f"[{index}/{len(targets)}] {target.name}: {STATUS_LABELS[report.status]}"
-                f"（所要時間 {elapsed}）",
-                file=sys.stderr,
+            logger.info(
+                "[%d/%d] %s: %s（所要時間 %s）",
+                index,
+                len(targets),
+                target.name,
+                STATUS_LABELS[report.status],
+                elapsed,
             )
             reports.append(report)
     finally:
@@ -1038,7 +1046,7 @@ def main(argv: list[str] | None = None) -> int:
             for report in reports:
                 report.log_path = None
         else:
-            print(f"再実行の出力先: {work_dir}", file=sys.stderr)
+            logger.info("再実行の出力先: %s", work_dir)
 
     checked_at = dt.datetime.now(dt.UTC)
     # 深いパスから順に置き換える（出力先は利用者のホームの下にあることが多いため）

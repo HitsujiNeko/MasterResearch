@@ -132,7 +132,7 @@ class TestCopyFiles:
             f"Vector_{suffix}" for suffix in target.SUFFIXES
         )
         captured = capsys.readouterr().out
-        assert "WOULD COPY" in captured
+        assert "コピー予定" in captured
         assert "copied=3" in captured
 
     def test_dry_run_with_overwrite_reports_overwrite_without_copying(
@@ -149,7 +149,7 @@ class TestCopyFiles:
 
         assert existing.read_text(encoding="utf-8") == "existing"
         captured = capsys.readouterr().out
-        assert "WOULD COPY (overwrite)" in captured
+        assert "コピー予定（上書き）" in captured
         assert "copied=3, skipped=0" in captured
 
     def test_only_suffix_limits_the_target_kind(

@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import logging
-import sys
 from pathlib import Path
 
 from src.common.console import force_utf8_output
@@ -28,6 +27,8 @@ from src.literature.scout_search import (
     format_table,
     scout,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
@@ -87,9 +88,9 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     if skipped:
-        print("【解決できなかった起点】", file=sys.stderr)
+        logger.warning("【解決できなかった起点】")
         for line in skipped:
-            print(f"  - {line}", file=sys.stderr)
+            logger.warning("  - %s", line)
 
     total = len(candidates)
     filtered = openalex.filter_by_min_score(candidates, args.min_score)

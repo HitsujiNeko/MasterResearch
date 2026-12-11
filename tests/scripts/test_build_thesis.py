@@ -425,7 +425,7 @@ class TestMain:
     """main の終了コードとエラー表示のテスト。"""
 
     def test_returns_2_when_tool_missing(
-        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
     ) -> None:
         """ツールが見つからなければ終了コード 2 を返し、理由を標準エラーに出す。"""
 
@@ -434,13 +434,13 @@ class TestMain:
 
         monkeypatch.setattr(target, "find_executable", missing)
         assert target.main([]) == target.EXIT_ERROR
-        assert "pandoc が見つかりません" in capsys.readouterr().err
+        assert "pandoc が見つかりません" in caplog.text
 
     def test_returns_2_and_shows_pandoc_stderr(
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """pandoc が失敗したら終了コード 2 を返し、pandoc のエラー出力を見せる。"""
 
@@ -450,7 +450,7 @@ class TestMain:
         monkeypatch.setattr(target, "find_executable", lambda name, explicit=None: name)
         monkeypatch.setattr(target, "build_docx", failing_build)
         assert target.main(["--output", str(tmp_path / "x.docx")]) == target.EXIT_ERROR
-        err = capsys.readouterr().err
+        err = caplog.text
         assert "終了コード 64" in err
         assert "YAML parse exception" in err
 
@@ -458,7 +458,7 @@ class TestMain:
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """--strict では図の欠落・未定義の参照等の警告を失敗にする（無指定では成功）。"""
         warning = "[WARNING] Could not fetch resource figures/none.png"
@@ -467,13 +467,13 @@ class TestMain:
         output = str(tmp_path / "x.docx")
         assert target.main(["--output", output]) == target.EXIT_OK
         assert target.main(["--output", output, "--strict"]) == target.EXIT_ERROR
-        assert "--strict" in capsys.readouterr().err
+        assert "--strict" in caplog.text
 
     def test_returns_2_and_lists_bibliography_problems(
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """文献 DB と引用用書誌の不整合は、問題の一覧を表示して終了コード 2 を返す。"""
 
@@ -483,7 +483,7 @@ class TestMain:
         monkeypatch.setattr(target, "find_executable", lambda name, explicit=None: name)
         monkeypatch.setattr(target, "build_docx", inconsistent_build)
         assert target.main(["--output", str(tmp_path / "x.docx")]) == target.EXIT_ERROR
-        err = capsys.readouterr().err
+        err = caplog.text
         assert ".bib を用意できません" in err
         assert "S19: 引用用書誌に行がありません" in err
 
@@ -491,7 +491,7 @@ class TestMain:
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """pandoc の打ち切りでは Word 用の案内を出さない。"""
 
@@ -501,7 +501,7 @@ class TestMain:
         monkeypatch.setattr(target, "find_executable", lambda name, explicit=None: name)
         monkeypatch.setattr(target, "build_docx", hanging_pandoc)
         assert target.main(["--output", str(tmp_path / "x.docx")]) == target.EXIT_ERROR
-        err = capsys.readouterr().err
+        err = caplog.text
         assert "pandoc が" in err
         assert "WINWORD.EXE" not in err
 
@@ -509,7 +509,7 @@ class TestMain:
         self,
         tmp_path: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """Word による PDF 出力が時間切れになったら終了コード 2 を返す。"""
 
@@ -520,7 +520,7 @@ class TestMain:
         monkeypatch.setattr(target, "build_docx", lambda *args, **kwargs: "")
         monkeypatch.setattr(target, "export_pdf_with_word", hanging_word)
         assert target.main(["--output", str(tmp_path / "x.docx"), "--pdf"]) == target.EXIT_ERROR
-        assert "打ち切りました" in capsys.readouterr().err
+        assert "打ち切りました" in caplog.text
 
 
 class TestAddSpaceAfterTables:

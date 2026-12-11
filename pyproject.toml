@@ -12,7 +12,8 @@ force-exclude = true
 # B905: zip() の strict の指定（長さが違うと黙って切り詰めるのを防ぐ）
 # TID252: 相対 import の禁止 / RUF100: 効いていない noqa の検出
 # BLE001: 広すぎる except の禁止（残す場合は理由つきの noqa を付ける）
-select = ["E", "F", "I", "W", "D1", "ANN", "N", "UP", "B905", "TID252", "RUF100", "BLE001"]
+# G004: ログのメッセージに f 文字列を使うことの禁止
+select = ["E", "F", "I", "W", "D1", "ANN", "N", "UP", "B905", "TID252", "RUF100", "BLE001", "G004"]
 # Any の使用は許容する（外部ライブラリの戻り値など、型を絞れない場面があるため）
 ignore = ["ANN401"]
 

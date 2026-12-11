@@ -311,9 +311,9 @@ def run(
     )
 
     logger.info("抽出が完了しました。")
-    logger.info("Feature Count: %s", feature_count)
-    logger.info("GeoPackage: %s", output_path)
-    logger.info("Summary JSON: %s", summary_path)
+    logger.info("地物数: %s", feature_count)
+    logger.info("GeoPackage の出力先: %s", output_path)
+    logger.info("サマリー JSON の出力先: %s", summary_path)
 
 
 def main() -> None:

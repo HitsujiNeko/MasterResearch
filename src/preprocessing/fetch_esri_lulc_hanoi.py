@@ -574,7 +574,7 @@ def run(
 
     roi_gdf, _ = load_roi_geometry(roi_path)
     roi_bounds = tuple(float(value) for value in roi_gdf.total_bounds)
-    logger.info("ROI BBOX: %s", roi_bounds)
+    logger.info("ROI の BBox: %s", roi_bounds)
 
     item = search_annual_item(year=year, bounds=roi_bounds)
     logger.info("STAC アイテムを特定しました: %s", item.get("id"))

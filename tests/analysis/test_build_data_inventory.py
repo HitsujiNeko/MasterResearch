@@ -166,20 +166,20 @@ def test_main_single_file_relative_path_is_project_relative(
 
 
 def test_main_single_file_missing_returns_2(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """存在しないファイルを指定した場合は終了コード2を返す。"""
     exit_code = inv.main(["--path", str(tmp_path / "no_such_file.gpkg")])
     assert exit_code == 2
-    assert "存在しません" in capsys.readouterr().err
+    assert "存在しません" in caplog.text
 
 
 def test_main_single_file_unknown_suffix_returns_1(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """対象外拡張子を指定した場合は終了コード1を返す。"""
     other = tmp_path / "notes.txt"
     other.write_text("memo")
     exit_code = inv.main(["--path", str(other)])
     assert exit_code == 1
-    assert "対象外" in capsys.readouterr().err
+    assert "対象外" in caplog.text

@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -67,6 +68,7 @@ from src.common.evaluation_cells import (
     CELL_ID_COLUMN,
     save_evaluation_set,
 )
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.rq3_defaults import (
     DEFAULT_BLOCK_SIZE_M,
@@ -77,6 +79,8 @@ from src.common.rq3_defaults import (
     DEFAULT_SCALE_M,
 )
 from src.common.summary import build_provenance
+
+logger = logging.getLogger(__name__)
 
 WATER_COVER_COLUMN = "LULC_WATER_COV"
 # 水域被覆の階級。結果ドキュメントの「水域被覆の偏り」の表と同じ区切りにする。
@@ -452,6 +456,7 @@ def main(argv: list[str] | None = None) -> None:
     Returns:
         None
     """
+    configure_logging()
     args = parse_arguments(argv)
     args.satellite_only_dataset = args.satellite_only_dataset.resolve()
     args.limited_dataset = args.limited_dataset.resolve()
@@ -460,16 +465,16 @@ def main(argv: list[str] | None = None) -> None:
     validate_scale_matches_dataset(args.satellite_only_dataset, args.scale)
     validate_scale_matches_dataset(args.limited_dataset, args.scale)
 
-    print(f"Satellite Only のデータセットを読み込みます: {args.satellite_only_dataset}")
+    logger.info("Satellite Only のデータセットを読み込みます: %s", args.satellite_only_dataset)
     satellite_dataframe = satellite_only.load_scenario_dataset(
         args.satellite_only_dataset, args.analysis_area
     )
-    print(f"Limited のデータセットを読み込みます: {args.limited_dataset}")
+    logger.info("Limited のデータセットを読み込みます: %s", args.limited_dataset)
     limited_dataframe = limited.load_scenario_dataset(
         args.limited_dataset, list(LIMITED_POPULATION_SOURCES), args.analysis_area
     )
 
-    print(f"分析対象範囲: {args.analysis_area}")
+    logger.info("分析対象範囲: %s", args.analysis_area)
     populations = build_configuration_populations(
         satellite_dataframe,
         limited_dataframe,
@@ -478,10 +483,10 @@ def main(argv: list[str] | None = None) -> None:
     )
     del satellite_dataframe, limited_dataframe
     for name, population in populations.items():
-        print(f"  {name}: 有効母集団 {len(population):,} セル")
+        logger.info("  %s: 有効母集団 %s セル", name, format(len(population), ","))
 
     common_cell_ids = intersect_cell_ids(populations)
-    print(f"共通集合: {len(common_cell_ids):,} セル")
+    logger.info("共通集合: %s セル", format(len(common_cell_ids), ","))
     if len(common_cell_ids) == 0:
         raise ValueError("共通集合が空です。各構成の有効条件とデータセットを確認してください。")
 
@@ -490,7 +495,7 @@ def main(argv: list[str] | None = None) -> None:
         populations[f"limited_{LIMITED_POPULATION_SOURCES[0]}"],
         common_cell_ids,
     )
-    print(f"共通セル上の値の不一致件数: {consistency['mismatch_counts']}")
+    logger.info("共通セル上の値の不一致件数: %s", consistency["mismatch_counts"])
     require_consistent_values(consistency)
 
     cells, sample_summary = draw_evaluation_cells(
@@ -501,10 +506,10 @@ def main(argv: list[str] | None = None) -> None:
         scale=args.scale,
         cv_splits=args.cv_splits,
     )
-    print(f"標本: {sample_summary}")
+    logger.info("標本: %s", sample_summary)
 
     metadata = build_metadata(args, populations, common_cell_ids, consistency, sample_summary)
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     metadata["provenance"] = build_provenance(
         "src.analysis.build_common_evaluation_set",
         input_paths=[args.satellite_only_dataset, args.limited_dataset],

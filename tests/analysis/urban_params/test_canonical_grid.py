@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -732,27 +733,26 @@ def test_write_grid_layers_keeps_existing_output_on_invalid_scale(tmp_path: Path
 
 
 def test_write_grid_layers_warns_when_parent_layers_missing(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """30mだけを出力すると、参照先の無い parent_id になる旨を警告する。"""
     output_path = tmp_path / "grid_test.gpkg"
 
     write_grid_layers(NESTED_BBOX, ANALYSIS_CRS, output_path, scales=[30], block_rows=7)
 
-    message = capsys.readouterr().out
-    assert "警告" in message
-    assert "grid_90m" in message and "grid_300m" in message
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert any("grid_90m" in m and "grid_300m" in m for m in warnings)
 
 
 def test_write_grid_layers_no_warning_with_all_scales(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """親スケールを併せて出力する場合は警告しない。"""
     output_path = tmp_path / "grid_test.gpkg"
 
     write_grid_layers(NESTED_BBOX, ANALYSIS_CRS, output_path, scales=[30, 90, 300], block_rows=7)
 
-    assert "警告" not in capsys.readouterr().out
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
 
 
 def test_write_grid_layers_empty_scales_raises(tmp_path: Path) -> None:
@@ -903,7 +903,7 @@ def test_prepare_mask_geometries_drops_null() -> None:
 
 
 def test_prepare_mask_geometries_reports_dropped_count(
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """除外が起きた場合は件数を報告する（有効域が黙って縮むのを避ける）。"""
     square = Polygon([(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)])
@@ -911,18 +911,19 @@ def test_prepare_mask_geometries_reports_dropped_count(
 
     prepare_mask_geometries(geometries)
 
-    assert "2 件除外" in capsys.readouterr().out
+    assert "2 件除外" in caplog.text
 
 
 def test_prepare_mask_geometries_is_quiet_without_drops(
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """除外も修復も無い場合は何も報告しない。"""
     square = Polygon([(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)])
 
+    caplog.set_level(logging.INFO)
     prepare_mask_geometries(gpd.GeoSeries([square], crs=ANALYSIS_CRS))
 
-    assert capsys.readouterr().out == ""
+    assert caplog.records == []
 
 
 def test_prepare_mask_geometries_repairs_invalid() -> None:

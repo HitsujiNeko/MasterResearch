@@ -37,6 +37,7 @@ Satellite Only・Limited の分析スクリプトが出力した results.json �
 from __future__ import annotations
 
 import argparse
+import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,6 +47,7 @@ import pandas as pd
 from scipy.stats import kendalltau
 
 from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.run_summary_tables import (
     ADOPTED_LIMITED_CONFIG,
@@ -56,6 +58,8 @@ from src.common.run_summary_tables import (
 )
 from src.common.spatial_cv import MAX_FOLD_SIZE_RATIO, MIN_BLOCKS
 from src.common.summary import build_provenance, save_summary
+
+logger = logging.getLogger(__name__)
 
 SCRIPT_NAME = "src.analysis.summarize_rq2_scale_area"
 DEFAULT_OBSERVATION = PRIMARY_OBSERVATION_ID
@@ -538,12 +542,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     Args:
         argv: CLI 引数列。``None`` の場合は ``sys.argv`` を使う。
     """
+    configure_logging()
     args = parse_arguments(argv)
     output_root: Path = args.output_root
     summary_dir: Path = args.summary_dir or output_root / "rq2_scale_area" / args.observation
 
     run_files = discover_run_files(output_root, args.observation)
-    print(f"集計対象のラン: {len(run_files)} 本")
+    logger.info("集計対象のラン: %d 本", len(run_files))
     runs, shap_ranks = build_tables(run_files)
     stability_features, stability_summary = summarize_rank_stability(runs, shap_ranks)
 
@@ -564,7 +569,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
 
     summary = build_summary(runs, stability_summary, args.observation, output_paths)
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     input_paths = [path for files in run_files for path in (files.results_path, files.folds_path)]
     summary["provenance"] = build_provenance(SCRIPT_NAME, input_paths=input_paths)
     results_path = summary_dir / RESULTS_FILENAME

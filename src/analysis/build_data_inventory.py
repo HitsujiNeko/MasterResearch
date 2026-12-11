@@ -25,14 +25,17 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
+import logging
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from src.common.config import PROJECT_ROOT
 from src.common.geo_metadata import read_raster_metadata, read_vector_metadata
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
+
+logger = logging.getLogger(__name__)
 
 # 走査対象ディレクトリ（PROJECT_ROOT からの相対）
 TARGET_DIRS = ("data/gis", "data/satellite")
@@ -168,15 +171,12 @@ def _print_single_file(path: Path) -> int:
     """
     resolved = path.resolve()
     if not resolved.exists():
-        print(f"ファイルが存在しません: {path}", file=sys.stderr)
+        logger.error("ファイルが存在しません: %s", path)
         return 2
 
     entry = inspect_file(resolved)
     if entry is None:
-        print(
-            f"対象外の拡張子です（ラスタ/ベクタではありません）: {path}",
-            file=sys.stderr,
-        )
+        logger.error("対象外の拡張子です（ラスタ/ベクタではありません）: %s", path)
         return 1
 
     print(json.dumps(entry, ensure_ascii=False, indent=2))
@@ -191,6 +191,7 @@ def main(argv: list[str] | None = None) -> int:
     Returns:
         終了コード（0: 成功、1以上: 失敗）。
     """
+    configure_logging()
     parser = argparse.ArgumentParser(
         description=(
             "data/ 配下GISデータのインベントリ生成、または単一ファイルのメタデータ出力を行う。"

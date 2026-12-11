@@ -28,6 +28,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import re
 from pathlib import Path
 
@@ -81,7 +82,10 @@ from src.analysis.urban_params.tasks import (
     validate_computed_columns,
 )
 from src.common.geo_metadata import BBox
+from src.common.log_setup import configure_logging
 from src.common.paths import resolve_relative_to_project_root
+
+logger = logging.getLogger(__name__)
 
 # 観測ファイル名から観測日時を取り出す共通パターン（接頭辞のみ異なる）。
 _OBSERVATION_DATETIME_SUFFIX = r"_(?P<date>\d{8})_(?P<time>\d{6})Z\.tiff?$"
@@ -435,13 +439,12 @@ def run_for_scale(
     """
     grid_spec = build_aligned_grid(canonical_spec, fine_res_m)
     bbox_analysis = aligned_bbox(canonical_spec)
-    print(
-        f"[scale={scale}m] coarse shape: {grid_spec.coarse_shape} / 整合BBox: {bbox_analysis}",
-        flush=True,
+    logger.info(
+        "[scale=%sm] coarse shape: %s / 整合BBox: %s", scale, grid_spec.coarse_shape, bbox_analysis
     )
 
     cell_ids = read_grid_cell_ids(grid_path, grid_layer_name(scale))
-    print(f"[scale={scale}m] 正準グリッドの対象セル: {cell_ids.size:,} 件", flush=True)
+    logger.info("[scale=%sm] 正準グリッドの対象セル: %s 件", scale, format(cell_ids.size, ","))
 
     for task in tasks:
         columns = task.compute(bbox_analysis, grid_spec)
@@ -466,6 +469,7 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: 解釈する引数列。``None`` の場合は ``sys.argv`` を使う。
     """
+    configure_logging()
     args = parse_arguments(argv)
     city_cfg = CITY_CONFIG[args.city]
     analysis_crs = CRS.from_epsg(int(city_cfg["analysis_epsg"]))
@@ -475,10 +479,10 @@ def main(argv: list[str] | None = None) -> None:
     grid_path = resolve_output_path(args.grid, args.city)
     output_dir = resolve_relative_to_project_root(args.output_dir, project_root=PROJECT_ROOT)
 
-    print("都市:", args.city)
-    print("解析範囲レイヤ:", ANALYSIS_EXTENT_LAYER_KEY, "->", extent_resource.path.name)
-    print("ROI BBox:", roi_bbox)
-    print("正準グリッド:", grid_path)
+    logger.info("都市: %s", args.city)
+    logger.info("解析範囲レイヤ: %s -> %s", ANALYSIS_EXTENT_LAYER_KEY, extent_resource.path.name)
+    logger.info("ROI の BBox: %s", roi_bbox)
+    logger.info("正準グリッド: %s", grid_path)
 
     # 入力の解決と、対象スケールのグリッドレイヤの存在確認を、算出に入る前に
     # まとめて済ませる。途中で失敗すると先行するスケール・テーブルの出力だけが
@@ -493,7 +497,7 @@ def main(argv: list[str] | None = None) -> None:
     lst_path = resolve_relative_to_project_root(args.lst_file, project_root=PROJECT_ROOT)
     if lst_path is not None:
         tasks.append(build_lst_task(lst_path.resolve()))
-    print("算出するテーブル:", ", ".join(task.table_name for task in tasks))
+    logger.info("算出するテーブル: %s", ", ".join(task.table_name for task in tasks))
 
     # 入力レイヤの読み込みを1回で済ませるため、全スケールを1つのキャッシュスコープで囲む。
     with layer_cache() as cache:
@@ -509,9 +513,9 @@ def main(argv: list[str] | None = None) -> None:
                 output_dir=output_dir,
             )
 
-        print("\n入力レイヤの実読み込み回数:", flush=True)
+        logger.info("入力レイヤの実読み込み回数:")
         for label, count in cache.load_counts.items():
-            print(f"  {label}: {count} 回", flush=True)
+            logger.info("  %s: %s 回", label, count)
 
 
 if __name__ == "__main__":

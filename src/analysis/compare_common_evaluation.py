@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -49,8 +50,11 @@ from src.common.evaluation_results import (
     resolve_recorded_path,
     validate_same_evaluation,
 )
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.summary import build_provenance, save_summary
+
+logger = logging.getLogger(__name__)
 
 RANDOM_SPLIT_MODELS = ("linear_regression", "random_forest")
 RANDOM_SPLIT_METRICS = ("r2", "rmse", "mae")
@@ -190,6 +194,7 @@ def main(argv: list[str] | None = None) -> None:
     Returns:
         None
     """
+    configure_logging()
     args = parse_arguments(argv)
     satellite_path = args.satellite_only_results.resolve()
     limited_path = args.limited_results.resolve()
@@ -242,7 +247,7 @@ def main(argv: list[str] | None = None) -> None:
         },
         "random_split": compare_random_split(satellite_result, limited_result),
     }
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     comparison["provenance"] = build_provenance(
         "src.analysis.compare_common_evaluation",
         input_paths=[

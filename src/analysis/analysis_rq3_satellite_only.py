@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,6 +47,7 @@ from src.common.evaluation_cells import (
     resolve_evaluation_output_stem,
     select_evaluation_rows,
 )
+from src.common.log_setup import configure_logging
 from src.common.model_metrics import (
     EXTRA_PROVENANCE_PACKAGES as MODEL_METRICS_EXTRA_PROVENANCE_PACKAGES,
 )
@@ -83,6 +85,8 @@ from src.common.summary import (
     build_provenance,
     save_summary,
 )
+
+logger = logging.getLogger(__name__)
 
 # フィルタ脱落診断（summarize_filter_dropout）の要因グループ定義。Satellite Only
 # はFEATURE_COLUMNS（分光指数）以外の非NULL要求列を持たないため、1グループのみ。
@@ -289,6 +293,7 @@ def main() -> None:
     Returns:
         None
     """
+    configure_logging()
     # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
     matplotlib.use("Agg")
     args = parse_arguments()
@@ -467,7 +472,7 @@ def main() -> None:
     # （本スクリプトが読むファイルはこれだけである。評価セルを作り直したときに陳腐化
     # として検出されるようにする）。大容量のGeoPackageではハッシュ計算に数秒かかるため、
     # 進捗をログに残す。
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     result["provenance"] = build_provenance(
         "src.analysis.analysis_rq3_satellite_only",
         input_paths=[args.dataset_path, *evaluation_input_paths(evaluation_set)],

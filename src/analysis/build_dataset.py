@@ -31,6 +31,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import re
 from pathlib import Path
 
@@ -67,7 +68,10 @@ from src.common.dataset_tables import (
     population_filled_flag_column,
     resolve_dataset_path,
 )
+from src.common.log_setup import configure_logging
 from src.common.paths import resolve_relative_to_project_root
+
+logger = logging.getLogger(__name__)
 
 # 正準グリッドから引き継ぐ列。座標はパラメータテーブルではなくグリッドが保持する。
 GRID_COLUMNS = (CELL_ID_COLUMN, "lon", "lat")
@@ -476,24 +480,27 @@ def report_match_counts(base: pd.DataFrame, tables: dict[str, pd.DataFrame]) -> 
     for table_name, table in tables.items():
         matched = int(table[CELL_ID_COLUMN].isin(base_cell_ids).sum())
         covered = int(base_cell_ids.isin(table[CELL_ID_COLUMN]).sum())
-        print(
-            f"  {table_name}: {len(table):,} 行"
-            f"（うち土台と一致 {matched:,} 行 / 土台 {base_count:,} 行のうち"
-            f"値が付くのは {covered:,} 行）",
-            flush=True,
+        logger.info(
+            "  %s: %s 行（うち土台と一致 %s 行 / 土台 %s 行のうち値が付くのは %s 行）",
+            table_name,
+            format(len(table), ","),
+            format(matched, ","),
+            format(base_count, ","),
+            format(covered, ","),
         )
         if covered == 0:
-            print(
-                f"  警告: {table_name} は土台と1件も一致しません。"
+            logger.warning(
+                "%s は土台と1件も一致しません。"
                 " 正準グリッドを再生成した後にテーブルを算出し直していない可能性があります。",
-                flush=True,
+                table_name,
             )
         elif covered < base_count:
-            print(
-                f"  警告: {table_name} は土台の {base_count - covered:,} 行"
-                f"（{(base_count - covered) / base_count:.1%}）に値を持ちません。"
+            logger.warning(
+                "%s は土台の %s 行（%s）に値を持ちません。"
                 " 解析範囲を変更した後にテーブルを算出し直していない可能性があります。",
-                flush=True,
+                table_name,
+                format(base_count - covered, ","),
+                format((base_count - covered) / base_count, ".1%"),
             )
 
 
@@ -698,7 +705,7 @@ def build_dataset(
     validate_observation_consistency(table_names)
 
     base = read_grid_frame(grid_path, grid_layer_name(scale), GRID_COLUMNS)
-    print(f"土台の正準グリッド: {len(base):,} 行（{grid_layer_name(scale)}）", flush=True)
+    logger.info("土台の正準グリッド: %s 行（%s）", format(len(base), ","), grid_layer_name(scale))
 
     # 読み込みは結合の前にまとめて行う。1つ目を結合してから2つ目が見つからずに
     # 失敗しても得るものが無いためである。
@@ -764,6 +771,7 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: 解釈する引数列。``None`` の場合は ``sys.argv`` を使う。
     """
+    configure_logging()
     args = parse_arguments(argv)
 
     table_names = resolve_table_names(args.scenario, args.tables)
@@ -772,10 +780,10 @@ def main(argv: list[str] | None = None) -> None:
     params_dir = resolve_relative_to_project_root(args.params_dir, project_root=PROJECT_ROOT)
     output_dir = resolve_relative_to_project_root(args.output_dir, project_root=PROJECT_ROOT)
 
-    print("都市:", args.city)
-    print("スケール:", f"{args.scale}m")
-    print("データセット名:", dataset_name)
-    print("結合するテーブル:", ", ".join(table_names))
+    logger.info("都市: %s", args.city)
+    logger.info("スケール: %sm", args.scale)
+    logger.info("データセット名: %s", dataset_name)
+    logger.info("結合するテーブル: %s", ", ".join(table_names))
 
     dataset, population_filled_counts = build_dataset(
         table_names,

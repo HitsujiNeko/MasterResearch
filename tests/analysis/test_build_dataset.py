@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import numpy as np
@@ -288,7 +289,7 @@ def test_join_tables_merges_multiple_tables() -> None:
     assert len(joined) == 3
 
 
-def test_report_match_counts_shows_matched_rows(capsys: pytest.CaptureFixture[str]) -> None:
+def test_report_match_counts_shows_matched_rows(caplog: pytest.LogCaptureFixture) -> None:
     """テーブルの行数・土台と一致した件数・土台側で値が付く件数を報告する。
 
     テーブルが土台より広い場合（余分な行を持つ場合）は、土台の全行に値が付く
@@ -301,15 +302,16 @@ def test_report_match_counts_shows_matched_rows(capsys: pytest.CaptureFixture[st
         }
     )
 
+    caplog.set_level(logging.INFO)
     report_match_counts(_base_frame(), {"build_gba": table})
 
-    output = capsys.readouterr().out
-    assert "build_gba: 4 行（うち土台と一致 3 行 / 土台 3 行のうち値が付くのは 3 行）" in output
-    assert "警告" not in output
+    expected = "build_gba: 4 行（うち土台と一致 3 行 / 土台 3 行のうち値が付くのは 3 行）"
+    assert expected in caplog.text
+    assert not [record for record in caplog.records if record.levelno >= logging.WARNING]
 
 
 def test_report_match_counts_warns_on_partial_coverage(
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """土台の一部にしか値が付かないテーブルも警告する。
 
@@ -325,13 +327,12 @@ def test_report_match_counts_warns_on_partial_coverage(
 
     report_match_counts(_base_frame(), {"build_gba": table})
 
-    output = capsys.readouterr().out
-    assert "警告" in output
-    assert "土台の 2 行" in output
+    assert "WARNING" in caplog.text
+    assert "土台の 2 行" in caplog.text
 
 
 def test_report_match_counts_warns_when_nothing_matches(
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """1件も一致しない場合は、世代違いの可能性を警告する。
 
@@ -345,11 +346,11 @@ def test_report_match_counts_warns_when_nothing_matches(
         }
     )
 
+    caplog.set_level(logging.INFO)
     report_match_counts(_base_frame(), {"build_gba": table})
 
-    output = capsys.readouterr().out
-    assert "うち土台と一致 0 行" in output
-    assert "警告" in output
+    assert "うち土台と一致 0 行" in caplog.text
+    assert "WARNING" in caplog.text
 
 
 def test_join_tables_rejects_column_name_conflict() -> None:

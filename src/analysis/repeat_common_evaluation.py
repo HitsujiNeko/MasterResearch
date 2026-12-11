@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -75,6 +76,7 @@ from src.common.evaluation_cells import (
     load_evaluation_set,
     select_evaluation_rows,
 )
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.rq3_defaults import DEFAULT_RF_TREES
 from src.common.run_parameters import resolve_seeds
@@ -85,6 +87,8 @@ from src.common.summary import (
     get_python_version,
     save_summary,
 )
+
+logger = logging.getLogger(__name__)
 
 SCRIPT_MODULE = "src.analysis.repeat_common_evaluation"
 DEFAULT_FIRST_SEED = 42
@@ -221,14 +225,16 @@ def load_completed_seed(
         return None
     summary = json.loads(paths["summary"].read_text(encoding="utf-8"))
     if summary.get("digest") != digest:
-        print(f"  seed {seed}: 途中結果の標本が作り直した標本と一致しないため、計算し直します。")
+        logger.warning(
+            "  seed %s: 途中結果の標本が作り直した標本と一致しないため、計算し直します。", seed
+        )
         return None
     recorded = summary.get(RUN_CONDITIONS_KEY)
     if not isinstance(recorded, dict):
-        print(f"  seed {seed}: 途中結果に実行条件の記録が無いため、計算し直します。")
+        logger.warning("  seed %s: 途中結果に実行条件の記録が無いため、計算し直します。", seed)
         return None
     if run_conditions.get("code_digest") is None:
-        print(f"  seed {seed}: コードのダイジェストを求められないため、計算し直します。")
+        logger.warning("  seed %s: コードのダイジェストを求められないため、計算し直します。", seed)
         return None
     mismatched = sorted(
         key
@@ -236,9 +242,10 @@ def load_completed_seed(
         if recorded.get(key) != run_conditions.get(key)
     )
     if mismatched:
-        print(
-            f"  seed {seed}: 途中結果の実行条件が今回と違うため、計算し直します"
-            f"（違うキー: {', '.join(mismatched)}）。"
+        logger.warning(
+            "  seed %s: 途中結果の実行条件が今回と違うため、計算し直します（違うキー: %s）。",
+            seed,
+            ", ".join(mismatched),
         )
         return None
     # 既定の浮動小数パーサは最下位ビットを復元しないことがある。中断の有無で集計値が
@@ -342,6 +349,7 @@ def main(argv: list[str] | None = None) -> None:
     Returns:
         None
     """
+    configure_logging()
     args = parse_arguments(argv)
     cells_path = args.evaluation_cells.resolve()
     evaluation_set = load_evaluation_set(cells_path)
@@ -350,8 +358,10 @@ def main(argv: list[str] | None = None) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     seeds = resolve_seeds(args.first_seed, args.n_seeds)
     limited_feature_columns = resolve_limited_feature_columns(args.water_index)
-    print(f"Limited の水指数の構成: {args.water_index}（投入候補: {limited_feature_columns}）")
-    print("途中結果の再利用判定のため、コードと両データセットのハッシュを求めます。")
+    logger.info(
+        "Limited の水指数の構成: %s（投入候補: %s）", args.water_index, limited_feature_columns
+    )
+    logger.info("途中結果の再利用判定のため、コードと両データセットのハッシュを求めます。")
     dataset_paths = resolve_dataset_paths(metadata)
     dataset_hashes = compute_dataset_hashes(metadata)
     run_conditions = build_run_conditions(
@@ -364,7 +374,12 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     common_cell_ids, populations = build_populations(evaluation_set)
-    print(f"共通集合: {len(common_cell_ids):,} セル。シード: {seeds[0]}〜{seeds[-1]}")
+    logger.info(
+        "共通集合: %s セル。シード: %s〜%s",
+        format(len(common_cell_ids), ","),
+        seeds[0],
+        seeds[-1],
+    )
 
     fold_frames: list[pd.DataFrame] = []
     difference_frames: list[pd.DataFrame] = []
@@ -416,9 +431,9 @@ def main(argv: list[str] | None = None) -> None:
                 "satellite_only": outcome["satellite_only"],
                 "limited": outcome["limited"],
             }
-            print(f"  seed {seed}: 完了（{summary['elapsed_seconds']:.0f} 秒）")
+            logger.info("  seed %s: 完了（%.0f 秒）", seed, summary["elapsed_seconds"])
         else:
-            print(f"  seed {seed}: 途中結果を再利用します。")
+            logger.info("  seed %s: 途中結果を再利用します。", seed)
 
         for scenario in SCENARIOS:
             fold_frames.append(completed[scenario].assign(scenario=scenario, seed=seed))
@@ -474,7 +489,7 @@ def main(argv: list[str] | None = None) -> None:
             "反復では Spatial CV だけを回し、SHAP・ランダム分割・置換重要度は省く。",
         ],
     }
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     result["provenance"] = build_provenance(
         SCRIPT_MODULE,
         input_paths=[

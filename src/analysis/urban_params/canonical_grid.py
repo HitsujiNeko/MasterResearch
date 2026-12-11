@@ -22,6 +22,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -38,8 +39,11 @@ from src.analysis.urban_params.io import bbox_from_layer, get_layer_resource, re
 from src.common.config import WGS84_EPSG
 from src.common.geo_metadata import BBox
 from src.common.geopackage import remove_geopackage, replace_geopackage
+from src.common.log_setup import configure_logging
 from src.common.paths import resolve_relative_to_project_root
 from src.common.spatial_cv import assign_spatial_blocks, compute_block_cells
+
+logger = logging.getLogger(__name__)
 
 # グリッド原点の基準座標（解析用CRS上）。解析範囲に依存させないための定数であり、
 # 実際の原点は snap_origin() で SNAP_UNIT_M の倍数へ切り下げた値を使う。
@@ -563,10 +567,14 @@ def write_grid_layers(
         for scale in scales
     }
     for layer_name, grid_spec in grid_specs.items():
-        print(
-            f"[{layer_name}] 対象範囲: row {grid_spec.row_min}-{grid_spec.row_max} / "
-            f"col {grid_spec.col_min}-{grid_spec.col_max}（最大 {grid_spec.n_cells:,} セル）",
-            flush=True,
+        logger.info(
+            "[%s] 対象範囲: row %s-%s / col %s-%s（最大 %s セル）",
+            layer_name,
+            grid_spec.row_min,
+            grid_spec.row_max,
+            grid_spec.col_min,
+            grid_spec.col_max,
+            format(grid_spec.n_cells, ","),
         )
 
     # 基準スケールのレイヤは parent_id を持つ。親スケールを同時に出力しないと
@@ -579,11 +587,10 @@ def write_grid_layers(
             if f"grid_{parent_scale}m" not in grid_specs
         ]
         if missing_parents:
-            print(
-                f"警告: {base_layer_name} の parent_id が指す"
-                f" {' / '.join(missing_parents)} を同時に出力しません。"
-                " 参照先の無い値になります。",
-                flush=True,
+            logger.warning(
+                "%s の parent_id が指す %s を同時に出力しません。 参照先の無い値になります。",
+                base_layer_name,
+                " / ".join(missing_parents),
             )
 
     if output_path.exists() and not overwrite:
@@ -615,11 +622,12 @@ def write_grid_layers(
                     mode="w" if written == 0 else "a",
                 )
                 written += len(cells)
-                # 30mスケールは数分かかるため、リダイレクト時もブロックごとに進捗が届くよう
-                # 明示的にフラッシュする（既定のブロックバッファリングでは終了時までまとまる）。
-                print(
-                    f"[{layer_name}] ブロック{block_index}まで完了: 累計 {written:,} セル",
-                    flush=True,
+                # 30mスケールは数分かかるため、ブロックごとに進捗を出す。
+                logger.info(
+                    "[%s] ブロック%sまで完了: 累計 %s セル",
+                    layer_name,
+                    block_index,
+                    format(written, ","),
                 )
 
             if written == 0:
@@ -795,16 +803,17 @@ def prepare_mask_geometries(geometries: gpd.GeoSeries) -> np.ndarray:
             index=usable.index,
             crs=usable.crs,
         )
-        print(f"不正なマスクジオメトリを修復しました: {invalid_count} 件", flush=True)
+        logger.warning("不正なマスクジオメトリを修復しました: %d 件", invalid_count)
 
     usable = usable[usable.notna() & ~usable.is_empty]
 
     dropped_count = input_count - len(usable)
     if dropped_count > 0:
-        print(
-            f"マスクジオメトリを {dropped_count} 件除外しました"
-            f"（NULLまたは修復不能。入力 {input_count} 件）。解析範囲がその分狭まります。",
-            flush=True,
+        logger.warning(
+            "マスクジオメトリを %d 件除外しました（NULLまたは修復不能。入力 %d 件）。"
+            "解析範囲がその分狭まります。",
+            dropped_count,
+            input_count,
         )
     return usable.to_numpy()
 
@@ -816,6 +825,7 @@ def main() -> None:
     （``--extent mask`` の場合は）マスクポリゴンを取得したうえで、スケールごとの
     レイヤをGeoPackageへ書き出す。
     """
+    configure_logging()
     args = parse_arguments()
     city_cfg = CITY_CONFIG[args.city]
     analysis_crs = CRS.from_epsg(int(city_cfg["analysis_epsg"]))
@@ -823,24 +833,23 @@ def main() -> None:
     mask_resource = get_layer_resource(city_cfg, args.mask_layer_key, analysis_crs)
     bbox_analysis = bbox_from_layer(mask_resource, analysis_crs)
 
-    print("都市:", args.city)
-    print("解析CRS:", analysis_crs.to_string())
-    print(
-        "解析範囲レイヤ:",
+    logger.info("都市: %s", args.city)
+    logger.info("解析CRS: %s", analysis_crs.to_string())
+    logger.info(
+        "解析範囲レイヤ: %s -> %s %s",
         args.mask_layer_key,
-        "->",
         mask_resource.path.name,
         mask_resource.layer_name,
     )
-    print("解析BBox:", bbox_analysis)
-    print("出力範囲:", args.extent)
+    logger.info("解析BBox: %s", bbox_analysis)
+    logger.info("出力範囲: %s", args.extent)
 
     mask_geometries: np.ndarray | None = None
     if args.extent == "mask":
         # 属性列は判定に使わないため、ジオメトリのみ読み込む。
         mask_gdf = read_layer_dataframe(mask_resource, columns=[])
         mask_geometries = prepare_mask_geometries(mask_gdf.geometry)
-        print("マスクポリゴン数:", len(mask_geometries))
+        logger.info("マスクポリゴン数: %d", len(mask_geometries))
 
     output_path = resolve_output_path(args.output, args.city)
     cell_counts = write_grid_layers(

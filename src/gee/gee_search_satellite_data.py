@@ -812,7 +812,7 @@ def process_sensor_scenes(
         except GridMismatchError:
             # 失敗として記録して続けると出力されなかったことに気付きにくいため、全体を止める
             raise
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - 1画像の失敗で全体を止めない
             scene_index = scene_indices[index] if index < len(scene_indices) else "不明"
             logger.error(
                 "画像処理中にエラーが発生しました（%s, index=%s, scene_index=%s）: %s",

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -256,7 +257,7 @@ def fetch_wfs_page(url: str, timeout: int) -> tuple[list[dict[str, Any]], int]:
     return features, number_matched
 
 
-def _clip_to_roi(geom: Any, roi_union: Any) -> Any | None:
+def _clip_to_roi(geom: Any, roi_union: Any, dropped: Counter[str] | None = None) -> Any | None:
     """ジオメトリを ROI ポリゴンでクリップし、ポリゴンジオメトリを返す。
 
     ROI と交差しない場合、またはクリップ後にポリゴンが残らない場合は None を返す。
@@ -265,6 +266,8 @@ def _clip_to_roi(geom: Any, roi_union: Any) -> Any | None:
     Args:
         geom (Any): クリップ対象のジオメトリ（Shapely geometry）。
         roi_union (Any): ROI の統合ジオメトリ（EPSG:4326）。
+        dropped (Counter[str] | None): クリップの計算に失敗した件数を足し込むカウンタ。
+            None の場合は数えない。
 
     Returns:
         Any | None: クリップ後のポリゴンジオメトリ、または None。
@@ -273,7 +276,9 @@ def _clip_to_roi(geom: Any, roi_union: Any) -> Any | None:
         if not geom.intersects(roi_union):
             return None
         clipped = geom.intersection(roi_union)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 1件の失敗で取得全体を止めず、件数を数える
+        if dropped is not None:
+            dropped["クリップ"] += 1
         return None
 
     if clipped.is_empty:
@@ -298,7 +303,9 @@ def _clip_to_roi(geom: Any, roi_union: Any) -> Any | None:
     return None
 
 
-def parse_feature(feature: dict[str, Any], roi_union: Any) -> dict[str, Any] | None:
+def parse_feature(
+    feature: dict[str, Any], roi_union: Any, dropped: Counter[str] | None = None
+) -> dict[str, Any] | None:
     """GeoJSON Feature を保存用レコードに変換する。
 
     GeoServer が返すジオメトリを ROI ポリゴンでクリップする。
@@ -307,6 +314,8 @@ def parse_feature(feature: dict[str, Any], roi_union: Any) -> dict[str, Any] | N
     Args:
         feature (dict[str, Any]): GeoJSON Feature オブジェクト。
         roi_union (Any): ROI の統合ジオメトリ（EPSG:4326）。クリップに使用する。
+        dropped (Counter[str] | None): 形状の変換・クリップに失敗した件数を理由ごとに
+            足し込むカウンタ。None の場合は数えない。ROI 外などの除外は数えない。
 
     Returns:
         dict[str, Any] | None: 保存用レコード、または None。
@@ -317,7 +326,9 @@ def parse_feature(feature: dict[str, Any], roi_union: Any) -> dict[str, Any] | N
 
     try:
         geom = shape(geometry_dict)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 1件の失敗で取得全体を止めず、件数を数える
+        if dropped is not None:
+            dropped["変換"] += 1
         return None
 
     if not geom.is_valid:
@@ -326,7 +337,7 @@ def parse_feature(feature: dict[str, Any], roi_union: Any) -> dict[str, Any] | N
         return None
 
     # ROI ポリゴンでクリップ（BBOX の矩形外にはみ出た建物を除外）
-    geom = _clip_to_roi(geom, roi_union)
+    geom = _clip_to_roi(geom, roi_union, dropped)
     if geom is None:
         return None
 
@@ -394,7 +405,15 @@ def fetch_tile_records(
             len(features),
         )
 
-    records = [r for f in features if (r := parse_feature(f, roi_union)) is not None]
+    dropped: Counter[str] = Counter()
+    records = [r for f in features if (r := parse_feature(f, roi_union, dropped)) is not None]
+    if dropped:
+        logger.warning(
+            "タイル %d: 形状を処理できない建物を除外しました: 計 %d 件（%s）",
+            tile_index,
+            sum(dropped.values()),
+            "・".join(f"{reason} {count} 件" for reason, count in dropped.items()),
+        )
 
     tile_summary = {
         "tile_index": tile_index,

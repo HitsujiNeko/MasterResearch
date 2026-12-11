@@ -637,7 +637,7 @@ def run_check(name: str, check: Callable[..., CheckResult], *args: object) -> Ch
     """
     try:
         return check(*args)
-    except Exception as exc:  # 項目単位で捕捉し、残りの項目を判定し続ける
+    except Exception as exc:  # noqa: BLE001 - 項目単位で捕捉し、残りの項目を判定し続ける
         return CheckResult(
             name,
             STATUS_UNKNOWN,

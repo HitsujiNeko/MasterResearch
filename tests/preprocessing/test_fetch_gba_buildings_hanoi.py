@@ -9,7 +9,9 @@ ROI の読み込みとサマリーの保存は共通モジュール（`src.commo
 from __future__ import annotations
 
 import json
+import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -162,6 +164,81 @@ class TestFetchWfsPage:
         )
 
         assert target.fetch_wfs_page("https://example.invalid/wfs", 30) == ([], -1)
+
+
+class _UnclippableGeometry:
+    """ROI との交差の計算に失敗する形状。"""
+
+    is_valid = True
+    is_empty = False
+
+    def intersects(self, other: Any) -> bool:
+        """交差の判定で例外を送出する。"""
+        raise RuntimeError("意図的な失敗")
+
+
+class TestDroppedBuildingsLog:
+    """形状を処理できず除外した建物の件数ログのテスト。"""
+
+    def test_counts_conversion_failures_per_tile(
+        self,
+        square_feature: Callable[[float, float], dict[str, Any]],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """変換に失敗した件数をタイルにつき1回警告し、ROI 外の除外は数えない。"""
+        features = [
+            square_feature(0.0, 0.0),
+            {"geometry": {"type": "NotAGeometry"}},
+            square_feature(5.0, 5.0),
+            {"geometry": {"type": "NotAGeometry"}},
+        ]
+        monkeypatch.setattr(target, "fetch_wfs_page", lambda url, timeout: (features, 4))
+
+        with caplog.at_level(logging.WARNING, logger=target.logger.name):
+            records, summary_row = target.fetch_tile_records(
+                (0.0, 0.0, 1.0, 1.0), 7, 100, box(0.0, 0.0, 1.0, 1.0)
+            )
+
+        assert len(records) == 1
+        assert summary_row["record_count"] == 1
+        assert [record.getMessage() for record in caplog.records] == [
+            "タイル 7: 形状を処理できない建物を除外しました: 計 2 件（変換 2 件）"
+        ]
+
+    def test_counts_clip_failures(
+        self,
+        square_feature: Callable[[float, float], dict[str, Any]],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """クリップの計算に失敗した建物は「クリップ」に数える。"""
+        features = [square_feature(0.0, 0.0)]
+        monkeypatch.setattr(target, "fetch_wfs_page", lambda url, timeout: (features, 1))
+        monkeypatch.setattr(target, "shape", lambda geometry: _UnclippableGeometry())
+
+        with caplog.at_level(logging.WARNING, logger=target.logger.name):
+            records, _ = target.fetch_tile_records(
+                (0.0, 0.0, 1.0, 1.0), 1, 100, box(0.0, 0.0, 1.0, 1.0)
+            )
+
+        assert records == []
+        assert "計 1 件（クリップ 1 件）" in caplog.text
+
+    def test_no_log_when_nothing_fails(
+        self,
+        square_feature: Callable[[float, float], dict[str, Any]],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """失敗が無ければ警告を出さない。"""
+        features = [square_feature(0.0, 0.0), square_feature(5.0, 5.0)]
+        monkeypatch.setattr(target, "fetch_wfs_page", lambda url, timeout: (features, 2))
+
+        with caplog.at_level(logging.WARNING, logger=target.logger.name):
+            target.fetch_tile_records((0.0, 0.0, 1.0, 1.0), 1, 100, box(0.0, 0.0, 1.0, 1.0))
+
+        assert caplog.records == []
 
 
 class TestRun:

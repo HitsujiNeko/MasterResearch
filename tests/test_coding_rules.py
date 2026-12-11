@@ -2,13 +2,19 @@
 
 CodingRule.md 7章は、テキストを読み書きするときに `encoding` を指定すると定めている。
 指定しないと Windows では cp932 が使われる呼び出しがある。ruff にはこれを確かめるルールが
-無いため、`src/`・`scripts/`・`.claude/` の Python ファイルを構文解析して確かめる。
+無いため、`src/`・`scripts/`・`.claude/hooks/`・`.claude/skills/` の Python ファイルを
+構文解析して確かめる。
 
 次の呼び出しを対象にする。
 
 - pandas の `read_csv`・`to_csv`・`read_json`（`to_json` は `encoding` の引数を持たない）
-- `subprocess` の `run`・`check_output`・`Popen` で、出力を文字列として受け取るもの
+- `subprocess` の `run`・`check_output`・`Popen` で、出力を文字列として受け取るもの。
+  差し替え用の引数経由の呼び出し（`runner(...)` など）は、`text=True`・
+  `universal_newlines=True` を指定したもの
 - テキストモードの `open`・`Path.open` と、`Path.read_text`・`write_text`
+
+これ以外（`logging.FileHandler`・`tempfile.NamedTemporaryFile`・`gzip.open`・
+`io.TextIOWrapper`、モードを変数で渡す `Path.open` など）の指定漏れは検出しない。
 """
 
 from __future__ import annotations
@@ -28,6 +34,8 @@ PANDAS_TEXT_FUNCTIONS = {"read_csv", "to_csv", "read_json"}
 SUBPROCESS_FUNCTIONS = {"run", "check_output", "Popen"}
 # どれか 1 つでも指定すると、出力がバイト列ではなく文字列になる
 SUBPROCESS_TEXT_KEYWORDS = ("text", "universal_newlines", "errors")
+# そのうち、他の関数にも同名の引数がありにくいもの
+SUBPROCESS_TEXT_SWITCHES = ("text", "universal_newlines")
 # `Path.open` の第 1 引数（モード）の形。`fiona.open(path)` などの第 1 引数と区別する
 MODE_PATTERN = re.compile(r"[rwaxbt+]+")
 
@@ -59,6 +67,30 @@ def _looks_like_path_open(call: ast.Call) -> bool:
     return isinstance(first, ast.Constant) and bool(MODE_PATTERN.fullmatch(str(first.value)))
 
 
+def _reads_command_output_as_text(
+    call: ast.Call, name: str, owner: str, subprocess_names: set[str]
+) -> bool:
+    """呼び出しが、外部コマンドの出力を文字列として受け取る指定を持つかを返す。"""
+    keywords = _keywords(call)
+    # `runner=subprocess.run` のように差し替えた呼び出しは関数名で見分けられないため、
+    # `text=True`・`universal_newlines=True` は関数名に関係なく対象にする
+    if any(
+        isinstance(keywords.get(key), ast.Constant) and keywords[key].value is True
+        for key in SUBPROCESS_TEXT_SWITCHES
+    ):
+        return True
+    if name not in SUBPROCESS_FUNCTIONS:
+        return False
+    if owner != "subprocess" and name not in subprocess_names:
+        return False
+    # subprocess を直接呼ぶ場合は、定数でない指定（`text=flag`）と `errors` だけの指定も対象にする
+    return any(
+        key in keywords
+        and not (isinstance(keywords[key], ast.Constant) and not keywords[key].value)
+        for key in SUBPROCESS_TEXT_KEYWORDS
+    )
+
+
 def _lacks_encoding(call: ast.Call, subprocess_names: set[str]) -> bool:
     """呼び出しが、`encoding` の指定が必要なのに指定していないかを返す。
 
@@ -76,14 +108,8 @@ def _lacks_encoding(call: ast.Call, subprocess_names: set[str]) -> bool:
 
     if name in PANDAS_TEXT_FUNCTIONS:
         return "encoding" not in _keywords(call)
-    if name in SUBPROCESS_FUNCTIONS and (owner == "subprocess" or name in subprocess_names):
-        keywords = _keywords(call)
-        returns_text = any(
-            key in keywords
-            and not (isinstance(keywords[key], ast.Constant) and not keywords[key].value)
-            for key in SUBPROCESS_TEXT_KEYWORDS
-        )
-        return returns_text and "encoding" not in keywords
+    if _reads_command_output_as_text(call, name, owner, subprocess_names):
+        return "encoding" not in _keywords(call)
     if name == "open" and owner in ("", "io"):
         return _is_text_mode(call, 1) and _argument(call, "encoding", 3) is None
     if name == "open" and _looks_like_path_open(call):
@@ -144,6 +170,8 @@ def test_search_roots_have_python_files(root: str) -> None:
         "subprocess.check_output(command, universal_newlines=True)",
         "subprocess.Popen(command, errors='replace')",
         "from subprocess import run\nrun(command, text=True)",
+        "runner(command, text=True)",
+        "self.runner(command, universal_newlines=True)",
         "open(path)",
         "open(path, 'w')",
         "open(path, mode=mode)",
@@ -168,7 +196,8 @@ def test_missing_encoding_is_detected(source: str) -> None:
         "subprocess.run(command)",
         "subprocess.run(command, text=False)",
         "subprocess.run(command, text=True, encoding='utf-8')",
-        "runner.run(command, text=True)",
+        "runner(command, text=True, encoding='utf-8')",
+        "axes.annotate(text='見出し', xy=point)",
         "open(path, encoding='utf-8')",
         "open(path, 'r', -1, 'utf-8')",
         "open(path, 'rb')",

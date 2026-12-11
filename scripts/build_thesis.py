@@ -450,6 +450,9 @@ def export_pdf_with_word(docx: Path, pdf: Path) -> None:
         errors="replace",
         env=env,
         timeout=WORD_TIMEOUT_SECONDS,
+        # スクリプトで変えた出力の文字コードは、同じコンソールを使う呼び出し元にも残る。
+        # 呼び出し元を変えないよう、PowerShell は画面に出ない別のコンソールで起動する
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
 

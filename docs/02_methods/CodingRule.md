@@ -221,9 +221,9 @@ if __name__ == "__main__":
   - `open`・`Path.read_text`・`Path.write_text`（テキストモード）: `encoding="utf-8"`。BOM つきの UTF-8 ファイル（Excel で保存した CSV など）を読むときは `encoding="utf-8-sig"`
   - pandas の `read_csv`・`to_csv`・`read_json` など、テキスト形式（CSV・JSON など）の入出力: `encoding="utf-8"`（pandas の既定も UTF-8 だが、読み手に分かるよう明示する）。GeoPackage・GeoTIFF などのバイナリ形式では指定しない
   - `subprocess.run(..., text=True)` など、外部コマンドの出力を文字列として受け取る呼び出し: そのコマンドが出力する文字コードを指定する（git・gh・pandoc などは `"utf-8"`。Windows 標準のコマンドなど cp932 で出力するものは `"cp932"`）
-    - GDAL のコマンド（`ogr2ogr`・`ogrinfo`）は `"utf-8"`。地物の属性値は元のバイト列のまま出ることがあるため、`errors="replace"` を併せて指定する
-    - PowerShell の出力の文字コードはコンソールの設定で変わるため、スクリプトの先頭で `[Console]::OutputEncoding` を UTF-8 にしてから `"utf-8"` を指定する
-  - `src/`・`scripts/`・`.claude/` の指定漏れは、`tests/test_coding_rules.py` が構文解析で確かめる
+    - GDAL のコマンド（`ogr2ogr`・`ogrinfo`）は `"utf-8"`。地物の属性値は元のバイト列のまま出ることがあり、Windows が返すエラー文は cp932 で混ざることがあるため、`errors="replace"` を併せて指定する
+    - PowerShell の出力の文字コードはコンソールの設定で変わるため、スクリプトの先頭で `[Console]::OutputEncoding` を UTF-8 にしてから `"utf-8"` を指定する。この設定は同じコンソールを使う呼び出し元にも残るため、`creationflags` に `subprocess.CREATE_NO_WINDOW` を指定して別のコンソールで起動する
+  - `src/`・`scripts/`・`.claude/hooks/`・`.claude/skills/` の指定漏れは、`tests/test_coding_rules.py` が構文解析で確かめる。確かめるのは同ファイルの docstring に挙げた呼び出しだけで、それ以外（`logging.FileHandler`・`tempfile.NamedTemporaryFile` など）の指定漏れは検出しない
 
 ## 8. コーディングの基本方針
 
@@ -390,7 +390,7 @@ PR作成時・`main` へのpush時にも自動実行される（[setup.md 12章]
 - import しただけで副作用が起きないこと・環境変数と `sys.path` を書き換えていないこと（[5.2](#52-モジュールの最上位に書くものimport-時の副作用の禁止)）
 - ログと `print` の使い分け、ログの設定を `main()` の中だけで行っていること（[5.3](#53-ログと標準出力)）
 - CLI の関数名・実行方法（[5.4](#54-cli-スクリプトの構成雛形)）
-- テキストの読み書き（ファイル・pandas のテキスト形式・外部コマンドの出力）での `encoding` の指定（[7章](#7-パスの扱い再現性)）。指定の有無は `src/`・`scripts/`・`.claude/` では `tests/test_coding_rules.py` が確かめるため、指定した値が出力の文字コードに合っているかと、`tests/` を点検する
+- テキストの読み書き（ファイル・pandas のテキスト形式・外部コマンドの出力）での `encoding` の指定（[7章](#7-パスの扱い再現性)）。`src/`・`scripts/`・`.claude/hooks/`・`.claude/skills/` の指定の有無は、`tests/test_coding_rules.py` が対象とする呼び出しについてはテストが確かめる。指定した値が出力の文字コードに合っているか、テストの対象外の呼び出し、`tests/` を点検する
 - テスト関数の docstring の中身（何を確かめるテストかが日本語で書かれているか。有無は ruff が検査する。[11.1](#111-基本ルール)）
 - ファイルヘッダー形式（module docstringへの一本化）
 - 絶対パスの扱い（研究データパス禁止／外部ツール探索パスの許容）

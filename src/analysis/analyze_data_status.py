@@ -44,7 +44,7 @@ def analyze_gis_data() -> dict[str, Any]:
                 # エンコーディングエラー時は、latin1で試行
                 try:
                     gdf = gpd.read_file(str(gpkg_file), encoding="latin1")
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001 - 失敗の型を問わず fiona の直接読込を試す
                     print(f"  latin1での読込にも失敗（{e}）。fionaで直接読込を試行します。")
                     # 最終手段：fionaで直接読み込み、geometryのみ取得
                     import fiona
@@ -91,7 +91,7 @@ def analyze_gis_data() -> dict[str, Any]:
                         print("  空間範囲（WGS84）:")
                         print(f"    経度: {bounds_wgs84[0]:.6f} ～ {bounds_wgs84[2]:.6f}")
                         print(f"    緯度: {bounds_wgs84[1]:.6f} ～ {bounds_wgs84[3]:.6f}")
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - 変換に失敗しても残りの情報は記録する
                         print(f"  WGS84変換失敗: {e}")
             else:
                 # CRS未定義の場合、座標範囲からVN-2000 (EPSG:5897)と推定して変換
@@ -105,7 +105,7 @@ def analyze_gis_data() -> dict[str, Any]:
                         print(f"    経度: {bounds_wgs84[0]:.6f} ～ {bounds_wgs84[2]:.6f}")
                         print(f"    緯度: {bounds_wgs84[1]:.6f} ～ {bounds_wgs84[3]:.6f}")
                         crs_assumed = HANOI_VN2000_CRS
-                    except Exception as e:
+                    except Exception as e:  # noqa: BLE001 - 変換に失敗しても残りの情報は記録する
                         print(f"  WGS84変換失敗: {e}")
 
             # 結果保存
@@ -133,7 +133,7 @@ def analyze_gis_data() -> dict[str, Any]:
                     "lat_max": float(bounds_wgs84[3]),
                 }
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - 1ファイルの失敗で全体を止めない
             print(f"  エラー: {e}")
             gis_results[suffix] = {"error": str(e)}
 
@@ -217,7 +217,7 @@ def analyze_lst_data() -> dict[str, Any]:
                         "lat_max": float(bounds_wgs84[3]),
                     },
                 }
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - 1ファイルの失敗で全体を止めない
                 print(f"  {roi_file.name}: エラー - {e}")
 
         lst_results["roi"] = roi_info

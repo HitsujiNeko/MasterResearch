@@ -27,6 +27,11 @@ LOG_FILE_PATH = Path("data/output/merge_vector_fixed.log")
 
 SUFFIXES = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
 
+# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外）。
+# 出力を文字に変換できない場合は呼び出し元に例外が届かない（Windows では出力が None になる）ため、
+# 候補を調べる呼び出しは errors="replace" で読む
+_TOOL_ERRORS = (OSError, subprocess.CalledProcessError)
+
 
 def get_ogrinfo_path(ogr2ogr_path: str) -> str:
     """Resolve the matching ogrinfo executable for the selected ogr2ogr."""
@@ -43,12 +48,26 @@ def get_ogrinfo_path(ogr2ogr_path: str) -> str:
 
 
 def has_dgnv8_support(ogrinfo_path: str) -> bool:
-    """Check whether the GDAL build exposes a DGNv8-capable driver."""
+    """GDAL が DGNv8 対応ドライバを公開しているか確認する。
+
+    Args:
+        ogrinfo_path (str): 実行する ogrinfo のパス。
+
+    Returns:
+        bool: 対応していれば True。対応していない場合と、ogrinfo を実行できない場合は False。
+    """
     try:
         result = subprocess.run(
-            [ogrinfo_path, "--formats"], capture_output=True, text=True, check=True
+            [ogrinfo_path, "--formats"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            check=True,
         )
-    except Exception:
+    except _TOOL_ERRORS as error:
+        logger.warning(
+            "ogrinfo を実行できないため DGNv8 非対応とみなします（%s）: %s", ogrinfo_path, error
+        )
         return False
 
     formats_text = f"{result.stdout}\n{result.stderr}".lower()
@@ -81,7 +100,9 @@ def get_ogr2ogr_path(require_dgnv8: bool = True) -> str:
 
     for path in candidates:
         try:
-            result = subprocess.run([path, "--version"], capture_output=True, text=True, check=True)
+            result = subprocess.run(
+                [path, "--version"], capture_output=True, text=True, errors="replace", check=True
+            )
             version = result.stdout.strip()
             ogrinfo_path = get_ogrinfo_path(path)
             dgnv8_supported = has_dgnv8_support(ogrinfo_path)
@@ -93,8 +114,8 @@ def get_ogr2ogr_path(require_dgnv8: bool = True) -> str:
             logger.info(f"バージョン: {version}")
             logger.info(f"DGNv8 support: {dgnv8_supported}")
             return path
-        except Exception:
-            pass
+        except _TOOL_ERRORS as error:
+            logger.warning("ogr2ogr の候補を実行できないため使いません（%s）: %s", path, error)
 
     if require_dgnv8:
         raise SystemExit(

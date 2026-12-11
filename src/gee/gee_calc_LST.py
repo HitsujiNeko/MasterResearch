@@ -299,7 +299,7 @@ def process_sensor(sensor: str, config: dict, roi: ee.Geometry) -> tuple[list[di
                     f"平均={mean_str}, "
                     f"有効ピクセル={result['valid_pixel_ratio']:.1f}%"
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - 1画像の失敗で全体を止めない
                 logger.error(f"{sensor_label} 画像 {i} の処理中にエラーが発生しました: {e}")
                 continue
 

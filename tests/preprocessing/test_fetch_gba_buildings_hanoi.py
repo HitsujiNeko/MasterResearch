@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -165,18 +166,6 @@ class TestFetchWfsPage:
         assert target.fetch_wfs_page("https://example.invalid/wfs", 30) == ([], -1)
 
 
-def _square_feature(minx: float, miny: float) -> dict[str, Any]:
-    """一辺 0.1 度の正方形の建物 Feature を作る。"""
-    ring = [
-        [minx, miny],
-        [minx + 0.1, miny],
-        [minx + 0.1, miny + 0.1],
-        [minx, miny + 0.1],
-        [minx, miny],
-    ]
-    return {"geometry": {"type": "Polygon", "coordinates": [ring]}, "properties": {}}
-
-
 class _UnclippableGeometry:
     """ROI との交差の計算に失敗する形状。"""
 
@@ -192,13 +181,16 @@ class TestDroppedBuildingsLog:
     """形状を処理できず除外した建物の件数ログのテスト。"""
 
     def test_counts_conversion_failures_per_tile(
-        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+        self,
+        square_feature: Callable[[float, float], dict[str, Any]],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """変換に失敗した件数をタイルにつき1回警告し、ROI 外の除外は数えない。"""
         features = [
-            _square_feature(0.0, 0.0),
+            square_feature(0.0, 0.0),
             {"geometry": {"type": "NotAGeometry"}},
-            _square_feature(5.0, 5.0),
+            square_feature(5.0, 5.0),
             {"geometry": {"type": "NotAGeometry"}},
         ]
         monkeypatch.setattr(target, "fetch_wfs_page", lambda url, timeout: (features, 4))
@@ -215,10 +207,13 @@ class TestDroppedBuildingsLog:
         ]
 
     def test_counts_clip_failures(
-        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+        self,
+        square_feature: Callable[[float, float], dict[str, Any]],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """クリップの計算に失敗した建物は「クリップ」に数える。"""
-        features = [_square_feature(0.0, 0.0)]
+        features = [square_feature(0.0, 0.0)]
         monkeypatch.setattr(target, "fetch_wfs_page", lambda url, timeout: (features, 1))
         monkeypatch.setattr(target, "shape", lambda geometry: _UnclippableGeometry())
 
@@ -231,10 +226,13 @@ class TestDroppedBuildingsLog:
         assert "計 1 件（クリップ 1 件）" in caplog.text
 
     def test_no_log_when_nothing_fails(
-        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+        self,
+        square_feature: Callable[[float, float], dict[str, Any]],
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """失敗が無ければ警告を出さない。"""
-        features = [_square_feature(0.0, 0.0), _square_feature(5.0, 5.0)]
+        features = [square_feature(0.0, 0.0), square_feature(5.0, 5.0)]
         monkeypatch.setattr(target, "fetch_wfs_page", lambda url, timeout: (features, 2))
 
         with caplog.at_level(logging.WARNING, logger=target.logger.name):

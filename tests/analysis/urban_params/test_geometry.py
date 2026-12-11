@@ -316,7 +316,6 @@ def test_compute_line_length_diagonal(diagonal_line_resource) -> None:
     assert length.sum() == pytest.approx(expected_total, rel=1e-6)
 
 
-_BOWTIE = {"type": "Polygon", "coordinates": [[(0, 0), (1, 1), (1, 0), (0, 1), (0, 0)]]}
 _GEOMETRY_LOGGER = "src.analysis.urban_params.geometry"
 
 
@@ -348,13 +347,15 @@ def test_project_geometry_safe_counts_drop_reason(geometry: dict, reason: str) -
     assert dropped == {reason: 1}
 
 
-def test_project_geometry_safe_counts_repair_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_project_geometry_safe_counts_repair_failure(
+    bowtie_geometry: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
     """不正なジオメトリの修復に失敗した場合は「修復」に数える。"""
     identity = Transformer.from_crs(ANALYSIS_CRS, ANALYSIS_CRS, always_xy=True)
     monkeypatch.setattr(geometry_module, "make_valid", _raise_error)
     dropped: Counter[str] = Counter()
 
-    assert project_geometry_safe(_BOWTIE, identity, dropped) is None
+    assert project_geometry_safe(bowtie_geometry, identity, dropped) is None
     assert dropped == {DROP_REASON_REPAIR: 1}
 
 
@@ -371,18 +372,14 @@ def test_project_geometry_safe_counts_projection_failure() -> None:
 def test_dropped_features_are_logged_once_per_layer(
     compute: Any,
     polygon_resource,
+    polygon_records_with_drops: list[dict[str, Any]],
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """捨てた地物はレイヤにつき1回、理由ごとの件数で警告し、残りの地物は集計する。"""
-    square = [[(0, 60), (20, 60), (20, 80), (0, 80), (0, 60)]]
-    features = [
-        {"geometry": {"type": "NotAGeometry"}},
-        {"geometry": {"type": "Polygon", "coordinates": square}},
-        {"geometry": {"type": "NotAGeometry"}},
-        {"geometry": {"type": "Polygon", "coordinates": []}},
-    ]
-    monkeypatch.setattr(geometry_module, "iter_feature_records", lambda *_args: iter(features))
+    monkeypatch.setattr(
+        geometry_module, "iter_feature_records", lambda *_args: iter(polygon_records_with_drops)
+    )
     grid_spec = build_grid(ANALYSIS_BBOX, ANALYSIS_CRS, coarse_res_m=20.0, fine_res_m=10.0)
 
     with caplog.at_level(logging.WARNING, logger=_GEOMETRY_LOGGER):
@@ -409,14 +406,15 @@ def test_no_log_when_nothing_is_dropped(
 
 
 def test_compute_line_length_logs_dropped_features(
-    line_resource, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    line_resource,
+    line_records_with_drops: list[dict[str, Any]],
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """ラインレイヤで捨てた地物も件数を警告する。"""
-    features = [
-        {"geometry": {"type": "NotAGeometry"}},
-        {"geometry": {"type": "LineString", "coordinates": [(0, 65), (80, 65)]}},
-    ]
-    monkeypatch.setattr(geometry_module, "iter_feature_records", lambda *_args: iter(features))
+    monkeypatch.setattr(
+        geometry_module, "iter_feature_records", lambda *_args: iter(line_records_with_drops)
+    )
     grid_spec = build_grid(ANALYSIS_BBOX, ANALYSIS_CRS, coarse_res_m=20.0, fine_res_m=10.0)
 
     with caplog.at_level(logging.WARNING, logger=_GEOMETRY_LOGGER):

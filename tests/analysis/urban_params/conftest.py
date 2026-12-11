@@ -435,3 +435,30 @@ def diagonal_line_resource(tmp_path: Path) -> LayerResource:
             }
         )
     return _make_layer_resource(gpkg_path, "data")
+
+
+@pytest.fixture()
+def bowtie_geometry() -> dict[str, Any]:
+    """自己交差していて修復が必要なポリゴン。"""
+    return {"type": "Polygon", "coordinates": [[(0, 0), (1, 1), (1, 0), (0, 1), (0, 0)]]}
+
+
+@pytest.fixture()
+def polygon_records_with_drops() -> list[dict[str, Any]]:
+    """正常な正方形1件と、捨てられる地物3件（変換できない2件・空の形状1件）。"""
+    square = [[(0, 60), (20, 60), (20, 80), (0, 80), (0, 60)]]
+    return [
+        {"geometry": {"type": "NotAGeometry"}},
+        {"geometry": {"type": "Polygon", "coordinates": square}},
+        {"geometry": {"type": "NotAGeometry"}},
+        {"geometry": {"type": "Polygon", "coordinates": []}},
+    ]
+
+
+@pytest.fixture()
+def line_records_with_drops() -> list[dict[str, Any]]:
+    """長さ80mの水平線1件と、変換できない地物1件。"""
+    return [
+        {"geometry": {"type": "NotAGeometry"}},
+        {"geometry": {"type": "LineString", "coordinates": [(0, 65), (80, 65)]}},
+    ]

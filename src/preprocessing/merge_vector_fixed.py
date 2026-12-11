@@ -48,7 +48,14 @@ def get_ogrinfo_path(ogr2ogr_path: str) -> str:
 
 
 def has_dgnv8_support(ogrinfo_path: str) -> bool:
-    """Check whether the GDAL build exposes a DGNv8-capable driver."""
+    """GDAL が DGNv8 対応ドライバを公開しているか確認する。
+
+    Args:
+        ogrinfo_path (str): 実行する ogrinfo のパス。
+
+    Returns:
+        bool: 対応していれば True。対応していない場合と、ogrinfo を実行できない場合は False。
+    """
     try:
         result = subprocess.run(
             [ogrinfo_path, "--formats"],

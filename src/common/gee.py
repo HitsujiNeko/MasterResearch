@@ -29,15 +29,15 @@ def authenticate_gee(project_id: str) -> None:
     """
     try:
         ee.Initialize(project=project_id)
-        logger.info(f"GEEはすでに認証されています（プロジェクト: {project_id}）")
+        logger.info("GEEはすでに認証されています（プロジェクト: %s）", project_id)
     except Exception:  # noqa: BLE001 - 未認証の例外は型が複数あるため、まとめて認証へ進む
         logger.info("GEEを認証しています…")
         try:
             ee.Authenticate()
             ee.Initialize(project=project_id)
-            logger.info(f"GEE認証に成功しました（プロジェクト: {project_id}）")
+            logger.info("GEE認証に成功しました（プロジェクト: %s）", project_id)
         except Exception as exc:
-            logger.error(f"GEE認証エラー: {exc}")
+            logger.error("GEE認証エラー: %s", exc)
             raise
 
 

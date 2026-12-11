@@ -25,11 +25,14 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import logging
 import re
 import subprocess
 import sys
 from collections.abc import Sequence
 from typing import NamedTuple
+
+logger = logging.getLogger(__name__)
 
 # 終了コード（1 は Python の起動失敗等と重なるため使わない）
 EXIT_OK = 0
@@ -350,13 +353,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     想定外の例外も 2 とし、実行エラーの終了コードを 1 つにまとめる。
     """
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     try:
         return run(argv)
     except ChangeCategoryError as error:
-        print(f"エラー: {error}", file=sys.stderr)
+        logger.error("%s", error)
         return EXIT_ERROR
     except Exception as error:  # noqa: BLE001 - 想定外の例外も終了コード 2 にまとめる
-        print(f"エラー: 想定外のエラーで判定できませんでした: {error!r}", file=sys.stderr)
+        logger.error("想定外のエラーで判定できませんでした: %r", error)
         return EXIT_ERROR
 
 

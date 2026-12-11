@@ -356,7 +356,7 @@ class TestMergeToGeopackage:
         assert (stats["processed_files"], stats["failed_files"]) == (1, 2)
         assert stats["errors"] == [
             {"file": "b.dgn", "error": "broken geometry"},
-            {"file": "c.dgn", "error": "Timeout (300s)"},
+            {"file": "c.dgn", "error": "タイムアウト（300秒）"},
         ]
 
     def test_stops_when_initialization_fails(

@@ -261,7 +261,7 @@ class TestAppendRemainingFiles:
         # エラー出力は先頭 300 文字に切り詰める
         assert stats["errors"] == [
             {"file": "b.dgn", "error": "x" * 300},
-            {"file": "c.dgn", "error": "Timeout (60s)"},
+            {"file": "c.dgn", "error": "タイムアウト（60秒）"},
         ]
 
 

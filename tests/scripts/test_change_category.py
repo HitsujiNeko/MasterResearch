@@ -284,12 +284,12 @@ class TestMainWithPaths:
         assert target.main(["--expect", "S", "  tests/a.py  "]) == 0
         assert "S  tests/a.py  [tests/*: テストのみの変更]" in capsys.readouterr().out
 
-    def test_paths_with_base_is_error(self, capsys: pytest.CaptureFixture[str]) -> None:
-        """パス指定と --base の併用は 2 を返し、標準エラーに理由を出す。"""
+    def test_paths_with_base_is_error(self, caplog: pytest.LogCaptureFixture) -> None:
+        """パス指定と --base の併用は 2 を返し、理由をエラーログに出す。"""
         exit_code = target.main(["--base", "main", "tests/a.py"])
 
         assert exit_code == 2
-        assert "併用できません" in capsys.readouterr().err
+        assert "併用できません" in caplog.text
 
     def test_absolute_path_is_error(self, capsys: pytest.CaptureFixture[str]) -> None:
         """絶対パスは 2 を返す。"""
@@ -300,7 +300,7 @@ class TestMainWithPaths:
         assert target.main(["--expect", "R", "src/analysis/x.py", "tests/a.py"]) == 0
 
     def test_unexpected_exception_returns_2(
-        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
     ) -> None:
         """想定外の例外は 2 を返す（区分違反の 1 と取り違えないため）。"""
 
@@ -310,10 +310,10 @@ class TestMainWithPaths:
         monkeypatch.setattr(target.subprocess, "run", raise_permission_error)
 
         assert target.main(["--expect", "S"]) == 2
-        assert "想定外のエラー" in capsys.readouterr().err
+        assert "想定外のエラー" in caplog.text
 
     def test_git_not_found_returns_2(
-        self, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
     ) -> None:
         """git コマンドが見つからない場合は 2 を返す。"""
 
@@ -323,7 +323,7 @@ class TestMainWithPaths:
         monkeypatch.setattr(target.subprocess, "run", raise_file_not_found)
 
         assert target.main([]) == 2
-        assert "git コマンドが見つかりません" in capsys.readouterr().err
+        assert "git コマンドが見つかりません" in caplog.text
 
     def test_invalid_expect_exits_2(self) -> None:
         """--expect に R/S/D 以外を渡すと argparse が終了コード 2 で止める。"""
@@ -387,13 +387,13 @@ class TestGitMode:
         self,
         git_repo: Path,
         monkeypatch: pytest.MonkeyPatch,
-        capsys: pytest.CaptureFixture[str],
+        caplog: pytest.LogCaptureFixture,
     ) -> None:
         """差分 0 件は 2 を返す。"""
         monkeypatch.chdir(git_repo)
 
         assert target.main(["--base", "main"]) == 2
-        assert "差分がありません" in capsys.readouterr().err
+        assert "差分がありません" in caplog.text
 
     def test_main_judges_diff(
         self,

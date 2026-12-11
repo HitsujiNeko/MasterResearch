@@ -583,8 +583,8 @@ def run(args: argparse.Namespace) -> list[str]:
         scene_index = scene["scene_index"]
         try:
             summary = compute_scene_summary(scene_index, roi, args.threshold_c)
-        except Exception as error:  # noqa: BLE001 - 1シーンの失敗で全体を止めない
-            logger.error("集計に失敗しました（scene_index=%s）: %s", scene_index, error)
+        except Exception as error:  # 1シーンの失敗で全体を止めない
+            logger.exception("集計に失敗しました（scene_index=%s）: %s", scene_index, error)
             failures.append(scene_index)
             continue
         anomaly_row = build_anomaly_row(scene, summary["anomaly"], args.threshold_c)

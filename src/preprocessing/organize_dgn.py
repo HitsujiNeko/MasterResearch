@@ -95,7 +95,7 @@ def copy_files(
             copied += 1
             logger.info("コピーしました: %s -> %s", src, dst)
 
-    print(f"\n集計: total_found={total}, copied={copied}, skipped={skipped}")
+    print(f"\n集計: 検出={total}, コピー={copied}, スキップ={skipped}")
 
 
 def main() -> None:

@@ -332,8 +332,12 @@ def write_bibtex(
     return len(bib_rows)
 
 
-def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    """コマンドライン引数を解析する。"""
+def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(description="文献データベースから論文用の .bib を生成する")
     parser.add_argument(
         "--output",
@@ -351,7 +355,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> int:
     """.bib を生成する。終了コードを返す（0: 成功、2: 失敗）。"""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    args = parse_args(argv)
+    args = parse_arguments(argv)
     try:
         count = write_bibtex(args.output, args.database, args.bibliography)
     except FileNotFoundError as exc:
@@ -375,4 +379,4 @@ def _configure_utf8_output() -> None:
 
 if __name__ == "__main__":
     _configure_utf8_output()
-    sys.exit(main())
+    raise SystemExit(main())

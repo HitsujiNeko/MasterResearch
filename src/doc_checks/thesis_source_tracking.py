@@ -23,7 +23,6 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -150,6 +149,26 @@ def _stamp_and_report(section_file: Path, project_root: Path) -> bool:
     return result.is_ok
 
 
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
+    parser = argparse.ArgumentParser(description="論文の節が依拠する正本の更新を検出する")
+    parser.add_argument(
+        "--stamp",
+        nargs="+",
+        type=Path,
+        metavar="SECTION_FILE",
+        help="指定した節ファイル（リポジトリルートからの相対パス）の正本のハッシュを"
+        " HEAD 時点の値に書き換える",
+    )
+    return parser.parse_args(argv)
+
+
 def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> int:
     """検出結果を表示する。`--stamp` 指定時は節ファイルのハッシュを書き換える。
 
@@ -161,16 +180,7 @@ def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> in
         `--stamp` では、記録できなかった行がある・記録する正本が1件も無い・
         節ファイルが無い場合に1。
     """
-    parser = argparse.ArgumentParser(description="論文の節が依拠する正本の更新を検出する")
-    parser.add_argument(
-        "--stamp",
-        nargs="+",
-        type=Path,
-        metavar="SECTION_FILE",
-        help="指定した節ファイル（リポジトリルートからの相対パス）の正本のハッシュを"
-        " HEAD 時点の値に書き換える",
-    )
-    args = parser.parse_args(argv)
+    args = parse_arguments(argv)
 
     if args.stamp:
         results = [_stamp_and_report(section_file, project_root) for section_file in args.stamp]
@@ -189,4 +199,4 @@ def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> in
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

@@ -957,8 +957,12 @@ def _positive_float(value: str) -> float:
     return number
 
 
-def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    """コマンドライン引数を解釈する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(description="分析を再実行して保存済み結果と照合する")
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--target", action="append", help="実行する構成名（複数指定可）")
@@ -999,7 +1003,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。終了コードはモジュールの説明を参照。"""
     configure_logging()
     force_utf8_output()
-    args = _parse_args(argv)
+    args = parse_arguments(argv)
     project_root = PROJECT_ROOT
     try:
         targets = select_targets(

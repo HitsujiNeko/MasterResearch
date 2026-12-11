@@ -718,8 +718,12 @@ def non_negative_int(value: str) -> int:
     return number
 
 
-def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    """コマンドライン引数を解釈する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(description="外部依存（認証・環境）のヘルスチェック")
     parser.add_argument(
         "--warn-days",
@@ -750,7 +754,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。問題があれば 1、無ければ 0 を返す。"""
     force_utf8_output()
-    args = _parse_args(argv)
+    args = parse_arguments(argv)
     environment = dict(os.environ)
     now = dt.datetime.now(dt.UTC)
 

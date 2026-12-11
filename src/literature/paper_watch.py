@@ -245,8 +245,12 @@ def write_watch_candidates_csv(candidates: list[Candidate], output_path: Path) -
             )
 
 
-def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    """コマンドライン引数を解釈する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(
         description="OpenAlex 新着文献ウォッチ（研究テーマ関連の新着論文検索）"
     )
@@ -295,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。"""
     force_utf8_output()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    args = _parse_args(argv)
+    args = parse_arguments(argv)
     csv_path = resolve_existing_path(Path(args.csv))
 
     candidates, from_date, fetched_ok = watch(

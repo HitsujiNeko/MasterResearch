@@ -285,7 +285,7 @@ def check_expected(results: Sequence[PathResult], expected: str) -> tuple[int, l
     return EXIT_OK, [f"確定済みの区分 {expected} と矛盾するパスはありません。"]
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_argument_parser() -> argparse.ArgumentParser:
     """コマンドライン引数のパーサーを作る。"""
     parser = argparse.ArgumentParser(
         description="変更区分（R／S）を差分パスから判定する（D は内容で決まるため判定しない）。",
@@ -312,6 +312,17 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
+    return build_argument_parser().parse_args(argv)
+
+
 def run(argv: Sequence[str] | None = None) -> int:
     """判定を実行して結果を標準出力に書き、終了コードを返す。
 
@@ -324,7 +335,7 @@ def run(argv: Sequence[str] | None = None) -> int:
     Raises:
         ChangeCategoryError: 判定を続行できない場合。
     """
-    args = build_parser().parse_args(argv)
+    args = parse_arguments(argv)
     if args.paths and args.base is not None:
         raise ChangeCategoryError("パス指定と --base は併用できません")
     if args.paths:
@@ -377,4 +388,4 @@ def _configure_utf8_output() -> None:
 
 if __name__ == "__main__":
     _configure_utf8_output()
-    sys.exit(main())
+    raise SystemExit(main())

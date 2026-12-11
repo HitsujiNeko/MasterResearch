@@ -6,10 +6,10 @@ JRC の候補（月次 2021-09・Occurrence 50% 以上・25% 以上）と、他�
 （据え置き・正規化）の組み合わせごとに 1 本ずつ書き出す。主採用のデータセットには書き込まない。
 
 方法上の要点:
-- **集約**: `compare_water_sources` と同じ関数（`aggregate_binary_water`。中身は
+- **集約**: `compare_water_sources` と同じ関数（`water_comparison.aggregate_binary_water`。中身は
   `LULC_WATER_COV` と同じ `aggregate_class_fractions_to_grid`）と同じ正準グリッドを使う。
 - **セルの有効条件**: 有効画素率が `MIN_VALID_RATIO` 以上のセルだけを有効とする
-  （`compare_water_sources.binarize_fraction` の有効条件と同じ）。
+  （`water_comparison.binarize_fraction` の有効条件と同じ）。
 - **共通セル集合**: GLC の `LULC_WATER_COV` が欠測でなく、JRC の全候補が有効なセル。
   派生データセットでは、この集合の外の `LULC_WATER_COV` を欠測にする。分析スクリプトは
   この列に非 NULL を要求するため、どの派生データセットでも有効母集団が同じになる。
@@ -44,12 +44,25 @@ import numpy as np
 import pandas as pd
 import pyogrio
 
-from src.analysis.build_dataset import (
+from src.analysis.urban_params.config import POPULATION_BASE_COLUMNS
+from src.analysis.urban_params.params.lulc import COLUMN_TO_COMMON_CLASS
+from src.analysis.urban_params.tables import write_attribute_table
+from src.common.analysis_dataset import IN_ANALYSIS_AREA_COLUMN
+from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.dataset_tables import (
     WATER_DOMINANT_THRESHOLD,
     population_filled_flag_column,
     resolve_dataset_path,
 )
-from src.analysis.compare_water_sources import (
+from src.common.log_setup import configure_logging
+from src.common.paths import (
+    prepare_output_path,
+    resolve_existing_path,
+    resolve_relative_to_project_root,
+    to_project_relative_string,
+)
+from src.common.summary import build_provenance, describe_input_files, save_summary
+from src.common.water_comparison import (
     CELL_ID_COLUMN,
     CITY,
     COARSE_RES_M,
@@ -66,25 +79,15 @@ from src.analysis.compare_water_sources import (
     build_roi_canonical_grid,
     locate_cells,
 )
-from src.analysis.compare_water_sources import WATCH_PATHS as WATER_SOURCE_WATCH_PATHS
-from src.analysis.urban_params.config import POPULATION_BASE_COLUMNS
-from src.analysis.urban_params.params.lulc import COLUMN_TO_COMMON_CLASS
-from src.analysis.urban_params.tables import write_attribute_table
-from src.common.analysis_dataset import IN_ANALYSIS_AREA_COLUMN
-from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
-from src.common.log_setup import configure_logging
-from src.common.paths import (
-    prepare_output_path,
-    resolve_existing_path,
-    resolve_relative_to_project_root,
-    to_project_relative_string,
+from src.common.water_comparison import (
+    WATCH_PATHS as WATER_SOURCE_WATCH_PATHS,
 )
-from src.common.summary import build_provenance, describe_input_files, save_summary
 
 SCRIPT_NAME = "src.analysis.build_water_sensitivity_datasets"
 # 集約・グリッド・書き出し・人口補完の定義が変わると結果が変わるため監視に加える。
-# `WATER_SOURCE_WATCH_PATHS` は compare_water_sources の追加監視パスで、そのスクリプト自体を
-# 含まない。集約の関数・定数を import しているため、compare_water_sources.py も直接書く
+# compare_water_sources.py と build_dataset.py は import していないが、同じ手順で水域率や
+# データセットを作るスクリプトであるため、陳腐化の見逃しを避ける側で監視する。
+# `WATER_SOURCE_WATCH_PATHS` は compare_water_sources の追加監視パス
 WATCH_PATHS: tuple[str, ...] = (
     "src/analysis/compare_water_sources.py",
     "src/analysis/build_dataset.py",

@@ -360,7 +360,7 @@ def test_compute_overlap_nan_sets_match_between_mean_and_max(
 ) -> None:
     """BUILD_H_MEANとBUILD_H_MAXのNaN集合が完全に一致する。
 
-    `fill_missing_building_heights`（analysis_rq3_limited.py）は両列が同時に
+    `fill_missing_building_heights`（src/common/rq3_limited.py）は両列が同時に
     NULL/非NULLになることを前提にしており、この前提が崩れていないことを
     確認する。
     """

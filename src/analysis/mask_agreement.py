@@ -14,7 +14,9 @@ from typing import Any
 
 import numpy as np
 
-from src.analysis.compare_lulc_esri_glc import cohens_kappa
+from src.common.agreement import (
+    cohens_kappa,
+)
 
 
 def _ratio(numerator: int, denominator: int) -> float | None:

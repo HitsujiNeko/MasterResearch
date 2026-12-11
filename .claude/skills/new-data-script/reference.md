@@ -105,4 +105,4 @@ if __name__ == "__main__":
 }
 ```
 
-ラスタの場合は `feature_count` の代わりに `pixel_stats` を記録する。キー名は既存実装（`src/gee/gee_calc_LST.py` の `calculate_pixel_stats()` 等）の契約に合わせ、`total_pixels` / `valid_pixels` / `valid_pixel_ratio` を基本とし、必要に応じて `mean` / `min` / `max` / `std` を含める。
+ラスタの場合は `feature_count` の代わりに `pixel_stats` を記録する。キー名は既存実装（`src/common/gee_landsat.py` の `calculate_pixel_stats()` 等）の契約に合わせ、`total_pixels` / `valid_pixels` / `valid_pixel_ratio` を基本とし、必要に応じて `mean` / `min` / `max` / `std` を含める。

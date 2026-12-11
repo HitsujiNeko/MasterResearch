@@ -16,8 +16,12 @@ import pandas as pd
 import pytest
 
 import src.gee.gee_check_lst_cloud_mask as check
-from src.gee.gee_calc_LST import cloud_mask
-from src.gee.gee_calc_satellite_indices import cloud_mask_sr
+from src.common.gee_indices import (
+    cloud_mask_sr,
+)
+from src.common.gee_landsat import (
+    cloud_mask,
+)
 from tests.helpers import INVALID_GEE_PROJECT_IDS, forbid_authenticate_gee, write_gee_config_csv
 
 

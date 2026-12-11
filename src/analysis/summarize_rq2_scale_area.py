@@ -25,7 +25,7 @@ Satellite Only・Limited の分析スクリプトが出力した results.json �
     - 解像度をまたぐ比較の主指標は「Spatial CV の RF の RMSE ÷ フィルタ後の母数の
       LST 標準偏差」と SHAP の順位とする。集計による平滑化で LST の分散が解像度ごとに
       変わるため、°C の RMSE は同じ解像度内の範囲比較にだけ使う
-    - ブロック判定の基準は ``diagnose_spatial_cv_design`` の ``MIN_BLOCKS``・
+    - ブロック判定の基準は ``src.common.spatial_cv`` の ``MIN_BLOCKS``・
       ``MAX_FOLD_SIZE_RATIO`` を使う（Spatial CV の設計の判定と同じ値にそろえるため）
     - 都心部（``survey``）× 300m は、セル数が少なく結果が不安定なため参考値の印を付ける
 
@@ -37,7 +37,6 @@ Satellite Only・Limited の分析スクリプトが出力した results.json �
 from __future__ import annotations
 
 import argparse
-import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,9 +45,16 @@ from typing import Any
 import pandas as pd
 from scipy.stats import kendalltau
 
-from src.analysis.diagnose_spatial_cv_design import MAX_FOLD_SIZE_RATIO, MIN_BLOCKS
 from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
 from src.common.paths import to_project_relative_string
+from src.common.run_summary_tables import (
+    ADOPTED_LIMITED_CONFIG,
+    SCENARIO_LABELS,
+    load_json,
+    rank_shap,
+    to_records,
+)
+from src.common.spatial_cv import MAX_FOLD_SIZE_RATIO, MIN_BLOCKS
 from src.common.summary import build_provenance, save_summary
 
 SCRIPT_NAME = "src.analysis.summarize_rq2_scale_area"
@@ -69,27 +75,12 @@ GROUP_DIR_PATTERNS: dict[str, tuple[str, ...]] = {
     "seeds": ("{obs}_rq2_scale_seeds/seed*",),
 }
 
-# results.json の ``scenario`` に記録されるシナリオ名（ディレクトリとの照合に使う）
-SCENARIO_LABELS: dict[str, str] = {
-    "satellite_only": "Satellite Only",
-    "limited": "Limited",
-}
-# Limited の採用構成。別の構成のランが同じディレクトリに紛れた場合に検出する
-ADOPTED_LIMITED_CONFIG: dict[str, Any] = {
-    "variable_set": "both",
-    "building_height_mode": "mean",
-    "water_index_mode": "none",
-    "population_sources": ["worldpop2020"],
-}
 
 RESULTS_SUFFIX = "_results.json"
 FOLDS_SUFFIX = "_spatial_cv_folds.csv"
 BASELINE_SEED = 42
 # 参考値として扱う組合せ（分析対象範囲, 解像度 m）
 REFERENCE_ONLY_CONDITIONS: frozenset[tuple[str, int]] = frozenset({("survey", 300)})
-
-# 来歴で監視するコード（判定基準の定数を読むスクリプト）
-WATCH_PATHS = ("src/analysis/diagnose_spatial_cv_design.py",)
 
 # ランを一意に識別する列
 RUN_KEY_COLUMNS = (
@@ -211,17 +202,6 @@ def discover_run_files(output_root: Path, observation: str) -> list[RunFiles]:
                         )
                     run_files.append(RunFiles(scenario, group, results_path, folds_path))
     return run_files
-
-
-def load_json(path: Path) -> dict[str, Any]:
-    """UTF-8 の JSON ファイルを読む。
-
-    Args:
-        path: JSON ファイルのパス。
-    Returns:
-        読み込んだ辞書。
-    """
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def validate_run_config(run_files: RunFiles, result: Mapping[str, Any]) -> None:
@@ -361,35 +341,6 @@ def summarize_run(
         "results_json": to_project_relative_string(run_files.results_path),
     }
     return row
-
-
-def rank_shap(mean_abs_shap: Mapping[str, float]) -> pd.DataFrame:
-    """平均絶対 SHAP から、変数ごとの割合と順位を求める。
-
-    順位は値の大きい順に1から振り、同値は小さい方の順位にそろえる（``method="min"``）。
-
-    Args:
-        mean_abs_shap: 変数名から平均絶対 SHAP への辞書。
-    Returns:
-        ``feature``・``mean_abs_shap``・``shap_share``・``shap_rank`` 列のデータフレーム
-        （順位の昇順）。
-    Raises:
-        ValueError: 変数が無い場合、負の値がある場合、または合計が0の場合。
-    """
-    if not mean_abs_shap:
-        raise ValueError("平均絶対 SHAP の変数がありません。")
-    frame = pd.DataFrame(
-        {"feature": list(mean_abs_shap.keys()), "mean_abs_shap": list(mean_abs_shap.values())}
-    )
-    frame["mean_abs_shap"] = frame["mean_abs_shap"].astype(float)
-    if (frame["mean_abs_shap"] < 0).any():
-        raise ValueError("平均絶対 SHAP に負の値があります。")
-    total = float(frame["mean_abs_shap"].sum())
-    if total <= 0:
-        raise ValueError("平均絶対 SHAP の合計が0です。")
-    frame["shap_share"] = frame["mean_abs_shap"] / total
-    frame["shap_rank"] = frame["mean_abs_shap"].rank(ascending=False, method="min").astype(int)
-    return frame.sort_values(["shap_rank", "feature"]).reset_index(drop=True)
 
 
 def build_tables(run_files: Sequence[RunFiles]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -537,19 +488,6 @@ def summarize_rank_stability(
     return pd.concat(feature_rows, ignore_index=True), pd.DataFrame(summary_rows)
 
 
-def to_records(frame: pd.DataFrame) -> list[dict[str, Any]]:
-    """データフレームを JSON に書ける辞書の並びへ変換する。
-
-    欠損（``NaN``）は ``None`` に置き換える（``save_summary`` は ``NaN`` を拒むため）。
-
-    Args:
-        frame: 変換するデータフレーム。
-    Returns:
-        行ごとの辞書の並び。
-    """
-    return frame.astype(object).where(frame.notna(), None).to_dict(orient="records")
-
-
 def build_summary(
     runs: pd.DataFrame,
     stability_summary: pd.DataFrame,
@@ -628,9 +566,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     summary = build_summary(runs, stability_summary, args.observation, output_paths)
     print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     input_paths = [path for files in run_files for path in (files.results_path, files.folds_path)]
-    summary["provenance"] = build_provenance(
-        SCRIPT_NAME, input_paths=input_paths, extra_watch_paths=WATCH_PATHS
-    )
+    summary["provenance"] = build_provenance(SCRIPT_NAME, input_paths=input_paths)
     results_path = summary_dir / RESULTS_FILENAME
     save_summary(summary, results_path)
     failed = summary["block_design_failed_runs"]

@@ -218,7 +218,7 @@ class ParamSet:
     感度分析が結合先の差し替えだけで済むという狙いは、この命名で成立する。
 
     Attributes:
-        module_name: ``params`` 配下のモジュール名。実体への解決は ``run.py`` が
+        module_name: ``params`` 配下のモジュール名。実体への解決は ``tasks.py`` が
             行う。ここでモジュールを直接参照すると、``params/*`` → ``io`` →
             ``config`` の循環importになるためである。
         input_kind: 入力の種別（``layer`` は ``CITY_CONFIG["layers"]``、
@@ -231,7 +231,7 @@ class ParamSet:
             空文字列（既定）なら何も付けない。**別ソース版を同一データセットへ同時に
             結合する必要があるパラメータにのみ指定する。** 算出モジュールは自分が
             どのデータソースを処理しているかを知らずに済み、接尾辞の付与は
-            ``run.py`` の ``apply_column_suffix()`` が一手に担う。
+            ``tasks.py`` の ``apply_column_suffix()`` が一手に担う。
     """
 
     module_name: str

@@ -35,13 +35,16 @@ from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
 from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
-from src.common.paths import prepare_output_path
-from src.visualization.figure_layout import configure_japanese_font
+from src.visualization.thesis_figure_parts import (
+    LIMITED,
+    SATELLITE_ONLY,
+    configure_fonts,
+    feature_label,
+    save_figure,
+)
 
 logger = logging.getLogger(__name__)
 
-SATELLITE_ONLY = "satellite_only"
-LIMITED = "limited"
 SCENARIOS = (SATELLITE_ONLY, LIMITED)
 SCENARIO_LABELS = {SATELLITE_ONLY: "衛星データのみ", LIMITED: "衛星＋公開GISデータ"}
 
@@ -57,24 +60,6 @@ RQ2_MAIN_GROUP = "main"
 RQ2_BLOCK_SIZE_M = 2700
 RQ2_MAIN_SEED = 42
 
-# 列名 → 論文での呼び方（第3章の説明変数の表に合わせる）
-FEATURE_LABELS: dict[str, str] = {
-    "NDVI": "NDVI",
-    "NDBI": "NDBI",
-    "NDWI": "NDWI",
-    "ROAD_DEN": "道路密度",
-    "BUILD_COV": "建物被覆率",
-    "BUILD_DEN": "棟数密度",
-    "BUILD_H_MEAN": "平均建物高さ",
-    "ELEV_MEAN": "平均標高",
-    "LULC_WATER_COV": "水域の面積率",
-    "LULC_TREE_COV": "樹林の面積率",
-    "LULC_BUILT_COV": "市街地の面積率",
-    "LULC_RANGE_COV": "草地・低木の面積率",
-    "LULC_WETLAND_COV": "湿地の面積率",
-    "POP_DEN_WORLDPOP2020": "人口密度",
-    "NTL_MEAN": "夜間光強度",
-}
 
 # 変数ごとの色とマーカー（色は変数に固定し、順位で塗り替えない。印刷・色覚の差に備えて
 # マーカーでも区別する）。色の並びは dataviz の既定パレットのカテゴリ色の順
@@ -99,7 +84,6 @@ AREA_LINESTYLES = {ROI: "-", SURVEY: "--"}
 MODEL_STYLES = {"rf": ("#2a78d6", "o", "RF"), "linear": ("#eb6834", "s", "MLR")}
 BAR_COLOR = "#2a78d6"
 ZERO_LINE_COLOR = "#52514e"
-FIGURE_DPI = 200
 # 「°」を和文フォントで描くと全角幅になり「° C」と空くため、数式の書式（欧文フォント）で描く
 DEGREE_CELSIUS = r"$^{\circ}$C"
 # 割合の図で、変数ごとの点と反復の幅の縦棒が重ならないよう横にずらす幅（横軸の目盛り間隔に対する比）
@@ -144,35 +128,6 @@ RQ3_PANELS = (
     ("r2", "Spatial CV の R² の差", ("rf_r2", "linear_r2")),
     ("rmse", f"Spatial CV の RMSE の差（{DEGREE_CELSIUS}）", ("rf_rmse", "linear_rmse")),
 )
-
-
-def configure_fonts() -> str | None:
-    """図の文字の設定（和文フォント・負号）を行う。
-
-    和文フォントの負号「−」は全角幅になり、目盛りの数値が空いて見えるため、
-    負号には ASCII のハイフンマイナスを使う。
-
-    Returns:
-        使う和文フォントの名前。見つからない場合は ``None``。
-    """
-    font = configure_japanese_font()
-    plt.rcParams["axes.unicode_minus"] = False
-    return font
-
-
-def feature_label(column: str) -> str:
-    """列名を論文での変数の呼び方に変える。
-
-    Args:
-        column: データセットの列名（例: ``LULC_BUILT_COV``）。
-    Returns:
-        日本語の変数名。
-    Raises:
-        KeyError: 対応表に無い列名の場合（列名のまま図に残さないため）。
-    """
-    if column not in FEATURE_LABELS:
-        raise KeyError(f"変数名の対応表に無い列です: {column}（FEATURE_LABELS に追加してください）")
-    return FEATURE_LABELS[column]
 
 
 def require_feature_labels(features: Iterable[str]) -> None:
@@ -732,21 +687,6 @@ def build_scenario_difference_figure(table: pd.DataFrame) -> Figure:
     fig.legend(handles=handles, loc="lower center", ncol=len(handles), fontsize=8, frameon=False)
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     return fig
-
-
-def save_figure(fig: Figure, path: Path) -> Path:
-    """図を PNG で保存し、図を閉じる。
-
-    Args:
-        fig: 保存する図。
-        path: 保存先（相対パスはリポジトリルート基準）。
-    Returns:
-        保存先の絶対パス。
-    """
-    output = prepare_output_path(path)
-    fig.savefig(output, dpi=FIGURE_DPI)
-    plt.close(fig)
-    return output
 
 
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:

@@ -25,7 +25,10 @@ from src.doc_checks.freshness import check_freshness
 from src.doc_checks.metadata_presence import check_metadata_presence
 from src.doc_checks.terminology import check_terminology
 from src.doc_checks.thesis_notation import check_thesis_notation
-from src.doc_checks.thesis_source_tracking import check_thesis_source_tracking, format_finding
+from src.doc_checks.thesis_source_rules import (
+    check_thesis_source_tracking,
+    format_finding,
+)
 
 
 def main(project_root: Path = PROJECT_ROOT) -> int:

@@ -82,7 +82,7 @@ def validate_scale_matches_dataset(dataset_path: Path, scale: int) -> None:
     分析用データセットGeoPackage自体は解像度を保持しない（`cell_id` のデコード
     結果である row/col はスケール非依存の絶対インデックスであり、その物理サイズ
     はスケールに依存する）。そのため、`--dataset-path` と `--scale` の不一致は
-    ファイル名の命名規則（`src.analysis.build_dataset.resolve_dataset_path` が
+    ファイル名の命名規則（`src.common.dataset_tables.resolve_dataset_path` が
     付与する末尾の `_{scale}m`）でしか検出できない。不一致のまま実行すると、
     誤ったブロックサイズでSpatial CVが静かに実行されるため、ここで早期に
     検出する。

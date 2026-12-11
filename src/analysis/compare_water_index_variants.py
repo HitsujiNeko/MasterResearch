@@ -14,13 +14,13 @@
   から、同じ差と区間（J = 分割数）を求める
 
 差と区間の計算は `src.common.cv_paired_comparison`、シードごとの差の分布は
-`repeat_common_evaluation.summarize_seed_differences` をそのまま使い、書き直さない。
+`common_evaluation_repeat.summarize_seed_differences` をそのまま使い、書き直さない。
 
 比べる前に、2つの反復が同じ評価セル・分析対象範囲・共通集合の母数・シード・シードごとの
 標本（内容ダイジェスト）・分割数・標本数・木の本数で、水指数以外の Limited の構成が同じで
 あることを確かめ、違えば止める。単発の全工程ランの評価セルが反復の主シードの標本と同じで
 あることも確かめる（単発は
-`compare_common_evaluation.validate_same_evaluation` で同じ評価セル・乱数シード・木の本数で
+`evaluation_results.validate_same_evaluation` で同じ評価セル・乱数シード・木の本数で
 あることを、`validate_full_run_pair` で水指数以外の構成が同じであることを確かめる）。
 あわせて、結果文書が述べている一致（2つの反復の Satellite Only 側の fold 別指標の一致、
 反復の主シードと全工程ランの fold 別指標の一致）を検査して記録し、成り立たなければ警告する。
@@ -40,16 +40,14 @@ from typing import Any
 
 import pandas as pd
 
-from src.analysis import analysis_rq3_limited as limited
-from src.analysis.build_common_evaluation_set import resolve_default_cells_path
-from src.analysis.compare_common_evaluation import (
-    resolve_recorded_path,
-    validate_same_evaluation,
-)
-from src.analysis.repeat_common_evaluation import (
+from src.common import rq3_limited as limited
+from src.common.common_evaluation_repeat import (
     SEED_COLUMN,
     resolve_output_suffix,
     summarize_seed_differences,
+)
+from src.common.common_evaluation_set import (
+    resolve_default_cells_path,
 )
 from src.common.cv_paired_comparison import (
     FOLD_COLUMN,
@@ -59,12 +57,16 @@ from src.common.cv_paired_comparison import (
     compute_fold_differences,
     summarize_metric_differences,
 )
+from src.common.evaluation_results import (
+    resolve_recorded_path,
+    validate_same_evaluation,
+)
 from src.common.paths import to_project_relative_string
 from src.common.summary import build_provenance, save_summary
 
 SCRIPT_MODULE = "src.analysis.compare_water_index_variants"
 # 差の基準側の構成（採用構成）。出力名に接尾辞が付かない構成と同じ値に固定する
-# （`repeat_common_evaluation.UNSUFFIXED_WATER_INDEX_MODE` と同じ考え方）。
+# （`common_evaluation_repeat.UNSUFFIXED_WATER_INDEX_MODE` と同じ考え方）。
 REFERENCE_WATER_INDEX_MODE = limited.WATER_INDEX_MODE_NONE
 VARIANT_WATER_INDEX_MODES = tuple(
     mode for mode in limited.WATER_INDEX_MODES if mode != REFERENCE_WATER_INDEX_MODE
@@ -87,9 +89,8 @@ REPEATED_RUN_KEYS = ("rf_trees",)
 SEED_RECORDS_KEY = "seed_records"
 # Limited の構成のうち、水指数以外で一致を求める項目。
 LIMITED_SHARED_CONFIGURATION_KEYS = ("variable_set", "building_height_mode", "population_sources")
-# 監視するコード。結果に直接効く関数を呼んでいる2つのスクリプト。`analysis_rq3_limited.py`・
-# `build_common_evaluation_set.py` からは水指数の構成名の定数と既定の評価セルのパスだけを使い、
-# 値の計算には効かないため監視しない（分析スクリプトの変更のたびに陳腐化と判定しないため）。
+# 監視するコード。比較する結果を作る反復と、同じ評価の比較を行うスクリプトである。
+# 使う定義は `src/common/` にあり、既定の監視に含まれる。
 WATCH_PATHS = (
     "src/analysis/repeat_common_evaluation.py",
     "src/analysis/compare_common_evaluation.py",
@@ -313,7 +314,7 @@ def validate_full_run_pair(
     """単発の比較が指す Limited の全工程ラン2本が、水指数だけが違う構成であることを確かめる。
 
     同じ評価セル・乱数シード・木の本数であることの検査
-    （`compare_common_evaluation.validate_same_evaluation`）とは別に、構成を検査する。
+    （`evaluation_results.validate_same_evaluation`）とは別に、構成を検査する。
 
     Args:
         reference: 採用構成の全工程ランの結果 JSON。

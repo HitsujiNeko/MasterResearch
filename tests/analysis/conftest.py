@@ -27,6 +27,7 @@ from src.analysis.urban_params import io as urban_params_io
 from src.analysis.urban_params import run as urban_params_run
 from src.analysis.urban_params import verify_values as urban_params_verify_values
 from src.analysis.urban_params.canonical_grid import build_canonical_grid, make_cell_id
+from src.common import dataset_tables as common_dataset_tables
 from src.common.geo_metadata import BBox
 
 ANALYSIS_EPSG = 3857
@@ -389,6 +390,7 @@ def city_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[st
         urban_params_config,
         urban_params_verify_values,
         analysis_build_dataset,
+        common_dataset_tables,
     ):
         monkeypatch.setattr(module, "PROJECT_ROOT", tmp_path)
     monkeypatch.setitem(urban_params_run.CITY_CONFIG, CITY, city_cfg)

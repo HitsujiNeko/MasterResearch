@@ -204,6 +204,10 @@ def extract_feature_count(
         command,
         capture_output=True,
         text=True,
+        # GDAL はパス・メッセージを UTF-8 で出力する。属性値は元のバイト列のまま出ることがあるため、
+        # 読めない文字は置き換える（ここで使うのは件数の行だけ）
+        encoding="utf-8",
+        errors="replace",
         check=True,
         timeout=120,
         env=environment,

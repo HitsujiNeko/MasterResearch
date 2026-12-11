@@ -315,8 +315,11 @@ def run(
     logger.info("結果CSV: %s", output_csv_path)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """エントリーポイント。
+
+    Args:
+        argv: 使わない。このスクリプトは引数を持たず、main の形を雛形にそろえるために受け取る。
 
     Returns:
         None: run関数を実行する。

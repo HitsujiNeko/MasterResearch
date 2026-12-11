@@ -105,8 +105,11 @@ REQUEST_TIMEOUT_SECONDS = 300
 logger = logging.getLogger(__name__)
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         解析済み引数。
@@ -165,7 +168,7 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help="既存の出力ファイルを上書きする。",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def resolve_yearly_year(target_year: int) -> int:
@@ -760,10 +763,14 @@ def log_summary(band_stats: dict[str, Any], covers_area: bool) -> None:
         logger.warning("出力が要求範囲を覆いきれていません。データの提供範囲を確認してください。")
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
     output_path, summary_path = run(
         target_date=args.target_date,
         roi_path=args.roi_path,

@@ -482,7 +482,7 @@ def test_main_exits_nonzero_only_when_scenes_fail(
     monkeypatch: pytest.MonkeyPatch, failures: list[str], exits: bool
 ) -> None:
     """失敗したシーンがあれば終了コード 1 で終了し、無ければ正常に戻る。"""
-    monkeypatch.setattr(check, "parse_arguments", lambda: argparse.Namespace())
+    monkeypatch.setattr(check, "parse_arguments", lambda argv=None: argparse.Namespace())
     monkeypatch.setattr(check, "run", lambda args: failures)
 
     if exits:

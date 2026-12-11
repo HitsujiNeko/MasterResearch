@@ -312,8 +312,12 @@ def process_sensor(sensor: str, config: dict, roi: ee.Geometry) -> tuple[list[di
     return results, count
 
 
-def main() -> None:
-    """メイン処理"""
+def main(argv: list[str] | None = None) -> None:
+    """メイン処理
+
+    Args:
+        argv: 使わない。このスクリプトは引数を持たず、main の形を雛形にそろえるために受け取る。
+    """
     configure_logging()
     # NCEP_RE/surface_wv はGEE側で廃止予告済みだが、
     # SMW法の既存再現性確保のため現時点では継続利用する。

@@ -33,8 +33,12 @@ REQUEST_TIMEOUT_SECONDS = 3600
 logger = logging.getLogger(__name__)
 
 
-def parse_arguments() -> argparse.Namespace:
-    """コマンドライン引数を解析する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(
         description="Geofabrik Vietnam extract から Hanoi ROI の道路ラインを抽出する。"
     )
@@ -72,7 +76,7 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help="既存の出力ファイルを上書きする。",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def ensure_input_files(input_pbf: Path, roi_path: Path) -> None:
@@ -321,10 +325,14 @@ def run(
     logger.info("サマリー JSON の出力先: %s", summary_path)
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
     run(
         input_pbf=args.input_pbf,
         roi_path=args.roi_path,

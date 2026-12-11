@@ -346,6 +346,17 @@ def build_argument_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
+    return build_argument_parser().parse_args(argv)
+
+
 def resolve_output_dir(
     output_dir: Path | None, observation_datetime_utc: str, native_grid: bool
 ) -> Path:
@@ -372,7 +383,7 @@ def main(argv: list[str] | None = None) -> None:
         argv: コマンドライン引数（None の場合は `sys.argv` を使う）。
     """
     configure_logging()
-    args = build_argument_parser().parse_args(argv)
+    args = parse_arguments(argv)
     output_dir = resolve_output_dir(
         args.output_dir, args.observation_datetime, native_grid=args.native_grid
     )

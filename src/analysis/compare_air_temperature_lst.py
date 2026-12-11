@@ -154,7 +154,7 @@ def load_isd_temperatures(csv_path: Path) -> pd.DataFrame:
         `observed_at`（UTC のタイムゾーンつき）・`report_type`・`temperature_c` 列の表。
         気温が欠測・除外の行と、時刻が欠けた行は含まない。
     """
-    raw = pd.read_csv(csv_path, dtype=str, usecols=["DATE", "REPORT_TYPE", "TMP"])
+    raw = pd.read_csv(csv_path, dtype=str, usecols=["DATE", "REPORT_TYPE", "TMP"], encoding="utf-8")
     temperatures = raw["TMP"].map(parse_isd_temperature)
     table = pd.DataFrame(
         {

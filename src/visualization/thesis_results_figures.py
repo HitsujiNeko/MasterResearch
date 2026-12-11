@@ -173,7 +173,7 @@ def load_shap_importance(path: Path) -> pd.DataFrame:
         ValueError: 列が欠けている場合、行が無い場合、変数が重複する場合。
         KeyError: 対応表に無い変数がある場合。
     """
-    table = pd.read_csv(path)
+    table = pd.read_csv(path, encoding="utf-8")
     _require_columns(table, ("feature", "mean_abs_shap"), path)
     if table.empty:
         raise ValueError(f"{path} に変数の行がありません")
@@ -233,7 +233,7 @@ def load_rq2_relative_rmse(path: Path) -> pd.DataFrame:
         ValueError: 列が欠けている場合、条件が欠けている・重複している場合、
             ``reference_only`` 列が真偽値でない場合。
     """
-    runs = pd.read_csv(path)
+    runs = pd.read_csv(path, encoding="utf-8")
     columns = ("scenario", "analysis_area", "scale_m", "cv_rf_rmse_over_lst_std", "reference_only")
     _require_columns(runs, ("group", "block_size_m", "random_state", *columns), path)
     table = _select_rq2_main(runs)[list(columns)].rename(
@@ -261,7 +261,7 @@ def load_rq2_shap_shares(ranks_path: Path, stability_path: Path) -> pd.DataFrame
             条件によって変数の組が違う場合、都心部の変数に反復の幅が無い場合。
         KeyError: 対応表に無い変数がある場合。
     """
-    ranks = pd.read_csv(ranks_path)
+    ranks = pd.read_csv(ranks_path, encoding="utf-8")
     _require_columns(
         ranks,
         (
@@ -277,7 +277,7 @@ def load_rq2_shap_shares(ranks_path: Path, stability_path: Path) -> pd.DataFrame
         ),
         ranks_path,
     )
-    stability = pd.read_csv(stability_path)
+    stability = pd.read_csv(stability_path, encoding="utf-8")
     _require_columns(
         stability,
         (

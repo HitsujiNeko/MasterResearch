@@ -230,7 +230,8 @@ def compare_run_pair(
         get_nested(variant, ("spatial_cv", "outputs", "fold_metrics_csv"))
     )
     folds = compute_fold_differences(
-        pd.read_csv(baseline_folds_path), pd.read_csv(variant_folds_path)
+        pd.read_csv(baseline_folds_path, encoding="utf-8"),
+        pd.read_csv(variant_folds_path, encoding="utf-8"),
     )
 
     importance_tables: list[pd.DataFrame] = []

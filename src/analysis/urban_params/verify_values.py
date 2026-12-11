@@ -403,7 +403,9 @@ def verify_scale(
         )
 
     legacy_columns = {name: f"{name}_{scale}" for name in target_columns}
-    legacy_frame = pd.read_csv(csv_path, usecols=["lon", "lat", *legacy_columns.values()])
+    legacy_frame = pd.read_csv(
+        csv_path, usecols=["lon", "lat", *legacy_columns.values()], encoding="utf-8"
+    )
 
     if len(legacy_frame) != len(selected_lon):
         raise ValueError(

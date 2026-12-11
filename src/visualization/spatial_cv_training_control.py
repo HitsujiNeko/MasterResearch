@@ -188,7 +188,7 @@ def main(argv: list[str] | None = None) -> None:
     matplotlib.use("Agg")
     args = parse_arguments(argv)
     output = args.output or args.summary_csv.parent / OUTPUT_NAME
-    table = select_training_control(pd.read_csv(args.summary_csv))
+    table = select_training_control(pd.read_csv(args.summary_csv, encoding="utf-8"))
     plot_training_control(table, output)
     print(f"図を保存しました: {output}")
 

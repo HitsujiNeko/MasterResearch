@@ -151,7 +151,7 @@ def analyze_lst_data() -> dict[str, Any]:
     # 1. 設定ファイル
     config_path = Path("data/input/gee_calc_LST_info.csv")
     if config_path.exists():
-        df_config = pd.read_csv(config_path)
+        df_config = pd.read_csv(config_path, encoding="utf-8")
         print(f"\n設定ファイル: {config_path}")
         print(f"設定数: {len(df_config)}")
         for idx, row in df_config.iterrows():
@@ -166,7 +166,7 @@ def analyze_lst_data() -> dict[str, Any]:
     # 2. 結果ファイル
     results_path = Path("data/output/gee_calc_LST_results.csv")
     if results_path.exists():
-        df_results = pd.read_csv(results_path)
+        df_results = pd.read_csv(results_path, encoding="utf-8")
         print(f"\n結果ファイル: {results_path}")
         print(f"レコード数: {len(df_results)}")
         print(f"期間: {df_results['date'].min()} ～ {df_results['date'].max()}")

@@ -35,7 +35,7 @@ def load_config(csv_path: str) -> dict:
         raise FileNotFoundError(f"設定ファイルが存在しません: {csv_path}")
 
     try:
-        df = pd.read_csv(csv_path)
+        df = pd.read_csv(csv_path, encoding="utf-8")
         if len(df) == 0:
             raise ValueError("設定ファイルが空です")
 

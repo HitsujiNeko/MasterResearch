@@ -104,6 +104,8 @@ EXIT_ERROR = 2
 # Word COM で目次・フィールドを更新し、docx を保存して PDF を書き出す PowerShell スクリプト。
 # パスは引用符の扱いを避けるため環境変数で渡す。17 は wdExportFormatPDF
 WORD_EXPORT_SCRIPT = r"""
+# 出力の文字コードはコンソールの設定で変わる（日本語環境の既定は cp932）ため、UTF-8 に固定する
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $ErrorActionPreference = 'Stop'
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
@@ -445,8 +447,16 @@ def export_pdf_with_word(docx: Path, pdf: Path) -> None:
         check=True,
         capture_output=True,
         text=True,
+        # 出力は WORD_EXPORT_SCRIPT で UTF-8 に固定している。固定する前に失敗した場合の出力は
+        # cp932 になりうるため、読めない文字は置き換えて、元のエラーが隠れないようにする
+        encoding="utf-8",
+        errors="replace",
         env=env,
         timeout=WORD_TIMEOUT_SECONDS,
+        # スクリプトで変えた出力の文字コードは、同じコンソールを使う呼び出し元にも残る。
+        # 呼び出し元を変えないよう、PowerShell は画面に出ない別のコンソールで起動する。
+        # この場合、Ctrl+C は PowerShell が終わる（最長で上限秒数）まで効かない
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
 
 

@@ -584,7 +584,7 @@ def save_correlation_outputs(
     for method in CORRELATION_METHODS:
         matrix = compute_correlation_matrix(candidate_frame, method=method)
         csv_path = output_dir / f"{output_stem}_correlation_{method}.csv"
-        matrix.to_csv(csv_path)
+        matrix.to_csv(csv_path, encoding="utf-8")
         png_path = output_dir / f"{output_stem}_correlation_{method}.png"
         save_correlation_heatmap(png_path, matrix, method.capitalize(), observation_label)
         outputs[f"correlation_{method}_csv"] = to_project_relative_string(csv_path)
@@ -1029,10 +1029,10 @@ def save_model_outputs(
         }
     )
     feature_importance_path = output_dir / f"{output_stem}_feature_importance.csv"
-    feature_importance_df.to_csv(feature_importance_path, index=False)
+    feature_importance_df.to_csv(feature_importance_path, index=False, encoding="utf-8")
 
     spatial_cv_folds_path = output_dir / f"{output_stem}_spatial_cv_folds.csv"
-    model_run.spatial_cv_folds.to_csv(spatial_cv_folds_path, index=False)
+    model_run.spatial_cv_folds.to_csv(spatial_cv_folds_path, index=False, encoding="utf-8")
 
     comparison_plot_path = output_dir / f"{output_stem}_model_comparison.png"
     importance_plot_path = output_dir / f"{output_stem}_feature_importance.png"
@@ -1244,7 +1244,7 @@ def main() -> None:
         return
 
     sampled_path = args.output_dir / f"{setup.output_stem}_sample_{args.sample_size}.csv"
-    sample.sampled.to_csv(sampled_path, index=False)
+    sample.sampled.to_csv(sampled_path, index=False, encoding="utf-8")
 
     model_run = run_models(args, sample, setup.evaluation_set)
     model_outputs = save_model_outputs(args, setup, sample.model_feature_columns, model_run, vif)

@@ -365,7 +365,7 @@ def build_tables(run_files: Sequence[RunFiles]) -> tuple[pd.DataFrame, pd.DataFr
     for files in run_files:
         result = load_json(files.results_path)
         validate_run_config(files, result)
-        folds = pd.read_csv(files.folds_path)
+        folds = pd.read_csv(files.folds_path, encoding="utf-8")
         row = summarize_run(files, result, folds)
         run_rows.append(row)
         shap_frame = rank_shap(result["shap"]["mean_abs_shap"])

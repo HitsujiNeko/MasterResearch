@@ -595,7 +595,9 @@ def main(argv: list[str] | None = None) -> None:
         role: resolve_recorded_path(results[f"repeated_{role}"]["outputs"]["folds_csv"])
         for role in ("reference", "variant")
     }
-    repeated_fold_tables = {role: pd.read_csv(path) for role, path in repeated_folds_paths.items()}
+    repeated_fold_tables = {
+        role: pd.read_csv(path, encoding="utf-8") for role, path in repeated_folds_paths.items()
+    }
     repeated_differences, repeated_summary, checks = summarize_repeated(
         results["repeated_reference"],
         results["repeated_variant"],
@@ -619,7 +621,9 @@ def main(argv: list[str] | None = None) -> None:
         role: resolve_recorded_path(result["spatial_cv"]["outputs"]["fold_metrics_csv"])
         for role, result in limited_results.items()
     }
-    full_run_folds = {role: pd.read_csv(path) for role, path in full_run_folds_paths.items()}
+    full_run_folds = {
+        role: pd.read_csv(path, encoding="utf-8") for role, path in full_run_folds_paths.items()
+    }
     single_differences = compute_fold_differences(
         full_run_folds["reference"], full_run_folds["variant"]
     )
@@ -643,8 +647,8 @@ def main(argv: list[str] | None = None) -> None:
 
     for key in ("repeated_folds", "single_folds"):
         output_paths[key].parent.mkdir(parents=True, exist_ok=True)
-    repeated_differences.to_csv(output_paths["repeated_folds"], index=False)
-    single_differences.to_csv(output_paths["single_folds"], index=False)
+    repeated_differences.to_csv(output_paths["repeated_folds"], index=False, encoding="utf-8")
+    single_differences.to_csv(output_paths["single_folds"], index=False, encoding="utf-8")
 
     reference_repeated = results["repeated_reference"]
     comparison = {

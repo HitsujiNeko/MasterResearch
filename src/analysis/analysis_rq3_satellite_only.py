@@ -328,7 +328,7 @@ def main() -> None:
         )
 
     sampled_path = args.output_dir / f"{output_stem}_sample_{args.sample_size}.csv"
-    sampled.to_csv(sampled_path, index=False)
+    sampled.to_csv(sampled_path, index=False, encoding="utf-8")
 
     # block_size_m/cv_splitsの設定検証を、高コストなモデル学習（run_random_split_models
     # 等）より前に行う。split_by_spatial_blocksの戻り値は後段のrun_spatial_cv_modelsで
@@ -379,10 +379,10 @@ def main() -> None:
         }
     )
     feature_importance_path = args.output_dir / f"{output_stem}_feature_importance.csv"
-    feature_importance_df.to_csv(feature_importance_path, index=False)
+    feature_importance_df.to_csv(feature_importance_path, index=False, encoding="utf-8")
 
     spatial_cv_folds_path = args.output_dir / f"{output_stem}_spatial_cv_folds.csv"
-    spatial_cv_folds.to_csv(spatial_cv_folds_path, index=False)
+    spatial_cv_folds.to_csv(spatial_cv_folds_path, index=False, encoding="utf-8")
 
     comparison_plot_path = args.output_dir / f"{output_stem}_model_comparison.png"
     importance_plot_path = args.output_dir / f"{output_stem}_feature_importance.png"

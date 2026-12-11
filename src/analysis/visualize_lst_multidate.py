@@ -66,13 +66,13 @@ def extract_date_label(sample_path: Path) -> str:
 def load_lsts(sample_path: Path) -> np.ndarray:
     """サンプルCSVからLST列のみを読み込む。"""
 
-    return pd.read_csv(sample_path, usecols=["LST"])["LST"].dropna().to_numpy()
+    return pd.read_csv(sample_path, usecols=["LST"], encoding="utf-8")["LST"].dropna().to_numpy()
 
 
 def load_mean_lsts(summary_path: Path) -> dict[str, float]:
     """要約CSVから平均LSTを辞書として読み込む。"""
 
-    summary_df = pd.read_csv(summary_path, usecols=["date", "lst_mean_c"])
+    summary_df = pd.read_csv(summary_path, usecols=["date", "lst_mean_c"], encoding="utf-8")
     return dict(zip(summary_df["date"], summary_df["lst_mean_c"], strict=True))
 
 

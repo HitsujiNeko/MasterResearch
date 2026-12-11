@@ -132,7 +132,7 @@ def save_results_to_csv(results: list[dict], output_path: str) -> None:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    df.to_csv(output_path, index=False)
+    df.to_csv(output_path, index=False, encoding="utf-8")
     logger.info("結果を保存しました: %s", output_path)
 
 

@@ -561,8 +561,8 @@ def run(args: argparse.Namespace) -> list[str]:
     if not roi_path_text:
         raise ValueError("設定CSVに roi_shapefile_path がありません。")
 
-    results_df = pd.read_csv(args.results_csv_path)
-    ranking_df = pd.read_csv(args.ranking_csv_path)
+    results_df = pd.read_csv(args.results_csv_path, encoding="utf-8")
+    ranking_df = pd.read_csv(args.ranking_csv_path, encoding="utf-8")
     targets = select_target_scenes(
         results_df,
         ranking_df,

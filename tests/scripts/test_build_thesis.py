@@ -421,6 +421,19 @@ def test_export_pdf_rejects_non_windows(tmp_path: Path, monkeypatch: pytest.Monk
         target.export_pdf_with_word(tmp_path / "a.docx", tmp_path / "a.pdf")
 
 
+def test_export_pdf_runs_powershell_in_separate_console(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """呼び出し元のコンソールの文字コードを変えないよう、別のコンソールで起動する。"""
+    calls: list[dict[str, object]] = []
+    monkeypatch.setattr(target.sys, "platform", "win32")
+    monkeypatch.setattr(target.subprocess, "run", lambda *_args, **kwargs: calls.append(kwargs))
+
+    target.export_pdf_with_word(tmp_path / "a.docx", tmp_path / "a.pdf")
+
+    assert calls[0]["creationflags"] == getattr(target.subprocess, "CREATE_NO_WINDOW", 0)
+
+
 class TestMain:
     """main の終了コードとエラー表示のテスト。"""
 

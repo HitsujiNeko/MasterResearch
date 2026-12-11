@@ -93,6 +93,7 @@ def _last_commit_date(project_root: Path, relative_path: Path) -> date | None:
         cwd=project_root,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         check=False,
     )
     output = result.stdout.strip()

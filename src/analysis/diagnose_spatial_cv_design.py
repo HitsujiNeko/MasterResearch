@@ -435,7 +435,7 @@ def run_semivariogram_command(args: argparse.Namespace) -> None:
     )
     lags_csv = output_dir / "lst_semivariogram_lags.csv"
     figure = output_dir / "lst_semivariogram.png"
-    lag_table.to_csv(lags_csv, index=False)
+    lag_table.to_csv(lags_csv, index=False, encoding="utf-8")
     plot_semivariogram(lag_table, f"LST empirical semivariogram ({record['observation']})", figure)
 
     input_paths = record.pop("input_paths")
@@ -655,9 +655,9 @@ def load_completed_config(
         return None
     return {
         "summary": summary,
-        "folds": pd.read_csv(paths["folds"]),
-        "correlograms": pd.read_csv(paths["correlograms"]),
-        "residual_semivariograms": pd.read_csv(paths["residual_semivariograms"]),
+        "folds": pd.read_csv(paths["folds"], encoding="utf-8"),
+        "correlograms": pd.read_csv(paths["correlograms"], encoding="utf-8"),
+        "residual_semivariograms": pd.read_csv(paths["residual_semivariograms"], encoding="utf-8"),
     }
 
 
@@ -898,7 +898,7 @@ def collect_completed_configs(intermediate_dir: Path) -> dict[str, Any]:
         paths = config_paths(intermediate_dir, summary_path.name.removesuffix("_summary.json"))
         columns = {"seed": summary["seed"], **{key: summary[key] for key in CONFIG_KEYS}}
         for name, items in frames.items():
-            items.append(pd.read_csv(paths[name]).assign(**columns))
+            items.append(pd.read_csv(paths[name], encoding="utf-8").assign(**columns))
         records.append({key: summary[key] for key in CONFIG_RECORD_KEYS})
     if not records:
         raise ValueError(f"集計できる完了済みの設定がありません: {intermediate_dir}")
@@ -994,12 +994,12 @@ def run_sweep_command(args: argparse.Namespace) -> None:
                     scale,
                     cv_splits,
                 )
-                outcome["folds"].to_csv(paths["folds"], index=False)
-                outcome["correlograms"].to_csv(paths["correlograms"], index=False)
+                outcome["folds"].to_csv(paths["folds"], index=False, encoding="utf-8")
+                outcome["correlograms"].to_csv(paths["correlograms"], index=False, encoding="utf-8")
                 outcome["residual_semivariograms"].to_csv(
-                    paths["residual_semivariograms"], index=False
+                    paths["residual_semivariograms"], index=False, encoding="utf-8"
                 )
-                outcome["residuals"].to_csv(paths["residuals"], index=False)
+                outcome["residuals"].to_csv(paths["residuals"], index=False, encoding="utf-8")
                 summary = {
                     "seed": seed,
                     "block_size_m": block_size_m,
@@ -1029,10 +1029,12 @@ def run_sweep_command(args: argparse.Namespace) -> None:
         "residual_semivariograms_csv": output_dir / "spatial_cv_sweep_residual_semivariograms.csv",
         "figure": output_dir / "spatial_cv_sweep_r2.png",
     }
-    fold_table.to_csv(outputs["folds_csv"], index=False)
-    summary_table.to_csv(outputs["summary_csv"], index=False)
-    collected["correlograms"].to_csv(outputs["correlograms_csv"], index=False)
-    collected["residual_semivariograms"].to_csv(outputs["residual_semivariograms_csv"], index=False)
+    fold_table.to_csv(outputs["folds_csv"], index=False, encoding="utf-8")
+    summary_table.to_csv(outputs["summary_csv"], index=False, encoding="utf-8")
+    collected["correlograms"].to_csv(outputs["correlograms_csv"], index=False, encoding="utf-8")
+    collected["residual_semivariograms"].to_csv(
+        outputs["residual_semivariograms_csv"], index=False, encoding="utf-8"
+    )
     plot_sweep(summary_table, outputs["figure"])
 
     result = {

@@ -236,7 +236,7 @@ def compute_shap_outputs(
     ).sort_values("mean_abs_shap", ascending=False)
 
     shap_importance_path = output_dir / f"{output_stem}_shap_importance.csv"
-    shap_importance_df.to_csv(shap_importance_path, index=False)
+    shap_importance_df.to_csv(shap_importance_path, index=False, encoding="utf-8")
 
     summary_path = output_dir / f"{output_stem}_shap_summary.png"
     plt.figure(figsize=(8, 5))

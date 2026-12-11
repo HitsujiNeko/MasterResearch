@@ -1003,7 +1003,7 @@ def run_rerank_only(
     # 既定の高速パーサーは浮動小数点値を round-trip 精度で読まないため、
     # 既存列の値が最終桁でわずかに変化しうる。既存行は変更しない前提のため
     # float_precision="round_trip" で読み込み、値の同一性を保つ。
-    results_df = pd.read_csv(results_csv_path, float_precision="round_trip")
+    results_df = pd.read_csv(results_csv_path, float_precision="round_trip", encoding="utf-8")
     augmented_df = add_effective_roi_coverage_columns(results_df)
     augmented_df.to_csv(results_csv_path, index=False, encoding="utf-8")
     logger.info("実効ROIカバー率列を追加しました: %s", results_csv_path)

@@ -204,12 +204,13 @@ def main(argv: list[str] | None = None) -> None:
         limited_result["spatial_cv"]["outputs"]["fold_metrics_csv"]
     )
     differences = compute_fold_differences(
-        pd.read_csv(satellite_folds_path), pd.read_csv(limited_folds_path)
+        pd.read_csv(satellite_folds_path, encoding="utf-8"),
+        pd.read_csv(limited_folds_path, encoding="utf-8"),
     )
     output_path = args.output_path.resolve()
     folds_path = resolve_folds_path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    differences.to_csv(folds_path, index=False)
+    differences.to_csv(folds_path, index=False, encoding="utf-8")
 
     cells_path = resolve_recorded_path(satellite_result["evaluation_cells"]["path"])
     comparison = {

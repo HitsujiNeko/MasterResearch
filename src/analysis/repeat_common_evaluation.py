@@ -245,8 +245,10 @@ def load_completed_seed(
     # 変わらないよう、書き出した値と完全に一致する往復精度で読む。
     return {
         "summary": summary,
-        "satellite_only": pd.read_csv(paths["satellite_only"], float_precision="round_trip"),
-        "limited": pd.read_csv(paths["limited"], float_precision="round_trip"),
+        "satellite_only": pd.read_csv(
+            paths["satellite_only"], float_precision="round_trip", encoding="utf-8"
+        ),
+        "limited": pd.read_csv(paths["limited"], float_precision="round_trip", encoding="utf-8"),
     }
 
 
@@ -398,8 +400,8 @@ def main(argv: list[str] | None = None) -> None:
                 args.water_index,
             )
             paths = seed_paths(output_dir, seed)
-            outcome["satellite_only"].to_csv(paths["satellite_only"], index=False)
-            outcome["limited"].to_csv(paths["limited"], index=False)
+            outcome["satellite_only"].to_csv(paths["satellite_only"], index=False, encoding="utf-8")
+            outcome["limited"].to_csv(paths["limited"], index=False, encoding="utf-8")
             summary = {
                 SEED_COLUMN: seed,
                 "digest": digest,
@@ -434,8 +436,8 @@ def main(argv: list[str] | None = None) -> None:
     stem = f"{cells_path.stem}{resolve_output_suffix(args.water_index)}"
     folds_csv = cells_path.with_name(f"repeated_comparison_{stem}_folds.csv")
     differences_csv = cells_path.with_name(f"repeated_comparison_{stem}_differences.csv")
-    fold_table.to_csv(folds_csv, index=False)
-    differences.to_csv(differences_csv, index=False)
+    fold_table.to_csv(folds_csv, index=False, encoding="utf-8")
+    differences.to_csv(differences_csv, index=False, encoding="utf-8")
 
     result = {
         "description": (

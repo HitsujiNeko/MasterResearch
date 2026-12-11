@@ -227,7 +227,7 @@ def save_evaluation_set(
         raise ValueError(f"メタデータに必要なキーがありません: {missing}")
 
     cells_path.parent.mkdir(parents=True, exist_ok=True)
-    cells[EVALUATION_CELLS_COLUMNS].to_csv(cells_path, index=False)
+    cells[EVALUATION_CELLS_COLUMNS].to_csv(cells_path, index=False, encoding="utf-8")
     saved = {
         **metadata,
         METADATA_CELLS_KEY: {
@@ -265,7 +265,7 @@ def load_evaluation_set(cells_path: Path) -> EvaluationSet:
             "（評価セル CSV と同じディレクトリに `{CSV の stem}_results.json` が必要です）。"
         )
 
-    cells = pd.read_csv(cells_path)
+    cells = pd.read_csv(cells_path, encoding="utf-8")
     missing_columns = [column for column in EVALUATION_CELLS_COLUMNS if column not in cells.columns]
     if missing_columns:
         raise ValueError(f"評価セル CSV に必要な列がありません: {missing_columns}（{cells_path}）")

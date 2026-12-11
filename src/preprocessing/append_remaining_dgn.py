@@ -30,8 +30,10 @@ DEFAULT_SKIP_FILES = [
 ]
 
 # 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外）。
-# 出力を文字に変換できない場合は呼び出し元に例外が届かない（Windows では出力が None になる）ため、
-# 候補を調べる呼び出しは errors="replace" で読む
+# GDAL はパス・メッセージを UTF-8 で出力するが、属性値は元のバイト列のまま出ることがあり、
+# Windows が返すエラー文（DLL の読み込み失敗など）は cp932 で混ざることもある。
+# 文字に変換できない場合は呼び出し元に例外が届かない（Windows では出力が None になる）ため、
+# 出力は encoding="utf-8"・errors="replace" で読む
 _TOOL_ERRORS = (OSError, subprocess.CalledProcessError)
 
 
@@ -59,7 +61,12 @@ def get_ogr2ogr_path() -> str:
     for path in candidates:
         try:
             subprocess.run(
-                [path, "--version"], capture_output=True, text=True, errors="replace", check=True
+                [path, "--version"],
+                capture_output=True,
+                text=True,
+                errors="replace",
+                check=True,
+                encoding="utf-8",
             )
             logger.info(f"ogr2ogr検出: {path}")
             return path
@@ -183,7 +190,13 @@ def append_remaining_files(
 
         try:
             subprocess.run(
-                cmd_append, capture_output=True, text=True, check=True, timeout=timeout_seconds
+                cmd_append,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=timeout_seconds,
+                encoding="utf-8",
+                errors="replace",
             )
             logger.info("  ✅ 追加成功")
             stats["processed_files"] += 1

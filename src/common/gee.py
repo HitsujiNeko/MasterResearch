@@ -63,7 +63,7 @@ def load_gee_project_id(config_path: Path, explicit_project_id: str = "") -> str
     if not config_path.exists():
         raise FileNotFoundError(f"GEE設定CSVが見つかりません: {config_path}")
 
-    config_df = pd.read_csv(config_path)
+    config_df = pd.read_csv(config_path, encoding="utf-8")
     if config_df.empty:
         raise ValueError(f"GEE設定CSVが空です: {config_path}")
 

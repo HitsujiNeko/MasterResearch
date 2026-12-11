@@ -86,6 +86,24 @@ class TestGetOgr2ogrPath:
 
         assert target.get_ogr2ogr_path() == "ogr2ogr"
 
+    def test_reads_candidate_output_without_decode_failure(
+        self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """候補の確認では、変換できない文字を置き換えて読む。"""
+        self._patch(target, monkeypatch, str(Path("qgis") / "ogr2ogr.exe"), {"ogr2ogr"})
+        fake_run = target.subprocess.run
+        seen: list[str | None] = []
+
+        def recording(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess:
+            """errors の指定を記録して、元の偽の実行へ渡す。"""
+            seen.append(kwargs.get("errors"))
+            return fake_run(*args, **kwargs)
+
+        monkeypatch.setattr(target.subprocess, "run", recording)
+        target.get_ogr2ogr_path()
+
+        assert seen and set(seen) == {"replace"}
+
     def test_exits_when_no_tool_runs(
         self,
         target: ModuleType,

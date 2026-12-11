@@ -29,9 +29,10 @@ DEFAULT_SKIP_FILES = [
     "F-48-68-(251-c)_2018_DC.dgn",  # DCでハング
 ]
 
-# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外、
-# 出力を文字列に変換できない）
-_TOOL_ERRORS = (OSError, subprocess.CalledProcessError, UnicodeDecodeError)
+# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外）。
+# 出力を文字に変換できない場合は呼び出し元に例外が届かない（Windows では出力が None になる）ため、
+# 候補を調べる呼び出しは errors="replace" で読む
+_TOOL_ERRORS = (OSError, subprocess.CalledProcessError)
 
 
 def get_ogr2ogr_path() -> str:
@@ -57,7 +58,9 @@ def get_ogr2ogr_path() -> str:
 
     for path in candidates:
         try:
-            subprocess.run([path, "--version"], capture_output=True, text=True, check=True)
+            subprocess.run(
+                [path, "--version"], capture_output=True, text=True, errors="replace", check=True
+            )
             logger.info(f"ogr2ogr検出: {path}")
             return path
         except _TOOL_ERRORS as error:

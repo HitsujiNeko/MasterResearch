@@ -113,6 +113,22 @@ class TestHasDgnv8Support:
 
         assert "DGNv8 非対応とみなします（ogrinfo）" in caplog.text
 
+    def test_reads_output_without_decode_failure(
+        self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """変換できない文字は置き換えて読む（出力が None にならないようにする）。"""
+        seen: list[str | None] = []
+
+        def recording(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess:
+            """errors の指定を記録して、空の出力を返す。"""
+            seen.append(kwargs.get("errors"))
+            return _completed("", "")
+
+        monkeypatch.setattr(target.subprocess, "run", recording)
+        target.has_dgnv8_support("ogrinfo")
+
+        assert seen == ["replace"]
+
     def test_unexpected_error_is_not_swallowed(
         self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -201,6 +217,24 @@ class TestGetOgr2ogrPath:
 
         with pytest.raises(SystemExit, match="DGNv8"):
             target.get_ogr2ogr_path()
+
+    def test_reads_candidate_output_without_decode_failure(
+        self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """候補の確認では、どの呼び出しも変換できない文字を置き換えて読む。"""
+        self._patch_tools(target, monkeypatch, None, {"ogr2ogr"}, set())
+        fake_run = target.subprocess.run
+        seen: list[str | None] = []
+
+        def recording(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess:
+            """errors の指定を記録して、元の偽の実行へ渡す。"""
+            seen.append(kwargs.get("errors"))
+            return fake_run(*args, **kwargs)
+
+        monkeypatch.setattr(target.subprocess, "run", recording)
+        target.get_ogr2ogr_path(require_dgnv8=False)
+
+        assert seen and set(seen) == {"replace"}
 
     def test_exits_when_no_tool_at_all(
         self,

@@ -27,9 +27,10 @@ LOG_FILE_PATH = Path("data/output/merge_vector_fixed.log")
 
 SUFFIXES = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
 
-# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外、
-# 出力を文字列に変換できない）
-_TOOL_ERRORS = (OSError, subprocess.CalledProcessError, UnicodeDecodeError)
+# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外）。
+# 出力を文字に変換できない場合は呼び出し元に例外が届かない（Windows では出力が None になる）ため、
+# 候補を調べる呼び出しは errors="replace" で読む
+_TOOL_ERRORS = (OSError, subprocess.CalledProcessError)
 
 
 def get_ogrinfo_path(ogr2ogr_path: str) -> str:
@@ -50,7 +51,11 @@ def has_dgnv8_support(ogrinfo_path: str) -> bool:
     """Check whether the GDAL build exposes a DGNv8-capable driver."""
     try:
         result = subprocess.run(
-            [ogrinfo_path, "--formats"], capture_output=True, text=True, check=True
+            [ogrinfo_path, "--formats"],
+            capture_output=True,
+            text=True,
+            errors="replace",
+            check=True,
         )
     except _TOOL_ERRORS as error:
         logger.warning(
@@ -88,7 +93,9 @@ def get_ogr2ogr_path(require_dgnv8: bool = True) -> str:
 
     for path in candidates:
         try:
-            result = subprocess.run([path, "--version"], capture_output=True, text=True, check=True)
+            result = subprocess.run(
+                [path, "--version"], capture_output=True, text=True, errors="replace", check=True
+            )
             version = result.stdout.strip()
             ogrinfo_path = get_ogrinfo_path(path)
             dgnv8_supported = has_dgnv8_support(ogrinfo_path)

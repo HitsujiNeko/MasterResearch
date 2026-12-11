@@ -355,8 +355,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ChangeCategoryError as error:
         print(f"エラー: {error}", file=sys.stderr)
         return EXIT_ERROR
-    except Exception as error:
-        # 実行エラーを 2 にまとめるため、想定外の例外も広く捕捉する
+    except Exception as error:  # noqa: BLE001 - 想定外の例外も終了コード 2 にまとめる
         print(f"エラー: 想定外のエラーで判定できませんでした: {error!r}", file=sys.stderr)
         return EXIT_ERROR
 

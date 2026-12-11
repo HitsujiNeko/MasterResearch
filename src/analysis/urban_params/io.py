@@ -310,7 +310,7 @@ def _covers_layer_extent(src: fiona.Collection, query_bbox: BBox) -> bool:
     """
     try:
         minx, miny, maxx, maxy = src.bounds
-    except Exception:
+    except Exception:  # noqa: BLE001 - 範囲を取得できなければ、空間フィルタを適用する側に倒す
         # 空レイヤなどで範囲を計算できない場合はフィルタ省略の判断ができない。
         return False
 

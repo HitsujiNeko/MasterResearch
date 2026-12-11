@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 import math
-import warnings
+from collections import Counter
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -22,9 +23,20 @@ from src.analysis.urban_params.grid import GridSpec
 from src.analysis.urban_params.io import LayerResource, iter_feature_records
 from src.common.geo_metadata import BBox
 
+logger = logging.getLogger(__name__)
+
+# project_geometry_safe() が地物を捨てる理由。この順で件数をログに出す。
+DROP_REASON_CONVERT = "変換"
+DROP_REASON_REPAIR = "修復"
+DROP_REASON_PROJECT = "投影"
+DROP_REASON_EMPTY = "空の形状"
+DROP_REASONS = (DROP_REASON_CONVERT, DROP_REASON_REPAIR, DROP_REASON_PROJECT, DROP_REASON_EMPTY)
+
 
 def project_geometry_safe(
-    geometry: dict[str, Any], to_analysis: Transformer
+    geometry: dict[str, Any],
+    to_analysis: Transformer,
+    dropped: Counter[str] | None = None,
 ) -> BaseGeometry | None:
     """ジオメトリを安全に解析用CRSへ投影する。失敗時はNoneを返す。
 
@@ -37,41 +49,75 @@ def project_geometry_safe(
     Args:
         geometry: フィーチャの ``geometry`` フィールド（GeoJSON形式の辞書）。
         to_analysis: 入力CRSから解析用CRSへの変換器。
+        dropped: 捨てた理由（``DROP_REASONS``）ごとの件数を足し込むカウンタ。
+            ``None`` の場合は数えない。戻り値はどちらでも変わらない。
 
     Returns:
         投影済みのshapelyジオメトリ。処理に失敗した場合は ``None``。
     """
+    if dropped is None:
+        dropped = Counter()
+
     try:
         geom = shape(geometry)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
+        dropped[DROP_REASON_CONVERT] += 1
         return None
 
     if getattr(geom, "is_empty", False):
+        dropped[DROP_REASON_EMPTY] += 1
         return None
 
     try:
         is_valid = bool(getattr(geom, "is_valid", True))
-    except Exception:
+    except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
+        dropped[DROP_REASON_REPAIR] += 1
         return None
 
     if not is_valid:
         try:
             geom = make_valid(geom)
-        except Exception:
+        except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
+            dropped[DROP_REASON_REPAIR] += 1
             return None
 
     if getattr(geom, "is_empty", False):
+        dropped[DROP_REASON_EMPTY] += 1
         return None
 
     try:
         projected = shp_transform(to_analysis.transform, geom)
-    except Exception:
+    except Exception:  # noqa: BLE001 - 壊れた形状は例外の型を問わず除き、件数を数える
+        dropped[DROP_REASON_PROJECT] += 1
         return None
 
     if getattr(projected, "is_empty", False):
+        dropped[DROP_REASON_EMPTY] += 1
         return None
 
     return projected
+
+
+def _log_dropped_features(resource: LayerResource, dropped: Counter[str]) -> None:
+    """捨てた地物があれば、理由ごとの件数をまとめて1回警告する。
+
+    Args:
+        resource: 地物を読み込んだレイヤ。
+        dropped: ``project_geometry_safe()`` が数えた理由ごとの件数。
+    """
+    if not dropped:
+        return
+
+    breakdown = "・".join(
+        f"{reason} {dropped[reason]} 件" for reason in DROP_REASONS if dropped[reason]
+    )
+    logger.warning(
+        "形状を処理できない地物を除外しました（%s のレイヤ %s）: 計 %d 件（%s）",
+        resource.path.name,
+        resource.layer_name,
+        sum(dropped.values()),
+        breakdown,
+    )
 
 
 # ポリゴン系とみなすジオメトリ種別。1件ずつの判定（``geometry_is_polygon()``）と
@@ -307,6 +353,8 @@ def iter_projected_geometries(
 ) -> Iterable[Any]:
     """条件に合うジオメトリだけを逐次投影して返す。
 
+    形状を処理できず捨てた地物があれば、反復を最後まで終えた時点で件数を1回警告する。
+
     Args:
         resource: フィーチャを読み込む対象レイヤ。
         bbox_analysis: 解析用CRS上の検索範囲。
@@ -316,12 +364,14 @@ def iter_projected_geometries(
     Yields:
         投影済みかつ ``geometry_filter`` を満たすジオメトリ。
     """
+    dropped: Counter[str] = Counter()
     for feature in iter_feature_records(resource, bbox_analysis):
-        projected = project_geometry_safe(feature["geometry"], resource.to_analysis)
+        projected = project_geometry_safe(feature["geometry"], resource.to_analysis, dropped)
         if projected is None:
             continue
         if geometry_filter(projected):
             yield projected
+    _log_dropped_features(resource, dropped)
 
 
 def aggregate_mean_from_fine_mask(fine_mask: np.ndarray, factor: int) -> np.ndarray:
@@ -403,9 +453,10 @@ def count_polygon_centroids(
     """
     counts = np.zeros(grid_spec.coarse_shape, dtype=np.int32)
     inverse_transform = ~grid_spec.coarse_transform
+    dropped: Counter[str] = Counter()
 
     for feature in iter_feature_records(resource, bbox_analysis):
-        projected = project_geometry_safe(feature["geometry"], resource.to_analysis)
+        projected = project_geometry_safe(feature["geometry"], resource.to_analysis, dropped)
         if projected is None:
             continue
         if not geometry_is_polygon(projected):
@@ -422,6 +473,7 @@ def count_polygon_centroids(
         if 0 <= row < grid_spec.coarse_shape[0] and 0 <= col < grid_spec.coarse_shape[1]:
             counts[row, col] += 1
 
+    _log_dropped_features(resource, dropped)
     return counts.astype(np.float32)
 
 
@@ -517,6 +569,9 @@ def compute_line_length(
     領域（300mグリッド49セル）でセルごとの相対誤差はすべて1%未満（最大絶対
     誤差1.3cm）であり、算出結果は同等と確認されている。
 
+    形状を処理できず捨てた地物と、セルとの交差の計算に失敗した回数は、それぞれ
+    あった場合だけ処理の最後に1回警告する。
+
     Args:
         resource: ラインレイヤ。
         bbox_analysis: 解析用CRS上の検索範囲。
@@ -530,11 +585,14 @@ def compute_line_length(
     length_array = np.zeros(grid_spec.coarse_shape, dtype=np.float64)
     rows, cols = grid_spec.coarse_shape
     inverse_transform = ~grid_spec.coarse_transform
+    dropped: Counter[str] = Counter()
+    failed_intersections = 0
+    first_failure = ""
 
     for feature in iter_feature_records(resource, bbox_analysis):
         if feature_filter is not None and not feature_filter(feature):
             continue
-        projected = project_geometry_safe(feature["geometry"], resource.to_analysis)
+        projected = project_geometry_safe(feature["geometry"], resource.to_analysis, dropped)
         if projected is None:
             continue
         if not geometry_is_line(projected):
@@ -556,11 +614,19 @@ def compute_line_length(
                     isect = projected.intersection(cell_box)
                     if not isect.is_empty:
                         length_array[r, c] += isect.length
-                except Exception as exc:
-                    warnings.warn(
-                        f"ライン intersection 失敗 (row={r}, col={c}): {exc}",
-                        stacklevel=2,
-                    )
-                    continue
+                except Exception as exc:  # noqa: BLE001 - 1セルの失敗で算出を止めず、件数を数える
+                    failed_intersections += 1
+                    if not first_failure:
+                        first_failure = f"row={r}, col={c}: {exc}"
 
+    _log_dropped_features(resource, dropped)
+    if failed_intersections:
+        logger.warning(
+            "ラインとセルの交差の計算に失敗し、その分の長さを含めていません"
+            "（%s のレイヤ %s）: %d 件（最初の例: %s）",
+            resource.path.name,
+            resource.layer_name,
+            failed_intersections,
+            first_failure,
+        )
     return length_array.astype(np.float32)

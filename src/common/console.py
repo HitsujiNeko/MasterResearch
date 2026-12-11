@@ -21,4 +21,5 @@ def force_utf8_output() -> None:
         try:
             stream.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
         except (AttributeError, ValueError):
+            # 切り替えられないストリームは、そのまま使う
             pass

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,8 @@ from src.common.evaluation_cells import (
 )
 from src.common.rq3_defaults import DEFAULT_RANDOM_STATE
 from src.common.spatial_cv import split_by_spatial_blocks
+
+logger = logging.getLogger(__name__)
 
 SATELLITE_ONLY_CONFIGURATION = "satellite_only"
 
@@ -135,7 +138,7 @@ def build_configuration_populations(
 
     filter_columns = limited.resolve_filter_columns()
     for source in LIMITED_POPULATION_SOURCES:
-        print(f"Limited（{source}）の有効母集団を求めます。")
+        logger.info("Limited（%s）の有効母集団を求めます。", source)
         result = limited.build_valid_population(
             limited_dataframe,
             filter_columns=filter_columns,

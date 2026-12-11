@@ -26,7 +26,6 @@ import argparse
 import csv
 import datetime as dt
 import logging
-import sys
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -308,9 +307,8 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     if not fetched_ok:
-        print(
-            f"新着文献検索をスキップしました（OpenAlex への接続に失敗）。開始日: {from_date}",
-            file=sys.stderr,
+        logger.warning(
+            "新着文献検索をスキップしました（OpenAlex への接続に失敗）。開始日: %s", from_date
         )
         return 0
 

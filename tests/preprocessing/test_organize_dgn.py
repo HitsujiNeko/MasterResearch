@@ -86,7 +86,7 @@ class TestCopyFiles:
         assert (out / "Vector_DC" / "b_DC.dgn").is_file()
         assert (out / "Vector_TV" / "c_TV.dgn").is_file()
         assert not (out / "Vector_CS" / "f_CS.dgn").exists()
-        assert "total_found=3, copied=3, skipped=0" in capsys.readouterr().out
+        assert "検出=3, コピー=3, スキップ=0" in capsys.readouterr().out
 
     def test_skips_existing_file_without_overwrite(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -103,7 +103,7 @@ class TestCopyFiles:
         )
 
         assert existing.read_text(encoding="utf-8") == "existing"
-        assert "total_found=3, copied=2, skipped=1" in capsys.readouterr().out
+        assert "検出=3, コピー=2, スキップ=1" in capsys.readouterr().out
 
     def test_overwrites_existing_file_when_requested(self, tmp_path: Path) -> None:
         """上書き指定があれば、同名ファイルをソースの内容で置き換える。"""
@@ -132,8 +132,8 @@ class TestCopyFiles:
             f"Vector_{suffix}" for suffix in target.SUFFIXES
         )
         captured = capsys.readouterr().out
-        assert "WOULD COPY" in captured
-        assert "copied=3" in captured
+        assert "コピー予定" in captured
+        assert "コピー=3" in captured
 
     def test_dry_run_with_overwrite_reports_overwrite_without_copying(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -149,8 +149,8 @@ class TestCopyFiles:
 
         assert existing.read_text(encoding="utf-8") == "existing"
         captured = capsys.readouterr().out
-        assert "WOULD COPY (overwrite)" in captured
-        assert "copied=3, skipped=0" in captured
+        assert "コピー予定（上書き）" in captured
+        assert "コピー=3, スキップ=0" in captured
 
     def test_only_suffix_limits_the_target_kind(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -163,7 +163,7 @@ class TestCopyFiles:
         target.copy_files(source, out, dry_run=False, overwrite=False, only_suffix="DC")
 
         assert [path.name for path in out.rglob("*.dgn")] == ["b_DC.dgn"]
-        assert "total_found=1, copied=1" in capsys.readouterr().out
+        assert "検出=1, コピー=1" in capsys.readouterr().out
 
 
 class TestMain:

@@ -106,9 +106,9 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import logging
 import re
 import subprocess
-import sys
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -117,6 +117,7 @@ from urllib.parse import quote, unquote
 
 from src.common.config import PROJECT_ROOT
 from src.common.console import force_utf8_output
+from src.common.log_setup import configure_logging
 from src.common.paths import (
     prepare_output_path,
     resolve_required_path,
@@ -128,6 +129,8 @@ from src.common.summary import (
     compute_file_sha256,
     script_module_to_path,
 )
+
+logger = logging.getLogger(__name__)
 
 EXIT_REPORT_WRITTEN = 0
 EXIT_FAILURE = 1
@@ -1290,36 +1293,37 @@ def _load_legacy_registry_for_cli(value: str | None, project_root: Path) -> dict
 
 def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。終了コードはモジュールの説明を参照。"""
+    configure_logging()
     force_utf8_output()
     args = _parse_args(argv)
     project_root = PROJECT_ROOT
     try:
         results_root = resolve_required_path(args.results_root, project_root)
     except ValueError as exc:
-        print(f"走査先のディレクトリを指定できません: {exc}", file=sys.stderr)
+        logger.error("走査先のディレクトリを指定できません: %s", exc)
         return EXIT_FAILURE
     data_root = (
         resolve_required_path(args.data_root, project_root) if args.data_root else project_root
     )
     if not results_root.is_dir():
-        print(f"走査先のディレクトリがありません: {results_root}", file=sys.stderr)
+        logger.error("走査先のディレクトリがありません: %s", results_root)
         return EXIT_FAILURE
     git = GitRepository(project_root)
     # ブランチの確認より先に行い、git 自体を使えない場合を detached HEAD と取り違えない
     head_commit = git.head_commit()
     if head_commit is None:
-        print("git の HEAD を取得できないため、コードの差分を判定できません。", file=sys.stderr)
+        logger.error("git の HEAD を取得できないため、コードの差分を判定できません。")
         return EXIT_FAILURE
     if args.report_output:
         branch = git.current_branch()
         if branch != REPORT_BRANCH:
             # 作業ブランチの判定（入力欠落など）を報告 Issue の正本に書かせないよう、
             # 報告 Issue の読み込み・判定より前に止める
-            print(
-                f"報告モードは {REPORT_BRANCH} でのみ実行できます"
-                f"（現在: {branch or 'detached HEAD'}）。"
+            logger.error(
+                "報告モードは %s でのみ実行できます（現在: %s）。"
                 "判定だけを行う場合は --report-output を外してください。",
-                file=sys.stderr,
+                REPORT_BRANCH,
+                branch or "detached HEAD",
             )
             return EXIT_FAILURE
     previous: dict[str, str] | None = None
@@ -1330,13 +1334,13 @@ def main(argv: list[str] | None = None) -> int:
                 resolve_required_path(args.previous_issue_json, project_root)
             )
         except (OSError, ValueError) as exc:
-            print(f"報告 Issue を読めませんでした: {exc}", file=sys.stderr)
+            logger.error("報告 Issue を読めませんでした: %s", exc)
             return EXIT_FAILURE
     try:
         # 報告 Issue と同じく、大容量の入力のハッシュ計算より先に読む
         legacy_registry = _load_legacy_registry_for_cli(args.legacy_config, project_root)
     except (OSError, ValueError) as exc:
-        print(f"過去の結果の登録ファイルを読めませんでした: {exc}", file=sys.stderr)
+        logger.error("過去の結果の登録ファイルを読めませんでした: %s", exc)
         return EXIT_FAILURE
 
     hash_cache: dict[Path, str] = {}
@@ -1350,7 +1354,7 @@ def main(argv: list[str] | None = None) -> int:
     results_root_label = to_project_relative_string(results_root, project_root)
     warnings = check_legacy_registry(legacy_registry, results, results_root_label)
     for warning in warnings:
-        print(f"警告: {warning}", file=sys.stderr)
+        logger.warning("%s", warning)
     report = build_report_data(
         results,
         head_commit,
@@ -1372,17 +1376,17 @@ def main(argv: list[str] | None = None) -> int:
         print(markdown, end="")
     counts = report["counts"]
     summary = "／".join(f"{STATUS_LABELS[status]} {counts[status]}" for status in STATUS_ORDER)
-    print(f"判定件数 {len(results)} 件（{summary}）", file=sys.stderr)
+    logger.info("判定件数 %d 件（%s）", len(results), summary)
     if not args.report_output:
         return EXIT_REPORT_WRITTEN
 
     exit_code, text = build_report_text(report, previous, dt.date.today())
     if text is None:
-        print("報告に書き込む内容がないため、本文は書き出しません。", file=sys.stderr)
+        logger.info("報告に書き込む内容がないため、本文は書き出しません。")
         return exit_code
     report_path = prepare_output_path(Path(args.report_output), project_root)
     report_path.write_text(text, encoding="utf-8")
-    print(f"報告本文を書き出しました（終了コード {exit_code}）: {report_path}", file=sys.stderr)
+    logger.info("報告本文を書き出しました（終了コード %s）: %s", exit_code, report_path)
     return exit_code
 
 

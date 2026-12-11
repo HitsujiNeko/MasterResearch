@@ -10,9 +10,14 @@ DGNファイルを種類別ディレクトリへ振り分ける前処理スク�
 """
 
 import argparse
+import logging
 import shutil
 from collections.abc import Iterator
 from pathlib import Path
+
+from src.common.log_setup import configure_logging
+
+logger = logging.getLogger(__name__)
 
 SUFFIXES = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
 
@@ -78,23 +83,24 @@ def copy_files(
 
         if dst.exists() and not overwrite:
             skipped += 1
-            print(f"SKIP exists: {dst}")
+            logger.info("コピー先があるためスキップ: %s", dst)
             continue
 
         if dry_run:
             copied += 1
-            action = "WOULD COPY (overwrite)" if dst.exists() else "WOULD COPY"
+            action = "コピー予定（上書き）" if dst.exists() else "コピー予定"
             print(f"{action}: {src} -> {dst}")
         else:
             shutil.copy2(src, dst)
             copied += 1
-            print(f"COPIED: {src} -> {dst}")
+            logger.info("コピーしました: %s -> %s", src, dst)
 
-    print(f"\nSummary: total_found={total}, copied={copied}, skipped={skipped}")
+    print(f"\n集計: 検出={total}, コピー={copied}, スキップ={skipped}")
 
 
 def main() -> None:
     """コマンドライン引数を読み取り、DGN ファイルを種類別にコピーする。"""
+    configure_logging()
     parser = argparse.ArgumentParser(description="DGNファイルを種類別にディレクトリへコピー")
     parser.add_argument(
         "--source",

@@ -25,16 +25,20 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 from src.common.config import PROJECT_ROOT
+from src.common.log_setup import configure_logging
 from src.doc_checks.thesis_source_rules import (
     collect_section_files,
     parse_section_sources,
 )
+
+logger = logging.getLogger(__name__)
 
 # 旧観測の章（正本のパス → 章番号の集合）。正本のうち、主採用の観測以外の
 # 結果を記録している章を定義する。主採用の章は、ここに無いファイル・章とする。
@@ -223,6 +227,7 @@ def format_finding(finding: NumberFinding) -> str:
 
 def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> int:
     """節の数値を照合し、結果を表示する。指摘があっても終了コードは0（読めない節ファイルは2）。"""
+    configure_logging()
     parser = argparse.ArgumentParser(description="論文の節の数値を依拠する正本と照合する")
     parser.add_argument("sections", nargs="*", type=Path, help="照合する節ファイル（省略時は全節）")
     args = parser.parse_args(argv)
@@ -233,7 +238,7 @@ def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> in
         try:
             findings.extend(check_section_numbers(section, project_root))
         except (FileNotFoundError, ValueError) as error:
-            print(f"[ERROR] 節ファイルを照合できません: {section}（{error}）", file=sys.stderr)
+            logger.error("節ファイルを照合できません: %s（%s）", section, error)
             return 2
 
     if findings:

@@ -645,7 +645,7 @@ def run(
 
     # total_bounds は (minx, miny, maxx, maxy) = (min_lon, min_lat, max_lon, max_lat)
     roi_bounds = tuple(roi_gdf.total_bounds.tolist())
-    logger.info("ROI BBOX (min_lon, min_lat, max_lon, max_lat): %s", roi_bounds)
+    logger.info("ROI の BBox（min_lon, min_lat, max_lon, max_lat）: %s", roi_bounds)
 
     tiles = generate_tiles(roi_bounds, tile_size_deg)
     logger.info("タイル数: %d（タイルサイズ: %.2f°）", len(tiles), tile_size_deg)
@@ -783,8 +783,8 @@ def run(
             )
         raise
 
-    logger.info("GeoPackage: %s", output_path)
-    logger.info("Summary JSON: %s", summary_path)
+    logger.info("GeoPackage の出力先: %s", output_path)
+    logger.info("サマリー JSON の出力先: %s", summary_path)
     logger.info("総建物数（累計）: %d 件", total_count)
     logger.info(
         "Microsoft 欠落域: 建物数=%d 件, 面積率=%.4f",

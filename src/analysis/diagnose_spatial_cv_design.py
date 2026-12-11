@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import re
 import time
 from collections.abc import Mapping, Sequence
@@ -72,6 +73,7 @@ from src.common.evaluation_cells import (
     load_evaluation_set,
     select_evaluation_rows,
 )
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.regression_models import fit_linear_regression, fit_random_forest
 from src.common.residual_autocorrelation import BAND_TYPES, compute_moran_correlogram
@@ -96,6 +98,8 @@ from src.common.summary import (
     get_python_version,
     save_summary,
 )
+
+logger = logging.getLogger(__name__)
 
 SCRIPT_MODULE = "src.analysis.diagnose_spatial_cv_design"
 SCENARIOS = repeat.SCENARIOS
@@ -293,7 +297,7 @@ def load_dataset_lst(dataset_path: Path) -> tuple[pd.DataFrame, dict[str, Any]]:
     Returns:
         （``cell_id``・``LST`` 列のデータフレーム, 母集団の記録）のタプル。
     """
-    print(f"Limited のデータセットを読み込みます: {dataset_path}")
+    logger.info("Limited のデータセットを読み込みます: %s", dataset_path)
     dataframe = limited.load_scenario_dataset(
         dataset_path, list(limited.DEFAULT_POPULATION_SOURCES), ANALYSIS_AREA_ROI
     )
@@ -351,9 +355,12 @@ def run_lst_semivariogram(
         table, summary = compute_semivariogram(coords[index], values[index], LAG_WIDTH_M, max_lag_m)
         summary["seed"] = seed
         summary["elapsed_seconds"] = time.perf_counter() - started
-        print(
-            f"  部分標本 {repeat_no + 1}/{repeats}（seed {seed}）: "
-            f"{summary['elapsed_seconds']:.0f} 秒"
+        logger.info(
+            "  部分標本 %d/%d（seed %s）: %.0f 秒",
+            repeat_no + 1,
+            repeats,
+            seed,
+            summary["elapsed_seconds"],
         )
         tables.append(table.assign(repeat=repeat_no + 1, seed=seed))
         runs.append(summary)
@@ -428,7 +435,12 @@ def run_semivariogram_command(args: argparse.Namespace) -> None:
     )
     output_dir = output_dir.resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
-    print(f"母集団: {len(lst):,} セル。部分標本 {args.sample_size:,} 件 × {args.repeats} 本")
+    logger.info(
+        "母集団: %s セル。部分標本 %s 件 × %d 本",
+        format(len(lst), ","),
+        format(args.sample_size, ","),
+        args.repeats,
+    )
 
     lag_table, summary = run_lst_semivariogram(
         lst, record["scale_m"], args.sample_size, args.repeats, args.first_seed, args.max_lag_m
@@ -648,10 +660,10 @@ def load_completed_config(
         return None
     summary = json.loads(paths["summary"].read_text(encoding="utf-8"))
     if run_conditions.get("code_digest") is None:
-        print("    コードのダイジェストを求められないため、計算し直します。")
+        logger.warning("    コードのダイジェストを求められないため、計算し直します。")
         return None
     if summary.get("digest") != digest or summary.get(RUN_CONDITIONS_KEY) != dict(run_conditions):
-        print("    途中結果の標本または実行条件が今回と違うため、計算し直します。")
+        logger.warning("    途中結果の標本または実行条件が今回と違うため、計算し直します。")
         return None
     return {
         "summary": summary,
@@ -929,7 +941,7 @@ def run_sweep_command(args: argparse.Namespace) -> None:
     cv_splits = metadata["cv_splits"]
     limited_feature_columns = repeat.resolve_limited_feature_columns()
 
-    print("途中結果の再利用判定のため、コードと両データセットのハッシュを求めます。")
+    logger.info("途中結果の再利用判定のため、コードと両データセットのハッシュを求めます。")
     run_conditions = {
         "evaluation_cells": to_project_relative_string(cells_path),
         "evaluation_cells_digest": evaluation_set.digest,
@@ -951,7 +963,7 @@ def run_sweep_command(args: argparse.Namespace) -> None:
     }
     check_no_other_conditions(intermediate_dir, run_conditions)
     common_cell_ids, populations = repeat.build_populations(evaluation_set)
-    print(f"共通集合: {len(common_cell_ids):,} セル。シード: {seeds}")
+    logger.info("共通集合: %s セル。シード: %s", format(len(common_cell_ids), ","), seeds)
 
     grid = resolve_config_grid(args.buffers_m, args.thinning_buffers_m)
     for seed in seeds:
@@ -978,10 +990,10 @@ def run_sweep_command(args: argparse.Namespace) -> None:
             for buffer_m, thinned_m in grid:
                 key = config_key(seed, block_size_m, buffer_m, thinned_m)
                 paths = config_paths(intermediate_dir, key)
-                print(f"  {key}:")
+                logger.info("  %s:", key)
                 started = time.perf_counter()
                 if load_completed_config(paths, digest, run_conditions) is not None:
-                    print("    途中結果を再利用します。")
+                    logger.info("    途中結果を再利用します。")
                     continue
                 outcome = run_config(
                     seed,
@@ -1016,7 +1028,7 @@ def run_sweep_command(args: argparse.Namespace) -> None:
                 }
                 # 完了印は他の途中結果を保存した後に書く（途中で止まった設定を完了扱いしない）
                 save_summary(summary, paths["summary"])
-                print(f"    完了（{summary['elapsed_seconds']:.0f} 秒）")
+                logger.info("    完了（%.0f 秒）", summary["elapsed_seconds"])
 
     collected = collect_completed_configs(intermediate_dir)
     fold_table = collected["folds"]
@@ -1108,6 +1120,7 @@ def main(argv: list[str] | None = None) -> None:
     Returns:
         None
     """
+    configure_logging()
     # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
     matplotlib.use("Agg")
     args = parse_arguments(argv)

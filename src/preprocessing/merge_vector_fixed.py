@@ -116,11 +116,11 @@ def get_ogr2ogr_path(require_dgnv8: bool = True) -> str:
             dgnv8_supported = has_dgnv8_support(ogrinfo_path)
 
             if require_dgnv8 and not dgnv8_supported:
-                logger.warning("ogr2ogr candidate skipped because DGNv8 is unavailable: %s", path)
+                logger.warning("DGNv8 に対応していないため ogr2ogr の候補を使いません: %s", path)
                 continue
-            logger.info(f"ogr2ogr検出: {path}")
-            logger.info(f"バージョン: {version}")
-            logger.info(f"DGNv8 support: {dgnv8_supported}")
+            logger.info("ogr2ogr検出: %s", path)
+            logger.info("バージョン: %s", version)
+            logger.info("DGNv8 対応: %s", dgnv8_supported)
             return path
         except _TOOL_ERRORS as error:
             logger.warning("ogr2ogr の候補を実行できないため使いません（%s）: %s", path, error)
@@ -155,27 +155,27 @@ def merge_to_geopackage(
         3. 最初のファイルでGPKG作成（-makevalidオプション付き）
         4. 残りのファイルをappend（-skipfailuresオプション付き）
     """
-    logger.info(f"\n{'=' * 80}")
-    logger.info(f"処理開始: {suffix}")
-    logger.info(f"{'=' * 80}")
+    logger.info("\n%s", "=" * 80)
+    logger.info("処理開始: %s", suffix)
+    logger.info("%s", "=" * 80)
 
     files = sorted(input_dir.glob("*.dgn"))
     if not files:
-        logger.warning(f"No DGN files for {suffix} in {input_dir}")
+        logger.warning("DGNファイルがありません（%s）: %s", suffix, input_dir)
         return {"status": "no_files", "file_count": 0}
 
-    logger.info(f"検出されたDGNファイル数: {len(files)}")
+    logger.info("検出されたDGNファイル数: %s", len(files))
 
     out_gpkg = output_root / f"merge_{suffix}.gpkg"
 
     # 既存ファイルのスキップチェック
     if skip_existing and out_gpkg.exists():
-        logger.info(f"既存のファイルをスキップ: {out_gpkg}")
+        logger.info("既存のファイルをスキップ: %s", out_gpkg)
         return {"status": "skipped", "file_count": len(files)}
 
     # 既存ファイルを削除
     if out_gpkg.exists():
-        logger.info(f"既存ファイルを削除: {out_gpkg}")
+        logger.info("既存ファイルを削除: %s", out_gpkg)
         out_gpkg.unlink()
 
     # 統計情報
@@ -189,7 +189,7 @@ def merge_to_geopackage(
 
     # 最初のファイルでGPKGを作成
     first = files[0]
-    logger.info(f"\n初期化: {first.name}")
+    logger.info("\n初期化: %s", first.name)
 
     # GDAL 3.0以降では-makevalidが使用可能
     cmd_init = [
@@ -207,11 +207,11 @@ def merge_to_geopackage(
         subprocess.run(
             cmd_init, capture_output=True, text=True, check=True, encoding="utf-8", errors="replace"
         )
-        logger.info(f"  ✅ 初期化成功: {first.name}")
+        logger.info("  ✅ 初期化成功: %s", first.name)
         stats["processed_files"] += 1
     except subprocess.CalledProcessError as e:
-        logger.error(f"  ❌ 初期化失敗: {first.name}")
-        logger.error(f"     エラー: {e.stderr}")
+        logger.error("  ❌ 初期化失敗: %s", first.name)
+        logger.error("     エラー: %s", e.stderr)
         stats["failed_files"] += 1
         stats["errors"].append({"file": first.name, "error": e.stderr})
 
@@ -221,7 +221,7 @@ def merge_to_geopackage(
 
     # 残りのファイルをappend
     for i, f in enumerate(files[1:], 1):
-        logger.info(f"\n追加中 ({i}/{len(files) - 1}): {f.name}")
+        logger.info("\n追加中 (%s/%s): %s", i, len(files) - 1, f.name)
 
         cmd_append = [
             ogr2ogr_path,
@@ -248,14 +248,14 @@ def merge_to_geopackage(
             logger.info("  ✅ 追加成功")
             stats["processed_files"] += 1
         except subprocess.CalledProcessError as e:
-            logger.warning(f"  ⚠️ 追加失敗（スキップ）: {f.name}")
-            logger.warning(f"     エラー: {e.stderr[:200]}")
+            logger.warning("  ⚠️ 追加失敗（スキップ）: %s", f.name)
+            logger.warning("     エラー: %s", e.stderr[:200])
             stats["failed_files"] += 1
             stats["errors"].append({"file": f.name, "error": e.stderr[:200]})
         except subprocess.TimeoutExpired:
-            logger.warning(f"  ⚠️ タイムアウト（スキップ）: {f.name}")
+            logger.warning("  ⚠️ タイムアウト（スキップ）: %s", f.name)
             stats["failed_files"] += 1
-            stats["errors"].append({"file": f.name, "error": "Timeout (300s)"})
+            stats["errors"].append({"file": f.name, "error": "タイムアウト（300秒）"})
 
     # 最終結果
     if out_gpkg.exists():
@@ -264,15 +264,15 @@ def merge_to_geopackage(
         stats["output_file"] = out_gpkg.name
         stats["output_size_mb"] = round(file_size_mb, 2)
 
-        logger.info(f"\n{'=' * 80}")
-        logger.info(f"✅ 完了: {out_gpkg.name}")
-        logger.info(f"   処理成功: {stats['processed_files']}/{stats['total_files']}")
-        logger.info(f"   処理失敗: {stats['failed_files']}/{stats['total_files']}")
-        logger.info(f"   出力サイズ: {stats['output_size_mb']} MB")
-        logger.info(f"{'=' * 80}\n")
+        logger.info("\n%s", "=" * 80)
+        logger.info("✅ 完了: %s", out_gpkg.name)
+        logger.info("   処理成功: %s/%s", stats["processed_files"], stats["total_files"])
+        logger.info("   処理失敗: %s/%s", stats["failed_files"], stats["total_files"])
+        logger.info("   出力サイズ: %s MB", stats["output_size_mb"])
+        logger.info("%s\n", "=" * 80)
     else:
         stats["status"] = "failed"
-        logger.error(f"出力ファイルが作成されませんでした: {out_gpkg}")
+        logger.error("出力ファイルが作成されませんでした: %s", out_gpkg)
 
     return stats
 
@@ -296,8 +296,8 @@ def main() -> None:
     logger.info("=" * 80)
     logger.info("DGNファイル統合処理（ジオメトリ修復版）")
     logger.info("=" * 80)
-    logger.info(f"入力ディレクトリ: {args.root}")
-    logger.info(f"出力ディレクトリ: {args.output}")
+    logger.info("入力ディレクトリ: %s", args.root)
+    logger.info("出力ディレクトリ: %s", args.output)
 
     # 出力ディレクトリ作成
     args.output.mkdir(parents=True, exist_ok=True)
@@ -309,14 +309,14 @@ def main() -> None:
 
     # 処理対象決定
     targets = [args.suffix] if args.suffix else SUFFIXES
-    logger.info(f"処理対象: {', '.join(targets)}\n")
+    logger.info("処理対象: %s\n", ", ".join(targets))
 
     # 各種類を処理
     all_stats = []
     for s in targets:
         in_dir = args.root / f"Vector_{s}"
         if not in_dir.exists():
-            logger.warning(f"ディレクトリが見つかりません: {in_dir}")
+            logger.warning("ディレクトリが見つかりません: %s", in_dir)
             continue
 
         stats = merge_to_geopackage(in_dir, s, args.output, ogr2ogr_path, args.skip_existing)
@@ -332,23 +332,25 @@ def main() -> None:
         status = stat["status"]
 
         if status == "success":
-            logger.info(f"✅ {suffix}: {stat['processed_files']}/{stat['total_files']} 成功")
-            logger.info(f"   出力: {stat.get('output_file', 'N/A')}")
-            logger.info(f"   サイズ: {stat.get('output_size_mb', 0)} MB")
+            logger.info("✅ %s: %s/%s 成功", suffix, stat["processed_files"], stat["total_files"])
+            logger.info("   出力: %s", stat.get("output_file", "N/A"))
+            logger.info("   サイズ: %s MB", stat.get("output_size_mb", 0))
         elif status == "partial_success":
             logger.warning(
-                f"Partial success {suffix}: "
-                f"{stat['processed_files']}/{stat['total_files']} processed, "
-                f"{stat['failed_files']} failed"
+                "一部成功 %s: %s/%s を処理、%s 件失敗",
+                suffix,
+                stat["processed_files"],
+                stat["total_files"],
+                stat["failed_files"],
             )
-            logger.warning(f"   Output: {stat.get('output_file', 'N/A')}")
-            logger.warning(f"   Size: {stat.get('output_size_mb', 0)} MB")
+            logger.warning("   出力: %s", stat.get("output_file", "N/A"))
+            logger.warning("   サイズ: %s MB", stat.get("output_size_mb", 0))
         elif status == "skipped":
-            logger.info(f"⏭️  {suffix}: スキップ済み")
+            logger.info("⏭️  %s: スキップ済み", suffix)
         elif status == "no_files":
-            logger.warning(f"⚠️ {suffix}: DGNファイルなし")
+            logger.warning("⚠️ %s: DGNファイルなし", suffix)
         else:
-            logger.error(f"❌ {suffix}: 処理失敗")
+            logger.error("❌ %s: 処理失敗", suffix)
 
     logger.info("=" * 80)
     logger.info("処理完了")

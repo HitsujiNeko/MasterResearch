@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import logging
 import os
 import re
 import shutil
@@ -44,6 +45,8 @@ import zipfile
 from collections.abc import Sequence
 from pathlib import Path
 from types import ModuleType
+
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 THESIS_DIR = REPO_ROOT / "thesis"
@@ -486,6 +489,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """論文をビルドする。終了コードを返す（0: 成功、2: 失敗）。"""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     args = parse_args(argv)
     try:
         pandoc = find_executable("pandoc", args.pandoc)
@@ -493,9 +497,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         warnings = build_docx(CHAPTERS_DIR, args.output, pandoc=pandoc, crossref=crossref)
         if warnings:
             # 図の欠落・参照先の無いラベル等の警告。docx は生成されている
-            print(warnings, file=sys.stderr)
+            logger.warning("%s", warnings)
             if args.strict:
-                print("エラー: 警告があるため失敗とします（--strict）", file=sys.stderr)
+                logger.error("警告があるため失敗とします（--strict）")
                 return EXIT_ERROR
         print(f"docx を生成しました: {args.output}")
         if args.pdf:
@@ -503,31 +507,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             export_pdf_with_word(args.output, pdf)
             print(f"目次を更新し、PDF を書き出しました: {pdf}")
     except (FileNotFoundError, RuntimeError) as exc:
-        print(f"エラー: {exc}", file=sys.stderr)
+        logger.error("%s", exc)
         return EXIT_ERROR
     except make_thesis_bib.BibliographyError as exc:
-        print("エラー: 参考文献の .bib を用意できません", file=sys.stderr)
+        logger.error("参考文献の .bib を用意できません")
         for problem in exc.problems:
-            print(f"  - {problem}", file=sys.stderr)
+            logger.error("  - %s", problem)
         return EXIT_ERROR
     except subprocess.TimeoutExpired as exc:
         if exc.cmd[0] != "powershell":
-            message = f"エラー: {exc.cmd[0]} が {exc.timeout:g} 秒を超えたため打ち切りました"
-            print(message, file=sys.stderr)
+            logger.error("%s が %g 秒を超えたため打ち切りました", exc.cmd[0], exc.timeout)
             return EXIT_ERROR
-        message = f"エラー: Word の操作が {exc.timeout:g} 秒を超えたため打ち切りました"
-        print(message, file=sys.stderr)
-        hint = (
+        logger.error("Word の操作が %g 秒を超えたため打ち切りました", exc.timeout)
+        logger.error(
             "見えない状態の Word が残って docx を開いたままの場合がある。タスクマネージャーで"
             "WINWORD.EXE を終了してから再実行してください"
         )
-        print(hint, file=sys.stderr)
         return EXIT_ERROR
     except subprocess.CalledProcessError as exc:
-        message = f"エラー: {exc.cmd[0]} が失敗しました（終了コード {exc.returncode}）"
-        print(message, file=sys.stderr)
+        logger.error("%s が失敗しました（終了コード %s）", exc.cmd[0], exc.returncode)
         if exc.stderr:
-            print(exc.stderr, file=sys.stderr)
+            logger.error("%s", exc.stderr)
         return EXIT_ERROR
     return EXIT_OK
 

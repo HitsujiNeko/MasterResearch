@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -53,6 +54,9 @@ from src.analysis.urban_params.tasks import (
     validate_computed_columns,
 )
 from src.common.geo_metadata import BBox
+from src.common.log_setup import configure_logging
+
+logger = logging.getLogger(__name__)
 
 # 旧 wide CSV の格納ルート（プロジェクトルートからの相対パス要素）。
 LEGACY_OUTPUT_PARTS = ("data", "output", "urban_params")
@@ -376,7 +380,7 @@ def verify_scale(
         raise FileNotFoundError(f"旧 wide CSV が見つかりません: {csv_path}")
 
     grid_spec = build_legacy_grid(bbox_analysis, analysis_crs, scale, args.fine_res)
-    print(f"[scale={scale}m] 旧仕様の coarse shape: {grid_spec.coarse_shape}", flush=True)
+    logger.info("[scale=%sm] 旧仕様の coarse shape: %s", scale, grid_spec.coarse_shape)
 
     computed: dict[str, np.ndarray] = {}
     for task in tasks:
@@ -466,6 +470,7 @@ def main(argv: list[str] | None = None) -> None:
     Args:
         argv: 解釈する引数列。``None`` の場合は ``sys.argv`` を使う。
     """
+    configure_logging()
     args = parse_arguments(argv)
     city_cfg = CITY_CONFIG[args.city]
     analysis_crs = CRS.from_epsg(int(city_cfg["analysis_epsg"]))
@@ -475,11 +480,11 @@ def main(argv: list[str] | None = None) -> None:
     bbox_analysis = bbox_from_layer(mask_resource, analysis_crs)
     legacy_dir = (PROJECT_ROOT / args.legacy_dir) if args.legacy_dir else None
 
-    print("都市:", args.city)
-    print("旧シナリオ（照合先の特定用）:", args.legacy_scenario)
-    print("旧実装の解析範囲レイヤ:", mask_layer_key, "->", mask_resource.path.name)
-    print("旧BBox（グリッド原点）:", bbox_analysis)
-    print("照合するパラメータセット:", ", ".join(args.params))
+    logger.info("都市: %s", args.city)
+    logger.info("旧シナリオ（照合先の特定用）: %s", args.legacy_scenario)
+    logger.info("旧実装の解析範囲レイヤ: %s -> %s", mask_layer_key, mask_resource.path.name)
+    logger.info("旧BBox（グリッド原点）: %s", bbox_analysis)
+    logger.info("照合するパラメータセット: %s", ", ".join(args.params))
 
     tasks = build_param_tasks(args.params, city_cfg, analysis_crs)
 

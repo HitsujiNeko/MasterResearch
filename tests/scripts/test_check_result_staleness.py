@@ -10,13 +10,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import subprocess
 from pathlib import Path
 
 import pytest
 
 from src.common.summary import describe_code_files
-from tests.helpers import load_script_module
+from tests.helpers import load_script_module, log_messages
 
 SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "check_result_staleness.py"
 
@@ -711,9 +712,10 @@ def test_markdown_report_lists_counts_and_problems() -> None:
 
 
 def test_main_writes_json_and_markdown(
-    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    repo: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     """main は走査結果を JSON と Markdown に書き出し、結果ファイルは書き換えない。"""
+    caplog.set_level(logging.INFO)
     commit = _git(repo, "rev-parse", "HEAD")
     result_path = _write_result(
         repo, "a_results.json", {"provenance": _provenance(commit, inputs=[_input_entry()])}
@@ -733,7 +735,7 @@ def test_main_writes_json_and_markdown(
     ]
     assert (repo / "out" / "staleness.md").read_text(encoding="utf-8").startswith("## ")
     assert result_path.read_bytes() == before
-    assert "判定件数 2 件" in capsys.readouterr().err
+    assert "判定件数 2 件" in caplog.text
 
 
 def test_main_prints_markdown_without_output_md(
@@ -747,12 +749,12 @@ def test_main_prints_markdown_without_output_md(
 
 
 def test_main_fails_when_results_root_missing(
-    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    repo: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     """走査先が無ければ終了コード1で止める。"""
     monkeypatch.setattr(target, "PROJECT_ROOT", repo)
     assert target.main(["--results-root", "no_such_dir"]) == 1
-    assert "走査先" in capsys.readouterr().err
+    assert "走査先" in log_messages(caplog, logging.ERROR)
 
 
 @pytest.mark.parametrize("option", ["--results-root", "--legacy-config"])
@@ -760,23 +762,23 @@ def test_main_fails_when_path_option_is_empty(
     option: str,
     repo: Path,
     monkeypatch: pytest.MonkeyPatch,
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """パスの引数に空文字を渡したら、例外で落ちずに終了コード1で止める。"""
     monkeypatch.setattr(target, "PROJECT_ROOT", repo)
     assert target.main([option, ""]) == 1
-    assert "パスが空" in capsys.readouterr().err
+    assert "パスが空" in log_messages(caplog, logging.ERROR)
 
 
 def test_main_fails_outside_git_repository(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     """git の HEAD を取得できなければ終了コード1で止める。"""
     (tmp_path / "data" / "output").mkdir(parents=True)
     monkeypatch.setattr(target, "PROJECT_ROOT", tmp_path)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert target.main([]) == 1
-    assert "HEAD" in capsys.readouterr().err
+    assert "HEAD" in log_messages(caplog, logging.ERROR)
 
 
 # --- 報告モード（前回マーカーとの差分） ---
@@ -1042,7 +1044,7 @@ def test_main_report_mode_all_resolved(
 
 
 def test_main_report_mode_fails_without_marker(
-    repo: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    repo: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """報告 Issue にマーカーが無ければ、書き出さずに終了コード1を返す。"""
     issue_path = _issue_json(tmp_path, "手で書き換えた本文", ["補足"])
@@ -1052,7 +1054,7 @@ def test_main_report_mode_fails_without_marker(
     )
     assert exit_code == target.EXIT_FAILURE
     assert not (repo / "out" / "report.md").exists()
-    assert "マーカー" in capsys.readouterr().err
+    assert "マーカー" in log_messages(caplog, logging.ERROR)
 
 
 # --- 報告モードのブランチ制限 ---
@@ -1076,7 +1078,7 @@ def test_main_report_mode_refuses_outside_main(
     repo: Path,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
     checkout: str,
 ) -> None:
     """main 以外では、報告 Issue の読み込みより前に、判定・書き出しをせず終了コード1を返す。"""
@@ -1094,7 +1096,7 @@ def test_main_report_mode_refuses_outside_main(
     exit_code = target.main([*_ALL_OUTPUT_ARGS, "--previous-issue-json", str(issue_path)])
     assert exit_code == target.EXIT_FAILURE
     assert not (repo / "out").exists()
-    err = capsys.readouterr().err
+    err = log_messages(caplog, logging.ERROR)
     assert f"現在: {expected}" in err
     assert "--report-output を外して" in err
 
@@ -1144,14 +1146,14 @@ def test_current_branch_returns_none_on_git_failure(
 
 
 def test_main_report_mode_outside_git_reports_head_failure(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     """git 自体を使えない場合は、ブランチの問題（detached HEAD）と取り違えずに止める。"""
     (tmp_path / "data" / "output").mkdir(parents=True)
     monkeypatch.setattr(target, "PROJECT_ROOT", tmp_path)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert target.main(["--report-output", "out/report.md"]) == target.EXIT_FAILURE
-    err = capsys.readouterr().err
+    err = log_messages(caplog, logging.ERROR)
     assert "HEAD を取得できない" in err
     assert "detached HEAD" not in err
 
@@ -1352,7 +1354,7 @@ def test_markdown_report_folds_legacy_and_lists_warnings() -> None:
 
 
 def test_main_uses_default_legacy_config(
-    repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    repo: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     """既定の登録ファイルを読み、登録の誤りを JSON と標準エラー出力に警告する。"""
     _write_result(repo, "old_results.json", {"sample_size": 1})
@@ -1372,7 +1374,7 @@ def test_main_uses_default_legacy_config(
     assert report["counts"][target.STATUS_LEGACY] == 1
     expected_warning = _not_found_warning("data/output/analysis/gone_results.json")
     assert report["warnings"] == [expected_warning]
-    assert f"警告: {expected_warning}" in capsys.readouterr().err
+    assert expected_warning in log_messages(caplog, logging.WARNING)
 
 
 def test_main_warns_registered_file_outside_results_glob(
@@ -1419,7 +1421,7 @@ def test_main_fails_when_legacy_config_unreadable(
     repo: Path,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
     problem: str,
 ) -> None:
     """指定した登録ファイルが無い・不正なら、判定に進まず終了コード1を返す。"""
@@ -1431,7 +1433,7 @@ def test_main_fails_when_legacy_config_unreadable(
     exit_code = target.main(["--output-json", "out/staleness.json", "--legacy-config", str(config)])
     assert exit_code == target.EXIT_FAILURE
     assert not (repo / "out").exists()
-    assert "登録ファイルを読めませんでした" in capsys.readouterr().err
+    assert "登録ファイルを読めませんでした" in log_messages(caplog, logging.ERROR)
 
 
 def test_main_fails_when_default_legacy_config_malformed(

@@ -9,11 +9,14 @@
 from __future__ import annotations
 
 import csv
+import logging
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
-from tests.helpers import load_script_module
+from tests.helpers import load_script_module, log_messages
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "make_thesis_bib.py"
@@ -289,7 +292,7 @@ def test_write_bibtex_does_not_write_on_inconsistency(tmp_path):
     assert not output.exists()
 
 
-def test_main_reports_problems_and_returns_error(tmp_path, capsys):
+def test_main_reports_problems_and_returns_error(tmp_path, caplog):
     """不整合は標準エラーに一覧し、終了コード 2 を返す。"""
     database = tmp_path / "db.csv"
     bibliography = tmp_path / "bib.csv"
@@ -304,16 +307,31 @@ def test_main_reports_problems_and_returns_error(tmp_path, capsys):
         str(bibliography),
     ]
     assert target.main(argv) == target.EXIT_ERROR
-    err = capsys.readouterr().err
+    err = log_messages(caplog, logging.ERROR)
     assert "問題があります" in err
     assert "S1: 年が文献 DB と違います" in err
 
 
-def test_main_reports_missing_file(tmp_path, capsys):
+def test_main_reports_missing_file(tmp_path, caplog):
     """CSV が無ければ終了コード 2 を返す。"""
     argv = ["--database", str(tmp_path / "none.csv"), "--output", str(tmp_path / "x.bib")]
     assert target.main(argv) == target.EXIT_ERROR
-    assert "ファイルがありません" in capsys.readouterr().err
+    assert "ファイルがありません" in log_messages(caplog, logging.ERROR)
+
+
+def test_command_line_sends_errors_to_stderr(tmp_path):
+    """コマンドとして実行したときのエラーは標準エラー出力に出し、標準出力には出さない。
+
+    pytest の中ではログの設定（basicConfig）が働かないため、別プロセスで確かめる。
+    """
+    argv = ["--database", str(tmp_path / "none.csv"), "--output", str(tmp_path / "x.bib")]
+    completed = subprocess.run(
+        [sys.executable, str(SCRIPT_PATH), *argv], capture_output=True, check=False
+    )
+
+    assert completed.returncode == target.EXIT_ERROR
+    assert "ファイルがありません" in completed.stderr.decode("utf-8")
+    assert completed.stdout == b""
 
 
 # ---------------------------------------------------------------------------

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,6 +60,7 @@ from src.common.evaluation_cells import (
     resolve_evaluation_output_stem,
     select_evaluation_rows,
 )
+from src.common.log_setup import configure_logging
 from src.common.model_metrics import (
     CORRELATION_METHODS,
     compute_correlation_matrix,
@@ -119,6 +121,8 @@ from src.common.summary import (
     build_provenance,
     save_summary,
 )
+
+logger = logging.getLogger(__name__)
 
 # 植生被覆率（樹林＋草地低木）は独立した説明変数として投入せず、SHAP値を事後に
 # 合算して読む。独立列にすると植生クラスの合計が土地被覆構成比に対して完全な線形
@@ -608,7 +612,7 @@ def build_dataset_provenance(
     Raises:
         FileNotFoundError: データセットが存在しない場合。
     """
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     return build_provenance(
         "src.analysis.analysis_rq3_limited",
         input_paths=[dataset_path, *extra_input_paths],
@@ -1218,6 +1222,7 @@ def main() -> None:
     Returns:
         None
     """
+    configure_logging()
     # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
     matplotlib.use("Agg")
     args = parse_arguments()

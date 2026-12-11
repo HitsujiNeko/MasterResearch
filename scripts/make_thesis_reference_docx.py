@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import logging
 import re
 import shutil
 import subprocess
@@ -29,6 +30,8 @@ import tempfile
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = REPO_ROOT / "thesis" / "templates" / "reference.docx"
@@ -518,6 +521,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     """reference.docx を生成する。終了コードを返す（0: 成功、2: 失敗）。"""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     args = parse_args(argv)
     try:
         default_bytes = load_default_reference(args.pandoc or find_pandoc())
@@ -526,13 +530,13 @@ def main(argv: list[str] | None = None) -> int:
         subprocess.CalledProcessError,
         subprocess.TimeoutExpired,
     ) as exc:
-        print(f"pandoc から既定の reference.docx を取得できません: {exc}", file=sys.stderr)
+        logger.error("pandoc から既定の reference.docx を取得できません: %s", exc)
         return 2
     try:
         parts = build_reference_parts(read_docx_parts(default_bytes))
     except (ValueError, KeyError, zipfile.BadZipFile) as exc:
         # pandoc の版が変わり既定の雛形の構造が想定と違う場合
-        print(f"既定の reference.docx の構造が想定と異なります: {exc}", file=sys.stderr)
+        logger.error("既定の reference.docx の構造が想定と異なります: %s", exc)
         return 2
     write_docx(parts, args.output)
     print(f"生成しました: {args.output}")

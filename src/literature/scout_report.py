@@ -30,7 +30,6 @@ import datetime as dt
 import json
 import logging
 import re
-import sys
 from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -261,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
         comment_bodies = load_comment_bodies(resolve_existing_path(Path(args.comments_json)))
     except (OSError, ValueError) as exc:
         # 提示済みの候補を判定できないまま進むと全件を再掲しうるため、探索せずに終える
-        print(f"既存コメントを読めませんでした: {exc}", file=sys.stderr)
+        logger.error("既存コメントを読めませんでした: %s", exc)
         return 1
     presented_keys = extract_presented_keys(comment_bodies)
     candidates, skipped = scout_search.scout(
@@ -274,9 +273,9 @@ def main(argv: list[str] | None = None) -> int:
     if not candidates:
         # 起点の引用関係から候補が1件も得られないのは、起点の解決や OpenAlex への取得が
         # 失敗した場合に限られるため、「新規候補なし」ではなく失敗として扱う
-        print("探索に失敗しました（候補を1件も取得できませんでした）。", file=sys.stderr)
+        logger.error("探索に失敗しました（候補を1件も取得できませんでした）。")
         for line in skipped:
-            print(f"  - {line}", file=sys.stderr)
+            logger.error("  - %s", line)
         return 1
 
     filtered = openalex.filter_by_min_score(candidates, args.min_score)

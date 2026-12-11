@@ -32,6 +32,7 @@ SHAP ÷ LST の標準偏差）をそろえて書き出す。分析そのもの�
 from __future__ import annotations
 
 import argparse
+import logging
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -41,6 +42,7 @@ from typing import Any
 import pandas as pd
 
 from src.common.config import PRIMARY_OBSERVATION_ID, PROJECT_ROOT
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.run_summary_tables import (
     ADOPTED_LIMITED_CONFIG,
@@ -50,6 +52,8 @@ from src.common.run_summary_tables import (
     to_records,
 )
 from src.common.summary import build_provenance, save_summary
+
+logger = logging.getLogger(__name__)
 
 SCRIPT_NAME = "src.analysis.compare_observations"
 
@@ -564,10 +568,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     Args:
         argv: CLI 引数列。``None`` の場合は ``sys.argv`` を使う。
     """
+    configure_logging()
     args = parse_arguments(argv)
     specs = build_run_specs(args.run)
     output_dir: Path = args.output_dir
-    print(f"比較するラン: {len(specs)} 本")
+    logger.info("比較するラン: %d 本", len(specs))
     metrics, feature_ranks, shared_conditions = build_tables(specs)
     observations = metrics["observation"].drop_duplicates().tolist()
     feature_wide = widen_feature_ranks(feature_ranks, observations)
@@ -586,7 +591,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     scenario_diff.to_csv(output_paths["scenario_diff_csv"], index=False, encoding="utf-8")
 
     summary = build_summary(metrics, scenario_diff, shared_conditions, output_paths)
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     summary["provenance"] = build_provenance(
         SCRIPT_NAME,
         input_paths=[spec.results_path for spec in specs],

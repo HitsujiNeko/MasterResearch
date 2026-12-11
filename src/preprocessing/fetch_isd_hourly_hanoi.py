@@ -136,15 +136,15 @@ def fetch_station_day(
     """
     output_path = build_output_path(output_dir, station_id, target_date)
     if output_path.exists() and not overwrite:
-        logger.info(f"既存のため取得しません: {output_path}")
+        logger.info("既存のため取得しません: %s", output_path)
         return output_path
     url = build_access_data_url(station_id, target_date, start_hour, end_hour)
-    logger.info(f"取得します: {url}")
+    logger.info("取得します: %s", url)
     content = fetch_bytes_with_retry(url, timeout=REQUEST_TIMEOUT_SECONDS)
     validate_isd_csv(content)
     resolved = prepare_output_path(output_path)
     resolved.write_bytes(content)
-    logger.info(f"保存しました: {resolved}（{len(content)} バイト）")
+    logger.info("保存しました: %s（%d バイト）", resolved, len(content))
     return resolved
 
 

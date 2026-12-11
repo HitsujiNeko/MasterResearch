@@ -133,7 +133,7 @@ def save_results_to_csv(results: list[dict], output_path: str) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     df.to_csv(output_path, index=False, encoding="utf-8")
-    logger.info(f"Results saved to {output_path}")
+    logger.info("結果を保存しました: %s", output_path)
 
 
 def export_to_drive(
@@ -172,7 +172,7 @@ def export_to_drive(
     )
 
     task.start()
-    logger.info(f"Export task started: {description} -> Drive folder: {folder}")
+    logger.info("エクスポートのタスクを開始しました: %s -> Drive フォルダ: %s", description, folder)
 
 
 def process_image(
@@ -202,7 +202,7 @@ def process_image(
     elif lst_method == "smw":
         image = calculate_lst_smw(image_sr, image_toa, roi, sensor=sensor)
     else:
-        raise ValueError(f"Unknown LST method: {lst_method}")
+        raise ValueError(f"未対応の LST 手法です: {lst_method}")
 
     # 日付と観測日時（UTC）と雲量を取得（SRから）
     observation_datetime_utc = (
@@ -272,12 +272,14 @@ def process_sensor(sensor: str, config: dict, roi: ee.Geometry) -> tuple[list[di
     count = collection_sr.size().getInfo()
 
     if count == 0:
-        logger.warning(f"ROI内に利用可能な{sensor_label}画像がありません。")
+        logger.warning("ROI内に利用可能な%s画像がありません。", sensor_label)
         return [], 0
 
     # 各画像を処理
     results = []
-    logger.info(f"{sensor_label}: {count} 個の画像を {config['lst_method']} 手法で処理します...")
+    logger.info(
+        "%s: %s 個の画像を %s 手法で処理します...", sensor_label, count, config["lst_method"]
+    )
 
     with warnings.catch_warnings():
         # NCEP_RE/surface_wv に由来する既知の deprecation 警告を
@@ -295,12 +297,16 @@ def process_sensor(sensor: str, config: dict, roi: ee.Geometry) -> tuple[list[di
                     f"{result['mean_temp_c']:.2f}°C" if result["mean_temp_c"] is not None else "N/A"
                 )
                 logger.info(
-                    f"{sensor_label} {result['date']} を処理しました: "
-                    f"平均={mean_str}, "
-                    f"有効ピクセル={result['valid_pixel_ratio']:.1f}%"
+                    "%s %s を処理しました: 平均=%s, 有効ピクセル=%.1f%%",
+                    sensor_label,
+                    result["date"],
+                    mean_str,
+                    result["valid_pixel_ratio"],
                 )
-            except Exception as e:  # noqa: BLE001 - 1画像の失敗で全体を止めない
-                logger.error(f"{sensor_label} 画像 {i} の処理中にエラーが発生しました: {e}")
+            except Exception as e:  # 1画像の失敗で全体を止めない
+                logger.exception(
+                    "%s 画像 %s の処理中にエラーが発生しました: %s", sensor_label, i, e
+                )
                 continue
 
     return results, count
@@ -336,7 +342,7 @@ def main() -> None:
 
         # センサごとにデータセット（TOAとSR）を取得して処理する
         sensors = parse_sensors(config.get("sensors"))
-        logger.info(f"処理対象のセンサ: {', '.join(sensors)}")
+        logger.info("処理対象のセンサ: %s", ", ".join(sensors))
 
         results = []
         total_count = 0
@@ -358,15 +364,15 @@ def main() -> None:
 
         # サマリー表示
         exported_count = sum(1 for r in results if r["exported"])
-        logger.info(f"\n{'=' * 60}")
+        logger.info("\n%s", "=" * 60)
         logger.info("処理が完了しました！")
-        logger.info(f"処理した画像の総数: {len(results)}")
-        logger.info(f"Google Driveにエクスポートされた画像数: {exported_count}")
-        logger.info(f"結果が保存されたパス: {output_path}")
-        logger.info(f"{'=' * 60}\n")
+        logger.info("処理した画像の総数: %s", len(results))
+        logger.info("Google Driveにエクスポートされた画像数: %s", exported_count)
+        logger.info("結果が保存されたパス: %s", output_path)
+        logger.info("%s\n", "=" * 60)
 
     except Exception as e:
-        logger.error(f"プログラムが失敗しました: {e}")
+        logger.error("プログラムが失敗しました: %s", e)
         raise
 
 

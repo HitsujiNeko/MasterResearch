@@ -799,7 +799,7 @@ def process_sensor_scenes(
             )
             results.append(result)
             logger.info(
-                "%s %s processed: coverage=%.6f, lst_valid=%.2f, indices_valid=%.2f, "
+                "%s %s を処理しました: coverage=%.6f, lst_valid=%.2f, indices_valid=%.2f, "
                 "eligible=%s, forced=%s",
                 sensor_label,
                 result["observation_datetime_utc"],
@@ -812,9 +812,9 @@ def process_sensor_scenes(
         except GridMismatchError:
             # 失敗として記録して続けると出力されなかったことに気付きにくいため、全体を止める
             raise
-        except Exception as error:  # noqa: BLE001 - 1画像の失敗で全体を止めない
+        except Exception as error:  # 1画像の失敗で全体を止めない
             scene_index = scene_indices[index] if index < len(scene_indices) else "不明"
-            logger.error(
+            logger.exception(
                 "画像処理中にエラーが発生しました（%s, index=%s, scene_index=%s）: %s",
                 sensor_label,
                 index,

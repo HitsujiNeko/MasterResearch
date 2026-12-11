@@ -193,8 +193,10 @@ def select_nearest_isd_value(
     best = order[0]
     if abs(offsets.iloc[best]) > max_offset_minutes:
         logger.warning(
-            f"通過時刻に最も近い ISD の観測でも {offsets.iloc[best]:+.0f} 分離れており、"
-            f"許容幅（±{max_offset_minutes:.0f} 分）を超えるため欠測とします"
+            "通過時刻に最も近い ISD の観測でも %+.0f 分離れており、"
+            "許容幅（±%.0f 分）を超えるため欠測とします",
+            offsets.iloc[best],
+            max_offset_minutes,
         )
         return None
     row = table.iloc[best]
@@ -581,7 +583,9 @@ def build_observation_rows(
             else None
         )
         if isd_value is None:
-            logger.warning(f"ISD の気温がありません: {station.name} {observation}（{isd_path}）")
+            logger.warning(
+                "ISD の気温がありません: %s %s（%s）", station.name, observation, isd_path
+            )
         window = read_lst_window(lst_path, station.longitude, station.latitude, LST_WINDOW_SIZE)
         rows.append(
             build_site_row(
@@ -656,7 +660,7 @@ def run(
     for observation in ADOPTED_OBSERVATION_DATETIMES:
         lst_path = resolve_existing_path(lst_root / LST_RELATIVE_PATHS[observation])
         input_paths.append(lst_path)
-        logger.info(f"ERA5-Land を取得します: {observation}")
+        logger.info("ERA5-Land を取得します: %s", observation)
         era5_celsius, era5_records[observation] = fetch_era5_for_observation(
             observation, roi_geometry
         )

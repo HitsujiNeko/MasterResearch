@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -50,8 +51,11 @@ import pyogrio
 import shapely
 
 from src.common.config import HANOI_VN2000_CRS, PROJECT_ROOT
+from src.common.log_setup import configure_logging
 from src.common.paths import resolve_existing_path, to_project_relative_string
 from src.common.summary import build_provenance, save_summary
+
+logger = logging.getLogger(__name__)
 
 SCRIPT_NAME = "src.analysis.inventory_survey_gis_attributes"
 
@@ -664,13 +668,18 @@ def run_inventory(
         path = layer_path(resolved_input_dir, code)
         if not path.is_file():
             raise FileNotFoundError(f"測量GISのファイルが見つかりません: {path}")
-        print(f"[{code}] 集計中: {path.name}")
+        logger.info("[%s] 集計中: %s", code, path.name)
         tables, overview = inventory_layer(code, path, top_n, sample_size, seed)
         for key, table in tables.items():
             collected[key].append(table)
         overviews[code] = overview
         input_paths.append(path)
-        print(f"[{code}] 地物 {overview['n_features']:,} 件・Level {overview['n_levels']} 種")
+        logger.info(
+            "[%s] 地物 %s 件・Level %s 種",
+            code,
+            format(overview["n_features"], ","),
+            overview["n_levels"],
+        )
 
     outputs: dict[str, str] = {}
     for key, file_name in OUTPUT_TABLE_FILES.items():
@@ -746,6 +755,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     Args:
         argv: コマンドライン引数（`None` なら `sys.argv` を使う）。
     """
+    configure_logging()
     args = build_argument_parser().parse_args(argv)
     summary_path = run_inventory(
         input_dir=args.input_dir,

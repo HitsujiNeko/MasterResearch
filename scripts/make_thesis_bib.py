@@ -26,10 +26,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import logging
 import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 METADATA_DIR = REPO_ROOT / "docs" / "04_archive" / "01_metadata"
@@ -347,16 +350,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """.bib を生成する。終了コードを返す（0: 成功、2: 失敗）。"""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     args = parse_args(argv)
     try:
         count = write_bibtex(args.output, args.database, args.bibliography)
     except FileNotFoundError as exc:
-        print(f"エラー: {exc}", file=sys.stderr)
+        logger.error("%s", exc)
         return EXIT_ERROR
     except BibliographyError as exc:
-        print("エラー: 文献 DB と引用用書誌に問題があります", file=sys.stderr)
+        logger.error("文献 DB と引用用書誌に問題があります")
         for problem in exc.problems:
-            print(f"  - {problem}", file=sys.stderr)
+            logger.error("  - %s", problem)
         return EXIT_ERROR
     print(f".bib を生成しました（{count} 件）: {args.output}")
     return EXIT_OK

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,8 @@ from src.common.config import PROJECT_ROOT
 from src.common.cv_paired_comparison import FOLD_METRIC_COLUMNS
 from src.common.evaluation_cells import EvaluationSet
 from src.common.summary import compute_file_sha256
+
+logger = logging.getLogger(__name__)
 
 SCENARIOS = ("satellite_only", "limited")
 
@@ -211,9 +214,9 @@ def build_populations(evaluation_set: EvaluationSet) -> tuple[np.ndarray, dict[s
     limited_path = dataset_paths["limited"]
     threshold = metadata["lst_valid_ratio_threshold"]
 
-    print(f"Satellite Only のデータセットを読み込みます: {satellite_path}")
+    logger.info("Satellite Only のデータセットを読み込みます: %s", satellite_path)
     satellite_dataframe = satellite_only.load_scenario_dataset(satellite_path, analysis_area)
-    print(f"Limited のデータセットを読み込みます: {limited_path}")
+    logger.info("Limited のデータセットを読み込みます: %s", limited_path)
     limited_dataframe = limited.load_scenario_dataset(
         limited_path,
         [

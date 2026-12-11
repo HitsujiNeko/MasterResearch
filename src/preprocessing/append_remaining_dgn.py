@@ -68,7 +68,7 @@ def get_ogr2ogr_path() -> str:
                 check=True,
                 encoding="utf-8",
             )
-            logger.info(f"ogr2ogr検出: {path}")
+            logger.info("ogr2ogr検出: %s", path)
             return path
         except _TOOL_ERRORS as error:
             logger.warning("ogr2ogr の候補を実行できないため使いません（%s）: %s", path, error)
@@ -87,7 +87,7 @@ def get_processed_files_from_log(log_file: Path) -> set[str]:
     processed = set()
 
     if not log_file.exists():
-        logger.warning(f"ログファイルが見つかりません: {log_file}")
+        logger.warning("ログファイルが見つかりません: %s", log_file)
         return processed
 
     try:
@@ -103,11 +103,11 @@ def get_processed_files_from_log(log_file: Path) -> set[str]:
                         next_line = next(f, None)
                         if next_line and "成功" in next_line:
                             processed.add(filename)
-                            logger.debug(f"処理済み: {filename}")
+                            logger.debug("処理済み: %s", filename)
     except OSError as e:
-        logger.error("ログファイル読み込みエラー: %s", e)
+        logger.exception("ログファイル読み込みエラー: %s", e)
 
-    logger.info(f"ログから{len(processed)}個の処理済みファイルを検出")
+    logger.info("ログから%s個の処理済みファイルを検出", len(processed))
     return processed
 
 
@@ -134,29 +134,29 @@ def append_remaining_files(
     Returns:
         処理結果の辞書
     """
-    logger.info(f"\n{'=' * 80}")
-    logger.info(f"残りファイルの追加処理: {suffix}")
-    logger.info(f"{'=' * 80}")
+    logger.info("\n%s", "=" * 80)
+    logger.info("残りファイルの追加処理: %s", suffix)
+    logger.info("%s", "=" * 80)
 
     if not output_gpkg.exists():
-        logger.error(f"出力ファイルが存在しません: {output_gpkg}")
+        logger.error("出力ファイルが存在しません: %s", output_gpkg)
         return {"status": "error", "message": "Output file not found"}
 
     # 全DGNファイルを取得
     all_files = sorted(input_dir.glob("*.dgn"))
-    logger.info(f"検出された全DGNファイル数: {len(all_files)}")
+    logger.info("検出された全DGNファイル数: %s", len(all_files))
 
     # 処理対象ファイルをフィルタリング
     remaining_files = []
     for f in all_files:
         if f.name in skip_files:
-            logger.warning(f"スキップリスト: {f.name}")
+            logger.warning("スキップリスト: %s", f.name)
         elif f.name in processed_files:
-            logger.debug(f"処理済み: {f.name}")
+            logger.debug("処理済み: %s", f.name)
         else:
             remaining_files.append(f)
 
-    logger.info(f"処理対象ファイル数: {len(remaining_files)}")
+    logger.info("処理対象ファイル数: %s", len(remaining_files))
 
     if len(remaining_files) == 0:
         logger.info("処理すべき残りファイルはありません")
@@ -174,7 +174,7 @@ def append_remaining_files(
 
     # 各ファイルを処理
     for i, dgn_file in enumerate(remaining_files, 1):
-        logger.info(f"\n追加中 ({i}/{len(remaining_files)}): {dgn_file.name}")
+        logger.info("\n追加中 (%s/%s): %s", i, len(remaining_files), dgn_file.name)
 
         cmd_append = [
             ogr2ogr_path,
@@ -202,28 +202,28 @@ def append_remaining_files(
             stats["processed_files"] += 1
 
         except subprocess.TimeoutExpired:
-            logger.warning(f"  ⏱️  タイムアウト（{timeout_seconds}秒）: {dgn_file.name}")
+            logger.warning("  ⏱️  タイムアウト（%s秒）: %s", timeout_seconds, dgn_file.name)
             logger.warning("     このファイルをスキップリストに追加することを推奨")
             stats["skipped_files"] += 1
             stats["errors"].append(
-                {"file": dgn_file.name, "error": f"Timeout ({timeout_seconds}s)"}
+                {"file": dgn_file.name, "error": f"タイムアウト（{timeout_seconds}秒）"}
             )
 
         except subprocess.CalledProcessError as e:
-            logger.warning(f"  ⚠️ 追加失敗: {dgn_file.name}")
-            error_msg = e.stderr[:300] if e.stderr else "Unknown error"
-            logger.warning(f"     エラー: {error_msg}")
+            logger.warning("  ⚠️ 追加失敗: %s", dgn_file.name)
+            error_msg = e.stderr[:300] if e.stderr else "不明なエラー"
+            logger.warning("     エラー: %s", error_msg)
             stats["failed_files"] += 1
             stats["errors"].append({"file": dgn_file.name, "error": error_msg})
 
     # 最終結果
     stats["status"] = "success"
-    logger.info(f"\n{'=' * 80}")
-    logger.info(f"追加処理完了: {output_gpkg.name}")
-    logger.info(f"  処理成功: {stats['processed_files']}/{stats['total_files']}")
-    logger.info(f"  処理失敗: {stats['failed_files']}/{stats['total_files']}")
-    logger.info(f"  タイムアウト: {stats['skipped_files']}/{stats['total_files']}")
-    logger.info(f"{'=' * 80}\n")
+    logger.info("\n%s", "=" * 80)
+    logger.info("追加処理完了: %s", output_gpkg.name)
+    logger.info("  処理成功: %s/%s", stats["processed_files"], stats["total_files"])
+    logger.info("  処理失敗: %s/%s", stats["failed_files"], stats["total_files"])
+    logger.info("  タイムアウト: %s/%s", stats["skipped_files"], stats["total_files"])
+    logger.info("%s\n", "=" * 80)
 
     return stats
 
@@ -265,18 +265,18 @@ def main() -> None:
     logger.info("=" * 80)
     logger.info("残りDGNファイルの追加処理")
     logger.info("=" * 80)
-    logger.info(f"データ種類: {suffix}")
-    logger.info(f"入力ディレクトリ: {input_dir}")
-    logger.info(f"出力GPKG: {output_gpkg}")
-    logger.info(f"タイムアウト: {args.timeout}秒")
+    logger.info("データ種類: %s", suffix)
+    logger.info("入力ディレクトリ: %s", input_dir)
+    logger.info("出力GPKG: %s", output_gpkg)
+    logger.info("タイムアウト: %s秒", args.timeout)
 
     # ディレクトリ存在確認
     if not input_dir.exists():
-        logger.error(f"入力ディレクトリが存在しません: {input_dir}")
+        logger.error("入力ディレクトリが存在しません: %s", input_dir)
         return
 
     if not output_gpkg.exists():
-        logger.error(f"出力GPKGファイルが存在しません: {output_gpkg}")
+        logger.error("出力GPKGファイルが存在しません: %s", output_gpkg)
         logger.error("先にmerge_vector_fixed.pyで初期作成してください")
         return
 
@@ -287,9 +287,9 @@ def main() -> None:
     skip_files = set(DEFAULT_SKIP_FILES)
     if args.skip:
         skip_files.update(args.skip)
-    logger.info(f"スキップファイル: {len(skip_files)}個")
+    logger.info("スキップファイル: %s個", len(skip_files))
     for f in skip_files:
-        logger.info(f"  - {f}")
+        logger.info("  - %s", f)
 
     # 処理済みファイルリスト取得
     processed_files = get_processed_files_from_log(args.log_file)
@@ -303,16 +303,16 @@ def main() -> None:
     logger.info("\n" + "=" * 80)
     logger.info("処理サマリー")
     logger.info("=" * 80)
-    logger.info(f"ステータス: {stats['status']}")
-    logger.info(f"処理対象: {stats['total_files']}ファイル")
-    logger.info(f"成功: {stats['processed_files']}ファイル")
-    logger.info(f"失敗: {stats['failed_files']}ファイル")
-    logger.info(f"タイムアウト: {stats['skipped_files']}ファイル")
+    logger.info("ステータス: %s", stats["status"])
+    logger.info("処理対象: %sファイル", stats["total_files"])
+    logger.info("成功: %sファイル", stats["processed_files"])
+    logger.info("失敗: %sファイル", stats["failed_files"])
+    logger.info("タイムアウト: %sファイル", stats["skipped_files"])
 
     if stats.get("errors"):
         logger.info("\nエラー詳細:")
         for err in stats["errors"]:
-            logger.info(f"  - {err['file']}: {err['error'][:100]}")
+            logger.info("  - %s: %s", err["file"], err["error"][:100])
 
     logger.info("=" * 80)
 

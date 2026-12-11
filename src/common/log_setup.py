@@ -19,6 +19,8 @@ def configure_logging(level: int = logging.INFO, *, log_file: Path | None = None
 
     `logging.basicConfig` と同じく、ルートロガーに既にハンドラがあるときは何もしない
     （このときはログファイルも作らない）。スクリプトの `main()` の先頭で 1 回だけ呼ぶ。
+    pyogrio は書き出しのたびに英語の INFO ログを出して経過の表示に混ざるため、
+    警告以上だけにする。
 
     Args:
         level: 出力するログの最低レベル
@@ -32,3 +34,4 @@ def configure_logging(level: int = logging.INFO, *, log_file: Path | None = None
         log_file.parent.mkdir(parents=True, exist_ok=True)
         handlers = [logging.FileHandler(log_file, encoding="utf-8"), logging.StreamHandler()]
     logging.basicConfig(level=level, format=DEFAULT_LOG_FORMAT, handlers=handlers)
+    logging.getLogger("pyogrio").setLevel(logging.WARNING)

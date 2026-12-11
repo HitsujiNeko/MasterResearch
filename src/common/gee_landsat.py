@@ -40,10 +40,10 @@ def load_config(csv_path: str) -> dict:
             raise ValueError("設定ファイルが空です")
 
         config = df.iloc[0].to_dict()
-        logger.info(f"設定ファイルの内容: {config}")
+        logger.info("設定ファイルの内容: %s", config)
         return config
     except Exception as e:
-        logger.error(f"設定ファイルの読み込みに失敗しました: {e}")
+        logger.error("設定ファイルの読み込みに失敗しました: %s", e)
         raise
 
 
@@ -89,7 +89,7 @@ def load_roi_from_shapefile(shapefile_path: str) -> ee.Geometry:
         ee_geom = ee.Geometry(roi_geom.__geo_interface__)
         return ee_geom
     except Exception as e:
-        logger.error(f" ROIの読み込みに失敗しました: {e}")
+        logger.error("ROIの読み込みに失敗しました: %s", e)
         raise
 
 
@@ -154,7 +154,9 @@ def get_matching_toa_image(image_sr: ee.Image, collection_toa: ee.ImageCollectio
     if match_count > 1:
         logger.warning(
             "同一system:indexに対して複数のTOA画像が見つかりました。"
-            f"先頭を採用します: system:index={scene_index_text}, matches={match_count}"
+            "先頭を採用します: system:index=%s, matches=%s",
+            scene_index_text,
+            match_count,
         )
 
     return ee.Image(matched_toa.first())

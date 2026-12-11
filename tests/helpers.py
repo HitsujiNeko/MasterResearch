@@ -4,6 +4,7 @@
 
 - `load_script_module`: パッケージ外のスクリプト（`scripts/`・`.claude/hooks/`）の読み込み
 - `write_test_raster`: テスト用の小さな GeoTIFF の書き出し
+- `log_messages`: 指定したレベルのログの本文の取り出し
 - `install_fake_ee_image_collection` ほか: 取得スクリプトの `ee` の差し替え
 - `make_fake_build_target_area`: 取得範囲の組み立ての代替（下記）
 - `write_gee_config_csv`・`forbid_authenticate_gee`: gee 系スクリプトのプロジェクト ID の検査
@@ -285,3 +286,11 @@ def forbid_authenticate_gee(monkeypatch: pytest.MonkeyPatch, module: ModuleType)
         raise AssertionError(f"authenticate_gee が呼ばれた: {project_id!r}")
 
     monkeypatch.setattr(module, "authenticate_gee", fail_if_called)
+
+
+def log_messages(caplog: pytest.LogCaptureFixture, level: int) -> str:
+    """取り込んだログのうち、指定したレベルの本文を改行でつないで返す。
+
+    文面だけを調べると、警告・エラーが INFO に下がっても気付けないために使う。
+    """
+    return "\n".join(r.getMessage() for r in caplog.records if r.levelno == level)

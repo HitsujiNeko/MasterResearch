@@ -8,12 +8,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from src.literature import openalex, paper_watch
+from tests.helpers import log_messages
 
 
 # ---------------------------------------------------------------------------
@@ -329,14 +331,13 @@ def test_write_watch_candidates_csv_sanitizes_formula_cells(tmp_path: Path) -> N
 # CLI
 # ---------------------------------------------------------------------------
 def test_main_prints_skip_message_on_failure(
-    monkeypatch: pytest.MonkeyPatch, csv_path: Path, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, csv_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     """取得に失敗しても main は終了コード 0 で、スキップした旨を標準エラーに出す。"""
     monkeypatch.setattr(openalex, "safe_fetch", lambda url, timeout: None)
     exit_code = paper_watch.main(["--csv", str(csv_path)])
     assert exit_code == 0
-    captured = capsys.readouterr()
-    assert "スキップ" in captured.err
+    assert "スキップ" in log_messages(caplog, logging.WARNING)
 
 
 def test_main_writes_csv_and_table(

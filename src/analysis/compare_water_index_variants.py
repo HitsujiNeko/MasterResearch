@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -61,8 +62,11 @@ from src.common.evaluation_results import (
     resolve_recorded_path,
     validate_same_evaluation,
 )
+from src.common.log_setup import configure_logging
 from src.common.paths import to_project_relative_string
 from src.common.summary import build_provenance, save_summary
+
+logger = logging.getLogger(__name__)
 
 SCRIPT_MODULE = "src.analysis.compare_water_index_variants"
 # 差の基準側の構成（採用構成）。出力名に接尾辞が付かない構成と同じ値に固定する
@@ -576,6 +580,7 @@ def main(argv: list[str] | None = None) -> None:
     Returns:
         None
     """
+    configure_logging()
     args = parse_arguments(argv)
     cells_path = args.evaluation_cells.resolve()
     input_paths = resolve_input_paths(cells_path, args.water_index)
@@ -689,7 +694,7 @@ def main(argv: list[str] | None = None) -> None:
             "variant_better は R² では差が正、RMSE・MAE では差が負の数で、差が0の行は数えない。",
         ],
     }
-    print("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
+    logger.info("来歴メタデータ（入力ファイルのハッシュ等）を記録します。")
     comparison["provenance"] = build_provenance(
         SCRIPT_MODULE,
         input_paths=[

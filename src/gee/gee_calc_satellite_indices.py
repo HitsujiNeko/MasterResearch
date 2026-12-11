@@ -137,7 +137,7 @@ def export_indices_to_drive(
         fileFormat="GeoTIFF",
     )
     task.start()
-    logger.info("Export task started: %s -> %s", description, folder_name)
+    logger.info("エクスポートのタスクを開始しました: %s -> %s", description, folder_name)
 
 
 def process_image(
@@ -240,8 +240,8 @@ def process_sensor(
         image = ee.Image(image_list.get(index))
         try:
             results.append(process_image(image, roi, config, band_names=band_names, sensor=sensor))
-        except Exception as error:  # noqa: BLE001 - 1画像の失敗で全体を止めない
-            logger.error(
+        except Exception as error:  # 1画像の失敗で全体を止めない
+            logger.exception(
                 "画像処理中にエラーが発生しました（%s, index=%s）: %s",
                 get_sensor_label(sensor),
                 index,

@@ -240,7 +240,7 @@ def process_sensor(
         image = ee.Image(image_list.get(index))
         try:
             results.append(process_image(image, roi, config, band_names=band_names, sensor=sensor))
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - 1画像の失敗で全体を止めない
             logger.error(
                 "画像処理中にエラーが発生しました（%s, index=%s）: %s",
                 get_sensor_label(sensor),

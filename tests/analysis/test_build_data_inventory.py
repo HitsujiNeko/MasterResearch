@@ -7,6 +7,7 @@ PROJECT_ROOT をテスト用の一時ディレクトリに差し替え、実デ�
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 import fiona
@@ -15,7 +16,7 @@ import pytest
 from rasterio.transform import from_origin
 
 import src.analysis.build_data_inventory as inv
-from tests.helpers import write_test_raster
+from tests.helpers import log_messages, write_test_raster
 
 
 def _write_vector(path: Path) -> None:
@@ -171,7 +172,7 @@ def test_main_single_file_missing_returns_2(
     """存在しないファイルを指定した場合は終了コード2を返す。"""
     exit_code = inv.main(["--path", str(tmp_path / "no_such_file.gpkg")])
     assert exit_code == 2
-    assert "存在しません" in caplog.text
+    assert "存在しません" in log_messages(caplog, logging.ERROR)
 
 
 def test_main_single_file_unknown_suffix_returns_1(
@@ -182,4 +183,4 @@ def test_main_single_file_unknown_suffix_returns_1(
     other.write_text("memo")
     exit_code = inv.main(["--path", str(other)])
     assert exit_code == 1
-    assert "対象外" in caplog.text
+    assert "対象外" in log_messages(caplog, logging.ERROR)

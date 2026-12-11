@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import load_script_module
+from tests.helpers import load_script_module, log_messages
 
 SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "change_category.py"
 
@@ -289,7 +290,7 @@ class TestMainWithPaths:
         exit_code = target.main(["--base", "main", "tests/a.py"])
 
         assert exit_code == 2
-        assert "併用できません" in caplog.text
+        assert "併用できません" in log_messages(caplog, logging.ERROR)
 
     def test_absolute_path_is_error(self, capsys: pytest.CaptureFixture[str]) -> None:
         """絶対パスは 2 を返す。"""
@@ -310,7 +311,7 @@ class TestMainWithPaths:
         monkeypatch.setattr(target.subprocess, "run", raise_permission_error)
 
         assert target.main(["--expect", "S"]) == 2
-        assert "想定外のエラー" in caplog.text
+        assert "想定外のエラー" in log_messages(caplog, logging.ERROR)
 
     def test_git_not_found_returns_2(
         self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
@@ -323,7 +324,7 @@ class TestMainWithPaths:
         monkeypatch.setattr(target.subprocess, "run", raise_file_not_found)
 
         assert target.main([]) == 2
-        assert "git コマンドが見つかりません" in caplog.text
+        assert "git コマンドが見つかりません" in log_messages(caplog, logging.ERROR)
 
     def test_invalid_expect_exits_2(self) -> None:
         """--expect に R/S/D 以外を渡すと argparse が終了コード 2 で止める。"""
@@ -393,7 +394,7 @@ class TestGitMode:
         monkeypatch.chdir(git_repo)
 
         assert target.main(["--base", "main"]) == 2
-        assert "差分がありません" in caplog.text
+        assert "差分がありません" in log_messages(caplog, logging.ERROR)
 
     def test_main_judges_diff(
         self,

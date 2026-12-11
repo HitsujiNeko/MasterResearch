@@ -63,6 +63,19 @@ def test_configure_logging_sets_up_root_logger_once() -> None:
         assert root.handlers[0].formatter._fmt == DEFAULT_LOG_FORMAT
 
 
+def test_configure_logging_hides_pyogrio_info(monkeypatch: pytest.MonkeyPatch) -> None:
+    """pyogrio の INFO ログは経過の表示に混ざるため、警告以上だけにする。"""
+    pyogrio_logger = logging.getLogger("pyogrio")
+    monkeypatch.setattr(pyogrio_logger, "level", logging.NOTSET)
+
+    with empty_root_logger():
+        configure_logging()
+
+        child = logging.getLogger("pyogrio._io")
+        assert not child.isEnabledFor(logging.INFO)
+        assert child.isEnabledFor(logging.WARNING)
+
+
 def test_configure_logging_writes_to_log_file(tmp_path: Path) -> None:
     """log_file を指定すると、親ディレクトリを作り、ファイルと標準エラー出力の両方に出す。"""
     log_file = tmp_path / "data" / "output" / "script.log"

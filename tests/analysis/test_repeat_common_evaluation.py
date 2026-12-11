@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +37,7 @@ from tests.analysis.test_build_common_evaluation_set import (
     _limited_dataframe,
     _satellite_only_dataframe,
 )
+from tests.helpers import log_messages
 from tests.helpers_common_evaluation_repeat import _fold_frame
 
 
@@ -240,7 +242,7 @@ class TestResume:
         )
 
         assert load_completed_seed(tmp_path, 42, "abc", {**self._CONDITIONS, key: value}) is None
-        assert key in caplog.text
+        assert key in log_messages(caplog, logging.WARNING)
 
     def test_does_not_reuse_without_recorded_conditions(self, tmp_path: Path) -> None:
         """実行条件の記録が無い（条件を記録する前の形式の）途中結果は再利用しない。"""

@@ -7,12 +7,14 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import logging
 from pathlib import Path
 
 import pytest
 
 from src.literature import scout_report, scout_search
 from src.literature.openalex import Candidate
+from tests.helpers import log_messages
 
 
 def _candidate(openalex_id: str, doi: str | None, score: float, title: str = "T") -> Candidate:
@@ -381,7 +383,7 @@ class TestMain:
 
         assert code == 1
         assert not output.exists()
-        assert "既存コメントを読めませんでした" in caplog.text
+        assert "既存コメントを読めませんでした" in log_messages(caplog, logging.ERROR)
 
     def test_missing_comments_file_returns_one_without_search(
         self,
@@ -411,7 +413,7 @@ class TestMain:
 
         assert code == 1
         assert not output.exists()
-        assert "既存コメントを読めませんでした" in caplog.text
+        assert "既存コメントを読めませんでした" in log_messages(caplog, logging.ERROR)
 
     def test_search_failure_returns_one(
         self, tmp_path: Path, papers_csv: Path, monkeypatch: pytest.MonkeyPatch

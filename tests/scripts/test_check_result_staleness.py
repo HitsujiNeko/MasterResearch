@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from src.common.summary import describe_code_files
-from tests.helpers import load_script_module
+from tests.helpers import load_script_module, log_messages
 
 SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "check_result_staleness.py"
 
@@ -754,7 +754,7 @@ def test_main_fails_when_results_root_missing(
     """走査先が無ければ終了コード1で止める。"""
     monkeypatch.setattr(target, "PROJECT_ROOT", repo)
     assert target.main(["--results-root", "no_such_dir"]) == 1
-    assert "走査先" in caplog.text
+    assert "走査先" in log_messages(caplog, logging.ERROR)
 
 
 @pytest.mark.parametrize("option", ["--results-root", "--legacy-config"])
@@ -767,7 +767,7 @@ def test_main_fails_when_path_option_is_empty(
     """パスの引数に空文字を渡したら、例外で落ちずに終了コード1で止める。"""
     monkeypatch.setattr(target, "PROJECT_ROOT", repo)
     assert target.main([option, ""]) == 1
-    assert "パスが空" in caplog.text
+    assert "パスが空" in log_messages(caplog, logging.ERROR)
 
 
 def test_main_fails_outside_git_repository(
@@ -778,7 +778,7 @@ def test_main_fails_outside_git_repository(
     monkeypatch.setattr(target, "PROJECT_ROOT", tmp_path)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert target.main([]) == 1
-    assert "HEAD" in caplog.text
+    assert "HEAD" in log_messages(caplog, logging.ERROR)
 
 
 # --- 報告モード（前回マーカーとの差分） ---
@@ -1054,7 +1054,7 @@ def test_main_report_mode_fails_without_marker(
     )
     assert exit_code == target.EXIT_FAILURE
     assert not (repo / "out" / "report.md").exists()
-    assert "マーカー" in caplog.text
+    assert "マーカー" in log_messages(caplog, logging.ERROR)
 
 
 # --- 報告モードのブランチ制限 ---
@@ -1096,7 +1096,7 @@ def test_main_report_mode_refuses_outside_main(
     exit_code = target.main([*_ALL_OUTPUT_ARGS, "--previous-issue-json", str(issue_path)])
     assert exit_code == target.EXIT_FAILURE
     assert not (repo / "out").exists()
-    err = caplog.text
+    err = log_messages(caplog, logging.ERROR)
     assert f"現在: {expected}" in err
     assert "--report-output を外して" in err
 
@@ -1153,7 +1153,7 @@ def test_main_report_mode_outside_git_reports_head_failure(
     monkeypatch.setattr(target, "PROJECT_ROOT", tmp_path)
     monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert target.main(["--report-output", "out/report.md"]) == target.EXIT_FAILURE
-    err = caplog.text
+    err = log_messages(caplog, logging.ERROR)
     assert "HEAD を取得できない" in err
     assert "detached HEAD" not in err
 
@@ -1374,7 +1374,7 @@ def test_main_uses_default_legacy_config(
     assert report["counts"][target.STATUS_LEGACY] == 1
     expected_warning = _not_found_warning("data/output/analysis/gone_results.json")
     assert report["warnings"] == [expected_warning]
-    assert expected_warning in caplog.text
+    assert expected_warning in log_messages(caplog, logging.WARNING)
 
 
 def test_main_warns_registered_file_outside_results_glob(
@@ -1433,7 +1433,7 @@ def test_main_fails_when_legacy_config_unreadable(
     exit_code = target.main(["--output-json", "out/staleness.json", "--legacy-config", str(config)])
     assert exit_code == target.EXIT_FAILURE
     assert not (repo / "out").exists()
-    assert "登録ファイルを読めませんでした" in caplog.text
+    assert "登録ファイルを読めませんでした" in log_messages(caplog, logging.ERROR)
 
 
 def test_main_fails_when_default_legacy_config_malformed(

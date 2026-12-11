@@ -9,11 +9,12 @@
 from __future__ import annotations
 
 import csv
+import logging
 from pathlib import Path
 
 import pytest
 
-from tests.helpers import load_script_module
+from tests.helpers import load_script_module, log_messages
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "make_thesis_bib.py"
@@ -304,7 +305,7 @@ def test_main_reports_problems_and_returns_error(tmp_path, caplog):
         str(bibliography),
     ]
     assert target.main(argv) == target.EXIT_ERROR
-    err = caplog.text
+    err = log_messages(caplog, logging.ERROR)
     assert "問題があります" in err
     assert "S1: 年が文献 DB と違います" in err
 
@@ -313,7 +314,7 @@ def test_main_reports_missing_file(tmp_path, caplog):
     """CSV が無ければ終了コード 2 を返す。"""
     argv = ["--database", str(tmp_path / "none.csv"), "--output", str(tmp_path / "x.bib")]
     assert target.main(argv) == target.EXIT_ERROR
-    assert "ファイルがありません" in caplog.text
+    assert "ファイルがありません" in log_messages(caplog, logging.ERROR)
 
 
 # ---------------------------------------------------------------------------

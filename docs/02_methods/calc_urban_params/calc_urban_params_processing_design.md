@@ -1,6 +1,6 @@
 # calc_urban_params 処理設計
 
-**最終更新**: 2026-11-11
+**最終更新**: 2026-12-11
 **関連ドキュメント**: [calc_urban_params_guide.md](../calc_urban_params_guide.md)（ハブ・索引）, [calc_urban_params_io_spec.md](calc_urban_params_io_spec.md), [calc_urban_params_cli_verification.md](calc_urban_params_cli_verification.md)
 **前提知識**: [calc_urban_params_guide.md](../calc_urban_params_guide.md) 1章・3章・4章、[calc_urban_params_io_spec.md](calc_urban_params_io_spec.md) 5章・6章（入出力仕様）
 
@@ -141,7 +141,7 @@ def compute(
 
 - coarse配列の添字を `cell_id` へ変換し、正準グリッドの `cell_id` で行を絞り込む（7.6節）
 - 属性のみの GeoPackage へ書き出す。**追記モードは持たず、常に一時ファイルへ書いてから置き換える**
-- 処理サマリ（行数、統計量、入力レイヤの実読み込み回数）を標準出力
+- 処理サマリのうち、行数と統計量は標準出力に出し、入力レイヤの実読み込み回数はログ（標準エラー出力）に出す
 
 品質管理列の付与は算出フェーズでは行わない。結合フェーズ（[calc_urban_params_io_spec.md](calc_urban_params_io_spec.md) 6.3節・6.6節）が担う。
 

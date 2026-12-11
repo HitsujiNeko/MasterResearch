@@ -10,13 +10,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-from tests.helpers import load_script_module
+from tests.helpers import load_script_module, log_messages
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "check_reproducibility.py"
@@ -449,7 +450,7 @@ def test_main_refuses_work_dir_inside_data_output(
     exit_code = target.main(["--all", "--config", str(config), "--work-dir", "data/output/rerun"])
     assert exit_code == target.EXIT_FAILURE
     assert not (project / "data" / "output" / "rerun").exists()
-    assert "data/output" in caplog.text
+    assert "data/output" in log_messages(caplog, logging.ERROR)
 
 
 def test_main_fails_when_config_is_empty(
@@ -459,7 +460,7 @@ def test_main_fails_when_config_is_empty(
     monkeypatch.setattr(target, "PROJECT_ROOT", project)
     exit_code = target.main(["--all", "--config", ""])
     assert exit_code == target.EXIT_FAILURE
-    assert "パスが空" in caplog.text
+    assert "パスが空" in log_messages(caplog, logging.ERROR)
 
 
 def test_main_requires_target_selection() -> None:

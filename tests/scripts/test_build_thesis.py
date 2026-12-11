@@ -10,6 +10,7 @@ Word（COM）による目次更新・PDF 化はテストしない（手動の目
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import stat
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import load_script_module
+from tests.helpers import load_script_module, log_messages
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_PATH = REPO_ROOT / "scripts" / "build_thesis.py"
@@ -434,7 +435,7 @@ class TestMain:
 
         monkeypatch.setattr(target, "find_executable", missing)
         assert target.main([]) == target.EXIT_ERROR
-        assert "pandoc が見つかりません" in caplog.text
+        assert "pandoc が見つかりません" in log_messages(caplog, logging.ERROR)
 
     def test_returns_2_and_shows_pandoc_stderr(
         self,
@@ -450,7 +451,7 @@ class TestMain:
         monkeypatch.setattr(target, "find_executable", lambda name, explicit=None: name)
         monkeypatch.setattr(target, "build_docx", failing_build)
         assert target.main(["--output", str(tmp_path / "x.docx")]) == target.EXIT_ERROR
-        err = caplog.text
+        err = log_messages(caplog, logging.ERROR)
         assert "終了コード 64" in err
         assert "YAML parse exception" in err
 
@@ -467,7 +468,7 @@ class TestMain:
         output = str(tmp_path / "x.docx")
         assert target.main(["--output", output]) == target.EXIT_OK
         assert target.main(["--output", output, "--strict"]) == target.EXIT_ERROR
-        assert "--strict" in caplog.text
+        assert "--strict" in log_messages(caplog, logging.ERROR)
 
     def test_returns_2_and_lists_bibliography_problems(
         self,
@@ -483,7 +484,7 @@ class TestMain:
         monkeypatch.setattr(target, "find_executable", lambda name, explicit=None: name)
         monkeypatch.setattr(target, "build_docx", inconsistent_build)
         assert target.main(["--output", str(tmp_path / "x.docx")]) == target.EXIT_ERROR
-        err = caplog.text
+        err = log_messages(caplog, logging.ERROR)
         assert ".bib を用意できません" in err
         assert "S19: 引用用書誌に行がありません" in err
 
@@ -501,7 +502,7 @@ class TestMain:
         monkeypatch.setattr(target, "find_executable", lambda name, explicit=None: name)
         monkeypatch.setattr(target, "build_docx", hanging_pandoc)
         assert target.main(["--output", str(tmp_path / "x.docx")]) == target.EXIT_ERROR
-        err = caplog.text
+        err = log_messages(caplog, logging.ERROR)
         assert "pandoc が" in err
         assert "WINWORD.EXE" not in err
 
@@ -520,7 +521,7 @@ class TestMain:
         monkeypatch.setattr(target, "build_docx", lambda *args, **kwargs: "")
         monkeypatch.setattr(target, "export_pdf_with_word", hanging_word)
         assert target.main(["--output", str(tmp_path / "x.docx"), "--pdf"]) == target.EXIT_ERROR
-        assert "打ち切りました" in caplog.text
+        assert "打ち切りました" in log_messages(caplog, logging.ERROR)
 
 
 class TestAddSpaceAfterTables:

@@ -8,12 +8,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import logging
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from src.literature import openalex, paper_watch
+from tests.helpers import log_messages
 
 
 # ---------------------------------------------------------------------------
@@ -335,7 +337,7 @@ def test_main_prints_skip_message_on_failure(
     monkeypatch.setattr(openalex, "safe_fetch", lambda url, timeout: None)
     exit_code = paper_watch.main(["--csv", str(csv_path)])
     assert exit_code == 0
-    assert "スキップ" in caplog.text
+    assert "スキップ" in log_messages(caplog, logging.WARNING)
 
 
 def test_main_writes_csv_and_table(

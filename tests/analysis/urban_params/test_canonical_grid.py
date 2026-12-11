@@ -46,6 +46,7 @@ from src.analysis.urban_params.canonical_grid import (
     write_grid_layers,
 )
 from src.common.geo_metadata import BBox
+from tests.helpers import log_messages
 
 ANALYSIS_CRS = CRS.from_epsg(3857)
 
@@ -911,7 +912,7 @@ def test_prepare_mask_geometries_reports_dropped_count(
 
     prepare_mask_geometries(geometries)
 
-    assert "2 件除外" in caplog.text
+    assert "2 件除外" in log_messages(caplog, logging.WARNING)
 
 
 def test_prepare_mask_geometries_is_quiet_without_drops(

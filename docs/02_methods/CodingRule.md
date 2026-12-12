@@ -1,6 +1,6 @@
 # コーディング・ドキュメント記法規約（研究プロジェクト用）
 
-**最終更新**: 2026-12-11  
+**最終更新**: 2026-12-12  
 **関連ドキュメント**:  
 
 - AI指示書 → [CLAUDE.md](../../CLAUDE.md)
@@ -131,6 +131,7 @@ def calculate_mean(values: list[float]) -> float:
 - 引数の解釈は `parse_arguments(argv: list[str] | None = None) -> argparse.Namespace` という名前と形にする。`argv` を受け取るのは、テストから引数を渡せるようにするため
 - parser そのものを別の場所（テストなど）で使い回す場合に限り、`build_argument_parser() -> argparse.ArgumentParser` を分けてよい。その場合も `parse_arguments` がそれを呼んで解釈する
 - `main(argv: list[str] | None = None)` は `argv` を `parse_arguments` に渡す。終了コードを返す場合は戻り値を `int` にし、`raise SystemExit(main())` で呼ぶ
+- 引数を持たないスクリプトも `main(argv: list[str] | None = None)` の形にする（`argv` は使わず、使わないことを docstring に書く。`parse_arguments` は作らない）。`src/`・`scripts/` の CLI がこの形であることは `tests/test_coding_rules.py` が構文解析で確かめる（確かめるのは `main` の `argv`、`ArgumentParser` を作る場所、`parse_arguments`（か `argv` を受け取る同じモジュールの関数）への `argv` の受け渡し、`raise SystemExit(main())`。標準入力の JSON を読む hook（`.claude/hooks/`）は対象外）
 - CLI スクリプト（`if __name__ == "__main__":` を持つモジュール）を他のモジュールから import しない。共有する定数・関数は CLI ではないモジュールか `src/common/` に置く（テストコードからの import は除く。`tests/test_cli_imports.py` で確かめる）。本体がライブラリで CLI が補助のモジュールなどの例外は、同テストの一覧に理由とともに書く
 - 他のスクリプトも使う引数の既定値は定数で持ち、`parse_arguments` の `default` もその定数を使う。`parse_arguments([])` を既定値の取得元にしない
 - `src/` のスクリプトは `python -m src.{パッケージ}.{スクリプト名}` で実行する。`scripts/` 配下は、`src` を import するものは `python -m scripts.{スクリプト名}`、import しないものは `python scripts/{スクリプト名}.py` で実行する。いずれも `sys.path` を書き換えて `python src/...` などの直接実行に対応させない

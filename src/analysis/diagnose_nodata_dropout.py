@@ -523,7 +523,7 @@ def list_input_paths(
     ]
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解釈する。
 
     Args:
@@ -561,7 +561,7 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
     )
-    args = parse_args(argv)
+    args = parse_arguments(argv)
 
     dataset_path = resolve_existing_path(args.dataset)
     roi_path = resolve_existing_path(args.roi)

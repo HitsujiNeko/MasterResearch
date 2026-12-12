@@ -127,8 +127,12 @@ def _flatten_coords(coords: Any) -> list[tuple[float, float]]:
     return out
 
 
-def main() -> None:
-    """測量 GIS（merge_*.gpkg）と ROI の空間範囲を集めて JSON のレポートに書き出す。"""
+def main(argv: list[str] | None = None) -> None:
+    """測量 GIS（merge_*.gpkg）と ROI の空間範囲を集めて JSON のレポートに書き出す。
+
+    Args:
+        argv: 使わない。このスクリプトは引数を持たず、main の形を雛形にそろえるために受け取る。
+    """
     gis_dir = PROJECT_ROOT / "整備データ" / "merge"
     gpkg_paths = sorted(gis_dir.glob("merge_*.gpkg"))
     source_crs = CRS.from_epsg(HANOI_VN2000_EPSG)

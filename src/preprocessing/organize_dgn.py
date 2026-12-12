@@ -98,9 +98,14 @@ def copy_files(
     print(f"\n集計: 検出={total}, コピー={copied}, スキップ={skipped}")
 
 
-def main() -> None:
-    """コマンドライン引数を読み取り、DGN ファイルを種類別にコピーする。"""
-    configure_logging()
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
     parser = argparse.ArgumentParser(description="DGNファイルを種類別にディレクトリへコピー")
     parser.add_argument(
         "--source",
@@ -129,7 +134,17 @@ def main() -> None:
         choices=SUFFIXES,
         help="特定種類のみ処理 (例: CS)",
     )
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    """コマンドライン引数を読み取り、DGN ファイルを種類別にコピーする。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
+    configure_logging()
+    args = parse_arguments(argv)
 
     if not args.source.exists():
         raise SystemExit(f"ソースが存在しません: {args.source}")

@@ -31,8 +31,12 @@ from src.literature.scout_search import (
 logger = logging.getLogger(__name__)
 
 
-def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    """コマンドライン引数を解釈する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(description="OpenAlex 引用スノーボーリングによる文献候補探索")
     parser.add_argument(
         "--csv",
@@ -75,7 +79,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。"""
     force_utf8_output()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    args = _parse_args(argv)
+    args = parse_arguments(argv)
     csv_path = resolve_existing_path(Path(args.csv))
     s_numbers = args.s.split(",") if args.s else None
 

@@ -502,8 +502,12 @@ def write_docx(parts: dict[str, bytes], output: Path) -> None:
             archive.writestr(info, content)
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """コマンドライン引数を解析する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(description="修士論文用の pandoc reference.docx を生成する")
     parser.add_argument(
         "--pandoc",
@@ -522,7 +526,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     """reference.docx を生成する。終了コードを返す（0: 成功、2: 失敗）。"""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    args = parse_args(argv)
+    args = parse_arguments(argv)
     try:
         default_bytes = load_default_reference(args.pandoc or find_pandoc())
     except (
@@ -552,4 +556,4 @@ def _configure_utf8_output() -> None:
 
 if __name__ == "__main__":
     _configure_utf8_output()
-    sys.exit(main())
+    raise SystemExit(main())

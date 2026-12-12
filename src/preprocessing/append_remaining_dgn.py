@@ -183,9 +183,14 @@ def append_remaining_files(
     return stats
 
 
-def main() -> None:
-    """メイン処理"""
-    configure_logging(log_file=LOG_FILE_PATH)
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
     parser = argparse.ArgumentParser(description="既存GPKGに残りのDGNファイルを追加")
     parser.add_argument(
         "suffix", choices=["CS", "DC", "DH", "GT", "RG", "TH", "TV"], help="データ種類（例: DC）"
@@ -210,7 +215,17 @@ def main() -> None:
     parser.add_argument(
         "--timeout", type=int, default=180, help="各ファイルのタイムアウト秒数（デフォルト: 180秒）"
     )
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    """メイン処理
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
+    configure_logging(log_file=LOG_FILE_PATH)
+    args = parse_arguments(argv)
 
     # パス設定
     suffix = args.suffix

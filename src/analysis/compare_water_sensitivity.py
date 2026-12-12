@@ -143,6 +143,17 @@ def build_argument_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
+    return build_argument_parser().parse_args(argv)
+
+
 def validate_dataset_hash(result: dict[str, Any], dataset_path: Path) -> None:
     """読み直すデータセットが、ランの実行時（学習時）と同じファイルであることを確かめる。
 
@@ -526,7 +537,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         argv: 引数列。None の場合は `sys.argv` を使う。
     """
     configure_logging()
-    args = build_argument_parser().parse_args(argv)
+    args = parse_arguments(argv)
     result_path = run(
         args.baseline, [(name, Path(path)) for name, path in args.variant], args.output_dir
     )

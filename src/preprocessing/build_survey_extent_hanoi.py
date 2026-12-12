@@ -68,8 +68,12 @@ CLOSING_RADIUS_M = 1.0
 MAX_CLOSING_AREA_CHANGE_RATIO = 1.0e-3
 
 
-def parse_args() -> argparse.Namespace:
-    """コマンドライン引数を解析する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(
         description="測量GIS（CS の図郭内枠）から測量GIS有効域ポリゴンを生成する。"
     )
@@ -85,7 +89,7 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_OUTPUT_PATH,
         help="出力先の GeoPackage パス",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def read_cs_lines(input_path: Path, layer: str, crs_epsg: int) -> gpd.GeoDataFrame:
@@ -321,9 +325,13 @@ def summarize(extent_gdf: gpd.GeoDataFrame) -> list[str]:
     ]
 
 
-def main() -> None:
-    """測量GIS有効域ポリゴンを生成して保存する。"""
-    args = parse_args()
+def main(argv: list[str] | None = None) -> None:
+    """測量GIS有効域ポリゴンを生成して保存する。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
+    args = parse_arguments(argv)
     input_path = resolve_existing_path(args.input_path)
     output_path = prepare_output_path(args.output_path)
 

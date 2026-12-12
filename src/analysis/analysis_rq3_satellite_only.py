@@ -287,8 +287,11 @@ def build_filtered_sample(
     )
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """衛星データのみシナリオの分析（cell_id結合の新経路）を実行して結果を保存する。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         None
@@ -296,7 +299,7 @@ def main() -> None:
     configure_logging()
     # 画面の無い環境でも図を保存できるよう、描画のバックエンドを Agg にする
     matplotlib.use("Agg")
-    args = parse_arguments()
+    args = parse_arguments(argv)
     args.dataset_path = args.dataset_path.resolve()
     args.output_dir = args.output_dir.resolve()
     args.output_dir.mkdir(parents=True, exist_ok=True)

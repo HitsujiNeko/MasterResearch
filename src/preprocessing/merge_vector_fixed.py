@@ -171,9 +171,14 @@ def merge_to_geopackage(
     return stats
 
 
-def main() -> None:
-    """メイン処理"""
-    configure_logging(log_file=LOG_FILE_PATH)
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
     parser = argparse.ArgumentParser(
         description="DGNを種類別にGeoPackageへ統合（ジオメトリ修復版）"
     )
@@ -185,7 +190,17 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, default=Path(r"整備データ/merge"), help="出力先ディレクトリ"
     )
-    args = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> None:
+    """メイン処理
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
+    configure_logging(log_file=LOG_FILE_PATH)
+    args = parse_arguments(argv)
 
     logger.info("=" * 80)
     logger.info("DGNファイル統合処理（ジオメトリ修復版）")

@@ -1005,14 +1005,13 @@ def build_roi_location_map(
     return output_path
 
 
-def main(argv: list[str] | None = None) -> int:
-    """CLI エントリポイント。
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
 
     Args:
-        argv: コマンドライン引数。``None`` なら ``sys.argv`` を使う。
-
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
     Returns:
-        終了コード（0 で正常）。
+        解析済み引数。
     """
     parser = argparse.ArgumentParser(description="ハノイ ROI の位置図を生成する")
     parser.add_argument(
@@ -1050,11 +1049,26 @@ def main(argv: list[str] | None = None) -> int:
         help="測量 GIS の有効域のベクタ（--overlay survey のときだけ使う。省略時は既定のパス）",
     )
     args = parser.parse_args(argv)
+    if args.survey_extent is not None:
+        overlay = OVERLAY_PRESETS.get(args.overlay)
+        if overlay is None or overlay.survey_extent_path is None:
+            parser.error("--survey-extent は --overlay survey と併せて指定してください。")
+    return args
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI エントリポイント。
+
+    Args:
+        argv: コマンドライン引数。``None`` なら ``sys.argv`` を使う。
+
+    Returns:
+        終了コード（0 で正常）。
+    """
+    args = parse_arguments(argv)
 
     overlay = OVERLAY_PRESETS[args.overlay] if args.overlay is not None else None
     if args.survey_extent is not None:
-        if overlay is None or overlay.survey_extent_path is None:
-            parser.error("--survey-extent は --overlay survey と併せて指定してください。")
         overlay = replace(overlay, survey_extent_path=args.survey_extent)
 
     mpl.use("Agg")

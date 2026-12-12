@@ -130,8 +130,11 @@ SCENE_META_COLUMNS = (
 )
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         argparse.Namespace: 解析済み引数。
@@ -181,7 +184,7 @@ def parse_arguments() -> argparse.Namespace:
         default=None,
         help="対象シーンを system:index で直接指定する（指定時は既定の選び方を使わない）。",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def build_qa_bit_mask(bits: tuple[int, ...]) -> int:
@@ -613,14 +616,17 @@ def run(args: argparse.Namespace) -> list[str]:
     return failures
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """エントリポイント。
 
     集計に失敗したシーンが 1 件でもあれば、結果の欠落を呼び出し元が検知できるよう
     終了コード 1 で終了する。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
     """
     configure_logging()
-    failures = run(parse_arguments())
+    failures = run(parse_arguments(argv))
     if failures:
         sys.exit(1)
 

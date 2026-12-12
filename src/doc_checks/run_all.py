@@ -14,7 +14,6 @@ CI から `python -m src.doc_checks.run_all` で呼び出す。
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 from src.common.config import PROJECT_ROOT
@@ -31,10 +30,11 @@ from src.doc_checks.thesis_source_rules import (
 )
 
 
-def main(project_root: Path = PROJECT_ROOT) -> int:
+def main(argv: list[str] | None = None, *, project_root: Path = PROJECT_ROOT) -> int:
     """全チェックを実行し、結果を表示したうえで終了コードを返す。
 
     Args:
+        argv: 使わない。このスクリプトは引数を持たず、main の形を雛形にそろえるために受け取る。
         project_root: プロジェクトのルートディレクトリ。
     Returns:
         違反があった場合は1、すべて通過した場合は0。
@@ -112,4 +112,4 @@ def main(project_root: Path = PROJECT_ROOT) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

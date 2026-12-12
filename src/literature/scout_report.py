@@ -222,8 +222,12 @@ def positive_int(value: str) -> int:
     return number
 
 
-def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    """コマンドライン引数を解釈する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(description="文献探索の月次報告コメントを生成する")
     parser.add_argument(
         "--comments-json",
@@ -255,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。終了コードはモジュールの説明を参照。"""
     force_utf8_output()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
-    args = _parse_args(argv)
+    args = parse_arguments(argv)
     try:
         comment_bodies = load_comment_bodies(resolve_existing_path(Path(args.comments_json)))
     except (OSError, ValueError) as exc:

@@ -1218,8 +1218,12 @@ def load_previous_state(issue_json_path: Path) -> dict[str, str]:
     return state
 
 
-def _parse_args(argv: list[str] | None) -> argparse.Namespace:
-    """コマンドライン引数を解釈する。"""
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     parser = argparse.ArgumentParser(description="分析結果の陳腐化を検出する")
     parser.add_argument(
         "--results-root",
@@ -1295,7 +1299,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI エントリポイント。終了コードはモジュールの説明を参照。"""
     configure_logging()
     force_utf8_output()
-    args = _parse_args(argv)
+    args = parse_arguments(argv)
     project_root = PROJECT_ROOT
     try:
         results_root = resolve_required_path(args.results_root, project_root)

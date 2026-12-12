@@ -83,8 +83,11 @@ SEARCH_MAX_PAGES = 20
 logger = logging.getLogger(__name__)
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         argparse.Namespace: 解析済み引数。
@@ -129,7 +132,7 @@ def parse_arguments() -> argparse.Namespace:
         action="store_true",
         help="既存の出力ファイルを上書きする。",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def collect_search_features(
@@ -661,10 +664,14 @@ def run(
     return resolved_output_path, resolved_summary_path
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
     output_path, summary_path = run(
         roi_path=args.roi_path,
         year=args.year,

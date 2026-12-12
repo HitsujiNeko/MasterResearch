@@ -749,6 +749,17 @@ def build_argument_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def parse_arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
+    return build_argument_parser().parse_args(argv)
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     """コマンドラインから集計を実行する。
 
@@ -756,7 +767,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         argv: コマンドライン引数（`None` なら `sys.argv` を使う）。
     """
     configure_logging()
-    args = build_argument_parser().parse_args(argv)
+    args = parse_arguments(argv)
     summary_path = run_inventory(
         input_dir=args.input_dir,
         output_dir=args.output_dir,

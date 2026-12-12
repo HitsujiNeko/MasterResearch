@@ -27,7 +27,6 @@ from __future__ import annotations
 import argparse
 import logging
 import re
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -225,12 +224,23 @@ def format_finding(finding: NumberFinding) -> str:
     )
 
 
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    """コマンドライン引数を解釈する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
+    Returns:
+        解析済み引数。
+    """
+    parser = argparse.ArgumentParser(description="論文の節の数値を依拠する正本と照合する")
+    parser.add_argument("sections", nargs="*", type=Path, help="照合する節ファイル（省略時は全節）")
+    return parser.parse_args(argv)
+
+
 def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> int:
     """節の数値を照合し、結果を表示する。指摘があっても終了コードは0（読めない節ファイルは2）。"""
     configure_logging()
-    parser = argparse.ArgumentParser(description="論文の節の数値を依拠する正本と照合する")
-    parser.add_argument("sections", nargs="*", type=Path, help="照合する節ファイル（省略時は全節）")
-    args = parser.parse_args(argv)
+    args = parse_arguments(argv)
 
     sections = args.sections or collect_section_files(project_root)
     findings: list[NumberFinding] = []
@@ -251,4 +261,4 @@ def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> in
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

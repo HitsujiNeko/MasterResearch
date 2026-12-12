@@ -83,8 +83,11 @@ SUBDIVISION_FACTOR = 3
 logger = logging.getLogger(__name__)
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         argparse.Namespace: 解析済み引数。
@@ -127,7 +130,7 @@ def parse_arguments() -> argparse.Namespace:
         default="hanoi_2022",
         help="出力ファイル名に使う識別子。",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def subdivided_transform(transform: Affine, factor: int) -> Affine:
@@ -603,10 +606,14 @@ def run(
     return resolved_summary_path, resolved_confusion_path
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
     summary_path, confusion_path = run(
         glc_path=args.glc_path,
         esri_path=args.esri_path,

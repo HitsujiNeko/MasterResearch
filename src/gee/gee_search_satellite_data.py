@@ -87,8 +87,11 @@ NATIVE_GRID_COLUMNS = ("native_grid_crs", "native_grid_transform")
 logger = logging.getLogger(__name__)
 
 
-def parse_arguments() -> argparse.Namespace:
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
+
+    Args:
+        argv: 引数のリスト。None のときはコマンドラインの引数を使う。
 
     Returns:
         argparse.Namespace: 解析済み引数。
@@ -148,7 +151,7 @@ def parse_arguments() -> argparse.Namespace:
             "出力するのは指定した観測日時のシーンだけである。"
         ),
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     error_message = find_native_grid_argument_error(args)
     if error_message:
         parser.error(error_message)
@@ -1016,10 +1019,14 @@ def run_rerank_only(
     logger.info("ランキングCSVを出力しました: %s", ranking_csv_path)
 
 
-def main() -> None:
-    """エントリーポイント。"""
+def main(argv: list[str] | None = None) -> None:
+    """エントリーポイント。
+
+    Args:
+        argv: コマンドライン引数のリスト。None のときはコマンドラインの引数を使う。
+    """
     configure_logging()
-    args = parse_arguments()
+    args = parse_arguments(argv)
 
     if args.rerank_only:
         run_rerank_only(

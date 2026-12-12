@@ -329,8 +329,12 @@ def analyze_lst_data() -> dict[str, Any]:
     return {key: value for key, value in sections.items() if value is not None}
 
 
-def main() -> None:
-    """メイン処理"""
+def main(argv: list[str] | None = None) -> None:
+    """メイン処理
+
+    Args:
+        argv: 使わない。このスクリプトは引数を持たず、main の形を雛形にそろえるために受け取る。
+    """
     configure_logging()
     # 読み込むデータに由来する警告を、この分析の間だけ表示しない
     with warnings.catch_warnings():

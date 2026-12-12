@@ -35,93 +35,6 @@ def _make_dgn_files(directory: Path, names: list[str]) -> None:
         (directory / name).write_bytes(b"")
 
 
-class TestGetOgr2ogrPath:
-    """get_ogr2ogr_path のテスト。"""
-
-    @staticmethod
-    def _patch(
-        target: ModuleType,
-        monkeypatch: pytest.MonkeyPatch,
-        common_path: str | None,
-        runnable: set[str],
-    ) -> None:
-        """ツールの探索と実行を差し替える。
-
-        Args:
-            target: 対象モジュール。
-            monkeypatch: 差し替え用のフィクスチャ。
-            common_path: 共通探索で見つかる ogr2ogr のパス。None なら見つからない。
-            runnable: `--version` が成功する ogr2ogr のパス。
-        """
-
-        def fake_find() -> tuple[Path, Path, Path]:
-            """共通探索の結果を返す。"""
-            if common_path is None:
-                raise FileNotFoundError("QGIS が見つかりません")
-            return Path(common_path), Path("gdalwarp"), Path("gdal_translate")
-
-        def fake_run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess:
-            """登録した実行ファイルだけ成功させる。"""
-            if command[0] not in runnable:
-                raise FileNotFoundError(command[0])
-            return subprocess.CompletedProcess(command, 0, stdout="GDAL 3.10.0", stderr="")
-
-        monkeypatch.setattr(target, "find_gdal_toolset", fake_find)
-        monkeypatch.setattr(target.subprocess, "run", fake_run)
-
-    def test_prefers_common_toolset(
-        self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """共通探索で見つかった ogr2ogr が動けば、それを使う。"""
-        common = str(Path("qgis") / "ogr2ogr.exe")
-        self._patch(target, monkeypatch, common, {common, "ogr2ogr"})
-
-        assert target.get_ogr2ogr_path() == common
-
-    def test_falls_back_to_path_when_common_is_missing(
-        self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """共通探索で見つからなければ、パス上の ogr2ogr を使う。"""
-        self._patch(target, monkeypatch, None, {"ogr2ogr"})
-
-        assert target.get_ogr2ogr_path() == "ogr2ogr"
-
-    def test_reads_candidate_output_without_decode_failure(
-        self, target: ModuleType, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        """候補の確認では、変換できない文字を置き換えて読む。"""
-        self._patch(target, monkeypatch, str(Path("qgis") / "ogr2ogr.exe"), {"ogr2ogr"})
-        fake_run = target.subprocess.run
-        seen: list[str | None] = []
-
-        def recording(*args: Any, **kwargs: Any) -> subprocess.CompletedProcess:
-            """errors の指定を記録して、元の偽の実行へ渡す。"""
-            seen.append(kwargs.get("errors"))
-            return fake_run(*args, **kwargs)
-
-        monkeypatch.setattr(target.subprocess, "run", recording)
-        target.get_ogr2ogr_path()
-
-        assert seen and set(seen) == {"replace"}
-
-    def test_exits_when_no_tool_runs(
-        self,
-        target: ModuleType,
-        monkeypatch: pytest.MonkeyPatch,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """どの ogr2ogr も動かなければ、候補ごとの理由を警告して終了する。"""
-        self._patch(target, monkeypatch, str(Path("qgis") / "ogr2ogr.exe"), set())
-
-        with (
-            caplog.at_level(logging.WARNING, logger=target.__name__),
-            pytest.raises(SystemExit, match="ogr2ogrが見つかりません"),
-        ):
-            target.get_ogr2ogr_path()
-
-        assert caplog.text.count("候補を実行できないため使いません") == 2
-
-
 class TestGetProcessedFilesFromLog:
     """get_processed_files_from_log のテスト。"""
 
@@ -283,7 +196,7 @@ class TestMain:
     ) -> None:
         """入力ディレクトリが無ければ、ツールを探さずに終える。"""
 
-        def fail_if_called() -> str:
+        def fail_if_called(**kwargs: Any) -> str:
             """呼ばれたら失敗させる。"""
             raise AssertionError("ツールの探索に進んではいけない")
 
@@ -314,6 +227,12 @@ class TestMain:
         log_file = tmp_path / "merge.log"
         log_file.write_text("x - INFO - 追加中 (1/1): done.dgn\n✅ 追加成功\n", encoding="utf-8")
         received: dict[str, Any] = {}
+        required: list[bool] = []
+
+        def fake_get_path(*, require_dgnv8: bool) -> str:
+            """DGNv8 必須の指定を記録する。"""
+            required.append(require_dgnv8)
+            return "ogr2ogr"
 
         def fake_append(*args: Any) -> dict[str, Any]:
             """受け取った引数を記録する。"""
@@ -327,7 +246,7 @@ class TestMain:
                 "errors": [],
             }
 
-        monkeypatch.setattr(target, "get_ogr2ogr_path", lambda: "ogr2ogr")
+        monkeypatch.setattr(target, "get_ogr2ogr_path", fake_get_path)
         monkeypatch.setattr(target, "append_remaining_files", fake_append)
         monkeypatch.setattr(
             sys,
@@ -350,6 +269,8 @@ class TestMain:
 
         target.main()
 
+        # 追記は DGNv8 に対応しない ogr2ogr でも進める
+        assert required == [False]
         args = received["args"]
         assert args[:4] == (input_dir, "DC", output, "ogr2ogr")
         assert args[4] == set(target.DEFAULT_SKIP_FILES) | {"extra.dgn"}

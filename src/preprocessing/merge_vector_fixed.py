@@ -17,7 +17,7 @@ import logging
 import subprocess
 from pathlib import Path
 
-from src.common.gdal_tools import find_gdal_toolset
+from src.common.gdal_tools import get_ogr2ogr_path
 from src.common.log_setup import configure_logging
 
 logger = logging.getLogger(__name__)
@@ -26,112 +26,6 @@ logger = logging.getLogger(__name__)
 LOG_FILE_PATH = Path("data/output/merge_vector_fixed.log")
 
 SUFFIXES = ["CS", "DC", "DH", "GT", "RG", "TH", "TV"]
-
-# 外部コマンドの実行に失敗しうる例外（実行ファイルが無い・権限が無い、終了コードが 0 以外）。
-# GDAL はパス・メッセージを UTF-8 で出力するが、属性値は元のバイト列のまま出ることがあり、
-# Windows が返すエラー文（DLL の読み込み失敗など）は cp932 で混ざることもある。
-# 文字に変換できない場合は呼び出し元に例外が届かない（Windows では出力が None になる）ため、
-# 出力は encoding="utf-8"・errors="replace" で読む
-_TOOL_ERRORS = (OSError, subprocess.CalledProcessError)
-
-
-def get_ogrinfo_path(ogr2ogr_path: str) -> str:
-    """Resolve the matching ogrinfo executable for the selected ogr2ogr."""
-    ogr2ogr_file = Path(ogr2ogr_path)
-    if ogr2ogr_file.name.lower() == "ogr2ogr.exe":
-        ogrinfo_file = ogr2ogr_file.with_name("ogrinfo.exe")
-        if ogrinfo_file.exists():
-            return str(ogrinfo_file)
-
-    if ogr2ogr_file.name.lower() == "ogr2ogr":
-        return "ogrinfo"
-
-    return ogr2ogr_path.replace("ogr2ogr", "ogrinfo")
-
-
-def has_dgnv8_support(ogrinfo_path: str) -> bool:
-    """GDAL が DGNv8 対応ドライバを公開しているか確認する。
-
-    Args:
-        ogrinfo_path (str): 実行する ogrinfo のパス。
-
-    Returns:
-        bool: 対応していれば True。対応していない場合と、ogrinfo を実行できない場合は False。
-    """
-    try:
-        result = subprocess.run(
-            [ogrinfo_path, "--formats"],
-            capture_output=True,
-            text=True,
-            errors="replace",
-            check=True,
-            encoding="utf-8",
-        )
-    except _TOOL_ERRORS as error:
-        logger.warning(
-            "ogrinfo を実行できないため DGNv8 非対応とみなします（%s）: %s", ogrinfo_path, error
-        )
-        return False
-
-    formats_text = f"{result.stdout}\n{result.stderr}".lower()
-    return "dgnv8" in formats_text
-
-
-def get_ogr2ogr_path(require_dgnv8: bool = True) -> str:
-    """ogr2ogrの実行ファイルパスを取得
-
-    Args:
-        require_dgnv8: DGNv8ドライバ対応を必須とするか。
-
-    Returns:
-        ogr2ogrの実行可能パス
-
-    Raises:
-        SystemExit: 条件を満たすogr2ogrが見つからない場合
-
-    優先順位：
-        1. src.common.gdal_tools が探索するQGIS（3.40以上）/OSGeo4W同梱版
-        2. システムパス上のogr2ogr（1がDGNv8非対応、または見つからない場合のフォールバック）
-    """
-    candidates = []
-    try:
-        common_ogr2ogr_path, _, _ = find_gdal_toolset()
-        candidates.append(str(common_ogr2ogr_path))
-    except FileNotFoundError as error:
-        logger.warning("共通探索でogr2ogrが見つかりませんでした: %s", error)
-    candidates.append("ogr2ogr")
-
-    for path in candidates:
-        try:
-            result = subprocess.run(
-                [path, "--version"],
-                capture_output=True,
-                text=True,
-                errors="replace",
-                check=True,
-                encoding="utf-8",
-            )
-            version = result.stdout.strip()
-            ogrinfo_path = get_ogrinfo_path(path)
-            dgnv8_supported = has_dgnv8_support(ogrinfo_path)
-
-            if require_dgnv8 and not dgnv8_supported:
-                logger.warning("DGNv8 に対応していないため ogr2ogr の候補を使いません: %s", path)
-                continue
-            logger.info("ogr2ogr検出: %s", path)
-            logger.info("バージョン: %s", version)
-            logger.info("DGNv8 対応: %s", dgnv8_supported)
-            return path
-        except _TOOL_ERRORS as error:
-            logger.warning("ogr2ogr の候補を実行できないため使いません（%s）: %s", path, error)
-
-    if require_dgnv8:
-        raise SystemExit(
-            "DGNv8 対応の ogr2ogr/ogrinfo が見つかりません。"
-            " DGNv8 ドライバ対応の GDAL 環境を用意してから再実行してください。"
-        )
-
-    raise SystemExit("ogr2ogrが見つかりません。GDALのインストール確認が必要です。")
 
 
 def merge_to_geopackage(

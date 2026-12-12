@@ -238,7 +238,8 @@ def _is_main_guard(node: ast.stmt) -> bool:
     return (
         isinstance(test.left, ast.Name)
         and test.left.id == "__name__"
-        and len(test.comparators) == 1
+        and len(test.ops) == 1
+        and isinstance(test.ops[0], ast.Eq)
         and isinstance(test.comparators[0], ast.Constant)
         and test.comparators[0].value == "__main__"
     )
@@ -257,11 +258,11 @@ def _takes_optional_argv(function: ast.FunctionDef) -> bool:
     return isinstance(default, ast.Constant) and default.value is None
 
 
-def _creates_parser(function: ast.FunctionDef) -> bool:
-    """関数が `ArgumentParser(...)` を呼んでいるかを返す。"""
+def _creates_parser(statement: ast.stmt) -> bool:
+    """文（関数定義など）の中に `ArgumentParser(...)` の呼び出しがあるかを返す。"""
     return any(
         isinstance(node, ast.Call) and ast.unparse(node.func).split(".")[-1] == "ArgumentParser"
-        for node in ast.walk(function)
+        for node in ast.walk(statement)
     )
 
 
@@ -283,8 +284,8 @@ def _passes_argv(main: ast.FunctionDef, functions: dict[str, ast.FunctionDef]) -
 
 
 def _raises_system_exit_of_main(guard: ast.If) -> bool:
-    """`__main__` の分岐が `raise SystemExit(main(...))` を含むかを返す。"""
-    for node in ast.walk(guard):
+    """`__main__` の分岐の本体（`else` は除く）が `raise SystemExit(main(...))` を含むか。"""
+    for node in (child for statement in guard.body for child in ast.walk(statement)):
         if not (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call)):
             continue
         call = node.exc
@@ -323,13 +324,18 @@ def find_cli_shape_violations(source: str) -> list[str]:
     if not _takes_optional_argv(main):
         violations.append("main の最初の引数が、既定値 None の argv ではありません")
 
-    parser_users = [name for name, function in functions.items() if _creates_parser(function)]
+    # 関数の外（モジュール直下・クラス）で作る parser も漏らさないよう、最上位の文をすべて調べる
+    parser_owners = [
+        statement.name if isinstance(statement, ast.FunctionDef) else "関数の外の文"
+        for statement in tree.body
+        if _creates_parser(statement)
+    ]
     violations.extend(
-        f"{name} が ArgumentParser を作っています（{' か '.join(PARSER_FUNCTIONS)} に置く）"
-        for name in parser_users
-        if name not in PARSER_FUNCTIONS
+        f"{owner} が ArgumentParser を作っています（{' か '.join(PARSER_FUNCTIONS)} に置く）"
+        for owner in parser_owners
+        if owner not in PARSER_FUNCTIONS
     )
-    if parser_users:
+    if parser_owners:
         parse_arguments = functions.get("parse_arguments")
         if parse_arguments is None:
             violations.append("parse_arguments がありません")
@@ -388,6 +394,7 @@ _RUN_FUNCTION = """def run(argv: list[str] | None = None) -> argparse.Namespace:
         (_TEMPLATE_CLI, []),
         # CLI でないモジュールは対象外
         ("def main():\n    pass\n", []),
+        ('if __name__ != "__main__":\n    pass\n', []),
         # 引数を持たない CLI は、argv を受け取るだけでよい
         ('def main(argv=None):\n    pass\n\nif __name__ == "__main__":\n    main()\n', []),
         # argv を受け取る同じモジュールの関数を経由して渡してもよい
@@ -483,6 +490,21 @@ def test_template_shaped_cli_is_accepted(source: str, expected: list[str]) -> No
         ),
         # int を返す main を SystemExit で呼んでいない
         (_TEMPLATE_CLI.replace("-> None:\n    args", "-> int:\n    args"), "SystemExit"),
+        # SystemExit が else 側にしかない
+        (
+            _TEMPLATE_CLI.replace("-> None:\n    args", "-> int:\n    args").replace(
+                "    main()\n", "    main()\nelse:\n    raise SystemExit(main())\n"
+            ),
+            "SystemExit",
+        ),
+        # parser をモジュール直下で作る
+        (
+            _TEMPLATE_CLI.replace("    parser = argparse.ArgumentParser()\n", "").replace(
+                "def parse_arguments(",
+                "parser = argparse.ArgumentParser()\n\n\ndef parse_arguments(",
+            ),
+            "関数の外の文 が ArgumentParser",
+        ),
     ],
 )
 def test_cli_shape_violation_is_detected(source: str, keyword: str) -> None:

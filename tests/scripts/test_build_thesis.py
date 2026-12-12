@@ -614,6 +614,102 @@ class TestAddSpaceAfterTables:
             target.add_space_after_tables_in_docx(tmp_path / "missing.docx")
 
 
+class TestKeepTablesOnOnePage:
+    """表が途中で改ページしないよう設定する後処理のテスト（pandoc 不要）。"""
+
+    @staticmethod
+    def _row(text: str, row_properties: str = "") -> str:
+        return (
+            f'<w:tr>{row_properties}<w:tc><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr>'
+            f"<w:r><w:t>{text}</w:t></w:r></w:p></w:tc></w:tr>"
+        )
+
+    def _table(self, *rows: str) -> str:
+        return "<w:tbl><w:tblPr /><w:tblGrid />" + "".join(rows) + "</w:tbl>"
+
+    def test_sets_keep_next_except_last_row_and_cant_split_on_all_rows(self) -> None:
+        """最後の行以外の段落に keepNext、すべての行に cantSplit を設定する。"""
+        xml = self._table(
+            self._row("見出し", "<w:trPr><w:tblHeader /></w:trPr>"),
+            self._row("1 行目"),
+            self._row("最後の行"),
+        )
+        updated = target.keep_tables_on_one_page(xml)
+        rows = re.findall(r"<w:tr>.*?</w:tr>", updated)
+        assert len(rows) == 3
+        for row in rows:
+            assert row.count("<w:cantSplit />") == 1
+        # keepNext は段落スタイルの直後に置く（CT_PPrBase の順序）
+        assert '<w:pStyle w:val="Compact" /><w:keepNext />' in rows[0]
+        assert '<w:pStyle w:val="Compact" /><w:keepNext />' in rows[1]
+        assert "keepNext" not in rows[2]
+        # 既存の行の書式（見出し行の指定）は残る
+        assert "<w:trPr><w:cantSplit /><w:tblHeader /></w:trPr>" in rows[0]
+        assert rows[1].startswith("<w:tr><w:trPr><w:cantSplit /></w:trPr><w:tc>")
+
+    def test_paragraph_without_properties_gets_new_properties(self) -> None:
+        """段落書式の無い段落には、keepNext だけの段落書式を加える。"""
+        row = "<w:tr><w:tc><w:p><w:r><w:t>値</w:t></w:r></w:p></w:tc></w:tr>"
+        updated = target.keep_tables_on_one_page(self._table(row, self._row("最後")))
+        assert "<w:p><w:pPr><w:keepNext /></w:pPr><w:r>" in updated
+
+    def test_properties_without_style_get_keep_next_first(self) -> None:
+        """段落スタイルの無い段落書式には、先頭に keepNext を入れる。"""
+        row = '<w:tr><w:tc><w:p><w:pPr><w:jc w:val="center" /></w:pPr></w:p></w:tc></w:tr>'
+        updated = target.keep_tables_on_one_page(self._table(row, self._row("最後")))
+        assert '<w:pPr><w:keepNext /><w:jc w:val="center" /></w:pPr>' in updated
+
+    def test_row_properties_go_after_table_exceptions(self) -> None:
+        """行の書式は、行の先頭の表の書式の例外（w:tblPrEx）の後に置く。"""
+        row = (
+            '<w:tr w:rsidR="1"><w:tblPrEx><w:tblLook w:val="0" /></w:tblPrEx>'
+            "<w:tc><w:p /></w:tc></w:tr>"
+        )
+        updated = target.keep_tables_on_one_page(self._table(row))
+        assert "</w:tblPrEx><w:trPr><w:cantSplit /></w:trPr><w:tc>" in updated
+
+    def test_is_idempotent(self) -> None:
+        """2 回かけても設定は重複しない。"""
+        xml = self._table(self._row("1 行目"), self._row("最後"))
+        once = target.keep_tables_on_one_page(xml)
+        assert target.keep_tables_on_one_page(once) == once
+
+    def test_leaves_paragraphs_outside_tables_and_empty_elements(self) -> None:
+        """表の外の段落、空の段落・空の段落書式は変えない。"""
+        outside = '<w:p><w:pPr><w:pStyle w:val="BodyText" /></w:pPr></w:p>'
+        row = "<w:tr><w:tc><w:p /><w:p><w:pPr /></w:p></w:tc></w:tr>"
+        xml = outside + self._table(row, self._row("最後")) + outside
+        updated = target.keep_tables_on_one_page(xml)
+        assert updated.startswith(outside) and updated.endswith(outside)
+        assert "<w:p /><w:p><w:pPr /></w:p>" in updated
+
+    def test_each_table_is_handled_separately(self) -> None:
+        """表ごとに最後の行を判定する。"""
+        xml = self._table(self._row("A1"), self._row("A2")) + self._table(
+            self._row("B1"), self._row("B2")
+        )
+        updated = target.keep_tables_on_one_page(xml)
+        assert updated.count("<w:keepNext />") == 2
+        assert updated.count("<w:cantSplit />") == 4
+
+    def test_docx_roundtrip_counts_tables(self, tmp_path: Path) -> None:
+        """docx に書き戻し、行を含む表の数を返す。他のパーツは変わらない。"""
+        docx = tmp_path / "a.docx"
+        with zipfile.ZipFile(docx, "w") as archive:
+            archive.writestr("word/document.xml", self._table(self._row("1"), self._row("2")))
+            archive.writestr("word/styles.xml", "<w:styles />")
+        assert target.keep_tables_on_one_page_in_docx(docx) == 1
+        with zipfile.ZipFile(docx) as archive:
+            assert archive.namelist() == ["word/document.xml", "word/styles.xml"]
+            assert archive.read("word/styles.xml") == b"<w:styles />"
+            assert b"<w:cantSplit />" in archive.read("word/document.xml")
+
+    def test_docx_missing_raises(self, tmp_path: Path) -> None:
+        """docx が無いときは止める。"""
+        with pytest.raises(FileNotFoundError):
+            target.keep_tables_on_one_page_in_docx(tmp_path / "missing.docx")
+
+
 @requires_pandoc
 class TestBuildWithPandoc:
     """pandoc と pandoc-crossref による実際の docx 生成のテスト。"""
@@ -671,6 +767,10 @@ class TestBuildWithPandoc:
         after_table = document[document.index("</w:tbl>") :]
         next_paragraph = after_table[: after_table.index("</w:p>")]
         assert '<w:spacing w:beforeLines="100" />' in next_paragraph
+        # 表は途中で改ページしない（後処理。見出し行は次の行と同じページに置く）
+        table = document[document.index("<w:tbl>") : document.index("</w:tbl>")]
+        assert table.count("<w:cantSplit />") == 2
+        assert table.count("<w:keepNext />") == 2
 
     def test_reports_undefined_reference_as_warning(self, tmp_path: Path) -> None:
         """未定義の参照が警告として返る（--strict が失敗にできる前提の確認）。"""

@@ -265,15 +265,20 @@ def _creates_parser(function: ast.FunctionDef) -> bool:
     )
 
 
-def _passes_argv(function: ast.FunctionDef) -> bool:
-    """関数が、`argv` を他の呼び出しに渡しているかを返す。"""
+def _passes_argv(main: ast.FunctionDef, functions: dict[str, ast.FunctionDef]) -> bool:
+    """`main` が `argv` を `parse_arguments` か、`argv` を受け取る関数に渡すかを返す。"""
+    receivers = {name for name, function in functions.items() if _takes_optional_argv(function)} | {
+        "parse_arguments"
+    }
     return any(
         isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in receivers
         and any(
             isinstance(value, ast.Name) and value.id == "argv"
             for value in [*node.args, *(keyword.value for keyword in node.keywords)]
         )
-        for node in ast.walk(function)
+        for node in ast.walk(main)
     )
 
 
@@ -299,7 +304,7 @@ def find_cli_shape_violations(source: str) -> list[str]:
     - `main` があり、最初の引数が既定値 None の `argv`
     - `ArgumentParser` を作るのは `parse_arguments` か `build_argument_parser` だけ
     - `ArgumentParser` を使うなら `parse_arguments` があり、最初の引数が既定値 None の `argv`で、
-      `main` が `argv` を他の呼び出し（`parse_arguments` など）に渡している
+      `main` が `argv` を `parse_arguments`（か、`argv` を受け取る同じモジュールの関数）に渡している
     - `main` の戻り値が `int` なら、`raise SystemExit(main())` で呼んでいる
 
     CLI でないモジュールは確かめない。
@@ -330,7 +335,7 @@ def find_cli_shape_violations(source: str) -> list[str]:
             violations.append("parse_arguments がありません")
         elif not _takes_optional_argv(parse_arguments):
             violations.append("parse_arguments の最初の引数が、既定値 None の argv ではありません")
-        if not _passes_argv(main):
+        if not _passes_argv(main, functions):
             violations.append("main が argv を parse_arguments に渡していません")
 
     if main.returns is not None and ast.unparse(main.returns) == "int":
@@ -369,6 +374,13 @@ if __name__ == "__main__":
 """
 
 
+_RUN_FUNCTION = """def run(argv: list[str] | None = None) -> argparse.Namespace:
+    return parse_arguments(argv)
+
+
+"""
+
+
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
@@ -378,9 +390,11 @@ if __name__ == "__main__":
         ("def main():\n    pass\n", []),
         # 引数を持たない CLI は、argv を受け取るだけでよい
         ('def main(argv=None):\n    pass\n\nif __name__ == "__main__":\n    main()\n', []),
-        # 他の関数を経由して argv を渡してもよい
+        # argv を受け取る同じモジュールの関数を経由して渡してもよい
         (
-            _TEMPLATE_CLI.replace("parse_arguments(argv)\n\n", "run(argv)\n\n", 1),
+            _TEMPLATE_CLI.replace("def main(", _RUN_FUNCTION + "def main(").replace(
+                "args = parse_arguments(argv)", "args = run(argv)"
+            ),
             [],
         ),
         # 解釈と別に parser を組み立てる関数があってもよい
@@ -452,6 +466,20 @@ def test_template_shaped_cli_is_accepted(source: str, expected: list[str]) -> No
         (
             _TEMPLATE_CLI.replace("parse_arguments(argv)\n\n", "parse_arguments()\n\n", 1),
             "argv を parse_arguments に渡していません",
+        ),
+        # argv を parse_arguments ではなく、無関係な呼び出しに渡している
+        (
+            _TEMPLATE_CLI.replace(
+                "args = parse_arguments(argv)", "args = parse_arguments()\n    print(argv)"
+            ),
+            "argv を parse_arguments",
+        ),
+        # argv を受け取らない同じモジュールの関数に渡している
+        (
+            _TEMPLATE_CLI.replace(
+                "def main(", "def run(values):\n    return parse_arguments()\n\n\ndef main("
+            ).replace("args = parse_arguments(argv)", "args = run(argv)"),
+            "argv を parse_arguments",
         ),
         # int を返す main を SystemExit で呼んでいない
         (_TEMPLATE_CLI.replace("-> None:\n    args", "-> int:\n    args"), "SystemExit"),

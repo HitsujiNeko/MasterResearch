@@ -30,7 +30,7 @@ from src.doc_checks.thesis_source_rules import (
 )
 
 
-def main(argv: list[str] | None = None, project_root: Path = PROJECT_ROOT) -> int:
+def main(argv: list[str] | None = None, *, project_root: Path = PROJECT_ROOT) -> int:
     """全チェックを実行し、結果を表示したうえで終了コードを返す。
 
     Args:

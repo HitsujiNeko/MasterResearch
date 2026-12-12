@@ -16,7 +16,7 @@
 | 対象 | データセット | 算出する変数 | 形式・解像度 | 時点 | ライセンス |
 |----|------------|----------|--------|----------|-------|
 | 道路 | OpenStreetMap（Geofabrik の Vietnam 抽出データ）[@osm_geofabrik_vietnam] | 道路密度 | 道路中心線（ベクタ） | 2026 年 4 月 8 日時点 | ODbL 1.0 |
-| 建物 | GlobalBuildingAtlas（GBA）v1.0.0[@zhu2025_gba] | 建物被覆率・棟数密度・建物高さ | 建物ポリゴン（ベクタ） | 輪郭は 2021〜2023 年ごろ，高さは 2019 年ごろの画像による（推定） | CC BY-NC 4.0 |
+| 建物 | GlobalBuildingAtlas（GBA）v1.0.0[@zhu2025_gba] | 建物被覆率・棟数密度・建物高さ | 建物ポリゴン（ベクタ） | 元画像の撮影時期は非公開 | CC BY-NC 4.0 |
 | 標高 | FABDEM v1.2[@hawker2022_fabdem] | 平均標高 | ラスタ・約 30 m | — | CC BY-NC-SA 4.0 |
 | 土地被覆 | GLC_FCS30D[@zhang2024_glc_fcs30d] | 土地被覆クラス別面積率 | ラスタ・30 m | 2022 年 | CC BY 4.0 |
 | 人口 | WorldPop（100 m の人口）[@worldpop_global_100m] | 人口密度 | ラスタ・約 93 m | 2020 年 | CC BY 4.0 |

@@ -124,6 +124,21 @@ class TestAnalyzeGisData:
 
         assert set(result["CS"]) == {"error"}
 
+    def test_error_message_has_no_absolute_project_path(
+        self, target: ModuleType, project_root: Path
+    ) -> None:
+        """記録するエラーの文面に、プロジェクトルートの絶対パスを残さない。"""
+        path = project_root / "整備データ" / "merge" / "merge_CS.gpkg"
+        path.parent.mkdir(parents=True)
+        path.write_bytes(b"not a geopackage")
+
+        error = target.analyze_gis_data()["CS"]["error"]
+
+        # ファイル名が残っていれば、パスを含む文面を実際に処理できている
+        assert "merge_CS.gpkg" in error
+        assert str(project_root) not in error
+        assert project_root.as_posix() not in error
+
     def test_skips_wgs84_bounds_for_wgs84_input(
         self, target: ModuleType, project_root: Path
     ) -> None:
@@ -147,6 +162,32 @@ class TestAnalyzeGisData:
         printed = capsys.readouterr().out
         assert printed.index("空間範囲（投影座標）") < printed.index("と推定")
         assert printed.index("と推定") < printed.index("空間範囲（WGS84・推定）")
+
+
+class TestStripProjectRoot:
+    """strip_project_root: エラーの文面からルートの絶対パスを取り除く。"""
+
+    @pytest.mark.parametrize("separator", ["\\", "\\\\", "/"])
+    def test_removes_root_for_each_separator(
+        self, target: ModuleType, project_root: Path, separator: str
+    ) -> None:
+        """区切りが `\\`・`\\\\`・`/` のどれでも、ルート以下がプロジェクト相対になる。"""
+        root = str(project_root)
+        if separator == "\\\\":
+            root = root.replace("\\", "\\\\")
+        elif separator == "/":
+            root = project_root.as_posix()
+        message = f"'{root}{separator}data{separator}a.gpkg' not recognized"
+
+        result = target.strip_project_root(message)
+
+        assert result == f"'data{separator}a.gpkg' not recognized"
+
+    def test_keeps_message_without_root(self, target: ModuleType, project_root: Path) -> None:
+        """ルートを含まない文面は、そのまま返す。"""
+        assert target.strip_project_root("別の場所の x.gpkg が開けません") == (
+            "別の場所の x.gpkg が開けません"
+        )
 
 
 class TestReadGisFile:

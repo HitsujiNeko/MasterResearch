@@ -55,7 +55,7 @@ def read_gis_file(gpkg_file: Path) -> gpd.GeoDataFrame:
 def convert_bounds_to_wgs84(
     gdf: gpd.GeoDataFrame, file_name: str
 ) -> tuple[np.ndarray | None, str | None]:
-    """地物の空間範囲を WGS84 に変換する。CRS が無ければ座標の範囲から推定する。
+    """地物の空間範囲を WGS84 に変換する。EPSG コードを取れなければ座標の範囲から推定する。
 
     Args:
         gdf: 対象の地物。
@@ -168,6 +168,24 @@ def print_gis_summary(summary: dict[str, Any]) -> None:
     print(f"    緯度: {wgs84['lat_min']:.6f} ～ {wgs84['lat_max']:.6f}")
 
 
+def strip_project_root(message: str) -> str:
+    """エラーの文面から、プロジェクトルートの絶対パスの部分を取り除く。
+
+    結果の JSON は Git 管理下に書き出すため、実行した人のフォルダ名を残さない。
+    区切りが `\\`・`/`・エスケープした `\\\\` のどれで書かれていても取り除く。
+
+    Args:
+        message: エラーの文面。
+    Returns:
+        プロジェクトルート以下がプロジェクト相対の表記になった文面。
+    """
+    root = str(PROJECT_ROOT)
+    for prefix in (root.replace("\\", "\\\\"), root, PROJECT_ROOT.as_posix()):
+        for separator in ("\\\\", "\\", "/"):
+            message = message.replace(prefix + separator, "")
+    return message
+
+
 def analyze_gis_data() -> dict[str, Any]:
     """GISデータ（gpkg）の分析"""
     merge_dir = PROJECT_ROOT / "整備データ" / "merge"
@@ -195,7 +213,7 @@ def analyze_gis_data() -> dict[str, Any]:
 
         except Exception as e:  # noqa: BLE001 - 1ファイルの失敗で全体を止めない
             logger.error("%s の分析に失敗しました: %s", gpkg_file.name, e)
-            gis_results[suffix] = {"error": str(e)}
+            gis_results[suffix] = {"error": strip_project_root(str(e))}
 
     return gis_results
 

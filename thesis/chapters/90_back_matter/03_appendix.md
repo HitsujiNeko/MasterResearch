@@ -37,6 +37,6 @@ $$ \operatorname{atanh}(\mathrm{MNDWI}) = \operatorname{atanh}(\mathrm{NDWI}) - 
 
 ## 付録 C　説明変数の分布図
 
-衛星＋公開GISデータの 14 変数と，衛星データのみで用いる NDWI の分布を @fig:urban_parameters_all に示す．描き方は 4.1.4 項の @fig:urban_parameters_main と同じで，RQ2 の 300 m のセルで集計した値を，300 m・全域の有効セルについて描いた．NDWI だけは衛星データのみの有効セル，その他の変数は衛星＋公開GISデータの有効セルである．変数の並びは @tbl:urban_parameters に合わせた．
+衛星＋公開GISデータの 14 変数と，衛星データのみで用いる NDWI の分布を @fig:urban_parameters_all に示す．描き方は 4.1.4 項の @fig:urban_parameters_main と同じで，RQ2 の 300 m のセルで集計した値を，300 m・全域の有効セルについて描いた．NDWI だけは衛星データのみの有効セル，その他の変数は衛星＋公開GISデータの有効セルである．変数の並びは @tbl:urban_parameters に合わせた．色の範囲は，建物被覆率と土地被覆クラス別面積率では 0〜1 とし，その他の変数では有効セルの値の 2〜98 パーセンタイルで切って，範囲の外の値をカラーバーの端の色で示した．赤線は ROI，灰色は ROI の中で有効セルに含まれない部分を示す．
 
-![説明変数の分布（300 m のセルで集計した値を，300 m・全域の有効セルについて描いた．NDWI は衛星データのみ，その他は衛星＋公開GISデータの有効セル）．建物被覆率と土地被覆クラス別面積率は 0〜1 で，その他の変数は有効セルの値の 2〜98 パーセンタイルで色の範囲を切り，範囲の外の値はカラーバーの端の色で示す．赤線は ROI，灰色は ROI の中で有効セルに含まれない部分を示す](images/results/urban_parameters_all_300m.png){#fig:urban_parameters_all width=100%}
+![説明変数の分布（300 m のセル，「衛星＋公開GISデータ」の 14 変数と NDWI）](images/results/urban_parameters_all_300m.png){#fig:urban_parameters_all width=100%}

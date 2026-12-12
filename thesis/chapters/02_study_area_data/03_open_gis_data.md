@@ -30,9 +30,11 @@ GIS データの時点は，2020 年（人口）から 2026 年（道路）ま�
 
 **建物**には GBA を用いる．GBA は建物の輪郭（フットプリント）と機械学習で推定した高さを組み合わせた全球の建物データであり，ベトナムの輪郭は Google Open Buildings V3 に由来する．ROI 内の建物は 3,071,511 件で，輪郭の面積の中央値は 51.8 m² と小さく，80.7% が 100 m² 未満である．輪郭と高さは元にした衛星画像の時点が異なり，高さは現地の測量値ではなく衛星画像からの推定値である．高さは 0.0062〜169.42 m に分布し，建物として成り立たない 1 m 未満の値が 80,332 件（2.6%）含まれる．ハノイでの高さの精度は確かめていない．
 
-道路と建物は ROI 全域の図では線や形を見分けられないため，@fig:roads_buildings_zoom に都心部と郊外を同じ縮尺で拡大して示す．都心部の旧市街では，小さな建物が街区をすき間なく埋め，一般の車道が細かい網目をなす．郊外では，建物と道路は集落の中に集まり，周りの田畑には数本の道路が通るだけである．このため，30 m の分析グリッドのセルには，都心部では複数の建物の輪郭が入る一方，郊外では建物も道路も含まないセルが多い．なお，旧市街の一部の街区では，衛星画像に屋根が見えるのに GBA の輪郭が無い箇所があり，輪郭の抜けがあることを示唆する．
+道路と建物は ROI 全域の図では線や形を見分けられないため，@fig:roads_buildings_zoom に都心部（ホアンキエム湖の北の旧市街）と郊外の 1.5 km 四方を同じ縮尺で拡大して示す．建物は GBA の輪郭を推定高さで塗り分け，道路は OpenStreetMap の中心線を，道路密度の算出に使う道路（幹線道路・一般の車道・サービス道路．地下の道路を除く）とそれ以外に分けて描いた．縁取りの無い白い半透明の格子線は 30 m の分析グリッドであり，左下の小さな図は ROI 内の位置を示す（位置の記号は実際の範囲より大きく描いている）．下絵の衛星画像（Google Satellite）は，撮影時期が GBA と OpenStreetMap の時点と一致しない．
 
-![道路と建物の拡大図（いずれも 1.5 km 四方で同じ縮尺）．(a) 都心部（ホアンキエム湖の北の旧市街），(b) 郊外．建物は GBA の輪郭を推定高さで塗り分け，道路は OpenStreetMap の中心線を，道路密度の算出に使う道路（幹線道路・一般の車道・サービス道路．地下の道路を除く）とそれ以外に分けて示す．縁取りの無い白い半透明の格子線は 30 m の分析グリッドである．左下に ROI 内の位置を示す（位置の記号は実際の範囲より大きく描いている）．下絵の衛星画像（Google Satellite）の撮影時期は，GBA と OpenStreetMap の時点と一致しない](figures/roads_buildings_zoom.png){#fig:roads_buildings_zoom width=100%}
+都心部の旧市街では，小さな建物が街区をすき間なく埋め，一般の車道が細かい網目をなす．郊外では，建物と道路は集落の中に集まり，周りの田畑には数本の道路が通るだけである．このため，30 m の分析グリッドのセルには，都心部では複数の建物の輪郭が入る一方，郊外では建物も道路も含まないセルが多い．なお，旧市街の一部の街区では，衛星画像に屋根が見えるのに GBA の輪郭が無い箇所があり，輪郭の抜けがあることを示唆する．
+
+![道路と建物の拡大図．(a) 都心部（ホアンキエム湖の北の旧市街），(b) 郊外](figures/roads_buildings_zoom.png){#fig:roads_buildings_zoom width=100%}
 
 **標高**には FABDEM を用いる（@fig:fabdem）．FABDEM は，Copernicus DEM から建物と森林による高さの偏りを機械学習で除いた，地表面に近い標高データ（準 DTM）である．ハノイ中心市街地の一部（約 8 km × 11 km）を覆う 10 m の標高データ（BSHorizon DEM）と比べた結果，比べた 4 つの公開標高データのうち誤差が最も小さく（RMSE 3.88 m，MAE 3.20 m），相関が最も高かった（相関係数 0.603．他の 3 つは 0.45〜0.48）ため採用した．ただし，偏りを除いた後も BSHorizon DEM より平均で約 3 m 高く，高密度の樹冠や急峻な地形では補正の残差が残る．高さの基準は EGM2008 であり，0 m は平均海面と一致しない．FABDEM の利用条件に従い，次の帰属表示を記す．FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
@@ -46,9 +48,9 @@ GIS データの時点は，2020 年（人口）から 2026 年（道路）ま�
 
 ![WorldPop の人口密度（2020 年）](images/gis_data/population/population_worldpop_hanoi_2020.png){#fig:worldpop width=60%}
 
-**夜間光**には，Suomi NPP 衛星の VIIRS Day/Night Band（DNB）による夜間光の年次合成（V2.2．米国海洋大気庁が提供し，Colorado School of Mines の Earth Observation Group が処理したもの）を用いる（@fig:viirs_dnb）．2023 年の合成を用い，ROI 内に欠測はない．年次合成の元になる雲のない観測は，ROI 内の画素あたり 51〜96 回ある．放射輝度（nW·cm⁻²·sr⁻¹）の中央値は 2.717，95 パーセンタイルは 21.348，最大値は 96.100 であり，中心市街地でも値の飽和は認められない．画素は約 460 m で分析に用いるどのグリッドよりも粗く，1 つの画素の値が複数のセルに割り当てられる．
+**夜間光**には，Suomi NPP 衛星の VIIRS Day/Night Band（DNB）による夜間光の年次合成（V2.2．米国海洋大気庁が提供し，Colorado School of Mines の Earth Observation Group が処理したもの）を用いる（@fig:viirs_dnb）．2023 年の合成を用い，ROI 内に欠測はない．年次合成の元になる雲のない観測は，ROI 内の画素あたり 51〜96 回ある．放射輝度（nW·cm⁻²·sr⁻¹）の中央値は 2.717，95 パーセンタイルは 21.348，最大値は 96.100 であり，中心市街地でも値の飽和は認められない．画素は約 460 m で分析に用いるどのグリッドよりも粗く，1 つの画素の値が複数のセルに割り当てられる．@fig:viirs_dnb は 2023 年の年次合成を ROI で切り出して示したものである．データの利用条件に従い，次の帰属表示を記す．This product was made utilizing VIIRS Nighttime Lights (VNL) V2.2 data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.
 
-![VIIRS DNB の夜間光（2023 年の年次合成を ROI で切り出して表示）．This product was made utilizing VIIRS Nighttime Lights (VNL) V2.2 data produced by the Earth Observation Group, Payne Institute for Public Policy, Colorado School of Mines.](images/gis_data/nighttime_lights/nighttime_lights_viirs_dnb_hanoi_2023.png){#fig:viirs_dnb width=60%}
+![VIIRS DNB の夜間光（2023 年の年次合成）](images/gis_data/nighttime_lights/nighttime_lights_viirs_dnb_hanoi_2023.png){#fig:viirs_dnb width=60%}
 
 ### 2.3.2　感度分析に用いるデータセット
 

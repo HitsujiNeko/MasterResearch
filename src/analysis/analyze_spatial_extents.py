@@ -6,7 +6,7 @@
 
 ポイント:
     - 現環境では GeoPandas が pyogrio 経由でGDAL dataを検出できないケースがあるため、
-      **Fiona + Rasterio** のみで範囲情報を取得する。
+      **Fiona** のみで範囲情報を取得する。
     - ベクタは「レイヤ単位の bounds」を取得して統合する（読み込みを最小化）。
 
 出力:
@@ -15,7 +15,7 @@
 実行:
     python -m src.analysis.analyze_spatial_extents
 
-最終更新: 2026-03-03
+最終更新: 2026-12-11
 """
 
 from __future__ import annotations
@@ -26,7 +26,6 @@ from pathlib import Path
 from typing import Any
 
 import fiona
-import rasterio
 from pyproj import CRS, Transformer
 
 from src.common.config import HANOI_VN2000_EPSG, PROJECT_ROOT, WGS84_EPSG
@@ -128,28 +127,6 @@ def _flatten_coords(coords: Any) -> list[tuple[float, float]]:
     return out
 
 
-def read_lst_bbox_osaka_any() -> dict[str, Any] | None:
-    """存在すれば、osakaのLST（1枚目）からBBoxを取得する（参考用）。"""
-    lst_dir = PROJECT_ROOT / "data" / "output" / "LST" / "osaka"
-    if not lst_dir.exists():
-        return None
-
-    tifs = sorted([p for p in lst_dir.glob("*.tif") if not p.name.endswith(".aux.xml")])
-    if not tifs:
-        return None
-
-    tif_path = tifs[0]
-    with rasterio.open(tif_path) as src:
-        bounds = src.bounds
-        crs = str(src.crs) if src.crs is not None else None
-
-    return {
-        "path": to_project_relative_string(tif_path, project_root=PROJECT_ROOT),
-        "bbox": [bounds.left, bounds.bottom, bounds.right, bounds.top],
-        "crs": crs,
-    }
-
-
 def main() -> None:
     """測量 GIS（merge_*.gpkg）と ROI の空間範囲を集めて JSON のレポートに書き出す。"""
     gis_dir = PROJECT_ROOT / "整備データ" / "merge"
@@ -162,7 +139,6 @@ def main() -> None:
         "project_root": str(PROJECT_ROOT),
         "roi_hanoi": read_roi_hanoi_bbox(),
         "gis_merge_from_5897": [],
-        "lst_osaka_example": read_lst_bbox_osaka_any(),
         "notes": [
             "LSTはGEE算出時点でROI（行政区画）でクリップ済み。",
             "測量GISの正本は merge_*.gpkg（EPSG:5897）として扱う。",

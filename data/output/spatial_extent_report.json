@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-05-15 20:07:30",
+  "generated_at": "2026-12-11 21:58:50",
   "project_root": "C:\\MasterResearch",
   "roi_hanoi": {
-    "path": "data/GISData/ROI/hanoi/hanoi_ROI_EPSG4326.shp",
+    "path": "data/gis/boundaries/hanoi/hanoi_ROI_EPSG4326.shp",
     "filter": {
       "all_features": true
     },
@@ -162,7 +162,6 @@
       "crs_wkt": ""
     }
   ],
-  "lst_osaka_example": null,
   "notes": [
     "LSTはGEE算出時点でROI（行政区画）でクリップ済み。",
     "測量GISの正本は merge_*.gpkg（EPSG:5897）として扱う。",

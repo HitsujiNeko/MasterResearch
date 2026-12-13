@@ -414,6 +414,16 @@ def build_result(tmp_path: Path, name: str, r2_shift: float, cov_shap: float) ->
     return result_path
 
 
+def test_run_test_area_rejects_single_cell(tmp_path: Path) -> None:
+    """セルが 1 個になる解像度は、建物を読む前・出力を作る前に拒否する。"""
+    output_dir = tmp_path / "out"
+
+    with pytest.raises(ValueError, match="2 個以上"):
+        sensitivity.run_test_area([10.0, 5.0], 2100.0, {}, output_dir)
+
+    assert not output_dir.exists()
+
+
 def test_summarize_feature_group_share_matches_hand_calculation() -> None:
     """建物の変数の寄与・順位と、全変数の合計に占める割合を求める。"""
     summary = sensitivity.summarize_feature_group_share(

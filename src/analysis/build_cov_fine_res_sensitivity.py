@@ -659,13 +659,12 @@ def run_test_area(
         Path: 結果 JSON のパス。
 
     Raises:
-        ValueError: 補助解像度ごとにセルの並びが変わった場合（解像度で比べられないため）。
+        ValueError: 補助解像度ごとにセルの並びが変わった場合（解像度で比べられないため）、
+            またはテスト領域のセルが 2 個未満の場合（誤差の標本 SD が求まらないため）。
     """
     output_root = to_absolute(output_dir)
-    output_root.mkdir(parents=True, exist_ok=True)
     city_cfg = CITY_CONFIG[CITY]
     analysis_crs = CRS.from_epsg(int(city_cfg["analysis_epsg"]))
-    resource = get_layer_resource(city_cfg, BUILDING_LAYER_KEY, analysis_crs)
 
     grids = {
         fine: build_grid(TEST_AREA_BBOX, analysis_crs, coarse_res_m, fine)
@@ -676,6 +675,14 @@ def run_test_area(
     if len(shapes) != 1 or len(transforms) != 1:
         raise ValueError(f"補助解像度によってセルの並びが変わりました: {shapes}")
     reference_grid = next(iter(grids.values()))
+    n_rows, n_cols = reference_grid.coarse_shape
+    if n_rows * n_cols < 2:
+        raise ValueError(
+            f"テスト領域のセルが {n_rows * n_cols} 個しかありません。"
+            f"誤差の標本 SD を求めるには 2 個以上が必要です（セルの解像度 {coarse_res_m:g} m）。"
+        )
+    output_root.mkdir(parents=True, exist_ok=True)
+    resource = get_layer_resource(city_cfg, BUILDING_LAYER_KEY, analysis_crs)
     logger.info("テスト領域の coarse セル: %s", reference_grid.coarse_shape)
 
     extent = grid_extent_polygon(reference_grid)

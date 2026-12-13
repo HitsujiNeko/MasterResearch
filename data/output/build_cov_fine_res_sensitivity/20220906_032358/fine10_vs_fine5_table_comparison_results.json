@@ -221,11 +221,11 @@
   },
   "provenance": {
     "script": "src.analysis.build_cov_fine_res_sensitivity",
-    "executed_at": "2026-12-12T11:28:25.546895+00:00",
+    "executed_at": "2026-12-13T01:07:05.204163+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "b35402a92ab1c152a6340a257f31b62158fc1f8c",
+      "commit": "cac163ffe119dd94078ec55f39b59b993ce6d2f4",
       "dirty": false
     },
     "code": {
@@ -238,7 +238,7 @@
       "files": [
         {
           "path": "src/analysis/build_cov_fine_res_sensitivity.py",
-          "sha256": "70a12bd965b2ee639be0c1e3906e323e09cd81f05a03c58bc78a834b943214c1"
+          "sha256": "e50af4a868c95e95f600a9867b421a2e712956f3cb9df6a17f552eaef489bf97"
         },
         {
           "path": "src/analysis/urban_params/__init__.py",

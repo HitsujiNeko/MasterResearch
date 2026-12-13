@@ -500,3 +500,86 @@ def test_parse_arguments_requires_runs_for_compare_runs() -> None:
     """compare-runs では基準・比較のランの指定を必須にする。"""
     with pytest.raises(SystemExit):
         sensitivity.parse_arguments(["compare-runs", "--output-dir", "out"])
+
+
+@pytest.mark.parametrize(
+    ("argv", "runner", "expected_args"),
+    [
+        (
+            [
+                "compare-tables",
+                "--baseline",
+                "base.gpkg",
+                "--variant",
+                "variant.gpkg",
+                "--mask",
+                "mask.gpkg",
+                "--label",
+                "fine10_vs_fine5",
+                "--output-dir",
+                "out",
+            ],
+            "run_compare_tables",
+            (
+                Path("base.gpkg"),
+                Path("variant.gpkg"),
+                Path("mask.gpkg"),
+                "fine10_vs_fine5",
+                Path("out"),
+            ),
+        ),
+        (
+            [
+                "test-area",
+                "--fine-res",
+                "10",
+                "5",
+                "--roi-table",
+                "5",
+                "a.gpkg",
+                "--output-dir",
+                "out",
+            ],
+            "run_test_area",
+            ([10.0, 5.0], 30.0, {5.0: Path("a.gpkg")}, Path("out")),
+        ),
+        (
+            ["compare-runs", "--baseline", "b.json", "--variant", "v.json", "--output-dir", "out"],
+            "run_compare_runs",
+            (Path("b.json"), Path("v.json"), Path("out")),
+        ),
+    ],
+)
+def test_main_dispatches_subcommand_and_prints_result_without_provenance(
+    argv: list[str],
+    runner: str,
+    expected_args: tuple[Any, ...],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """main() はサブコマンドに対応する run_* に引数を渡し、来歴を除いた結果 JSON を出す。"""
+    result_path = tmp_path / "results.json"
+    result_path.write_text(
+        json.dumps({"label": "dummy", "provenance": {"commit": "abc"}}), encoding="utf-8"
+    )
+    calls: list[tuple[str, tuple[Any, ...]]] = []
+
+    def make_fake(name: str):
+        """呼ばれた run_* の名前と引数を記録し、用意した結果 JSON のパスを返す関数を作る。"""
+
+        def fake(*args: Any) -> Path:
+            calls.append((name, args))
+            return result_path
+
+        return fake
+
+    for name in ("run_compare_tables", "run_test_area", "run_compare_runs"):
+        monkeypatch.setattr(sensitivity, name, make_fake(name))
+    monkeypatch.setattr(sensitivity, "configure_logging", lambda: None)
+
+    sensitivity.main(argv)
+
+    assert calls == [(runner, expected_args)]
+    printed = json.loads(capsys.readouterr().out)
+    assert printed == {"label": "dummy"}

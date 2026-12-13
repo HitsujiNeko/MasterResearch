@@ -450,7 +450,8 @@ def extract_polygons(geometries: np.ndarray) -> np.ndarray:
         geometries: shapely のジオメトリの配列。
 
     Returns:
-        np.ndarray: 空でないポリゴンの配列（マルチポリゴンは構成ポリゴンに分ける）。
+        np.ndarray: 空でないポリゴンの配列（マルチポリゴン・ジオメトリコレクションは、
+        入れ子になったものも含めて構成ポリゴンまで分ける）。
     """
     geometries = np.asarray(geometries, dtype=object)
     present = ~shapely.is_missing(geometries)
@@ -459,7 +460,14 @@ def extract_polygons(geometries: np.ndarray) -> np.ndarray:
     if invalid.any():
         geometries = geometries.copy()
         geometries[invalid] = shapely.make_valid(geometries[invalid])
+    # 修復の結果は GeometryCollection(MultiPolygon, LineString) のように入れ子になることが
+    # あるため、集合型が残らなくなるまで分解する
+    collection_types = [shapely.GeometryType.MULTIPOLYGON, shapely.GeometryType.GEOMETRYCOLLECTION]
     parts = shapely.get_parts(geometries)
+    nested = np.isin(shapely.get_type_id(parts), collection_types)
+    while nested.any():
+        parts = np.concatenate([parts[~nested], shapely.get_parts(parts[nested])])
+        nested = np.isin(shapely.get_type_id(parts), collection_types)
     is_polygon = shapely.get_type_id(parts) == shapely.GeometryType.POLYGON
     parts = parts[is_polygon]
     return parts[~shapely.is_empty(parts)]

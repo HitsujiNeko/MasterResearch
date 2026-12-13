@@ -240,6 +240,22 @@ def test_compute_exact_coverage_repairs_invalid_and_skips_non_polygons() -> None
     assert summary["n_polygons"] == 2
 
 
+def test_extract_polygons_splits_nested_collections() -> None:
+    """修復で GeometryCollection の中にマルチポリゴンが入っても、その面を失わない。"""
+    # 蝶ネクタイの末尾に線のひげが付いた自己交差ポリゴン。修復すると
+    # GeometryCollection(MultiPolygon, LineString) になる
+    spiked_bowtie = shapely.Polygon([(0, 0), (10, 10), (10, 0), (0, 10), (0, 0), (-2, 0), (0, 0)])
+    repaired = shapely.make_valid(spiked_bowtie)
+    assert repaired.geom_type == "GeometryCollection"
+    assert "MultiPolygon" in [part.geom_type for part in shapely.get_parts(repaired)]
+
+    polygons = sensitivity.extract_polygons(np.array([spiked_bowtie], dtype=object))
+
+    assert len(polygons) == 2
+    assert set(shapely.get_type_id(polygons)) == {shapely.GeometryType.POLYGON}
+    assert shapely.area(polygons).sum() == pytest.approx(50.0)
+
+
 def test_summarize_accuracy_matches_hand_calculation() -> None:
     """誤差は実装 − 厳密で、λ̂ は Cov(厳密, 実装) / Var(実装) とする。"""
     exact = np.array([0.0, 0.1, 0.5, 0.9])

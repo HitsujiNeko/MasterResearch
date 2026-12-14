@@ -98,8 +98,12 @@ _TABLE = re.compile(r"<w:tbl>.*?</w:tbl>", re.DOTALL)
 _TABLE_ROW = re.compile(r"<w:tr(?:\s[^>]*?)?(?<!/)>.*?</w:tr>", re.DOTALL)
 # 行の開始タグと、行の書式（w:trPr）より前に置く表の書式の例外（w:tblPrEx）
 _ROW_START = re.compile(r"<w:tr(?:\s[^>]*?)?>(?:\s*<w:tblPrEx>.*?</w:tblPrEx>)?", re.DOTALL)
-# 段落の開始タグと、続く段落書式の先頭（段落スタイルの指定まで）。空要素 <w:p /> は対象外
-_PARAGRAPH_START = re.compile(r"(<w:p(?:\s[^>]*?)?(?<!/)>)(\s*<w:pPr>(?:\s*<w:pStyle\b[^>]*/>)?)?")
+# 段落の開始タグと、続く段落書式の先頭（段落スタイルの指定まで）または空の段落書式
+# （<w:pPr />）。空要素 <w:p /> は対象外
+_PARAGRAPH_START = re.compile(
+    r"(<w:p(?:\s[^>]*?)?(?<!/)>)"
+    r"(?:(\s*<w:pPr>(?:\s*<w:pStyle\b[^>]*/>)?)|(\s*<w:pPr\s*/>))?"
+)
 
 # 文献 DB の論文の引用キー（S 番号）の形。手書きの .bib では使わない
 RESERVED_KEY_PATTERN = re.compile(r"^S\d+$")
@@ -481,13 +485,10 @@ def _set_keep_next(row_xml: str) -> str:
     """行の中の段落の書式に「次の段落と同じページに置く」を加える。"""
 
     def _insert(match: re.Match[str]) -> str:
-        after = row_xml[match.end() :]
         if match.group(2) is None:
-            # 空の段落書式（<w:pPr />）は、二重に書式を置かないよう変えない
-            if re.match(r"\s*<w:pPr\s*/>", after):
-                return match.group(0)
+            # 段落書式が無い、または空（<w:pPr />）なら、keepNext だけを持つ書式に置き換える
             return match.group(1) + "<w:pPr><w:keepNext /></w:pPr>"
-        if re.match(r"\s*<w:keepNext\b", after):
+        if re.match(r"\s*<w:keepNext\b", row_xml[match.end() :]):
             return match.group(0)
         # w:keepNext は段落書式で w:pStyle の直後に置く要素（CT_PPrBase の順序）
         return match.group(0) + "<w:keepNext />"

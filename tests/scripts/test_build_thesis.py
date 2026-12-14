@@ -674,14 +674,22 @@ class TestKeepTablesOnOnePage:
         once = target.keep_tables_on_one_page(xml)
         assert target.keep_tables_on_one_page(once) == once
 
-    def test_leaves_paragraphs_outside_tables_and_empty_elements(self) -> None:
-        """表の外の段落、空の段落・空の段落書式は変えない。"""
+    def test_leaves_paragraphs_outside_tables_and_empty_paragraphs(self) -> None:
+        """表の外の段落と、空の段落（<w:p />）は変えない。"""
         outside = '<w:p><w:pPr><w:pStyle w:val="BodyText" /></w:pPr></w:p>'
-        row = "<w:tr><w:tc><w:p /><w:p><w:pPr /></w:p></w:tc></w:tr>"
+        row = "<w:tr><w:tc><w:p /></w:tc></w:tr>"
         xml = outside + self._table(row, self._row("最後")) + outside
         updated = target.keep_tables_on_one_page(xml)
         assert updated.startswith(outside) and updated.endswith(outside)
-        assert "<w:p /><w:p><w:pPr /></w:p>" in updated
+        assert "<w:tc><w:p /></w:tc>" in updated
+
+    def test_replaces_empty_paragraph_properties(self) -> None:
+        """空の段落書式（<w:pPr />）は keepNext を持つ書式に置き換え、2 回かけても変わらない。"""
+        row = "<w:tr><w:tc><w:p><w:pPr /><w:r /></w:p></w:tc></w:tr>"
+        once = target.keep_tables_on_one_page(self._table(row, self._row("最後")))
+        assert "<w:p><w:pPr><w:keepNext /></w:pPr><w:r /></w:p>" in once
+        assert "<w:pPr />" not in once
+        assert target.keep_tables_on_one_page(once) == once
 
     def test_each_table_is_handled_separately(self) -> None:
         """表ごとに最後の行を判定する。"""

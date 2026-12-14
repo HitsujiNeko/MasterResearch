@@ -1,6 +1,6 @@
 # 衛星＋公開GISデータのシナリオ 分析結果
 
-**最終更新**: 2026-11-26  
+**最終更新**: 2026-12-14  
 **関連ドキュメント**: [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_selection.md](../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis/limited_analysis_legacy_20230707.md), [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md), [limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md)  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 
@@ -133,7 +133,7 @@ RQ3 では衛星データのみと衛星＋公開GISデータの2シナリオを
 - **季節・時刻**: 乾季の観測、他の時刻の観測での再現性。植生指数と土地被覆の関係は季節依存が大きいと予想されるが、本研究では未確認（8.5節の比較は雨季どうしに限られる）
 - **他都市**: ベトナム他都市および他国の都市での再現性
 - **他スケール**: 90m・300mでの再現性。特に土地被覆の面積率は30mで二値化しており（5.5.1節）、粗いスケールでは性質が変わる
-- **空間カバレッジ**: 母集団はLST有効セル（ROI内 3,736,107セルのうち、032305 で 89.3%、032358 で 93.5%）に依存する。032305 では南部の一部（観測フットプリント端）と北東部の雲域を除いてROIをほぼ覆うが（3.8節の目視確認）、**カバレッジが変われば母集団の性格も変わる**（2観測の母数の違いは8.2節。032358 の欠測域の目視確認は未実施）
+- **空間カバレッジ**: 母集団はLST有効セル（ROI内 3,736,107セルのうち、032305 で 89.3%、032358 で 93.5%）に依存する。032305 では南部の一部（観測フットプリント端）と北東部の雲域を除いてROIをほぼ覆うが（3.8節の目視確認）、**カバレッジが変われば母集団の性格も変わる**（2観測の母数の違いは8.2節）。032358 の欠測の大部分は、南部で直線に切れた部分（観測フットプリント端）であることを LST の分布図で目視確認した。このほかに小さな欠測が点在する
 - **母集団の性格**: 都心に加えて農村部と山地を広く含む。土地被覆は農地が支配的であり（`LULC_CROP_COV` の平均 0.6554・5.5.1節）、都市域のみを対象とした研究の知見がそのまま当てはまるとは限らない
 
 「分光指数が被覆率型を上回る」（4.3節。**RF に限定した観察であり、線形モデルでは向きが逆になる**）を含む本ドキュメントの結論は、**上記の条件下での観察**であり、条件を変えた場合の一般性を主張するものではない。

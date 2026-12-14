@@ -1,6 +1,6 @@
 # 衛星＋公開GISデータのシナリオ 分析結果：主採用の観測（2022-09-06）の結果
 
-**最終更新**: 2026-12-08  
+**最終更新**: 2026-12-15  
 **関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md), [limited_analysis_processing.md](limited_analysis_processing.md), [limited_analysis_multicollinearity.md](limited_analysis_multicollinearity.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md), [gis_data_water.md](../../01_planning/gis_data/gis_data_water.md), [lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md)  
 **前提知識**: [limited_analysis_results.md](../limited_analysis_results.md) 1章（位置づけ・数値の正本・現行の定義・データセットの世代）、[limited_analysis_processing.md](limited_analysis_processing.md) 3章（ラン間で共通の処理条件）  
 **対象RQ**: RQ3（データ制約下での有効性評価）
@@ -76,7 +76,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 
 ### 8.5 旧採用（ラン13）との比較
 
-> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）のままである。3観測を比べた[observation_comparison_results.md](../observation_comparison_results.md) は出力方法をそろえるために 032358 も旧格子の版を使っており、本節とは 032358 の値が少し違う。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。ただし SHAP の第3位と第4位（`POP_DEN_WORLDPOP2020`・`ELEV_MEAN`）は、032358 の全域では格子を出し直したとき（標本の入れ替わりを含む）にも、評価セルの有無でも入れ替わる順位である（同 7.1節。入れ替わりの向きは評価セルの有無で逆）。観測の比較の文書では、旧格子の版どうしで 032305 と第6位まで順位が一致しており、下の表の第3・4位の入れ替わりは観測の違いを示すものではない。
+> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、本節の 032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）の版である。3観測を比べた[observation_comparison_results.md](../observation_comparison_results.md) では、032305 も本来の格子で出力し直した版（全域・採用構成のラン）で比べ直しており、本節の 032305 の値（旧格子の版）とは少し違う（例: RF の R²（Spatial CV）は 0.7531 に対し 0.7556。同 7章）。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。ただし SHAP の第3位と第4位（`POP_DEN_WORLDPOP2020`・`ELEV_MEAN`）は、032358 の全域では格子を出し直したとき（標本の入れ替わりを含む）にも、評価セルの有無でも入れ替わる順位である（同 7.1節。入れ替わりの向きは評価セルの有無で逆）。観測の比較の文書でも、本来の格子の版どうしで 032358 と 032305 の第3・4位は入れ替わっており（両変数の差は SHAP の変動幅より小さい）、下の表の第3・4位の入れ替わりは観測の違いを示すものではない。
 
 同じ構成（採用構成）を雨季の2観測で比べる。比較相手は 032305 の新世代の採用構成であるラン13（[observation_selection.md](../../02_methods/observation_selection.md) 9.1節の「新世代のランに限る」による）。
 

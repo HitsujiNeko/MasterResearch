@@ -1,7 +1,7 @@
 # LST・分光指数の本来の格子での出力し直しと旧版との比較 結果
 
-**最終更新**: 2026-12-09  
-**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_air_temperature_comparison.md](observation_air_temperature_comparison.md), [gis_data_water.md](../01_planning/gis_data/gis_data_water.md)  
+**最終更新**: 2026-12-15  
+**関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_air_temperature_comparison.md](observation_air_temperature_comparison.md), [observation_comparison_results.md](observation_comparison_results.md), [gis_data_water.md](../01_planning/gis_data/gis_data_water.md)  
 **対象RQ**: RQ1〜RQ3 に共通する入力（目的変数 `LST` と分光指数）の作り直し  
 **前提知識**: 正準グリッドと `cell_id`、`urban_params` によるラスタの集計（`Resampling.average`）
 
@@ -18,16 +18,17 @@
 分析の格子（EPSG:5897 の正準グリッド）と `cell_id` は変わらない。本来の格子の GeoTIFF から解析格子への
 集計は、他のラスタと同じく `urban_params` の `Resampling.average` で 1 回だけ行う。
 
-置き換えの対象は主採用の観測だけである。4つの観測を比べた観測の比較
-（[observation_comparison_results.md](observation_comparison_results.md)・`data/output/observation_comparison/`）と、
-その他の観測の GeoTIFF・テーブルは、選定の記録として旧格子のまま残す。
+置き換えの対象は、はじめは主採用の観測だけだった。のちに、観測の比較
+（[observation_comparison_results.md](observation_comparison_results.md)）に用いる比較用の2観測
+`2023-07-07T03:23:05`（032305）・`2024-11-30T03:23:36`（032336）も同じ手順で置き換え、3観測とも本来の格子の版にそろえた（10章）。
+観測の選定で比べたその他の観測の GeoTIFF・テーブルは、選定の記録として旧格子のまま残す。
 
 > **データセット・分析結果の状態**: パラメータテーブルに続いて、データセット（`data/output/datasets/`）、
 > 共通評価セル、RQ1〜RQ3 の主結果（衛星データのみ・衛星＋公開GISデータの通常ラン、全域・測量範囲の比較、
 > 共通評価セルでのシナリオ比較と 20 シードの反復評価、RQ2 の全ランと集計）を新版で作り直した（6章・7章）。
 > 続いて、主結果に付随する分析（水域の指標を NDWI にしたランとその比較、水域率の感度分析、水域データの一致度、
 > 放射率の感度分析、Spatial CV の設計、観測の LST と気温の比較）も新版で作り直した（9章）。
-> 主採用の観測の結果で旧版のまま残るのは、上記の観測の比較だけである。
+> 観測の比較と、比較用の2観測を使う気温との比較は、比較用の2観測を置き換えた後に作り直した（10章）。
 
 ## 2. 実施したこと
 
@@ -312,7 +313,7 @@ python -m src.analysis.summarize_rq2_scale_area --observation 20220906_032358
 - 気温との比較は、LST の GeoTIFF が投影座標系になったため、観測所の経緯度をラスタの CRS へ変換して画素を探すようにコードを直してから実行した。2023・2024年の観測（EPSG:4326）の出力は、直す前と同じだった
 - 都心部の `wi_ndwi` の反復は途中で止まったため、シード 42〜47 は完了済みの途中結果（標本・実行条件・コードのダイジェストが一致）を再利用し、48〜61 を計算し直した
 - Spatial CV の設計の掃引は、旧版の途中結果があると実行条件の違いで止まるため、外してから全 50 設定を計算し直した（約 8 時間）
-- 作り直した後の陳腐化チェック（`scripts/check_result_staleness.py`、2026-12-08）では、主採用の観測（032358）の結果は観測の比較を除いてすべて最新だった。観測の比較は1章の決定どおり旧格子のまま残る
+- 作り直した後の陳腐化チェック（`scripts/check_result_staleness.py`、2026-12-08）では、主採用の観測（032358）の結果は観測の比較を除いてすべて最新だった。観測の比較はこの時点では旧格子のまま残り、のちに作り直した（10章）
 
 ### 9.2 新旧の違い
 
@@ -330,3 +331,68 @@ python -m src.analysis.summarize_rq2_scale_area --observation 20220906_032358
 - 付随する分析の結論は、放射率の感度の1点を除いて変わらなかった
 - 変わった1点は、放射率を EM0 にしたときの `NDVI` の平均 \|SHAP\| の下がり方である。旧版では衛星＋公開GISデータで約2割下がったが、新版では 2% だった。植生域の傾きが消えることは変わらないため、「植生域での `NDVI` の効き方は頑健でない」という読みは保つ
 - Spatial CV の設計は数値が変わったが、判断の根拠（併記する 13,500m が 0.95 到達距離以上であること、RF の順位が設計によらないこと）は保たれた
+
+## 10. 比較用の2観測の出力し直し
+
+観測の比較（[observation_comparison_results.md](observation_comparison_results.md)）は、出力方法をそろえるため、3観測とも旧格子の版で比べていた。
+主採用の観測だけを置き換えた後もこの状態が残り、比較では主採用の観測について主結果と違う版（旧格子の版）を使う必要があった。
+そこで、比較用の2観測 `2023-07-07T03:23:05`（032305）・`2024-11-30T03:23:36`（032336）の LST・分光指数も本来の格子で出力し直し、
+3観測とも本来の格子の版で観測の比較と気温との比較をやり直した（2026-12-14〜15）。放射率の感度分析用の版（8.3）は、比較用の観測では使わないため出力していない。
+
+### 10.1 出力した GeoTIFF の格子と有効画素率
+
+2観測とも、SR（`SR_B4`）と TOA（`B10`）の格子は一致し、出力は止まらなかった。GEE が返した SR の格子の原点は、032305 が (437385, 2512515)、
+032336 が (434385, 2512215) で、出力の原点はいずれも主採用の観測と同じ (529905, 2365005) である（それぞれの SR の格子から東へ 3,084・3,184 画素、
+南へ 4,917・4,907 画素で、格子に乗っている）。3観測の GeoTIFF は同じ格子に乗る。画素数（幅 × 高さ）は 032305 が 2,537 × 2,674、032336 が 2,537 × 2,688 で、
+高さが観測ごとに違うのは、出力の範囲が有効画素のある範囲で切られるためである。
+
+| 項目 | 032305 | 032336 |
+|---|---|---|
+| 東西に隣り合う画素が同じ値の割合（指標 4バンド・旧版 → 新版） | 6.62% → 0.00% | 6.62% → 0.00% |
+| 同（LST） | 1.27% → 0.02% | 2.64% → 0.04% |
+| 南北（指標・旧版 → 新版） | 0.57% → 0.00% | 0.57% → 0.00% |
+| LST の値域・平均（新版の GeoTIFF の有効画素） | 23.73〜51.69 °C・35.47 °C | 13.50〜63.27 °C・24.99 °C |
+| ROI 内の有効画素率（LST ／ 指標） | 89.36% ／ 88.73% | 93.95% ／ 93.96% |
+| 探索結果の実効 ROI カバー率（LST ／ 指標） | 89.35% ／ 88.72% | 93.94% ／ 93.95% |
+
+- 最近傍法による複製は、主採用の観測と同じく新版ではなくなった。LST の値域は旧版と同じ（小数第2位まで）で、平均は 032305 で 35.46 → 35.47 °C、032336 で 24.99 °C（同じ）である
+- ROI 内の有効画素率は、GeoTIFF の格子を ROI の外接矩形まで広げて ROI をラスタ化し、画素中心が ROI 内の画素のうち NaN でない画素の割合として求めた。
+  探索結果（GEE 上の集計）との差は 0.013 pt で、許容差 1 pt 以内である。新版の GeoTIFF は ROI の全体を覆わないため、GeoTIFF の範囲内だけを分母にすると
+  約 3 pt 高く出る（032305 で 92.63%、032336 で 97.11%）。範囲外の画素を無効として数えると一致した。旧版の GeoTIFF は ROI の外接矩形を覆うため、この違いは出ない
+- 探索結果 CSV の LST の統計量・実効 ROI カバー率は、既存の探索結果（`data/output/gee_search_satellite_data_results.csv`）と一致した（実効 ROI カバー率の差は 0.0001 pt 以下）
+- 主採用の観測（032358）では、GeoTIFF による ROI 内の有効画素率の確認はしていない
+
+### 10.2 作り直したものと結果
+
+| 対象 | 内容 | 置き場所 |
+|---|---|---|
+| GeoTIFF | 2観測の LST・指標を置き換えた | `data/satellite/{lst,indices}/{2023,2024}/`（旧版は `data/satellite/legacy_epsg4326/` の下の同じ構成） |
+| テーブル | 032305 は 30・90・300 m、032336 は 30・300 m（旧版があったスケール） | `data/output/params/hanoi/`（旧版は `data/output/params_legacy_epsg4326/hanoi/`） |
+| データセット・ラン（30 m・全域、2シナリオ） | 032336 は従来の名前・出力先に上書きした。032305 は旧格子の版のデータセット・ランを過去の分析が参照しているため、名前と出力先に `native_grid` を付けて分けた | 032336 の旧版のデータセットは `data/output/datasets_legacy_epsg4326/`、標本 CSV は `data/output/samples_legacy_epsg4326/`。032305 の旧版は元の場所のまま |
+| 観測の比較の集計 | 3観測とも本来の格子の版で集計し直した | `data/output/observation_comparison/` |
+| 気温との比較 | 2024-11-30 の LST を `2024/` の新版から読むようにして作り直した | `data/output/air_temperature/` |
+
+- **観測の比較**: R² の変化は −0.0003〜+0.0089 で、主な結果（`NDBI` が3観測・2シナリオ・2指標で首位、3観測とも衛星＋公開GISデータが衛星データのみを上回る、乾季の説明力が雨季の2観測の間）は変わらなかった。
+  変動幅より差の小さい順位の入れ替わりにより、「雨季の2観測で SHAP の第6位までの順位が一致する」「`ELEV_MEAN` の寄与が3観測でほぼ同じ」の2つの記述を改めた（[observation_comparison_results.md](observation_comparison_results.md) 7章）
+- **気温との比較**: 変わったのは有効画素数と、ハドンの2行（LST − 観測所の気温が `2023-07-07` で +6.57 → +6.69°C、`2024-11-30` で +4.44 → +4.61°C）などで、
+  LST がどの地点・観測でも気温より高いことは変わらない（[observation_air_temperature_comparison.md](observation_air_temperature_comparison.md) 1.1節）
+- 032305 の旧格子の版を使う過去の分析（全域・測量範囲の比較、水指数の扱いの比較、付録の指数の関係の確認など）は作り直していない（研究者の決定）。旧格子の版のデータセットは元の場所に残っている。
+  このうち水指数の扱いの比較と指数の関係の確認の結論（指数の間の共線性・画素ごとの恒等式）は、格子の違いによらないと考えられる（**推定**。新版では確かめていない）
+- 作り直した4本のランと集計は、来歴の `git.dirty` が `false`、入力のハッシュが新版のデータセット・ランと一致し、実行条件が旧版と同じで、陳腐化チェックで「最新」だった（2026-12-15）
+
+### 10.3 数値の正本と再現手順
+
+- 格子・有効画素率: `data/output/native_grid_replacement/{20230707_032305,20241130_032336}/`（`gee_search_satellite_data_results.csv`・`grid_check_legacy.json`・`grid_check_native.json`）。
+  `grid_check_legacy.json` の場所は退避後（`data/satellite/legacy_epsg4326/` の下）、`grid_check_native.json` は配置後の場所で記録した。
+  ROI 内の有効画素率と探索結果との照合は `grid_check_native.json` の `valid_ratio_and_grid_check` にある
+- 分析の結果と集計: [observation_comparison_results.md](observation_comparison_results.md) 2.3節
+- 格子・有効画素率の確認は Git 管理外の使い捨てスクリプトで行った。項目と数え方は 10.1 に書いたとおりである
+
+```powershell
+python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --native-grid --target-observation-datetimes 2023-07-07T03:23:05 --output-csv-path data/output/native_grid_replacement/20230707_032305/gee_search_satellite_data_results.csv
+python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --native-grid --target-observation-datetimes 2024-11-30T03:23:36 --output-csv-path data/output/native_grid_replacement/20241130_032336/gee_search_satellite_data_results.csv
+# 配置先にある旧版の GeoTIFF・テーブル・032336 のデータセットを先に退避する（退避先は 10.2 の表。手作業）
+# Drive の *_native_grid フォルダから、data/satellite/{lst,indices}/{2023,2024}/ へ配置（手作業）
+# テーブル・データセット・ラン・集計は observation_comparison_results.md 2.2節のコマンドで作り直す
+python -m src.analysis.compare_air_temperature_lst
+```

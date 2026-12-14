@@ -1,6 +1,6 @@
 # 衛星データのみの分析結果（cell_id結合経路）
 
-**最終更新**: 2026-12-09  
+**最終更新**: 2026-12-15  
 **関連ドキュメント**: [limited_analysis_results.md](limited_analysis_results.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [satellite_only_analysis_results.md](satellite_only_analysis_results.md), [satellite_only_analysis_results_cellbased_20230707_032329.md](../04_archive/satellite_only_analysis_results_cellbased_20230707_032329.md), [analysis_rq3_satellite_only_guide.md](../02_methods/analysis_rq3_satellite_only_guide.md), [calc_urban_params_io_spec.md](../02_methods/calc_urban_params/calc_urban_params_io_spec.md) 6.7節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md)  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 
@@ -337,7 +337,7 @@ python -m src.analysis.analysis_rq3_satellite_only --dataset-path data/output/da
 
 ### 7.5 旧採用との比較
 
-> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）のままである。3観測を比べた[observation_comparison_results.md](observation_comparison_results.md) は出力方法をそろえるために 032358 も旧格子の版を使っており、本節とは 032358 の値が少し違う。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。
+> **格子の違い**: 本章の 032358 は LST・分光指数を本来の格子（UTM 48N・30 m）で出力し直した新版によるが、本節の 032305 は旧格子（EPSG:4326 へ最近傍法で再サンプリング）の版である。3観測を比べた[observation_comparison_results.md](observation_comparison_results.md) では、032305 も本来の格子で出力し直した版（全域のラン）で比べ直しており、本節の 032305 の値（旧格子の版）とは少し違う（例: RF の R²（Spatial CV）は 0.6302 に対し 0.6391。SHAP の第2・3位は本来の格子の版では `NDWI`・`NDVI` の順。同 7章）。格子の新旧による 032358 の RF の R² の変化は −0.004〜+0.005（[lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 7.1節）で、本節の観測間の差より1桁小さい。
 
 **比較相手**: 032305 の新世代の全域ラン（`data/output/satellite_only_cellbased/20230707_032305_area_comparison/` の `dataset_satellite_only_masksurvey_20230707_032305_hanoi_30m_results.json`・[survey_area_comparison_results.md](survey_area_comparison_results.md)）を使う。**4章の数値（`20230707_032305/`）は旧世代の指標（ROI でクリップする前）によるため使わない**（3.1節。[observation_selection.md](../02_methods/observation_selection.md) 9.1節の「新世代のランに限る」による）。
 

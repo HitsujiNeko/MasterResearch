@@ -449,7 +449,17 @@ def keep_tables_on_one_page(document_xml: str) -> str:
 
 
 def _keep_table_together(table_xml: str) -> str:
-    """1 つの表の行と段落に、改ページの制御を設定する。"""
+    """1 つの表の行と段落に、改ページの制御を設定する。
+
+    すべての行に cantSplit を、最後の行を除く各行の段落に keepNext を加える。
+
+    Args:
+        table_xml: 1 つの表の XML（``<w:tbl>`` から ``</w:tbl>`` まで）。入れ子の表を
+            含まないこと（含むと最初の ``</w:tbl>`` で表が終わったとみなされる）。
+
+    Returns:
+        行と段落に改ページの制御を加えた表の XML。
+    """
     rows = list(_TABLE_ROW.finditer(table_xml))
     parts: list[str] = []
     last = 0
@@ -465,7 +475,14 @@ def _keep_table_together(table_xml: str) -> str:
 
 
 def _set_cant_split(row_xml: str) -> str:
-    """行の書式（w:trPr）に「行の途中で改ページしない」を加える。"""
+    """行の書式（w:trPr）に「行の途中で改ページしない」を加える。
+
+    Args:
+        row_xml: 1 つの行の XML（``<w:tr>`` から ``</w:tr>`` まで）。
+
+    Returns:
+        行の書式に ``<w:cantSplit />`` を加えた行の XML。すでにある場合はそのまま返す。
+    """
     if "<w:cantSplit" in row_xml:
         return row_xml
     head = _ROW_START.match(row_xml).end()
@@ -482,9 +499,26 @@ def _set_cant_split(row_xml: str) -> str:
 
 
 def _set_keep_next(row_xml: str) -> str:
-    """行の中の段落の書式に「次の段落と同じページに置く」を加える。"""
+    """行の中の段落の書式に「次の段落と同じページに置く」を加える。
+
+    Args:
+        row_xml: 1 つの行の XML（``<w:tr>`` から ``</w:tr>`` まで）。
+
+    Returns:
+        行の中の各段落の書式に ``<w:keepNext />`` を加えた行の XML。すでにある段落は
+        そのままにする。
+    """
 
     def _insert(match: re.Match[str]) -> str:
+        """1 つの段落の開始部分に keepNext を加える。
+
+        Args:
+            match: ``_PARAGRAPH_START`` の一致（段落の開始タグ、段落書式の先頭、
+                空の段落書式のグループを持つ）。
+
+        Returns:
+            一致した部分を置き換える文字列。
+        """
         if match.group(2) is None:
             # 段落書式が無い、または空（<w:pPr />）なら、keepNext だけを持つ書式に置き換える
             return match.group(1) + "<w:pPr><w:keepNext /></w:pPr>"

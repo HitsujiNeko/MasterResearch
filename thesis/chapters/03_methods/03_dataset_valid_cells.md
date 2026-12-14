@@ -6,7 +6,7 @@
   - docs/02_methods/calc_urban_params/ @ ed0d6ec9dd
   - docs/01_planning/urban_structure_parameters.md @ 9dd24dbf7b
   - docs/03_results/satellite_only_analysis_results_cellbased.md @ ae500f4f08
-  - docs/03_results/limited_analysis_results.md @ e623f3ce8b
+  - docs/03_results/limited_analysis_results.md @ fb04a48fe4
   - docs/03_results/limited_analysis/limited_analysis_processing.md @ d9545a334c
   - docs/03_results/limited_analysis/limited_analysis_multicollinearity.md @ 5d2eaf93f2
   - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d3921da9bd

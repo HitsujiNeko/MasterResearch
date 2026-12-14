@@ -96,8 +96,9 @@ class RunSpec:
     results_path: Path
 
 
-# 既定の比較対象（主採用・旧採用の新世代の全域ラン・比較用の観測）。
-# 旧採用の Limited は、ラン13と数値が一致し、クリーンなコミットで生成した全域ランを使う。
+# 既定の比較対象（主採用・旧採用・比較用の観測の全域ラン）。3観測とも LST・分光指数を
+# Landsat の本来の格子（EPSG:32648・30m）で出力した版による。旧採用の観測は、旧格子の版の
+# データセット・ランを過去の分析が参照しているため、名前に native_grid を付けて分けている。
 DEFAULT_RUNS: tuple[RunSpec, ...] = (
     RunSpec(
         PRIMARY_OBSERVATION_ID,
@@ -119,16 +120,16 @@ DEFAULT_RUNS: tuple[RunSpec, ...] = (
         "20230707_032305",
         "satellite_only",
         Path(
-            "data/output/satellite_only_cellbased/20230707_032305_area_comparison/"
-            "dataset_satellite_only_masksurvey_20230707_032305_hanoi_30m_results.json"
+            "data/output/satellite_only_cellbased/20230707_032305_native_grid/"
+            "dataset_satellite_only_native_grid_20230707_032305_hanoi_30m_results.json"
         ),
     ),
     RunSpec(
         "20230707_032305",
         "limited",
         Path(
-            "data/output/limited/20230707_032305_area_comparison/"
-            "dataset_limited_masksurvey_20230707_032305_hanoi_30m_both_bh_mean_wi_none_results.json"
+            "data/output/limited/20230707_032305_native_grid/"
+            "dataset_limited_native_grid_20230707_032305_hanoi_30m_both_bh_mean_wi_none_results.json"
         ),
     ),
     RunSpec(
@@ -222,8 +223,8 @@ def validate_run(spec: RunSpec, result: Mapping[str, Any]) -> None:
     """1ランが比較の前提（観測・シナリオ・全域・採用構成）を満たすかを確かめる。
 
     観測は、results.json に記録された入力データセットのファイル名から観測の識別子を
-    取り出して照合する（データセット名は ``dataset_{シナリオ}[_masksurvey]_{観測}_...`` と
-    観測日時を含む命名のため）。親ディレクトリ名は見ない（ディレクトリにだけ別の観測の
+    取り出して照合する（データセット名は ``dataset_{シナリオ}[_masksurvey|_native_grid]_{観測}_...``
+    と観測日時を含む命名のため）。親ディレクトリ名は見ない（ディレクトリにだけ別の観測の
     識別子がある場合に誤って一致させないため）。
 
     Args:

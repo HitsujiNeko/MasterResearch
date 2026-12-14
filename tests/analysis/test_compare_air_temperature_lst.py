@@ -611,3 +611,9 @@ class TestAdoptedObservations:
             relative = target.LST_RELATIVE_PATHS[observation]
             stamp = datetime.fromisoformat(observation).strftime("%Y%m%d_%H%M%S")
             assert f"{stamp}Z.tif" in relative
+
+    def test_lst_path_is_in_observation_year_folder(self) -> None:
+        """LST は観測年のフォルダ（本来の格子の版の配置先）から読む。"""
+        for observation in target.ADOPTED_OBSERVATION_DATETIMES:
+            relative = target.LST_RELATIVE_PATHS[observation]
+            assert relative.split("/", 1)[0] == observation[:4]

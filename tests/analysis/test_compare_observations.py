@@ -137,6 +137,18 @@ def test_default_runs_cover_three_observations_and_both_scenarios() -> None:
         assert not spec.results_path.is_absolute()
 
 
+def test_default_runs_of_former_observation_use_native_grid_version() -> None:
+    """旧採用の観測は、旧格子の版のラン（全域・測量範囲の比較）ではなく本来の格子の版を使う。"""
+    former = [spec for spec in DEFAULT_RUNS if spec.observation == "20230707_032305"]
+    assert len(former) == 2
+    for spec in former:
+        path = spec.results_path.as_posix()
+        assert "native_grid" in spec.results_path.parent.name
+        assert "_native_grid_20230707_032305_" in spec.results_path.name
+        assert "area_comparison" not in path
+        assert "masksurvey" not in path
+
+
 def test_build_run_specs_resolves_relative_paths_and_rejects_duplicates() -> None:
     """相対パスはプロジェクトルート基準に解決し、重複・未知のシナリオは拒む。"""
     obs = "20220906_032358"

@@ -619,12 +619,29 @@ class TestKeepTablesOnOnePage:
 
     @staticmethod
     def _row(text: str, row_properties: str = "") -> str:
+        """段落を 1 つだけ持つセル 1 つの行の XML を作る。
+
+        Args:
+            text: セルの段落の文字。
+            row_properties: 開始タグの直後に置く XML（行の書式 ``<w:trPr>`` など）。
+
+        Returns:
+            段落スタイル Compact の段落を持つ行の XML。
+        """
         return (
             f'<w:tr>{row_properties}<w:tc><w:p><w:pPr><w:pStyle w:val="Compact" /></w:pPr>'
             f"<w:r><w:t>{text}</w:t></w:r></w:p></w:tc></w:tr>"
         )
 
     def _table(self, *rows: str) -> str:
+        """行を与えた順に並べた表の XML を作る。
+
+        Args:
+            *rows: 表に入れる行の XML。
+
+        Returns:
+            空の表の書式と列の定義に続けて行を並べた表の XML。
+        """
         return "<w:tbl><w:tblPr /><w:tblGrid />" + "".join(rows) + "</w:tbl>"
 
     def test_sets_keep_next_except_last_row_and_cant_split_on_all_rows(self) -> None:

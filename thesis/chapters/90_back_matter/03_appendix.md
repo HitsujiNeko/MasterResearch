@@ -5,6 +5,9 @@
   - docs/03_results/limited_analysis/limited_analysis_multicollinearity.md @ 5d2eaf93f2
   - docs/03_results/spatial_cv_design_results.md @ 3de579caf4
   - docs/03_results/rq2_scale_area_results.md @ 01474d2770
+  - docs/02_methods/observation_selection.md @ ab0eb0bf4b
+  - docs/03_results/observation_comparison_results.md @ c4ef3aa54a
+  - docs/02_methods/thesis_writing_guide.md @ 875a0bb309
 -->
 
 # 付録
@@ -12,7 +15,7 @@
 [TBD:本文]
 
 <!--
-付録 A・B は第3章（3.5.2 項・3.3.3 項）から，付録 C は第4章（4.1.3 項・4.2.1 項）から参照している．付録の項の番号と並びは付録の執筆時に決める．
+付録 A・B は第3章（3.5.2 項・3.3.3 項）から，付録 C は第4章（4.1.3 項・4.2.1 項）から，付録 D は第4章（4.5.4 項）から参照している．付録の項の番号と並びは付録の執筆時に決める．
 付録 A に書く内容: LST のセミバリオグラムの図と表，ブロックの大きさ × 緩衝帯の比較，学習量の対照，
 ブロック数と fold のばらつき，残差の Moran の I．正本は docs/03_results/spatial_cv_design_results.md の 4 章．
 セミバリオグラムの図は images/ に未作成（2026-11-24 時点）．
@@ -51,3 +54,11 @@ $$ \operatorname{atanh}(\mathrm{MNDWI}) = \operatorname{atanh}(\mathrm{NDWI}) - 
 | 4.5.4 項（観測） | 各観測の有効セル（30 m・全域） | 42 |
 
 : 第4章の各分析の標本の抽出元と乱数シード {#tbl:samples}
+
+## 付録 D　比較用の観測の LST
+
+観測を比べる感度分析（4.5.4 項）に用いた比較用の 2 つの観測の LST の分布を @fig:lst_map_20230707 と @fig:lst_map_20241130 に示す．主採用の観測の図（@fig:lst_map）と同じ配色を用いるが，比較用の観測の図では，色の段階を観測ごとに LST の平均を中心として標準偏差に合わせた範囲に割り当てた．乾季の観測は LST が低く分布の幅も狭いため，主採用の観測と同じ範囲では空間の違いが読み取れないためである．色の段階の範囲は図ごとに異なるため，図の間で色は比べない（観測間で °C の値を比べないことは 4.5.4 項と同じ）．どちらの観測も，主採用の観測と同じく ROI の南部はシーンの範囲外にあたる．2023 年 7 月 7 日の観測では，このほか ROI の北部などにも LST の無い部分がある（実効 ROI カバー率は 88.7%．@tbl:observations）．
+
+![比較用の観測（2023 年 7 月 7 日，雨季）の LST．赤線は ROI，黒枠は都心部を示す．色の段階の範囲は図ごとに異なる](images/results/lst_landsat8_hanoi_20230707_032305.png){#fig:lst_map_20230707 width=80%}
+
+![比較用の観測（2024 年 11 月 30 日，乾季）の LST．赤線は ROI，黒枠は都心部を示す．色の段階の範囲は図ごとに異なる](images/results/lst_landsat8_hanoi_20241130_032336.png){#fig:lst_map_20241130 width=80%}

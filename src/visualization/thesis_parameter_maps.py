@@ -10,19 +10,16 @@
   JSON の母数と一致しなければ止める
 - データセットは、結果 JSON の来歴に記録された SHA-256 と一致しなければ止める
   （結果を出した後に作り直されたデータセットを描かないため）
-- 描く変数は結果 JSON の ``features``（モデルに実際に入れた列）から取る。本文の図の
-  6 変数は固定の一覧とし、RQ1 の結果の上位 6 変数と顔ぶれが一致しなければ止める
+- 描く変数は結果 JSON の ``features``（モデルに実際に入れた列）から取る
 
-描く図（既定の出力先は ``images/results/``）:
-
-- 本文: RQ1 の平均絶対 SHAP の上位 6 変数（衛星＋公開GISデータ）
-- 付録: 衛星＋公開GISデータの 14 変数と、衛星データのみの NDWI
+描く図は、衛星＋公開GISデータの 14 変数と、衛星データのみの NDWI を並べた 1 枚である
+（既定の出力先は ``images/results/``）。
 
 データセットはジオメトリを持たず、セル中心の経緯度（``lon``・``lat``）だけを持つ。
 経緯度をグリッドの座標系（EPSG:5897）に戻してセルの行・列の番号に丸め、2 次元の配列に
 並べて描く。
 
-入力（データセット・結果 JSON・ROI・都心部の範囲）は ``--data-root`` のチェックアウトの
+入力（データセット・結果 JSON・ROI）は ``--data-root`` のチェックアウトの
 ``data/`` から読む。worktree には ``data/`` が無いため、worktree で作業するときは
 ``data/`` のあるチェックアウトのルートを渡す。
 
@@ -94,34 +91,12 @@ DEFAULT_RESULTS_JSONS: dict[str, Path] = {
         "_hanoi_300m_both_bh_mean_wi_none_results.json"
     ),
 }
-# 本文の図の変数を確かめる RQ1（衛星＋公開GISデータ・30 m・全域）の保存済み結果
-# （scripts/reproducibility_targets.json の rq1_limited_roi_30m の reference_results と同じ）
-DEFAULT_RQ1_RESULTS_JSON = (
-    OUTPUT_ROOT
-    / "limited"
-    / PRIMARY_OBSERVATION_ID
-    / f"dataset_limited_{PRIMARY_OBSERVATION_ID}_hanoi_30m_both_bh_mean_wi_none_results.json"
-)
 ROI_PATH = Path("data") / "gis" / "boundaries" / "hanoi" / "hanoi_ROI_EPSG4326.shp"
-SURVEY_EXTENT_PATH = Path("data") / "gis" / "survey" / "hanoi_survey_extent.gpkg"
 
 DEFAULT_OUTPUT_DIR = Path("images") / "results"
-MAIN_FIGURE_NAME = "urban_parameters_main_300m.png"
 ALL_FIGURE_NAME = "urban_parameters_all_300m.png"
 
-# 本文の図の変数: 保存済みの RQ1（衛星＋公開GISデータ・30 m・全域）の平均絶対 SHAP の
-# 上位 6 変数（作図時点の結果の順）。作図のたびに結果から選ぶと、結果の更新で本文の図の
-# 変数が黙って変わるため、固定の一覧にし、作図時に結果の上位 6 変数と顔ぶれが一致するかを
-# 確かめる（順は確かめない。3 位と 4 位は差が小さく、順位として読まないため）
-MAIN_FEATURES: tuple[str, ...] = (
-    "NDBI",
-    "LULC_BUILT_COV",
-    "ELEV_MEAN",
-    "POP_DEN_WORLDPOP2020",
-    "NDVI",
-    "NTL_MEAN",
-)
-# 付録の図の変数の並び（第3章の説明変数の表の順）と、値を取るシナリオ。
+# 図の変数の並び（第3章の説明変数の表の順）と、値を取るシナリオ。
 # NDWI は衛星データのみでだけ用いるため、衛星データのみの有効セルから描く
 ALL_FEATURES: tuple[tuple[str, str], ...] = (
     ("NDVI", LIMITED),
@@ -188,17 +163,13 @@ SEQUENTIAL_COLORS = (
 SEQUENTIAL_CMAP = LinearSegmentedColormap.from_list("thesis_sequential_blue", SEQUENTIAL_COLORS)
 # ROI の中で有効セルでない部分の色（値の色ランプと色相で区別できる無彩色）
 NO_DATA_COLOR = "#d4d4d4"
-# ROI と都心部の線（LST の分布図に合わせ、ROI は赤、都心部は黒）
+# ROI の線（LST の分布図に合わせて赤）
 ROI_EDGE_COLOR = "#e34948"
-SURVEY_EDGE_COLOR = "#000000"
 ROI_LINE_WIDTH = 0.6
-SURVEY_LINE_WIDTH = 0.8
 # 縮尺の棒の長さ（m）
 SCALE_BAR_M = 10_000
 
 # 図の大きさ（インチ）と並べ方（行, 列）
-MAIN_LAYOUT = (2, 3)
-MAIN_FIGSIZE = (6.3, 5.6)
 ALL_LAYOUT = (4, 4)
 ALL_FIGSIZE = (6.3, 7.6)
 
@@ -314,32 +285,6 @@ def check_dataset_hash(dataset_path: Path, results: Mapping[str, object], source
         raise ValueError(
             f"データセットが保存済み結果の入力と一致しません（SHA-256 が異なる）: {dataset_path}。"
             "結果を出した後にデータセットが作り直されていないか確かめてください"
-        )
-
-
-def check_main_features(rq1_results: Mapping[str, object], source: Path) -> None:
-    """本文の図の変数が、RQ1 の平均絶対 SHAP の上位 6 変数と同じ顔ぶれかを確かめる。
-
-    順は確かめない（3 位と 4 位は差が小さく、順位として読まないため）。
-
-    Args:
-        rq1_results: RQ1（衛星＋公開GISデータ・30 m・全域）の結果の辞書。
-        source: エラーメッセージに出す結果 JSON のパス。
-    Returns:
-        None
-    Raises:
-        ValueError: 平均絶対 SHAP の記録が無い場合、上位の顔ぶれが一致しない場合。
-    """
-    try:
-        mean_abs_shap = dict(rq1_results["shap"]["mean_abs_shap"])
-    except (KeyError, TypeError) as error:
-        raise ValueError(f"{source} に平均絶対 SHAP の記録がありません") from error
-    ranked = sorted(mean_abs_shap, key=lambda feature: mean_abs_shap[feature], reverse=True)
-    top = set(ranked[: len(MAIN_FEATURES)])
-    if top != set(MAIN_FEATURES):
-        raise ValueError(
-            f"本文の図の変数（MAIN_FEATURES）が RQ1 の上位 {len(MAIN_FEATURES)} 変数と"
-            f"一致しません: 結果 {ranked[: len(MAIN_FEATURES)]}（{source}）。一覧を直してください"
         )
 
 
@@ -520,7 +465,6 @@ def draw_panel(
     feature: str,
     cells: pd.DataFrame,
     roi: gpd.GeoDataFrame,
-    survey: gpd.GeoDataFrame | None,
     show_scale_bar: bool,
 ) -> None:
     """1 つの変数の分布を、ROI の中に描く。
@@ -533,7 +477,6 @@ def draw_panel(
         feature: 列名。
         cells: 有効セル（``lon``・``lat`` と変数の列）。
         roi: ROI（EPSG:5897）。
-        survey: 都心部の範囲（EPSG:5897）。``None`` なら描かない。
         show_scale_bar: 縮尺の棒を描くかどうか。
     Returns:
         None
@@ -542,7 +485,7 @@ def draw_panel(
         cells["lon"].to_numpy(), cells["lat"].to_numpy(), cells[feature].to_numpy()
     )
     scale = color_scale(feature, cells[feature].to_numpy())
-    # 重ねる順: ROI の塗り（有効セル外）→ セルの値 → ROI・都心部の線
+    # 重ねる順: ROI の塗り（有効セル外）→ セルの値 → ROI の線
     roi.plot(ax=ax, color=NO_DATA_COLOR, linewidth=0, zorder=1)
     image = ax.imshow(
         grid.values,
@@ -555,8 +498,6 @@ def draw_panel(
         zorder=2,
     )
     roi.boundary.plot(ax=ax, color=ROI_EDGE_COLOR, linewidth=ROI_LINE_WIDTH, zorder=3)
-    if survey is not None:
-        survey.boundary.plot(ax=ax, color=SURVEY_EDGE_COLOR, linewidth=SURVEY_LINE_WIDTH, zorder=4)
     west, south, east, north = roi.total_bounds
     ax.set_xlim(west, east)
     ax.set_ylim(south, north)
@@ -575,23 +516,16 @@ def draw_panel(
         _draw_scale_bar(ax, (west, east, south, north))
 
 
-def _legend_handles(with_survey: bool) -> list[object]:
-    """図の凡例の項目（ROI・都心部・有効セル外）を作る。
+def _legend_handles() -> list[object]:
+    """図の凡例の項目（ROI・有効セル外）を作る。
 
-    Args:
-        with_survey: 都心部の線を凡例に入れるかどうか。
     Returns:
         凡例の項目。
     """
-    handles: list[object] = [
+    return [
         Line2D([], [], color=ROI_EDGE_COLOR, linewidth=ROI_LINE_WIDTH * 2, label="ROI"),
+        Patch(facecolor=NO_DATA_COLOR, edgecolor="none", label="有効セル外"),
     ]
-    if with_survey:
-        handles.append(
-            Line2D([], [], color=SURVEY_EDGE_COLOR, linewidth=SURVEY_LINE_WIDTH, label="都心部")
-        )
-    handles.append(Patch(facecolor=NO_DATA_COLOR, edgecolor="none", label="有効セル外"))
-    return handles
 
 
 def build_parameter_figure(
@@ -599,7 +533,6 @@ def build_parameter_figure(
     layout: tuple[int, int],
     figsize: tuple[float, float],
     roi: gpd.GeoDataFrame,
-    survey: gpd.GeoDataFrame | None = None,
 ) -> Figure:
     """変数ごとの小さな地図を並べた図を作る。
 
@@ -608,7 +541,6 @@ def build_parameter_figure(
         layout: 並べ方（行, 列）。
         figsize: 図の大きさ（インチ）。
         roi: ROI（EPSG:5897）。
-        survey: 都心部の範囲（EPSG:5897）。``None`` なら描かない。
     Returns:
         図。
     Raises:
@@ -627,13 +559,13 @@ def build_parameter_figure(
     fig, axes = plt.subplots(n_rows, n_cols, figsize=figsize, squeeze=False)
     flat_axes = axes.ravel()
     for index, (feature, cells) in enumerate(panels):
-        draw_panel(flat_axes[index], feature, cells, roi, survey, show_scale_bar=index == 0)
+        draw_panel(flat_axes[index], feature, cells, roi, show_scale_bar=index == 0)
     for ax in flat_axes[len(panels) :]:
         ax.set_axis_off()
     fig.legend(
-        handles=_legend_handles(survey is not None),
+        handles=_legend_handles(),
         loc="lower center",
-        ncol=3,
+        ncol=2,
         fontsize=7,
         frameon=False,
     )
@@ -684,7 +616,7 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> list[Path]:
-    """有効セルを読み、本文と付録の分布図を保存する。
+    """有効セルを読み、説明変数の分布図を保存する。
 
     Args:
         argv: 引数のリスト。``None`` なら ``sys.argv`` を使う。
@@ -698,21 +630,13 @@ def main(argv: list[str] | None = None) -> list[Path]:
     args = parse_arguments(argv)
     data_root = args.data_root.resolve()
     logger.info("和文フォント: %s", configure_fonts())
-    rq1_path = data_root / DEFAULT_RQ1_RESULTS_JSON
-    check_main_features(load_results(rq1_path), rq1_path)
     cells = {
         scenario: load_valid_cells(scenario, data_root / path, data_root)
         for scenario, path in DEFAULT_RESULTS_JSONS.items()
     }
     roi = load_boundary(data_root / ROI_PATH)
-    survey = load_boundary(data_root / SURVEY_EXTENT_PATH)
-    main_panels = [(feature, cells[LIMITED]) for feature in MAIN_FEATURES]
     all_panels = [(feature, cells[scenario]) for feature, scenario in ALL_FEATURES]
     figures = [
-        (
-            build_parameter_figure(main_panels, MAIN_LAYOUT, MAIN_FIGSIZE, roi, survey),
-            MAIN_FIGURE_NAME,
-        ),
         (build_parameter_figure(all_panels, ALL_LAYOUT, ALL_FIGSIZE, roi), ALL_FIGURE_NAME),
     ]
     saved = [save_figure(fig, args.output_dir / name) for fig, name in figures]

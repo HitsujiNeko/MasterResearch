@@ -167,14 +167,10 @@ def test_panel_title_rejects_unknown_column() -> None:
 
 
 def test_feature_lists_cover_all_labels() -> None:
-    """付録の図は日本語名の対応表の全変数を 1 回ずつ含み、本文の 6 変数はその一部である。"""
+    """図は日本語名の対応表の全変数を 1 回ずつ含む。"""
     all_features = [feature for feature, _ in tpm.ALL_FEATURES]
     assert sorted(all_features) == sorted(FEATURE_LABELS)
     assert set(tpm.FEATURE_UNITS) == set(FEATURE_LABELS)
-    assert len(tpm.MAIN_FEATURES) == 6
-    scenarios = dict(tpm.ALL_FEATURES)
-    # 本文の図は衛星＋公開GISデータの有効セルから描くため、その変数に限る
-    assert all(scenarios[feature] == LIMITED for feature in tpm.MAIN_FEATURES)
     # NDWI だけは衛星データのみの有効セルから描く
     assert [f for f, s in tpm.ALL_FEATURES if s == SATELLITE_ONLY] == ["NDWI"]
 
@@ -189,7 +185,6 @@ def test_default_results_match_reproducibility_targets() -> None:
         == (references["rq2_satellite_only_roi_300m"])
     )
     assert tpm.DEFAULT_RESULTS_JSONS[LIMITED].as_posix() == references["rq2_limited_roi_300m"]
-    assert tpm.DEFAULT_RQ1_RESULTS_JSON.as_posix() == references["rq1_limited_roi_30m"]
 
 
 # ---- 保存済み結果との照合・有効セルの読み込み ----
@@ -278,37 +273,6 @@ def test_check_dataset_hash_rejects_missing_record(tmp_path: Path) -> None:
         tpm.check_dataset_hash(tmp_path / DUMMY_DATASET, results, Path("r.json"))
 
 
-def _rq1_results(order: list[str]) -> dict[str, object]:
-    """平均絶対 SHAP を、与えた順に大きい値として持つ RQ1 の結果を作る。
-
-    Args:
-        order: 寄与の大きい順の列名。
-    Returns:
-        結果の辞書。
-    """
-    values = {feature: float(len(order) - rank) for rank, feature in enumerate(order)}
-    return {"shap": {"mean_abs_shap": values}}
-
-
-def test_check_main_features_accepts_same_members_in_other_order() -> None:
-    """上位 6 変数の顔ぶれが同じなら、順が違っても通る（3 位と 4 位の入れ替わりなど）。"""
-    order = [*reversed(tpm.MAIN_FEATURES), "BUILD_COV", "ROAD_DEN"]
-    tpm.check_main_features(_rq1_results(order), Path("rq1.json"))
-
-
-def test_check_main_features_rejects_changed_members() -> None:
-    """上位 6 変数の顔ぶれが変わったら止まる。"""
-    order = ["BUILD_COV", *tpm.MAIN_FEATURES]
-    with pytest.raises(ValueError, match="一致しません"):
-        tpm.check_main_features(_rq1_results(order), Path("rq1.json"))
-
-
-def test_check_main_features_rejects_missing_record() -> None:
-    """平均絶対 SHAP の記録が無い結果では止まる。"""
-    with pytest.raises(ValueError, match="記録がありません"):
-        tpm.check_main_features({}, Path("rq1.json"))
-
-
 def test_load_valid_cells_passes_recorded_conditions_limited(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -385,7 +349,7 @@ def test_build_parameter_figure_draws_panels_with_titles() -> None:
     features = ["NDVI", "ROAD_DEN", "LULC_WATER_COV"]
     cells = _cells(features)
     panels = [(feature, cells) for feature in features]
-    fig = tpm.build_parameter_figure(panels, (2, 2), (4.0, 4.0), _roi(), survey=_roi())
+    fig = tpm.build_parameter_figure(panels, (2, 2), (4.0, 4.0), _roi())
     try:
         titles = [ax.get_title() for ax in fig.axes if ax.get_title()]
         assert titles == ["NDVI", "道路密度（m/ha）", "水域の面積率"]
@@ -393,7 +357,7 @@ def test_build_parameter_figure_draws_panels_with_titles() -> None:
         assert len(fig.axes) == 7
         assert not fig.axes[3].axison
         legend_labels = [text.get_text() for text in fig.legends[0].get_texts()]
-        assert legend_labels == ["ROI", "都心部", "有効セル外"]
+        assert legend_labels == ["ROI", "有効セル外"]
     finally:
         plt.close(fig)
 

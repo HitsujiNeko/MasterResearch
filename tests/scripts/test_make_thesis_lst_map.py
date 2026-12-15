@@ -222,6 +222,12 @@ class TestStretchedStops:
         """標準偏差が 1 °C 未満でも、間隔は 1 °C にとどめる（凡例を整数で読めるようにする）。"""
         assert target.stretched_stops(10.4, 0.2) == [7, 8, 9, 10, 11, 12, 13]
 
+    @pytest.mark.parametrize("mean", [float("nan"), float("inf")])
+    def test_rejects_non_finite_mean(self, mean: float) -> None:
+        """平均が有限でない（統計の失敗）場合は止める。"""
+        with pytest.raises(ValueError, match="平均"):
+            target.stretched_stops(mean, 2.0)
+
     @pytest.mark.parametrize("std", [0.0, -1.0, float("nan")])
     def test_rejects_non_positive_std(self, std: float) -> None:
         """標準偏差が正でない（一様な値・統計の失敗）場合は止める。"""
@@ -339,3 +345,24 @@ class TestRestretchColorRamp:
         with pytest.raises(ValueError, match="段の数"):
             target.restretch_color_ramp(layer, [20, 30, 40], _FakeItem)
         assert [item.value for item in function.items] == [20, 25, 30, 35, 40, 45, 50]
+
+
+class TestFiniteMeanStd:
+    """有効な画素の平均と標準偏差の求め方を検証する。"""
+
+    def test_ignores_nan_pixels(self) -> None:
+        """NaN の画素（GEE の出力の無効な画素）は除いて求める。"""
+        nan = float("nan")
+        mean, std = target.finite_mean_std([[20.0, nan], [30.0, nan]])
+        assert mean == pytest.approx(25.0)
+        assert std == pytest.approx(5.0)
+
+    def test_ignores_nodata_value(self) -> None:
+        """バンドの無効値の画素も除く。"""
+        mean, std = target.finite_mean_std([20.0, -9999.0, 30.0], nodata=-9999.0)
+        assert (mean, std) == (pytest.approx(25.0), pytest.approx(5.0))
+
+    def test_rejects_no_valid_pixels(self) -> None:
+        """有効な画素が無い場合は止める。"""
+        with pytest.raises(ValueError, match="有効な画素"):
+            target.finite_mean_std([float("nan"), float("nan")])

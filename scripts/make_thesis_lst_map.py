@@ -147,13 +147,69 @@ def stretched_stops(
     Returns:
         昇順の段の値（``2 * steps_per_side + 1`` 個）。
     Raises:
-        ValueError: 標準偏差が正でない場合。
+        ValueError: 平均が有限でない場合、標準偏差が正でない場合。
     """
-    if not std > 0:
+    if not math.isfinite(mean):
+        raise ValueError(f"平均が有限の値ではありません: {mean}")
+    if not (math.isfinite(std) and std > 0):
         raise ValueError(f"標準偏差は正の値にしてください: {std}")
     step = max(1, math.ceil(std))
     center = round(mean)
     return [center + step * k for k in range(-steps_per_side, steps_per_side + 1)]
+
+
+def finite_mean_std(values: object, nodata: float | None = None) -> tuple[float, float]:
+    """LST の画素の値から、有効な画素（NaN・無効値を除く）の平均と標準偏差を求める。
+
+    GEE から出力した LST の GeoTIFF は、無効な画素を NaN で持つ。QGIS のバンドの統計は
+    NaN を含めて計算して平均が NaN になるため、numpy で NaN を除いて求める。
+
+    Args:
+        values: 画素の値の配列（``numpy.ndarray`` に変換できるもの）。
+        nodata: バンドの無効値。``None`` なら NaN だけを除く。
+    Returns:
+        (平均, 母標準偏差)。
+    Raises:
+        ValueError: 有効な画素が無い場合。
+    """
+    import numpy as np
+
+    array = np.asarray(values, dtype=float)
+    valid = np.isfinite(array)
+    if nodata is not None:
+        valid &= array != nodata
+    if not valid.any():
+        raise ValueError("有効な画素がありません")
+    return float(array[valid].mean()), float(array[valid].std())
+
+
+def read_band_values(path: str) -> tuple[object, float | None]:
+    """GeoTIFF の第 1 バンドの値と無効値を GDAL で読む（QGIS 同梱の Python 専用）。
+
+    読み終えたらデータセットを解放する。開いたまま QGIS を終了すると、終了時に
+    プロセスが異常終了する（図の出力後でも終了コードが 0 にならない）。
+
+    Args:
+        path: GeoTIFF のパス。
+    Returns:
+        (画素の値の配列, 無効値。無ければ ``None``)。
+    Raises:
+        ValueError: ファイルを開けない場合。
+    """
+    from osgeo import gdal
+
+    # データセットを変数に保持しないと、バンドを読む前に解放されて失敗する
+    dataset = gdal.Open(path)
+    if dataset is None:
+        raise ValueError(f"GeoTIFF を開けません: {path}")
+    try:
+        band = dataset.GetRasterBand(1)
+        values = band.ReadAsArray()
+        nodata = band.GetNoDataValue()
+        band = None
+    finally:
+        dataset = None
+    return values, nodata
 
 
 def restretch_color_ramp(layer: object, stops: list[int], item_class: type) -> None:
@@ -283,7 +339,6 @@ def main(argv: list[str] | None = None) -> int:
         QgsCoordinateReferenceSystem,
         QgsFillSymbol,
         QgsProject,
-        QgsRasterBandStats,
         QgsRasterLayer,
         QgsVectorLayer,
     )
@@ -312,12 +367,12 @@ def main(argv: list[str] | None = None) -> int:
         if not ok:
             raise ValueError(f"LST のスタイルを読み込めません: {message}")
         if args.stretch:
-            stats = lst.dataProvider().bandStatistics(1, QgsRasterBandStats.All)
-            stops = stretched_stops(stats.mean, stats.stdDev)
+            mean, std = finite_mean_std(*read_band_values(lst.source()))
+            stops = stretched_stops(mean, std)
             logger.info(
                 "色の段階を割り当て直しました: 平均 %.2f °C・標準偏差 %.2f °C → %s",
-                stats.mean,
-                stats.stdDev,
+                mean,
+                std,
                 stops,
             )
             restretch_color_ramp(lst, stops, QgsColorRampShader.ColorRampItem)

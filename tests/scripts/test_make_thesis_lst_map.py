@@ -141,3 +141,201 @@ class TestQgisPrefixPath:
 def test_survey_extent_relative_path_is_based_on_repo_root(tmp_path: Path) -> None:
     """都心部の範囲の相対パスも、出力先と同じくリポジトリのルートを基準にする。"""
     assert target.resolve_from_root(Path("extent.gpkg"), tmp_path) == tmp_path / "extent.gpkg"
+
+
+class TestObservationPaths:
+    """観測の指定から入出力のパスと日付の表記を作る処理を検証する。"""
+
+    def test_primary_observation_keeps_previous_paths(self) -> None:
+        """既定（主採用の観測）では、観測を選べるようにする前と同じ入出力のパスになる。"""
+        args = target.parse_arguments(["repo", "--survey-extent", "extent.gpkg"])
+        assert args.observation == "20220906_032358"
+        assert target.lst_relative_path(args.observation) == (
+            Path("data") / "satellite" / "lst" / "2022" / "LST_Landsat8_20220906_032358Z.tif"
+        )
+        assert target.output_relative_path(args.observation) == (
+            Path("images") / "results" / "lst_landsat8_hanoi_20220906_032358.png"
+        )
+
+    def test_lst_path_uses_observation_year_folder(self) -> None:
+        """LST は観測の年のフォルダから読む（比較用の観測は 2023・2024 年のフォルダ）。"""
+        assert target.lst_relative_path("20241130_032336") == (
+            Path("data") / "satellite" / "lst" / "2024" / "LST_Landsat8_20241130_032336Z.tif"
+        )
+
+    def test_default_output_is_named_after_observation(self, tmp_path: Path) -> None:
+        """出力先を省略すると、観測ごとに別のファイル名で images/results/ に出力する。"""
+        output = target.resolve_output(None, tmp_path, "20230707_032305")
+        assert output == tmp_path / "images" / "results" / "lst_landsat8_hanoi_20230707_032305.png"
+
+    def test_label_is_date_of_observation(self) -> None:
+        """論文での日付の表記は YYYY-MM-DD にする。"""
+        assert target.parse_observation_id("20230707_032305") == ("2023", "2023-07-07")
+
+    @pytest.mark.parametrize(
+        "observation_id", ["2023-07-07", "20230707", "20230707_0323", "x20230707_032305"]
+    )
+    def test_rejects_malformed_observation_id(self, observation_id: str) -> None:
+        """形式の違う識別子は、存在しないパスを作る前に止める。"""
+        with pytest.raises(ValueError, match="YYYYMMDD_HHMMSS"):
+            target.lst_relative_path(observation_id)
+
+    def test_main_rejects_malformed_observation_before_qgis(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """形式の誤りは、QGIS の環境の確認より先に止める。"""
+        monkeypatch.delenv("QGIS_PREFIX_PATH", raising=False)
+        with pytest.raises(ValueError, match="YYYYMMDD_HHMMSS"):
+            target.main(["repo", "--survey-extent", "extent.gpkg", "--observation", "2024-11-30"])
+
+    def test_stretch_defaults_to_off(self) -> None:
+        """色の段階の割り当て直しは、指定したときだけ行う（主採用の図はスタイルのまま）。"""
+        args = target.parse_arguments(["repo", "--survey-extent", "extent.gpkg"])
+        assert args.stretch is False
+        args = target.parse_arguments(["repo", "--survey-extent", "extent.gpkg", "--stretch"])
+        assert args.stretch is True
+
+
+class TestStretchedStops:
+    """色の段階の値の作り方を検証する。"""
+
+    def test_dry_season_observation(self) -> None:
+        """乾季の観測（平均 24.99 °C・標準偏差 2.03 °C）では 3 °C 間隔で 16〜34 °C になる。"""
+        assert target.stretched_stops(24.99, 2.03) == [16, 19, 22, 25, 28, 31, 34]
+
+    def test_covers_three_standard_deviations(self) -> None:
+        """両端は平均 ± 3 標準偏差を含む（間隔を標準偏差の切り上げにするため）。"""
+        for mean, std in [(35.47, 2.54), (24.99, 2.03), (32.21, 2.66), (30.0, 3.0), (10.4, 0.2)]:
+            stops = target.stretched_stops(mean, std)
+            assert stops[0] <= mean - 3 * std
+            assert stops[-1] >= mean + 3 * std
+
+    def test_returns_seven_increasing_integers(self) -> None:
+        """スタイルと同じ 7 段の、昇順の整数を返す。"""
+        stops = target.stretched_stops(35.47, 2.54)
+        assert len(stops) == 7
+        assert all(isinstance(value, int) for value in stops)
+        assert stops == sorted(stops)
+        assert len(set(stops)) == 7
+
+    def test_step_is_at_least_one_degree(self) -> None:
+        """標準偏差が 1 °C 未満でも、間隔は 1 °C にとどめる（凡例を整数で読めるようにする）。"""
+        assert target.stretched_stops(10.4, 0.2) == [7, 8, 9, 10, 11, 12, 13]
+
+    @pytest.mark.parametrize("std", [0.0, -1.0, float("nan")])
+    def test_rejects_non_positive_std(self, std: float) -> None:
+        """標準偏差が正でない（一様な値・統計の失敗）場合は止める。"""
+        with pytest.raises(ValueError, match="標準偏差"):
+            target.stretched_stops(25.0, std)
+
+
+class _FakeItem:
+    """``QgsColorRampShader.ColorRampItem`` の代わり（値・色・表記だけを持つ）。"""
+
+    def __init__(self, value: float, color: str, label: str) -> None:
+        self.value = value
+        self.color = color
+        self.label = label
+
+
+class _FakeShaderFunction:
+    """``QgsColorRampShader`` の代わり。"""
+
+    def __init__(self, items: list[_FakeItem]) -> None:
+        self.items = items
+        self.minimum: float | None = None
+        self.maximum: float | None = None
+
+    def colorRampItemList(self) -> list[_FakeItem]:  # QGIS の API 名に合わせる
+        """色の段階の項目を返す。"""
+        return self.items
+
+    def setColorRampItemList(self, items: list[_FakeItem]) -> None:  # QGIS の API 名に合わせる
+        """色の段階の項目を設定する。"""
+        self.items = items
+
+    def setMinimumValue(self, value: float) -> None:  # QGIS の API 名に合わせる
+        """最小値を設定する。"""
+        self.minimum = value
+
+    def setMaximumValue(self, value: float) -> None:  # QGIS の API 名に合わせる
+        """最大値を設定する。"""
+        self.maximum = value
+
+
+class _FakeShader:
+    """``QgsRasterShader`` の代わり。"""
+
+    def __init__(self, function: _FakeShaderFunction) -> None:
+        self.function = function
+
+    def rasterShaderFunction(self) -> _FakeShaderFunction:  # QGIS の API 名に合わせる
+        """色の段階の関数を返す。"""
+        return self.function
+
+
+class _FakeRenderer:
+    """``QgsSingleBandPseudoColorRenderer`` の代わり。"""
+
+    def __init__(self, function: _FakeShaderFunction) -> None:
+        self._shader = _FakeShader(function)
+        self.classification_min: float | None = None
+        self.classification_max: float | None = None
+
+    def shader(self) -> _FakeShader:
+        """シェーダを返す。"""
+        return self._shader
+
+    def setClassificationMin(self, value: float) -> None:  # QGIS の API 名に合わせる
+        """分類の最小値を設定する。"""
+        self.classification_min = value
+
+    def setClassificationMax(self, value: float) -> None:  # QGIS の API 名に合わせる
+        """分類の最大値を設定する。"""
+        self.classification_max = value
+
+
+class _FakeRasterLayer:
+    """``QgsRasterLayer`` の代わり（レンダラだけを持つ）。"""
+
+    def __init__(self, renderer: _FakeRenderer) -> None:
+        self._renderer = renderer
+
+    def renderer(self) -> _FakeRenderer:
+        """レンダラを返す。"""
+        return self._renderer
+
+
+STYLE_COLORS = ["#2166ac", "#67a9cf", "#d1e5f0", "#fddbc7", "#ef8a62", "#d6604d", "#b2182b"]
+
+
+def _style_layer() -> tuple[_FakeRasterLayer, _FakeShaderFunction, _FakeRenderer]:
+    """スタイル（20〜50 °C の 7 段）を読み込んだ状態のレイヤを作る。"""
+    items = [
+        _FakeItem(20 + 5 * k, color, f"{20 + 5 * k}°C") for k, color in enumerate(STYLE_COLORS)
+    ]
+    function = _FakeShaderFunction(items)
+    renderer = _FakeRenderer(function)
+    return _FakeRasterLayer(renderer), function, renderer
+
+
+class TestRestretchColorRamp:
+    """色の段階の割り当て直しを検証する。"""
+
+    def test_keeps_colors_and_replaces_values_and_labels(self) -> None:
+        """配色はスタイルのまま、段の値・凡例の表記・最小値と最大値を置き換える。"""
+        layer, function, renderer = _style_layer()
+        stops = [16, 19, 22, 25, 28, 31, 34]
+        target.restretch_color_ramp(layer, stops, _FakeItem)
+        assert [item.color for item in function.items] == STYLE_COLORS
+        assert [item.value for item in function.items] == stops
+        assert [item.label for item in function.items] == [f"{value}°C" for value in stops]
+        assert (function.minimum, function.maximum) == (16, 34)
+        assert (renderer.classification_min, renderer.classification_max) == (16, 34)
+
+    def test_rejects_different_number_of_stops(self) -> None:
+        """段の数がスタイルと違う場合は、配色がずれるため止める。"""
+        layer, function, _ = _style_layer()
+        with pytest.raises(ValueError, match="段の数"):
+            target.restretch_color_ramp(layer, [20, 30, 40], _FakeItem)
+        assert [item.value for item in function.items] == [20, 25, 30, 35, 40, 45, 50]

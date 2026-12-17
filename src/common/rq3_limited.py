@@ -487,9 +487,10 @@ def resolve_feature_columns(
 
     `building_existence_mode` が flag のときは、建物ブロックの末尾（建物高さ列の後ろ）に
     `BUILD_EXISTS_COLUMN` を加える。他の列の相対的な並びは変えない。この列は入力
-    データセットに無い導出列であり（`add_building_existence` が作る）、非NULL要求の
-    フィルタ列には使わない。stratify は投入列を変えない（`BUILD_EXISTS == 1` のセルに
-    絞るため、加えても定数列になる）。
+    データセットに無い導出列であり（`build_valid_population` が
+    `compute_building_existence` で付ける）、非NULL要求のフィルタ列には使わない。
+    stratify は投入列を変えない（`BUILD_EXISTS == 1` のセルに絞るため、加えても定数列に
+    なる）。
 
     Args:
         variable_set: `VARIABLE_SETS` のいずれか。

@@ -353,6 +353,52 @@ def test_load_configuration_results_rejects_different_datasets(tmp_path: Path) -
         separation.load_configuration_results(paths)
 
 
+def update_result(path: Path, **changes: Any) -> None:
+    """results.json の項目を書き換える（入れ子の run_parameters は辞書ごと置き換える）。"""
+    result = json.loads(path.read_text(encoding="utf-8"))
+    result.update(changes)
+    path.write_text(json.dumps(result), encoding="utf-8")
+
+
+def test_load_configuration_results_rejects_different_run_conditions(tmp_path: Path) -> None:
+    """層別だけ変数セットが違う組（取り違え）は止める。"""
+    paths = build_three_results(tmp_path)
+    for role, path in paths.items():
+        update_result(path, variable_set="satellite" if role == "stratify" else "both")
+
+    with pytest.raises(ValueError, match="variable_set"):
+        separation.load_configuration_results(paths)
+
+
+def test_load_configuration_results_rejects_different_run_parameters(tmp_path: Path) -> None:
+    """層別だけ葉の最小サンプル数が違う組は止める。"""
+    paths = build_three_results(tmp_path)
+    update_result(
+        paths["stratify"],
+        run_parameters={"random_state": 42, "rf_trees": 300, "rf_min_samples_leaf": 1},
+    )
+
+    with pytest.raises(ValueError, match="rf_min_samples_leaf"):
+        separation.load_configuration_results(paths)
+
+
+def test_load_configuration_results_checks_stratify_features(tmp_path: Path) -> None:
+    """層別の変数は、分散0で除いた列を除けばベースラインと同じでなければならない。"""
+    paths = build_three_results(tmp_path)
+    update_result(paths["stratify"], features=["BUILD_COV", "BUILD_H_MEAN", "NDVI"])
+
+    with pytest.raises(ValueError, match="層別の説明変数"):
+        separation.load_configuration_results(paths)
+
+    update_result(paths["stratify"], dropped_constant_features=["BUILD_DEN"])
+
+    assert separation.load_configuration_results(paths)["stratify"]["features"] == [
+        "BUILD_COV",
+        "BUILD_H_MEAN",
+        "NDVI",
+    ]
+
+
 def test_compare_baseline_and_flag_requires_same_cells(tmp_path: Path) -> None:
     """評価セルのダイジェストが違えば、対応のある差を取らずに止める。"""
     baseline = json.loads(build_result(tmp_path, "baseline", BASE_FEATURES).read_text("utf-8"))

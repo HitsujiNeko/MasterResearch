@@ -108,6 +108,30 @@ CONFIGURATION_MODES: dict[str, str] = {
     "flag": limited.BUILDING_EXISTENCE_MODE_FLAG,
     "stratify": limited.BUILDING_EXISTENCE_MODE_STRATIFY,
 }
+# 3 構成でそろっている必要がある実行条件（結果 JSON の最上位の項目）
+RUN_CONDITION_KEYS: tuple[str, ...] = (
+    "scenario",
+    "dataset_path",
+    "variable_set",
+    "building_height_mode",
+    "water_index_mode",
+    "population_sources",
+    "lst_valid_ratio_threshold",
+    "require_valid_gis_mask",
+    "analysis_area",
+)
+# 3 構成でそろっている必要がある実行パラメータ（結果 JSON の run_parameters）
+RUN_PARAMETER_KEYS: tuple[str, ...] = (
+    "random_state",
+    "rf_trees",
+    "requested_sample_size",
+    "scale_m",
+    "random_split_test_fraction",
+    "rf_min_samples_leaf",
+    "permutation_n_repeats",
+    "requested_shap_sample_size",
+    "requested_shap_background_size",
+)
 # VIF の危険水準（limited_analysis_multicollinearity.md の判定基準と同じ値）
 VIF_DANGER_THRESHOLD = 10.0
 DIFFERENCE_DIRECTION = "フラグ投入 − ベースライン"
@@ -488,9 +512,10 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
         dict[str, dict[str, Any]]: 役割 -> results.json の辞書。
 
     Raises:
-        ValueError: 役割が揃っていない、記録された構成が役割と違う、データセット・乱数
-            シード・決定木本数が揃っていない、またはフラグ投入の変数がベースラインに
-            `BUILD_EXISTS` を足したものでない場合。
+        ValueError: 役割が揃っていない、記録された構成が役割と違う、実行条件
+            （`RUN_CONDITION_KEYS`・`RUN_PARAMETER_KEYS`）が揃っていない、フラグ投入の変数が
+            ベースラインに `BUILD_EXISTS` を足したものでない、または層別の変数が
+            ベースラインの変数（分散0で除いた列を除く）と違う場合。
     """
     if set(paths) != set(CONFIGURATION_MODES):
         raise ValueError(f"3 構成の結果が揃っていません: {sorted(paths)}")
@@ -502,13 +527,13 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
         recorded = results[role].get("building_existence_mode")
         if recorded != mode:
             raise ValueError(f"{role} の結果の構成が {mode} ではありません: {recorded}")
-    for key in ("dataset_path",):
+    for key in RUN_CONDITION_KEYS:
         values = {role: results[role].get(key) for role in results}
-        if len(set(values.values())) != 1:
+        if len({json.dumps(value, sort_keys=True) for value in values.values()}) != 1:
             raise ValueError(f"3 構成の {key} が揃っていません: {values}")
-    for key in ("random_state", "rf_trees"):
-        values = {role: get_nested(results[role], ("run_parameters", key)) for role in results}
-        if len(set(values.values())) != 1:
+    for key in RUN_PARAMETER_KEYS:
+        values = {role: results[role].get("run_parameters", {}).get(key) for role in results}
+        if len({json.dumps(value, sort_keys=True) for value in values.values()}) != 1:
             raise ValueError(f"3 構成の run_parameters.{key} が揃っていません: {values}")
 
     baseline_features = list(results["baseline"]["features"])
@@ -519,6 +544,15 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
         raise ValueError(
             "フラグ投入の説明変数が、ベースラインに BUILD_EXISTS を足したものになっていません: "
             f"{flag_features} / {baseline_features}"
+        )
+    # 層別は建物ありセルだけで学習するため、層の中で定数になった列は分散0として除かれうる
+    stratify = results["stratify"]
+    dropped = set(stratify.get("dropped_constant_features") or [])
+    expected = [name for name in baseline_features if name not in dropped]
+    if list(stratify["features"]) != expected:
+        raise ValueError(
+            "層別の説明変数が、ベースラインの変数（分散0で除いた列を除く）と違います: "
+            f"{list(stratify['features'])} / {expected}"
         )
     return results
 

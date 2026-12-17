@@ -373,7 +373,7 @@ python -m src.analysis.summarize_rq2_scale_area --observation 20220906_032358
 | 気温との比較 | 2024-11-30 の LST を `2024/` の新版から読むようにして作り直した | `data/output/air_temperature/` |
 
 - **観測の比較**: R² の変化は −0.0003〜+0.0089 で、主な結果（`NDBI` が3観測・2シナリオ・2指標で首位、3観測とも衛星＋公開GISデータが衛星データのみを上回る、乾季の説明力が雨季の2観測の間）は変わらなかった。
-  変動幅より差の小さい順位の入れ替わりにより、「雨季の2観測で SHAP の第6位までの順位が一致する」「`ELEV_MEAN` の寄与が3観測でほぼ同じ」の2つの記述を改めた（[observation_comparison_results.md](observation_comparison_results.md) 7章）
+  変動幅より差の小さい順位の入れ替わりにより、「雨季の2観測で SHAP の第6位までの順位が一致する」「`ELEV_MEAN` の寄与が3観測でほぼ同じ」など4つの記述を改めた（[observation_comparison_results.md](observation_comparison_results.md) 7章）
 - **気温との比較**: 変わったのは有効画素数と、ハドンの2行（LST − 観測所の気温が `2023-07-07` で +6.57 → +6.69°C、`2024-11-30` で +4.44 → +4.61°C）などで、
   LST がどの地点・観測でも気温より高いことは変わらない（[observation_air_temperature_comparison.md](observation_air_temperature_comparison.md) 1.1節）
 - 032305 の旧格子の版を使う過去の分析（全域・測量範囲の比較、水指数の扱いの比較、付録の指数の関係の確認など）は作り直していない（研究者の決定）。旧格子の版のデータセットは元の場所に残っている。

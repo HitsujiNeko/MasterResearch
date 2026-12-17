@@ -256,7 +256,7 @@ python -c "import geopandas as gpd; gpd.read_file('data/gis/survey/hanoi_survey_
 & "C:\OSGeo4W\bin\python-qgis-ltr.bat" -m scripts.make_thesis_lst_map <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg --observation 20241130_032336 --stretch
 ```
 
-主採用の観測の図は、スタイル（`qgis/styles/lst_colorramp.qml`）の 20〜50 °C の色の段階のまま描く。比較用の観測の図は、`--stretch` で同じ配色を観測ごとの範囲に割り当て直す（四捨五入した平均を中心に、標準偏差を切り上げた整数 °C の間隔で 7 段）。乾季の観測は LST の分布が 20〜50 °C の一部に偏り、スタイルのままでは空間の違いが読めないためである。色の段階の範囲は観測ごとに違うため、図の間で色を比べない。
+主採用の観測の図は、スタイル（`qgis/styles/lst_colorramp.qml`）の 20〜50 °C の色の段階のまま描く。比較用の観測の図は、`--stretch` で同じ配色を観測ごとの範囲に割り当て直す（GeoTIFF の有効画素の LST の平均を四捨五入した値を中心に、標準偏差を切り上げた整数 °C の間隔で 7 段。GeoTIFF には ROI の外の画素も少し含まれるが、平均・標準偏差への影響は小さい）。乾季の観測は LST の分布が 20〜50 °C の一部に偏り、スタイルのままでは空間の違いが読めないためである。色の段階の範囲は観測ごとに違うため、図の間で色を比べない。
 
 ### 7.2 論文専用の図（`thesis/figures/`）の生成
 

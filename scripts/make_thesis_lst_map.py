@@ -12,8 +12,9 @@
 都心部の範囲は conda 環境で EPSG:4326 に変換したファイルを ``--survey-extent`` に渡す。
 
 観測は ``--observation`` で選ぶ（既定は主採用の観測）。色の段階は ``qgis/styles/lst_colorramp.qml``
-（20〜50 °C）による。``--stretch`` を付けると、同じ配色のまま、観測の LST の平均を中心に
-標準偏差に合わせた幅へ割り当て直す（乾季の観測など、分布が 20〜50 °C の一部に偏る観測用）。
+（20〜50 °C）による。``--stretch`` を付けると、同じ配色のまま、GeoTIFF の有効画素（ROI の外の
+画素も含む）の LST の平均を中心に、標準偏差に合わせた幅へ割り当て直す（乾季の観測など、
+分布が 20〜50 °C の一部に偏る観測用）。
 
 QGIS 同梱の Python は ``PYTHONPATH`` を空にするため、リポジトリのルートで ``-m`` を付けて
 実行する（``-m`` によりカレントディレクトリが import の探索先に入り、``src`` を import できる）。
@@ -71,7 +72,9 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--stretch",
         action="store_true",
-        help="色の段階を、観測の LST の平均を中心に標準偏差に合わせた幅へ割り当て直す",
+        help=(
+            "色の段階を、GeoTIFF の有効画素の LST の平均を中心に標準偏差に合わせた幅へ割り当て直す"
+        ),
     )
     parser.add_argument(
         "--survey-extent",

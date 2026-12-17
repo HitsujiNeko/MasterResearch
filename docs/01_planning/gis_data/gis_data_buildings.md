@@ -1,7 +1,7 @@
 # 建物データの調査・評価
 
-**最終更新**: 2026-12-12  
-**関連ドキュメント**: [available_gis_data.md](../available_gis_data.md), [research_guide.md](../research_guide.md), [calc_urban_params_guide.md](../../02_methods/calc_urban_params_guide.md), [build_cov_fine_res_sensitivity_results.md](../../03_results/build_cov_fine_res_sensitivity_results.md)  
+**最終更新**: 2026-12-17  
+**関連ドキュメント**: [available_gis_data.md](../available_gis_data.md), [research_guide.md](../research_guide.md), [calc_urban_params_guide.md](../../02_methods/calc_urban_params_guide.md), [build_cov_fine_res_sensitivity_results.md](../../03_results/build_cov_fine_res_sensitivity_results.md), [building_existence_separation_results.md](../../03_results/building_existence_separation_results.md)  
 **前提知識**: RQ1-RQ3の理解、都市構造パラメータの定義、分析シナリオ（衛星データのみ／衛星＋公開GISデータ、付録の測量建物置き換え）の定義
 
 ---
@@ -303,6 +303,8 @@ GBA から算出する建物パラメータの定義と、解釈上の前提を�
 | 300m | 30,699 | 1,632 | 5.3% |
 
 **`BUILD_COV = 0` を「建物が存在しない」と解釈してはならない。** 30m では建物のあるセルの14%が該当する。ただし `BUILD_DEN` も逆方向に取りこぼす（重心が隣セルにあり輪郭だけが張り出した大きい建物）ため、`BUILD_DEN` 単独でも「建物が無い」の判定はできない。正しくは「`BUILD_COV > 0` **または** `BUILD_DEN > 0` → 建物が存在する（十分条件）」「`BUILD_COV = 0` **かつ** `BUILD_DEN = 0` → 建物が無いとみなす（実用上の最良判定。有効カバレッジ内であることが前提）」であり、AND 条件も論理的な証明ではなく実用上の近似である（重心が隣セルにあり、かつ当該セル内で fine セル中心を1つも覆わない薄い張り出しは両方0になりうる）。
+
+**AND 条件で「建物が無い」とみなしたセルの見逃しの実測（2026-12-17）**: GBA の建物とセルの交差面積で突き合わせると、30m・ROI の全セルで「`BUILD_COV = 0` かつ `BUILD_DEN = 0`」なのに交差面積が 0.01 m² を超えるセルは、補助解像度 10 m で 160,913（そのようなセルの 5.8%）、5 m で 97,413（同 3.6%）だった。見逃しセルの建物面積は中央値 11.1 m²（10 m）・4.5 m²（5 m）で、大半は隣のセルの建物のごく小さな張り出しである。逆向きの誤り（`BUILD_COV > 0` または `BUILD_DEN > 0` なのに建物がかからない）は 27 セルだけだった。詳細と、この判定で建物の有無と高さの寄与を分けた分析は [building_existence_separation_results.md](../../03_results/building_existence_separation_results.md) を参照する。
 
 ただし**集計レベルでは打ち消し合う**。ROI 全域でラスタ化した被覆面積の合計は 263.92 km² で、実フットプリント面積の合計 274.37 km²（建物同士の重なりを含む）の 0.962 倍である。中心部で実測した重なり 4.44% とほぼ一致するため、全域の集計値としての偏りは小さい。取りこぼしは**セル単位の解釈でのみ問題になる**。
 

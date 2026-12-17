@@ -163,11 +163,11 @@
   },
   "provenance": {
     "script": "src.analysis.building_existence_separation",
-    "executed_at": "2026-12-17T09:55:20.181381+00:00",
+    "executed_at": "2026-12-17T14:00:47.958016+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "443c97533ccc02a81fc7a18ff2756f7bf139aee9",
+      "commit": "971ed9cb7467c6a90b92626f7f801f98749f6cf9",
       "dirty": false
     },
     "code": {
@@ -175,12 +175,17 @@
         "src/analysis/building_existence_separation.py",
         "src/common",
         "src/analysis/urban_params/canonical_grid.py",
-        "src/common/rq3_limited.py"
+        "src/common/rq3_limited.py",
+        "src/analysis/building_sensitivity_helpers.py"
       ],
       "files": [
         {
           "path": "src/analysis/building_existence_separation.py",
-          "sha256": "efd6f321ab07b1d7e2f5996add59471cfffc2dbfcd5963e25f29f94f619e841f"
+          "sha256": "93fe8438256df00ec54c93a709ba7a2e589e3082d35dcd1b31e1bb9196efc44d"
+        },
+        {
+          "path": "src/analysis/building_sensitivity_helpers.py",
+          "sha256": "9fedb801ef219c139df9118a8cd41b4385a49ccd49971676cd0e907ccea0b565"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",

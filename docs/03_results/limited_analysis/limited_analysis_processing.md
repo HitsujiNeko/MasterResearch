@@ -329,7 +329,7 @@ python -m src.analysis.analysis_rq3_limited --block-size-m 5400 --rf-trees 100 -
 
 VIFはこれを検出できない（`BUILD_H_MEAN` のVIFは1.72）。VIFが測るのは線形従属であり、ここでの従属は「ゼロか否か」という指示変数の水準で生じているためである。結果として、`BUILD_H_MEAN` の標準化係数・重要度は**「建物の有無」（`BUILD_COV`・`BUILD_DEN` と共有する情報）と「建物がある場合の高さ」を分離できない**。非ゼロ部分の分布は平均5.73m・中央値4.82m・最大137.7m、列全体の歪度は11.1である。**建物高さの寄与の小ささ（5.1節・6.4節）を「高さがLSTに影響しない」と読んではならない。**
 
-**主採用の観測での分離（2026-12-17 追記）**: 建物の有無を表す `BUILD_EXISTS` を説明変数に加える構成と、建物ありセルだけで学習する構成で分けた結果は [building_existence_separation_results.md](../building_existence_separation_results.md) にある。RF では `BUILD_H_MEAN` の寄与・順位はほとんど変わらず、建物ありセルだけでも 7 位にとどまった。線形回帰では、建物の有無（正）と高さ（負）を分けると高さの標準化係数の大きさが約 2 倍になった。
+**主採用の観測での分離（2026-12-17 追記）**: 建物の有無を表す `BUILD_EXISTS` を説明変数に加える構成と、建物ありセルだけで学習する構成で分けた結果は [building_existence_separation_results.md](../building_existence_separation_results.md) にある。建物ありセルだけで学習しても `BUILD_H_MEAN` は 7 位にとどまった。線形回帰では、建物の有無（正）と高さ（負）を分けると高さの標準化係数の大きさが約 2 倍になった。なお、フラグ投入した RF では `BUILD_H_MEAN` の寄与は変わらなかったが、有効母集団では `BUILD_EXISTS = 1` と `BUILD_H_MEAN > 0` が同じ条件のため、RF での分離の材料にはならない（同文書 5.3節）。
 
 #### 目的変数と説明変数の算出式上の結合
 

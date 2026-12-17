@@ -257,6 +257,13 @@ class _FakeItem:
     """``QgsColorRampShader.ColorRampItem`` の代わり（値・色・表記だけを持つ）。"""
 
     def __init__(self, value: float, color: str, label: str) -> None:
+        """値・色・凡例の表記を持たせる。
+
+        Args:
+            value: 段の値（°C）。
+            color: 段の色（``#rrggbb``）。
+            label: 凡例の表記。
+        """
         self.value = value
         self.color = color
         self.label = label
@@ -266,6 +273,11 @@ class _FakeShaderFunction:
     """``QgsColorRampShader`` の代わり。"""
 
     def __init__(self, items: list[_FakeItem]) -> None:
+        """色の段階の項目を持たせ、最小値・最大値は未設定（``None``）にする。
+
+        Args:
+            items: 色の段階の項目。
+        """
         self.items = items
         self.minimum: float | None = None
         self.maximum: float | None = None
@@ -291,6 +303,11 @@ class _FakeShader:
     """``QgsRasterShader`` の代わり。"""
 
     def __init__(self, function: _FakeShaderFunction) -> None:
+        """色の段階の関数を持たせる。
+
+        Args:
+            function: 色の段階の関数。
+        """
         self.function = function
 
     def rasterShaderFunction(self) -> _FakeShaderFunction:  # QGIS の API 名に合わせる
@@ -302,6 +319,11 @@ class _FakeRenderer:
     """``QgsSingleBandPseudoColorRenderer`` の代わり。"""
 
     def __init__(self, function: _FakeShaderFunction) -> None:
+        """色の段階の関数を包んだシェーダを持たせ、分類の最小値・最大値は未設定にする。
+
+        Args:
+            function: シェーダに持たせる色の段階の関数。
+        """
         self._shader = _FakeShader(function)
         self.classification_min: float | None = None
         self.classification_max: float | None = None
@@ -323,6 +345,11 @@ class _FakeRasterLayer:
     """``QgsRasterLayer`` の代わり（レンダラだけを持つ）。"""
 
     def __init__(self, renderer: _FakeRenderer) -> None:
+        """レンダラを持たせる。
+
+        Args:
+            renderer: レイヤのレンダラ。
+        """
         self._renderer = renderer
 
     def renderer(self) -> _FakeRenderer:

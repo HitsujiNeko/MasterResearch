@@ -49,7 +49,8 @@ import pandas as pd
 import shapely
 from pyproj import CRS
 
-from src.analysis.build_cov_fine_res_sensitivity import (
+from src.analysis.building_sensitivity_helpers import (
+    BUILDING_FEATURE_PREFIX,
     extract_polygons,
     summarize_feature_group_share,
     to_absolute,
@@ -109,12 +110,14 @@ CONFIGURATION_MODES: dict[str, str] = {
 }
 # VIF の危険水準（limited_analysis_multicollinearity.md の判定基準と同じ値）
 VIF_DANGER_THRESHOLD = 10.0
-# 建物の変数とみなす説明変数名の接頭辞（BUILD_EXISTS を含む）
-BUILDING_FEATURE_PREFIX = "BUILD_"
 DIFFERENCE_DIRECTION = "フラグ投入 − ベースライン"
 
-# 来歴の監視対象に加えるコード。有効母集団と BUILD_EXISTS の定義は rq3_limited にある
-EXTRA_WATCH_PATHS: tuple[str, ...] = ("src/common/rq3_limited.py",)
+# 来歴の監視対象に加えるコード。有効母集団と BUILD_EXISTS の定義は rq3_limited にあり、
+# 建物の変数の SHAP の割合・ポリゴンの取り出しは共有モジュールにある
+EXTRA_WATCH_PATHS: tuple[str, ...] = (
+    "src/common/rq3_limited.py",
+    "src/analysis/building_sensitivity_helpers.py",
+)
 
 
 # ---------------------------------------------------------------------------

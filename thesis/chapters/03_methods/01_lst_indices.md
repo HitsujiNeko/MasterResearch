@@ -34,3 +34,5 @@ $$ \mathrm{LST} = A\frac{T_b}{\varepsilon} + \frac{B}{\varepsilon} + C $$ {#eq:s
 : 算出した分光指数（GREEN・RED・NIR・SWIR1 は Landsat 8/9 のバンド 3・4・5・6） {#tbl:spectral_indices}
 
 水域を表す指数を 2 つ算出したのは，NDWI の共線性に備えるためである．NDVI と NDWI はどちらも NIR を逆の符号で含むため，構造的に強く負に相関する．そこで，NIR を含まない水指数である MNDWI もあわせて算出し，NDWI の代わりに用いる構成を比べた．どの指数を説明変数に用いるかは 3.3.3 項で述べる．
+
+算出した LST と分光指数は，Landsat の元の格子（UTM 第 48 帯（EPSG:32648）・30 m）のまま出力し，分析グリッドへの集計（3.2 節）に用いた．

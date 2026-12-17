@@ -1,6 +1,6 @@
 # LST・分光指数の本来の格子での出力し直しと旧版との比較 結果
 
-**最終更新**: 2026-12-15  
+**最終更新**: 2026-12-17  
 **関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_air_temperature_comparison.md](observation_air_temperature_comparison.md), [observation_comparison_results.md](observation_comparison_results.md), [gis_data_water.md](../01_planning/gis_data/gis_data_water.md)  
 **対象RQ**: RQ1〜RQ3 に共通する入力（目的変数 `LST` と分光指数）の作り直し  
 **前提知識**: 正準グリッドと `cell_id`、`urban_params` によるラスタの集計（`Resampling.average`）
@@ -337,7 +337,7 @@ python -m src.analysis.summarize_rq2_scale_area --observation 20220906_032358
 観測の比較（[observation_comparison_results.md](observation_comparison_results.md)）は、出力方法をそろえるため、3観測とも旧格子の版で比べていた。
 主採用の観測だけを置き換えた後もこの状態が残り、比較では主採用の観測について主結果と違う版（旧格子の版）を使う必要があった。
 そこで、比較用の2観測 `2023-07-07T03:23:05`（032305）・`2024-11-30T03:23:36`（032336）の LST・分光指数も本来の格子で出力し直し、
-3観測とも本来の格子の版で観測の比較と気温との比較をやり直した（2026-12-14〜15）。放射率の感度分析用の版（8.3）は、比較用の観測では使わないため出力していない。
+3観測とも本来の格子の版で観測の比較と気温との比較をやり直した（2026-12-14〜15）。放射率の感度分析用の版（[gee_calc_LST.md](../02_methods/gee_calc_LST.md) 8.3節）は、比較用の観測では使わないため出力していない。
 
 ### 10.1 出力した GeoTIFF の格子と有効画素率
 

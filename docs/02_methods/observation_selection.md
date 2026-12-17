@@ -1,6 +1,6 @@
 # 観測（シーン）選定基準とROIカバー率
 
-**最終更新**: 2026-12-14
+**最終更新**: 2026-12-17
 **関連ドキュメント**: [calc_urban_params_guide.md](calc_urban_params_guide.md), [satellite_only_analysis_results.md](../03_results/satellite_only_analysis_results.md), [observation_comparison_results.md](../03_results/observation_comparison_results.md), [gee_calc_LST.md](gee_calc_LST.md), [CodingRule.md](CodingRule.md), [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md)
 **前提知識**: ROIと有効カバレッジの違い（本ファイル冒頭の[用語]参照）、Landsat 8 / 9シーン探索の基本フロー（[gee_search_satellite_data.py](../../src/gee/gee_search_satellite_data.py)）
 
@@ -604,6 +604,6 @@ Landsat の本来の格子（EPSG:32648・30 m）で出力し直した版に置�
   主結果に付随する分析も新版で作り直した（同 9章）
 - 続いて、観測の比較（[observation_comparison_results.md](../03_results/observation_comparison_results.md)）に用いる
   比較用の2観測（`2023-07-07T03:23:05`・`2024-11-30T03:23:36`）の GeoTIFF・テーブルも本来の格子の版に置き換え、
-  3観測とも本来の格子の版で観測の比較と気温との比較をやり直した（同 10章）。旧採用の観測 `2023-07-07T03:23:05` の
+  3観測とも本来の格子の版で観測の比較と気温との比較をやり直した（[lst_native_grid_replacement_results.md](../03_results/lst_native_grid_replacement_results.md) 10章）。旧採用の観測 `2023-07-07T03:23:05` の
   旧格子の版のデータセットと、それを使った過去の分析（全域・測量範囲の比較、水指数の扱いの比較など）は、記録として残す
 - その他の観測の GeoTIFF・テーブルは、選定の記録として旧格子のまま残し、出力し直さない

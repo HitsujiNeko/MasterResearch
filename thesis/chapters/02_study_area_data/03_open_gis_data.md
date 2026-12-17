@@ -1,5 +1,5 @@
 <!--
-見出し: 2.3　公開GISデータ
+見出し: 2.3　オープンGISデータ
 状態: 初稿
 依拠する正本:
   - docs/01_planning/available_gis_data.md @ f19e46384a
@@ -7,11 +7,11 @@
   - docs/01_planning/gis_data/ @ 79d36565ab
 -->
 
-## 2.3　公開GISデータ
+## 2.3　オープンGISデータ
 
 ### 2.3.1　採用したデータセット
 
-「衛星＋公開GISデータ」のシナリオでは，全球または広域で公開され，測量データを持たない都市でも入手できる GIS データを，説明変数の算出に用いる．採用したデータセットを @tbl:open_gis_data に示す．道路と建物については都心部と郊外の拡大図を @fig:roads_buildings_zoom に，それ以外のデータについては ROI での分布を @fig:fabdem〜@fig:viirs_dnb に示す．
+「衛星＋オープンGISデータ」のシナリオでは，全球または広域で公開され，測量データを持たない都市でも入手できる GIS データを，説明変数の算出に用いる．採用したデータセットを @tbl:open_gis_data に示す．道路と建物については都心部と郊外の拡大図を @fig:roads_buildings_zoom に，それ以外のデータについては ROI での分布を @fig:fabdem〜@fig:viirs_dnb に示す．
 
 | 対象 | データセット | 算出する変数 | 形式・解像度 | 時点 | ライセンス |
 |----|------------|----------|--------|----------|-------|
@@ -22,7 +22,7 @@
 | 人口 | WorldPop（100 m の人口）[@worldpop_global_100m] | 人口密度 | ラスタ・約 93 m | 2020 年 | CC BY 4.0 |
 | 夜間光 | VIIRS DNB 年次合成 V2.2[@elvidge2021_viirs_vnl] | 夜間光強度 | ラスタ・約 460 m | 2023 年 | CC BY 4.0[@eog_products_license] |
 
-: 「衛星＋公開GISデータ」のシナリオで用いる公開 GIS データ {#tbl:open_gis_data}
+: 「衛星＋オープンGISデータ」のシナリオで用いるオープン GIS データ {#tbl:open_gis_data}
 
 GIS データの時点は，2020 年（人口）から 2026 年（道路）までばらつき，時点が主採用の観測（2022 年）と確実に一致するのは土地被覆だけである．この時点のずれは，結果を解釈する際の制約となる．各データから変数を算出する方法と，データごとの有効域の扱いは第3章で述べる．
 
@@ -36,7 +36,7 @@ GIS データの時点は，2020 年（人口）から 2026 年（道路）ま�
 
 ![道路と建物の拡大図．(a) 都心部（ホアンキエム湖の北の旧市街），(b) 郊外](figures/roads_buildings_zoom.png){#fig:roads_buildings_zoom width=100%}
 
-**標高**には FABDEM を用いる（@fig:fabdem）．FABDEM は，Copernicus DEM から建物と森林による高さの偏りを機械学習で除いた，地表面に近い標高データ（準 DTM）である．ハノイ市の中心市街地の一部（約 8 km × 11 km）を覆う 10 m の標高データ（BSHorizon DEM）と比べた結果，比べた 4 つの公開標高データのうち，平方根平均二乗誤差（RMSE）が 3.88 m，平均絶対誤差（MAE）が 3.20 m と誤差が最も小さく，相関が最も高かった（相関係数 0.603．他の 3 つは 0.45〜0.48）ため採用した．ただし，偏りを除いた後も BSHorizon DEM より平均で約 3 m 高く，高密度の樹冠や急峻な地形では補正の残差が残る．高さの基準は EGM2008 であり，0 m は平均海面と一致しない．FABDEM の利用条件に従い，次の帰属表示を記す．FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+**標高**には FABDEM を用いる（@fig:fabdem）．FABDEM は，Copernicus DEM から建物と森林による高さの偏りを機械学習で除いた，地表面に近い標高データ（準 DTM）である．ハノイ市の中心市街地の一部（約 8 km × 11 km）を覆う 10 m の標高データ（BSHorizon DEM）と比べた結果，比べた 4 つのオープンな標高データのうち，平方根平均二乗誤差（RMSE）が 3.88 m，平均絶対誤差（MAE）が 3.20 m と誤差が最も小さく，相関が最も高かった（相関係数 0.603．他の 3 つは 0.45〜0.48）ため採用した．ただし，偏りを除いた後も BSHorizon DEM より平均で約 3 m 高く，高密度の樹冠や急峻な地形では補正の残差が残る．高さの基準は EGM2008 であり，0 m は平均海面と一致しない．FABDEM の利用条件に従い，次の帰属表示を記す．FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
 ![FABDEM の標高](images/gis_data/dem/dem_fabdem_hanoi.png){#fig:fabdem width=60%}
 

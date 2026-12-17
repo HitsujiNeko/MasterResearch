@@ -1,0 +1,176 @@
+{
+  "native_lst": {
+    "path": "data/satellite/lst/2023/LST_Landsat8_20230707_032305Z.tif",
+    "crs": "EPSG:32648",
+    "pixel_size": [
+      30.0,
+      -30.0
+    ],
+    "origin": [
+      529905.0,
+      2365005.0
+    ],
+    "width": 2537,
+    "height": 2674,
+    "dtype": "float64",
+    "nodata": null,
+    "roi_pixels": 3727303,
+    "roi_window": [
+      0,
+      0,
+      2537,
+      3029
+    ],
+    "bands": {
+      "LST": {
+        "valid_pixels": 3337805,
+        "min": 23.72673912007741,
+        "max": 51.694869073888185,
+        "mean": 35.465435590049196,
+        "roi_valid_ratio_pct": 89.36115470086548,
+        "east_west": {
+          "pairs": 3329099,
+          "equal": 640,
+          "ratio_pct": 0.01922442078171902
+        },
+        "north_south": {
+          "pairs": 3327933,
+          "equal": 753,
+          "ratio_pct": 0.02262665744773107
+        }
+      }
+    }
+  },
+  "native_indices": {
+    "path": "data/satellite/indices/2023/INDICES_Landsat8_20230707_032305Z.tif",
+    "crs": "EPSG:32648",
+    "pixel_size": [
+      30.0,
+      -30.0
+    ],
+    "origin": [
+      529905.0,
+      2365005.0
+    ],
+    "width": 2537,
+    "height": 2674,
+    "dtype": "float64",
+    "nodata": null,
+    "roi_pixels": 3727303,
+    "roi_window": [
+      0,
+      0,
+      2537,
+      3029
+    ],
+    "bands": {
+      "NDVI": {
+        "valid_pixels": 3314301,
+        "min": -0.9993631925281262,
+        "max": 0.9940030507735889,
+        "mean": 0.5114770327357262,
+        "roi_valid_ratio_pct": 88.73496466479918,
+        "east_west": {
+          "pairs": 3306171,
+          "equal": 9,
+          "ratio_pct": 0.0002722182246471825
+        },
+        "north_south": {
+          "pairs": 3304836,
+          "equal": 13,
+          "ratio_pct": 0.0003933629384332536
+        }
+      },
+      "NDBI": {
+        "valid_pixels": 3314301,
+        "min": -0.9722822993739332,
+        "max": 0.9943502824858805,
+        "mean": -0.23755122713816895,
+        "roi_valid_ratio_pct": 88.73496466479918,
+        "east_west": {
+          "pairs": 3306171,
+          "equal": 3,
+          "ratio_pct": 9.07394082157275e-05
+        },
+        "north_south": {
+          "pairs": 3304836,
+          "equal": 9,
+          "ratio_pct": 0.00027232818814609865
+        }
+      },
+      "NDWI": {
+        "valid_pixels": 3314301,
+        "min": -0.9993647232153116,
+        "max": 0.999658567120014,
+        "mean": -0.48158456266406113,
+        "roi_valid_ratio_pct": 88.73496466479918,
+        "east_west": {
+          "pairs": 3306171,
+          "equal": 6,
+          "ratio_pct": 0.000181478816431455
+        },
+        "north_south": {
+          "pairs": 3304836,
+          "equal": 7,
+          "ratio_pct": 0.00021181081300252115
+        }
+      },
+      "MNDWI": {
+        "valid_pixels": 3314301,
+        "min": -0.9991274401507487,
+        "max": 0.988306884619974,
+        "mean": -0.28986372330121707,
+        "roi_valid_ratio_pct": 88.73496466479918,
+        "east_west": {
+          "pairs": 3306171,
+          "equal": 6,
+          "ratio_pct": 0.000181478816431455
+        },
+        "north_south": {
+          "pairs": 3304836,
+          "equal": 8,
+          "ratio_pct": 0.0002420695005743099
+        }
+      }
+    }
+  },
+  "valid_ratio_and_grid_check": {
+    "tolerance_pt": 1.0,
+    "roi": "data/gis/boundaries/hanoi/hanoi_ROI_EPSG4326.shp",
+    "method": "GeoTIFF の格子を ROI の外接矩形まで広げて ROI をラスタ化し、画素中心が ROI 内の画素のうち NaN でない画素の割合（GeoTIFF の範囲外の画素は無効として数える）",
+    "lst": {
+      "geotiff_roi_valid_ratio_pct": 89.36115470086548,
+      "search_effective_roi_coverage_pct": 89.34830089659681,
+      "difference_pt": 0.012853804268672775,
+      "within_tolerance": true,
+      "grid_transform": [
+        30.0,
+        0.0,
+        437385.0,
+        0.0,
+        -30.0,
+        2512515.0
+      ],
+      "offset_pixels_east": 3084.0,
+      "offset_pixels_south": 4917.0,
+      "on_grid": true
+    },
+    "indices": {
+      "geotiff_roi_valid_ratio_pct": 88.73496466479918,
+      "search_effective_roi_coverage_pct": 88.72220055642612,
+      "difference_pt": 0.0127641083730623,
+      "within_tolerance": true,
+      "grid_transform": [
+        30.0,
+        0.0,
+        437385.0,
+        0.0,
+        -30.0,
+        2512515.0
+      ],
+      "offset_pixels_east": 3084.0,
+      "offset_pixels_south": 4917.0,
+      "on_grid": true
+    }
+  }
+}

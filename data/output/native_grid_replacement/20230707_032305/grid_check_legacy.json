@@ -1,0 +1,137 @@
+{
+  "legacy_lst": {
+    "path": "data/satellite/legacy_epsg4326/lst/2023/LST_Landsat8_20230707_032305Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "roi_pixels": 4015081,
+    "roi_window": [
+      0,
+      0,
+      2717,
+      3047
+    ],
+    "bands": {
+      "LST": {
+        "valid_pixels": 3595455,
+        "min": 23.726739120077525,
+        "max": 51.6948690738883,
+        "mean": 35.46467827123848,
+        "roi_valid_ratio_pct": 89.3675370434619,
+        "east_west": {
+          "pairs": 3586665,
+          "equal": 45673,
+          "ratio_pct": 1.273411372403054
+        },
+        "north_south": {
+          "pairs": 3584858,
+          "equal": 6868,
+          "ratio_pct": 0.19158359968512004
+        }
+      }
+    }
+  },
+  "legacy_indices": {
+    "path": "data/satellite/legacy_epsg4326/indices/2023/INDICES_Landsat8_20230707_032305Z.tif",
+    "crs": "EPSG:4326",
+    "pixel_size": [
+      0.00026949458523585647,
+      -0.00026949458523585647
+    ],
+    "origin": [
+      105.28803102204105,
+      21.385473316806156
+    ],
+    "width": 2717,
+    "height": 3047,
+    "dtype": "float64",
+    "nodata": null,
+    "roi_pixels": 4015081,
+    "roi_window": [
+      0,
+      0,
+      2717,
+      3047
+    ],
+    "bands": {
+      "NDVI": {
+        "valid_pixels": 3570184,
+        "min": -0.9993631925281262,
+        "max": 0.9940030507735889,
+        "mean": 0.5115631849441328,
+        "roi_valid_ratio_pct": 88.74271776833393,
+        "east_west": {
+          "pairs": 3561968,
+          "equal": 235693,
+          "ratio_pct": 6.6169319881593545
+        },
+        "north_south": {
+          "pairs": 3560019,
+          "equal": 20355,
+          "ratio_pct": 0.5717666113579731
+        }
+      },
+      "NDBI": {
+        "valid_pixels": 3570184,
+        "min": -0.9722822993739332,
+        "max": 0.9943502824858805,
+        "mean": -0.23750284431205343,
+        "roi_valid_ratio_pct": 88.74271776833393,
+        "east_west": {
+          "pairs": 3561968,
+          "equal": 235687,
+          "ratio_pct": 6.616763541952089
+        },
+        "north_south": {
+          "pairs": 3560019,
+          "equal": 20352,
+          "ratio_pct": 0.5716823421448032
+        }
+      },
+      "NDWI": {
+        "valid_pixels": 3570184,
+        "min": -0.9993647232153116,
+        "max": 0.999658567120014,
+        "mean": -0.48168237811823106,
+        "roi_valid_ratio_pct": 88.74271776833393,
+        "east_west": {
+          "pairs": 3561968,
+          "equal": 235690,
+          "ratio_pct": 6.616847765055722
+        },
+        "north_south": {
+          "pairs": 3560019,
+          "equal": 20351,
+          "ratio_pct": 0.5716542524070799
+        }
+      },
+      "MNDWI": {
+        "valid_pixels": 3570184,
+        "min": -0.9991274401507487,
+        "max": 0.988306884619974,
+        "mean": -0.2900149707060266,
+        "roi_valid_ratio_pct": 88.74271776833393,
+        "east_west": {
+          "pairs": 3561968,
+          "equal": 235690,
+          "ratio_pct": 6.616847765055722
+        },
+        "north_south": {
+          "pairs": 3560019,
+          "equal": 20351,
+          "ratio_pct": 0.5716542524070799
+        }
+      }
+    }
+  }
+}

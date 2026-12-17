@@ -76,11 +76,12 @@ DEFAULT_GEE_CONFIG_PATH = PROJECT_ROOT / "data" / "input" / "gee_calc_LST_info.c
 DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "data" / "output" / "air_temperature"
 OUTPUT_STEM = "air_temperature_lst_comparison"
 
-# 採用観測の LST GeoTIFF（LST のルートからの相対パス）。2024-11-30 は在庫の都合で 2023/ にある
+# 採用観測の LST GeoTIFF（LST のルートからの相対パス）。3観測とも Landsat の本来の格子で
+# 出力した版。2023/ にある 2024-11-30 の在庫（経緯度の格子の旧版）は使わない
 LST_RELATIVE_PATHS: dict[str, str] = {
     "2022-09-06T03:23:58": "2022/LST_Landsat8_20220906_032358Z.tif",
     "2023-07-07T03:23:05": "2023/LST_Landsat8_20230707_032305Z.tif",
-    "2024-11-30T03:23:36": "2023/LST_Landsat8_20241130_032336Z.tif",
+    "2024-11-30T03:23:36": "2024/LST_Landsat8_20241130_032336Z.tif",
 }
 
 # 観測所付近の LST を平均する窓の一辺の画素数（奇数）

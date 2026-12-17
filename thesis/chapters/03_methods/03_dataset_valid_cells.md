@@ -5,11 +5,12 @@
   - docs/02_methods/analysis_workflow.md @ 8ca1de52d1
   - docs/02_methods/calc_urban_params/ @ ed0d6ec9dd
   - docs/01_planning/urban_structure_parameters.md @ 9dd24dbf7b
-  - docs/03_results/satellite_only_analysis_results_cellbased.md @ ae500f4f08
+  - docs/03_results/satellite_only_analysis_results_cellbased.md @ c06cc63dca
   - docs/03_results/limited_analysis_results.md @ fb04a48fe4
   - docs/03_results/limited_analysis/limited_analysis_processing.md @ d9545a334c
   - docs/03_results/limited_analysis/limited_analysis_multicollinearity.md @ 5d2eaf93f2
-  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d3921da9bd
+  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ c8a08724a0
+  - docs/03_results/lst_native_grid_replacement_results.md @ 8d4baf2821
 -->
 
 ## 3.3　分析データセットと有効セル
@@ -39,6 +40,6 @@ LST と説明変数はセルごとに結合し，値が得られないセルは�
 
 多重共線性は分散拡大係数（VIF）で診断し，VIF が 10 を超える変数は共線性が高いとみなす目安[@S12]に従う．
 
-分光指数は，NDVI と NDWI の構造的な相関（3.1.2 項）により，両方を用いると VIF が 10 を大きく超える．「衛星＋公開GISデータ」のシナリオで水指数の扱いを変えた構成を，比較用の観測（2023 年 7 月 7 日）の同じセルで比べたところ，NDWI を MNDWI に替えても共線性は解消しなかった．NDVI と NDBI を含めると，NDWI と MNDWI はどちらもそれ以上の情報として緑と赤の反射率の比しか加えないためである（付録 B）．そこで，このシナリオでは NDWI を用いず，水域は土地被覆の水域の面積率で表す．主採用の観測で NDWI を加えた場合との違いは，感度分析（3.6.3 項）で確かめる．残した NDVI の寄与は，植生だけでなく，除いた NDWI が表していた地表の湿り気も含めた寄与として読む．相関の強い変数の一方を除くときに Dormann らが勧める読み方である．ただし，LST との関係を実際に担っていたのが除いた NDWI の側である可能性は否定できない[@S12]．「衛星データのみ」のシナリオでは，水域を代わりに表す変数が無いため NDVI・NDBI・NDWI の 3 つを用い，NDVI と NDWI の係数と寄与は個別に読まない．
+分光指数は，NDVI と NDWI の構造的な相関（3.1.2 項）により，両方を用いると VIF が 10 を大きく超える．「衛星＋公開GISデータ」のシナリオで水指数の扱いを変えた構成を，比較用の観測（2023 年 7 月 7 日）の同じセルで比べたところ，NDWI を MNDWI に替えても共線性は解消しなかった．NDVI と NDBI を含めると，NDWI と MNDWI はどちらもそれ以上の情報として緑と赤の反射率の比しか加えないためである（付録 B）．そこで，このシナリオでは NDWI を用いず，水域は土地被覆の水域の面積率で表す．なお，水指数の扱いの比較と付録 B の確認は，比較用の観測の LST と分光指数を経緯度の格子（EPSG:4326）へ再サンプリングして出力した版による（他の分析は元の格子のまま出力した版による．3.1 節）．共線性は指数の定義から生じるため，格子の違いで結論は変わらないと考えられるが，元の格子の版では確かめていない．主採用の観測で NDWI を加えた場合との違いは，感度分析（3.6.3 項）で確かめる．残した NDVI の寄与は，植生だけでなく，除いた NDWI が表していた地表の湿り気も含めた寄与として読む．相関の強い変数の一方を除くときに Dormann らが勧める読み方である．ただし，LST との関係を実際に担っていたのが除いた NDWI の側である可能性は否定できない[@S12]．「衛星データのみ」のシナリオでは，水域を代わりに表す変数が無いため NDVI・NDBI・NDWI の 3 つを用い，NDVI と NDWI の係数と寄与は個別に読まない．
 
 土地被覆クラス別面積率は 7 クラスの和が 1 になるため，ROI で最も大きな割合を占める農地を基準のクラスとして除く．また，ハノイ市の GLC_FCS30D には裸地が現れず値がすべて 0 になるため，裸地も除く．残る 5 クラスを用いる（@tbl:urban_parameters）．有効画素率は，セルの信頼度を判別するための補助的な値であり，説明変数には用いない．

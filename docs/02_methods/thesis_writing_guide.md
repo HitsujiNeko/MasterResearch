@@ -1,6 +1,6 @@
 # 修士論文 執筆規約
 
-**最終更新**: 2026-12-10  
+**最終更新**: 2026-12-15  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [task-workflow.md](../../.github/task-workflow.md), [CodingRule.md](CodingRule.md), [literature_management_guide.md](../04_archive/literature_management_guide.md)  
 **前提知識**: Markdown の基本記法、コマンドラインでの Python 実行
 
@@ -225,7 +225,8 @@ $$ \mathrm{LST} = \beta_0 + \beta_1 \mathrm{NDVI} $$ {#eq:model}
 | 図 | 生成するもの | 出力 |
 |---|---|---|
 | RQ1 の平均絶対 SHAP、RQ2 の主指標と SHAP の割合、RQ3 のシナリオの差と補正 t 区間 | `src/visualization/thesis_results_figures.py` | `rq1_shap_importance.png`・`rq2_relative_rmse.png`・`rq2_shap_share.png`・`rq3_scenario_difference.png` |
-| 主採用の観測の LST の分布図 | `scripts/make_thesis_lst_map.py`（ヘッドレス PyQGIS） | `lst_landsat8_hanoi_20220906_032358.png` |
+| 主採用の観測の LST の分布図（4.1 節） | `scripts/make_thesis_lst_map.py`（ヘッドレス PyQGIS） | `lst_landsat8_hanoi_20220906_032358.png` |
+| 比較用の観測の LST の分布図（付録） | 同上（`--observation` で観測を選び、`--stretch` で色の段階を観測の分布に合わせる） | `lst_landsat8_hanoi_20230707_032305.png`・`lst_landsat8_hanoi_20241130_032336.png` |
 | 説明変数の分布図（300 m・RQ2 の全域の有効セル） | `src/visualization/thesis_parameter_maps.py` | `urban_parameters_all_300m.png` |
 
 ```bash
@@ -251,7 +252,11 @@ python -c "import geopandas as gpd; gpd.read_file('data/gis/survey/hanoi_survey_
 
 ```powershell
 & "C:\OSGeo4W\bin\python-qgis-ltr.bat" -m scripts.make_thesis_lst_map <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg
+& "C:\OSGeo4W\bin\python-qgis-ltr.bat" -m scripts.make_thesis_lst_map <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg --observation 20230707_032305 --stretch
+& "C:\OSGeo4W\bin\python-qgis-ltr.bat" -m scripts.make_thesis_lst_map <repo_root> --survey-extent {一時フォルダ}/survey_extent_4326.gpkg --observation 20241130_032336 --stretch
 ```
+
+主採用の観測の図は、スタイル（`qgis/styles/lst_colorramp.qml`）の 20〜50 °C の色の段階のまま描く。比較用の観測の図は、`--stretch` で同じ配色を観測ごとの範囲に割り当て直す（GeoTIFF の有効画素の LST の平均を四捨五入した値を中心に、標準偏差を切り上げた整数 °C の間隔で 7 段。GeoTIFF には ROI の外の画素も少し含まれるが、平均・標準偏差への影響は小さい）。乾季の観測は LST の分布が 20〜50 °C の一部に偏り、スタイルのままでは空間の違いが読めないためである。色の段階の範囲は観測ごとに違うため、図の間で色を比べない。
 
 ### 7.2 論文専用の図（`thesis/figures/`）の生成
 

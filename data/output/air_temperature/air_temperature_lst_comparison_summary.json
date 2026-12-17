@@ -1,11 +1,11 @@
 {
   "provenance": {
     "script": "src.analysis.compare_air_temperature_lst",
-    "executed_at": "2026-12-05T07:43:02.189866+00:00",
+    "executed_at": "2026-12-14T13:56:24.910181+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "253c7c1daa8a4a7c0fff30ef70b2add37d83ff84",
+      "commit": "0c87b04fa9b75be7253cc8047c81111bd49e449b",
       "dirty": false
     },
     "code": {
@@ -17,15 +17,19 @@
       "files": [
         {
           "path": "src/analysis/compare_air_temperature_lst.py",
-          "sha256": "f83b91beb2edc06e8dd09d08c15e8137b1eff1a0645e083784c988ef91abb8fc"
+          "sha256": "f1debf5d9f7ee945dfcb33d6c1a2edafa4264fbfd830a04315388af647d9aa6e"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",
-          "sha256": "e643b4021b71493ca7043ba732e969b62dcc03f098df0578498d91ac2fe99aab"
+          "sha256": "0d75e0d2f7a4fae085c4da9209e6eb57e0adedf5357220a403bb9b84863150f7"
         },
         {
           "path": "src/common/__init__.py",
           "sha256": "fcafc3f7af68130e9d75ab5f0477e718f8724ef543e0b4665e0e46d0a4001825"
+        },
+        {
+          "path": "src/common/agreement.py",
+          "sha256": "96c5b2db3b577d47fa59ac5cdda3086690d6d410db52eaa35fc70676897903a2"
         },
         {
           "path": "src/common/analysis_dataset.py",
@@ -37,43 +41,75 @@
         },
         {
           "path": "src/common/analysis_runs.py",
-          "sha256": "0630a624dea648b9191bba6c4b4d4860affd1a7858c2b69dfb970a2bd4e70794"
+          "sha256": "1a0e38a5def99e7a2b7e40e3fcbbe1eff403751e5f585399cbdb7c8edd043e1b"
         },
         {
           "path": "src/common/array_lookup.py",
           "sha256": "b48824767dfad6e1ef909335d4dbeb240e3d5bd007ef404605a0bca5c065033a"
         },
         {
+          "path": "src/common/common_evaluation_repeat.py",
+          "sha256": "2ade0bc640fa99ab604595b5a1f20df2db783f01d20c6ae455f24055e4a79a60"
+        },
+        {
+          "path": "src/common/common_evaluation_set.py",
+          "sha256": "4b7d36698d3b86fa685bca9f6013d44c306f222424a0bc680b96c8add6fc3780"
+        },
+        {
           "path": "src/common/config.py",
-          "sha256": "2d46eb0915718b748af2b090f65f6cf835597769e43d2f75030ae91dff3b51ca"
+          "sha256": "73a272e31aed2b942c9d68e033bd4d8e3f3e2ae0a1569c80a93af19ed7d58322"
         },
         {
           "path": "src/common/console.py",
-          "sha256": "1c4c861aa075c687d6676684c87469a276666f4db5fdfb88ba55dd8e697fc678"
+          "sha256": "71104d1b15e1d4d8822f0f90e8b5d2c4c758792ee6abe81866b2b6d743be9371"
         },
         {
           "path": "src/common/cv_paired_comparison.py",
           "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
         },
         {
+          "path": "src/common/dataset_tables.py",
+          "sha256": "48913bb5cb6e532c34cdbf4d4308795e441f3a5361b624aef87612fd4e14b3cc"
+        },
+        {
           "path": "src/common/env_file.py",
           "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
         },
         {
+          "path": "src/common/esri_lulc_classes.py",
+          "sha256": "2dca114b0aaef0a6c9efdc2bb55d549ae5fd3789168eb39c8bb402b8e32ae085"
+        },
+        {
           "path": "src/common/evaluation_cells.py",
-          "sha256": "50ac9aae040566e187ff8b870365d337e1c2092730b53a91cce75c1107e2cdde"
+          "sha256": "2d6aae87493504ced9a9ab16367af29240c7d7d973c397ffaec39f729edf4866"
+        },
+        {
+          "path": "src/common/evaluation_results.py",
+          "sha256": "8bc0ce10e334a73e917465b38a26e1fe29f0e8d0030022a917b229add48bb33a"
         },
         {
           "path": "src/common/gdal_tools.py",
-          "sha256": "c38f4bbaf5c4e87d8f2c2f236d7428b7a576c09e64058273aac3f5c9d73e7bd4"
+          "sha256": "c679dab29478364bf2fb6f01628b6d8b49b7017b7d6965ffa3f62d82b9a1c183"
         },
         {
           "path": "src/common/gee.py",
-          "sha256": "1b31ecac8175681b3494a581e0483c4e6e0f70ada89fe98801b83b87c360b78f"
+          "sha256": "7e82e552a0056f63f5c50c0f2f45fa69a77e209c0091c347d7d4f62de2824ff6"
+        },
+        {
+          "path": "src/common/gee_indices.py",
+          "sha256": "65018d1abcbb55b13958c7f9c4919a141b607329ac40974f58824059ff43f9da"
+        },
+        {
+          "path": "src/common/gee_landsat.py",
+          "sha256": "79b9099ef005c063b10cce9238b5d3b6fbc2667b8cf26ec2becbccbfb635db32"
         },
         {
           "path": "src/common/gee_raster.py",
           "sha256": "19fbae04a1e5ae00a4d3c1d3ef7888063c5d94accf36616a21f0249f04fefc6a"
+        },
+        {
+          "path": "src/common/gee_scene_export.py",
+          "sha256": "12466c92ee40ef236c08a2920dcdd7d356e4140603434a5df1571df74c05c668"
         },
         {
           "path": "src/common/geo_metadata.py",
@@ -84,12 +120,28 @@
           "sha256": "ec6ac9c7f3cc82c22616e3520e3d6c51b0acf5cbaad5a16889c7d0446dd4bb5e"
         },
         {
+          "path": "src/common/glc_fcs30d_classes.py",
+          "sha256": "544adcc9656a006b6a0d2f8a48330deb7b1e6a36d99e2c0647d7558c23c27b2c"
+        },
+        {
           "path": "src/common/http_fetch.py",
-          "sha256": "25362714136b382b2ebbf239a68fec2b9f8afdd5cde01447c9f3e9a53966b929"
+          "sha256": "3bfa55faaabfb21986a396c7f25e0b87d09966e0c4fcc6daedecae3fe7f0d7a5"
+        },
+        {
+          "path": "src/common/isd_stations.py",
+          "sha256": "ad13e4a572707a793c327a524b73ea55ed32e12457f794a26dd14cd0370621ae"
+        },
+        {
+          "path": "src/common/jrc_gsw_bands.py",
+          "sha256": "ed511bce87ec51d68ad28d0b81bd952cf568c4c4c4d333d1aa0260a1d58133f3"
         },
         {
           "path": "src/common/log_setup.py",
-          "sha256": "f94373ef1a6d004fe6014216881d2cc76028b2f78edab8405adcf5ec04702989"
+          "sha256": "c63a6483989bbbaef6e91fdc00dd88e80195044ff2ac1e23ec7922fec0ad9dd1"
+        },
+        {
+          "path": "src/common/lst_emissivity_plan.py",
+          "sha256": "7da684c7b2bd454274af41c3bbdc7c9f171f882214cbfaa03cf53f74c03b038a"
         },
         {
           "path": "src/common/lulc_classes.py",
@@ -109,7 +161,7 @@
         },
         {
           "path": "src/common/raster_area.py",
-          "sha256": "1e155a11f6f43be2f0b0c5de2938087597acbdfcc96b3a1ef801b978487e6a29"
+          "sha256": "d618e1e18bbd039853711f3d488b42fa880209942bcb9afefb6be30e2b408f31"
         },
         {
           "path": "src/common/raster_classes.py",
@@ -121,7 +173,7 @@
         },
         {
           "path": "src/common/raster_stats.py",
-          "sha256": "7026e8034df3ccbc597c717478720f27587216a5b4ef73ef38bf9d83b91deb4e"
+          "sha256": "d852e97ed1664b81586d4fd1cc30427a70a6530d52000f8cac1ab14ec8e4e86e"
         },
         {
           "path": "src/common/regression_models.py",
@@ -133,11 +185,31 @@
         },
         {
           "path": "src/common/roi.py",
-          "sha256": "69cd9c1fb1fd3550b371e03c0419713e27293e1f37e0a9b0acff94fde4e26dc4"
+          "sha256": "9bdfa87c01aeb3da8465172b32b7c8f8ea86394fdd79b44d09da20b8474b3463"
+        },
+        {
+          "path": "src/common/rq3_defaults.py",
+          "sha256": "5b9e330f75ea89062b948a7585d08434e754f3886ab150f991d4b41ed011688e"
+        },
+        {
+          "path": "src/common/rq3_limited.py",
+          "sha256": "11cab0f66cecca54c09f85649a15d44922ffe9d0b2f669aa9946394360a59098"
+        },
+        {
+          "path": "src/common/rq3_satellite_only.py",
+          "sha256": "a1cf7c376ddcc93bb785c020ee45e1a6b979659455d60dc0cd78460cee94dc80"
+        },
+        {
+          "path": "src/common/run_comparison.py",
+          "sha256": "59d9a8cc15807ce67b5bffb08a08973c881aa1cdbfeb90eeb9ff695092ca5532"
         },
         {
           "path": "src/common/run_parameters.py",
-          "sha256": "bbe171020c05b2a618a3149408409c4f9d63b1e21cab8db57e2b37f5ce7ad558"
+          "sha256": "f65402615ed2bb7f4efaf0d906db7030d1d918d4ab61fd42cbaf0d5636b16a30"
+        },
+        {
+          "path": "src/common/run_summary_tables.py",
+          "sha256": "70fe3dd1dee5c03b59bad98e50826580874ee306ceb8e267468ff22e241dbbbe"
         },
         {
           "path": "src/common/semivariogram.py",
@@ -145,11 +217,11 @@
         },
         {
           "path": "src/common/shap_report.py",
-          "sha256": "11a80b8a1b027b4b70a3c659051b21e7a7d1388ffc543685f149008eeb2b967f"
+          "sha256": "b183e72a076d0760b62b0ab2346ef2b6d61c49c4f0030538591e796a2f6717cc"
         },
         {
           "path": "src/common/spatial_cv.py",
-          "sha256": "9b11787fc5b15449a9895b76f2ece33489ce41eb5ceead9301dc9fad2799debe"
+          "sha256": "84a35bb413179285d217a6410722d9879bff321fbe8aea5cee3604169e30dfd5"
         },
         {
           "path": "src/common/spatial_points.py",
@@ -161,7 +233,11 @@
         },
         {
           "path": "src/common/summary.py",
-          "sha256": "375fc5e3fea83458f5ceefe593d01076de2d94bf086b1da025ec629fad07a4ae"
+          "sha256": "fc17b0d1b4782b0d62e4b9d172ad889b0b5cbae70ac5d2193c32f110484b38d3"
+        },
+        {
+          "path": "src/common/water_comparison.py",
+          "sha256": "d094d5f4afcb9ad0a7b68ca30f744ad123b3b5ba102a4aeb74faed36c20aee3a"
         }
       ]
     },
@@ -195,7 +271,7 @@
       },
       {
         "path": "data/satellite/lst/2023/LST_Landsat8_20230707_032305Z.tif",
-        "sha256": "42218abbca6adbbd24714e23212490f5ed82243d9f90084b793c2f2acb1ac71b"
+        "sha256": "41c30aee2306bc699e8125669879fbd085ee85cac33a34ade8193610481caa09"
       },
       {
         "path": "data/input/air_temperature/isd/48820099999_20230707.csv",
@@ -206,8 +282,8 @@
         "sha256": "ae0ca111c5e2f8284e68298a87e74b3e7f43fc38b122933fcf625daeb925a414"
       },
       {
-        "path": "data/satellite/lst/2023/LST_Landsat8_20241130_032336Z.tif",
-        "sha256": "1b2e087d7a147a1316d23a82984f8f05c833042f6ca686d199a2d52102d9fc56"
+        "path": "data/satellite/lst/2024/LST_Landsat8_20241130_032336Z.tif",
+        "sha256": "356695a4390914c5fb532b6a4b6b8bce87d803036dd283839747e0f1f6849ed2"
       },
       {
         "path": "data/input/air_temperature/isd/48820099999_20241130.csv",
@@ -228,7 +304,7 @@
     "lst_paths": {
       "2022-09-06T03:23:58": "data/satellite/lst/2022/LST_Landsat8_20220906_032358Z.tif",
       "2023-07-07T03:23:05": "data/satellite/lst/2023/LST_Landsat8_20230707_032305Z.tif",
-      "2024-11-30T03:23:36": "data/satellite/lst/2023/LST_Landsat8_20241130_032336Z.tif"
+      "2024-11-30T03:23:36": "data/satellite/lst/2024/LST_Landsat8_20241130_032336Z.tif"
     },
     "lst_window_size": 3,
     "lst_std": "母標準偏差（ddof=0）",

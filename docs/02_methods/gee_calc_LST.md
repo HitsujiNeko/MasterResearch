@@ -1,6 +1,6 @@
 # gee_calc_LST.py 仕様（Landsat 8 / 9 LST）
 
-**最終更新**: 2026-12-02  
+**最終更新**: 2026-12-14  
 **関連ドキュメント**:  
 
 - 処理結果レポート → [calc_LST_report.md](calc_LST_report.md)  
@@ -240,7 +240,8 @@ python -m src.gee.gee_export_lst_emissivity_variants --observation-datetime 2022
 既定の出力（`output_epsg`・30 m）では、GEE が Landsat の本来の格子（UTM 48N・30 m）から EPSG:4326 の格子へ
 **最近傍法で再サンプリング**する。画素の大きさが合わないため一部の画素が隣へ複製され、主採用の観測の NDVI では
 東西に隣り合う画素の 6.62% が同じ値になっていた。そこで主採用の観測（`2022-09-06T03:23:58`）の LST・分光指数と、
-8.3 の NDVI 版・EM0 版の LST と放射率は、本来の格子で出力し直した。比較の結果は
+8.3 の NDVI 版・EM0 版の LST と放射率は、本来の格子で出力し直した。続いて、観測の比較に用いる比較用の2観測
+（`2023-07-07T03:23:05`・`2024-11-30T03:23:36`）の LST・分光指数も本来の格子で出力し直した。比較の結果は
 [lst_native_grid_replacement_results.md](../03_results/lst_native_grid_replacement_results.md) に記す。
 
 - 格子は SR の反射バンド（`SR_B4`）の投影（座標系と `crsTransform`）から取り、`Export.image.toDrive` に `crs` と
@@ -258,9 +259,15 @@ python -m src.gee.gee_export_lst_emissivity_variants --observation-datetime 2022
   先の観測のタスクだけが起動し、結果 CSV に記録されない）。結果 CSV に格子の列（`native_grid_crs`・`native_grid_transform`）を加える
 - `gee_export_lst_emissivity_variants.py` では、タスクの一覧 JSON の既定の出力先を
   `data/output/native_grid_replacement/{YYYYMMDD_HHMMSS}/` に分け、`output_epsg`・`scale_m` の代わりに格子（`native_grid`）を記録する
-- 既定の挙動は変えていない。主採用の観測以外（観測の比較に用いた観測など）は、旧格子の出力のままである
+- 既定の挙動は変えていない。本来の格子で出力し直したのは、主採用の観測と比較用の2観測だけである。
+  観測の選定で比べたその他の観測は、旧格子の出力のままである
+- 出力した GeoTIFF の範囲は ROI の外接矩形ではなく、有効画素のある範囲で切られる（観測ごとに高さが違う）。
+  ROI 内の有効画素率を GeoTIFF から求めるときは、格子を ROI の外接矩形まで広げ、範囲外の画素を無効として数える
+  （GeoTIFF の範囲内だけを分母にすると約 3 pt 高く出る）
 
 ```bash
 python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --native-grid --target-observation-datetimes 2022-09-06T03:23:58 --output-csv-path data/output/native_grid_replacement/20220906_032358/gee_search_satellite_data_results.csv
 python -m src.gee.gee_export_lst_emissivity_variants --observation-datetime 2022-09-06T03:23:58 --native-grid
+python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --native-grid --target-observation-datetimes 2023-07-07T03:23:05 --output-csv-path data/output/native_grid_replacement/20230707_032305/gee_search_satellite_data_results.csv
+python -m src.gee.gee_search_satellite_data --config-path data/input/gee_search_info_2022to2024.csv --export --native-grid --target-observation-datetimes 2024-11-30T03:23:36 --output-csv-path data/output/native_grid_replacement/20241130_032336/gee_search_satellite_data_results.csv
 ```

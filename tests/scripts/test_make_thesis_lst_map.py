@@ -218,6 +218,24 @@ class TestStretchedStops:
         assert stops == sorted(stops)
         assert len(set(stops)) == 7
 
+    def test_offset_of_rounded_center_is_covered(self) -> None:
+        """四捨五入した中心が平均からずれる場合も、両端は平均 ± 3 標準偏差を含む。
+
+        平均 30.25 °C・標準偏差 3 °C では、中心は 30 °C になる。間隔を標準偏差の切り上げ
+        （3 °C）にすると上端は 39 °C で、平均 + 3 標準偏差（39.25 °C）に届かない。
+        """
+        stops = target.stretched_stops(30.25, 3.0)
+        assert stops[0] <= 30.25 - 9.0
+        assert stops[-1] >= 30.25 + 9.0
+        assert stops == [18, 22, 26, 30, 34, 38, 42]
+
+    @pytest.mark.parametrize("mean", [20.5, 21.5, 30.49, 30.51, -0.5])
+    def test_half_degree_centers_are_covered(self, mean: float) -> None:
+        """中心がちょうど 0.5 °C ずれる境界（偶数への丸めを含む）でも両端が範囲を含む。"""
+        stops = target.stretched_stops(mean, 2.0)
+        assert stops[0] <= mean - 6.0
+        assert stops[-1] >= mean + 6.0
+
     def test_step_is_at_least_one_degree(self) -> None:
         """標準偏差が 1 °C 未満でも、間隔は 1 °C にとどめる（凡例を整数で読めるようにする）。"""
         assert target.stretched_stops(10.4, 0.2) == [7, 8, 9, 10, 11, 12, 13]

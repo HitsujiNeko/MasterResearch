@@ -139,9 +139,10 @@ def stretched_stops(
 ) -> list[int]:
     """色の段階の値（°C の整数）を、平均を中心に標準偏差に合わせた間隔で作る。
 
-    間隔は標準偏差を切り上げた整数（1 °C 以上）とし、四捨五入した平均の両側に
-    ``steps_per_side`` 段ずつ置く。間隔が標準偏差以上なので、両端は平均 ±
-    ``steps_per_side`` × 標準偏差を必ず含む。凡例を整数で読めるよう、値は整数にそろえる。
+    四捨五入した平均を中心とし、その両側に ``steps_per_side`` 段ずつ置く。間隔は、
+    標準偏差に「中心と平均のずれ ÷ ``steps_per_side``」を加えた値を切り上げた整数
+    （1 °C 以上）とする。中心が平均からずれても、両端は平均 ± ``steps_per_side`` ×
+    標準偏差を必ず含む。凡例を整数で読めるよう、値は整数にそろえる。
 
     Args:
         mean: LST の平均（°C）。
@@ -156,8 +157,9 @@ def stretched_stops(
         raise ValueError(f"平均が有限の値ではありません: {mean}")
     if not (math.isfinite(std) and std > 0):
         raise ValueError(f"標準偏差は正の値にしてください: {std}")
-    step = max(1, math.ceil(std))
     center = round(mean)
+    # 中心のずれの分だけ間隔を広げ、片側の端が平均 ± k × 標準偏差に届かなくなるのを防ぐ
+    step = max(1, math.ceil(std + abs(center - mean) / steps_per_side))
     return [center + step * k for k in range(-steps_per_side, steps_per_side + 1)]
 
 

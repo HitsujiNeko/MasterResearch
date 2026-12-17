@@ -1,0 +1,5 @@
+dataset,scope,cell_count,undetermined_cell_count,exists_cell_count,coverage_and_density_positive,coverage_positive_density_zero,coverage_zero_density_positive,no_building_cell_count,footprint_cell_count,footprint_cell_count_above_min_area,false_positive_count,miss_count,miss_share_of_no_building,tiny_overlap_count
+fine10,roi_all,3739454,0,957536,721840,118355,117341,2781918,1120587,1118418,27,160913,0.05784246695984569,2165
+fine10,valid_population,3446608,0,923252,695592,115192,112468,2523356,1079288,1077213,26,153989,0.0610254755967846,2073
+fine5,roi_all,3739454,0,1021036,820219,181855,18962,2718418,1120587,1118418,27,97413,0.03583444488669513,2165
+fine5,valid_population,3446610,0,984141,789769,176078,18294,2462469,1079290,1077215,26,93102,0.03780839474527395,2073

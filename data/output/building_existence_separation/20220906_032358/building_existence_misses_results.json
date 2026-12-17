@@ -1,0 +1,433 @@
+{
+  "description": "BUILD_EXISTS（BUILD_COV > 0 OR BUILD_DEN > 0）と、GBA の建物フットプリントがセルにかかる面積（建物とセルの交差面積の合計。建物同士の重なりは二重に数える）の突き合わせ。",
+  "definitions": {
+    "footprint_cell_count": "交差面積が 0 を超えるセル",
+    "false_positive_count": "BUILD_EXISTS = 1 で交差面積が 0 のセル",
+    "miss_count": "BUILD_EXISTS = 0 で交差面積が min_overlap_area_m2 を超えるセル",
+    "tiny_overlap_count": "BUILD_EXISTS = 0 で交差面積が 0 より大きく下限以下のセル",
+    "roi_all": "データセットの全セル（ROI）",
+    "valid_population": "主結果の有効母集団（build_valid_population・WorldPop2020・roi・LST_VALID_RATIO >= 0.5）"
+  },
+  "scale_m": 30,
+  "crs": "EPSG:5897",
+  "min_overlap_area_m2": 0.01,
+  "buildings": {
+    "path": "data/gis/buildings/hanoi_gba_buildings.gpkg",
+    "layer": "buildings",
+    "n_features": 3071511,
+    "n_polygons": 3071523,
+    "footprint_cells_total": 1120587
+  },
+  "datasets": {
+    "fine10": {
+      "dataset_path": "data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg",
+      "roi_all": {
+        "cell_count": 3739454,
+        "undetermined_cell_count": 0,
+        "exists_cell_count": 957536,
+        "coverage_and_density_positive": 721840,
+        "coverage_positive_density_zero": 118355,
+        "coverage_zero_density_positive": 117341,
+        "no_building_cell_count": 2781918,
+        "footprint_cell_count": 1120587,
+        "footprint_cell_count_above_min_area": 1118418,
+        "false_positive_count": 27,
+        "miss_count": 160913,
+        "miss_share_of_no_building": 0.05784246695984569,
+        "tiny_overlap_count": 2165,
+        "miss_area_m2": {
+          "mean": 18.897556415270103,
+          "q10": 0.6409740116364812,
+          "q25": 3.1932728508413604,
+          "q50": 11.122506874907495,
+          "q75": 26.758099937396494,
+          "q90": 46.888810840775385,
+          "max": 432.45514136591123
+        },
+        "miss_area_share_of_cell": {
+          "mean": 0.020997284905855666,
+          "q10": 0.0007121933462627568,
+          "q25": 0.0035480809453792895,
+          "q50": 0.01235834097211944,
+          "q75": 0.029731222152662773,
+          "q90": 0.05209867871197266,
+          "max": 0.48050571262879027
+        }
+      },
+      "valid_population": {
+        "cell_count": 3446608,
+        "undetermined_cell_count": 0,
+        "exists_cell_count": 923252,
+        "coverage_and_density_positive": 695592,
+        "coverage_positive_density_zero": 115192,
+        "coverage_zero_density_positive": 112468,
+        "no_building_cell_count": 2523356,
+        "footprint_cell_count": 1079288,
+        "footprint_cell_count_above_min_area": 1077213,
+        "false_positive_count": 26,
+        "miss_count": 153989,
+        "miss_share_of_no_building": 0.0610254755967846,
+        "tiny_overlap_count": 2073,
+        "miss_area_m2": {
+          "mean": 18.988745006481736,
+          "q10": 0.6453275269338792,
+          "q25": 3.2116608910129223,
+          "q50": 11.159729588680268,
+          "q75": 26.845683596849113,
+          "q90": 47.077052887255135,
+          "max": 432.45514136591123
+        },
+        "miss_area_share_of_cell": {
+          "mean": 0.02109860556275749,
+          "q10": 0.0007170305854820878,
+          "q25": 0.0035685121011254694,
+          "q50": 0.012399699542978076,
+          "q75": 0.029828537329832348,
+          "q90": 0.0523078365413946,
+          "max": 0.48050571262879027
+        }
+      }
+    },
+    "fine5": {
+      "dataset_path": "data/output/datasets/dataset_limited_20220906_032358_bf5_hanoi_30m.gpkg",
+      "roi_all": {
+        "cell_count": 3739454,
+        "undetermined_cell_count": 0,
+        "exists_cell_count": 1021036,
+        "coverage_and_density_positive": 820219,
+        "coverage_positive_density_zero": 181855,
+        "coverage_zero_density_positive": 18962,
+        "no_building_cell_count": 2718418,
+        "footprint_cell_count": 1120587,
+        "footprint_cell_count_above_min_area": 1118418,
+        "false_positive_count": 27,
+        "miss_count": 97413,
+        "miss_share_of_no_building": 0.03583444488669513,
+        "tiny_overlap_count": 2165,
+        "miss_area_m2": {
+          "mean": 6.624081255438996,
+          "q10": 0.27705323227731493,
+          "q25": 1.3323113329746106,
+          "q50": 4.465840794664292,
+          "q75": 9.459039079156748,
+          "q90": 15.420143153641453,
+          "max": 154.3174143837417
+        },
+        "miss_area_share_of_cell": {
+          "mean": 0.007360090283821105,
+          "q10": 0.0003078369247525721,
+          "q25": 0.0014803459255273452,
+          "q50": 0.004962045327404768,
+          "q75": 0.010510043421285276,
+          "q90": 0.01713349239293495,
+          "max": 0.171463793759713
+        }
+      },
+      "valid_population": {
+        "cell_count": 3446610,
+        "undetermined_cell_count": 0,
+        "exists_cell_count": 984141,
+        "coverage_and_density_positive": 789769,
+        "coverage_positive_density_zero": 176078,
+        "coverage_zero_density_positive": 18294,
+        "no_building_cell_count": 2462469,
+        "footprint_cell_count": 1079290,
+        "footprint_cell_count_above_min_area": 1077215,
+        "false_positive_count": 26,
+        "miss_count": 93102,
+        "miss_share_of_no_building": 0.03780839474527395,
+        "tiny_overlap_count": 2073,
+        "miss_area_m2": {
+          "mean": 6.641896635052285,
+          "q10": 0.27630132565900906,
+          "q25": 1.3345460638466582,
+          "q50": 4.471319804836291,
+          "q75": 9.473143207623135,
+          "q90": 15.456825576199344,
+          "max": 154.3174143837417
+        },
+        "miss_area_share_of_cell": {
+          "mean": 0.007379885150058094,
+          "q10": 0.0003070014729544545,
+          "q25": 0.0014828289598296201,
+          "q50": 0.004968133116484768,
+          "q75": 0.010525714675136816,
+          "q90": 0.017174250640221492,
+          "max": 0.171463793759713
+        }
+      }
+    }
+  },
+  "outputs": {
+    "misses_csv": "data/output/building_existence_separation/20220906_032358/building_existence_misses.csv"
+  },
+  "provenance": {
+    "script": "src.analysis.building_existence_separation",
+    "executed_at": "2026-12-17T09:55:20.181381+00:00",
+    "python_version": "3.11.15",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "git": {
+      "commit": "443c97533ccc02a81fc7a18ff2756f7bf139aee9",
+      "dirty": false
+    },
+    "code": {
+      "watch_paths": [
+        "src/analysis/building_existence_separation.py",
+        "src/common",
+        "src/analysis/urban_params/canonical_grid.py",
+        "src/common/rq3_limited.py"
+      ],
+      "files": [
+        {
+          "path": "src/analysis/building_existence_separation.py",
+          "sha256": "efd6f321ab07b1d7e2f5996add59471cfffc2dbfcd5963e25f29f94f619e841f"
+        },
+        {
+          "path": "src/analysis/urban_params/canonical_grid.py",
+          "sha256": "0d75e0d2f7a4fae085c4da9209e6eb57e0adedf5357220a403bb9b84863150f7"
+        },
+        {
+          "path": "src/common/__init__.py",
+          "sha256": "fcafc3f7af68130e9d75ab5f0477e718f8724ef543e0b4665e0e46d0a4001825"
+        },
+        {
+          "path": "src/common/agreement.py",
+          "sha256": "96c5b2db3b577d47fa59ac5cdda3086690d6d410db52eaa35fc70676897903a2"
+        },
+        {
+          "path": "src/common/analysis_dataset.py",
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
+        },
+        {
+          "path": "src/common/analysis_plots.py",
+          "sha256": "4004fa79ad1205aad51931e4a47d149b86a8d225c5cedf03dd85a4b3184513d2"
+        },
+        {
+          "path": "src/common/analysis_runs.py",
+          "sha256": "1a0e38a5def99e7a2b7e40e3fcbbe1eff403751e5f585399cbdb7c8edd043e1b"
+        },
+        {
+          "path": "src/common/array_lookup.py",
+          "sha256": "b48824767dfad6e1ef909335d4dbeb240e3d5bd007ef404605a0bca5c065033a"
+        },
+        {
+          "path": "src/common/common_evaluation_repeat.py",
+          "sha256": "2ade0bc640fa99ab604595b5a1f20df2db783f01d20c6ae455f24055e4a79a60"
+        },
+        {
+          "path": "src/common/common_evaluation_set.py",
+          "sha256": "4b7d36698d3b86fa685bca9f6013d44c306f222424a0bc680b96c8add6fc3780"
+        },
+        {
+          "path": "src/common/config.py",
+          "sha256": "73a272e31aed2b942c9d68e033bd4d8e3f3e2ae0a1569c80a93af19ed7d58322"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "71104d1b15e1d4d8822f0f90e8b5d2c4c758792ee6abe81866b2b6d743be9371"
+        },
+        {
+          "path": "src/common/cv_paired_comparison.py",
+          "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
+        },
+        {
+          "path": "src/common/dataset_tables.py",
+          "sha256": "48913bb5cb6e532c34cdbf4d4308795e441f3a5361b624aef87612fd4e14b3cc"
+        },
+        {
+          "path": "src/common/env_file.py",
+          "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
+        },
+        {
+          "path": "src/common/esri_lulc_classes.py",
+          "sha256": "2dca114b0aaef0a6c9efdc2bb55d549ae5fd3789168eb39c8bb402b8e32ae085"
+        },
+        {
+          "path": "src/common/evaluation_cells.py",
+          "sha256": "2d6aae87493504ced9a9ab16367af29240c7d7d973c397ffaec39f729edf4866"
+        },
+        {
+          "path": "src/common/evaluation_results.py",
+          "sha256": "8bc0ce10e334a73e917465b38a26e1fe29f0e8d0030022a917b229add48bb33a"
+        },
+        {
+          "path": "src/common/gdal_tools.py",
+          "sha256": "c679dab29478364bf2fb6f01628b6d8b49b7017b7d6965ffa3f62d82b9a1c183"
+        },
+        {
+          "path": "src/common/gee.py",
+          "sha256": "7e82e552a0056f63f5c50c0f2f45fa69a77e209c0091c347d7d4f62de2824ff6"
+        },
+        {
+          "path": "src/common/gee_indices.py",
+          "sha256": "65018d1abcbb55b13958c7f9c4919a141b607329ac40974f58824059ff43f9da"
+        },
+        {
+          "path": "src/common/gee_landsat.py",
+          "sha256": "79b9099ef005c063b10cce9238b5d3b6fbc2667b8cf26ec2becbccbfb635db32"
+        },
+        {
+          "path": "src/common/gee_raster.py",
+          "sha256": "19fbae04a1e5ae00a4d3c1d3ef7888063c5d94accf36616a21f0249f04fefc6a"
+        },
+        {
+          "path": "src/common/gee_scene_export.py",
+          "sha256": "12466c92ee40ef236c08a2920dcdd7d356e4140603434a5df1571df74c05c668"
+        },
+        {
+          "path": "src/common/geo_metadata.py",
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
+        },
+        {
+          "path": "src/common/geopackage.py",
+          "sha256": "ec6ac9c7f3cc82c22616e3520e3d6c51b0acf5cbaad5a16889c7d0446dd4bb5e"
+        },
+        {
+          "path": "src/common/glc_fcs30d_classes.py",
+          "sha256": "544adcc9656a006b6a0d2f8a48330deb7b1e6a36d99e2c0647d7558c23c27b2c"
+        },
+        {
+          "path": "src/common/http_fetch.py",
+          "sha256": "3bfa55faaabfb21986a396c7f25e0b87d09966e0c4fcc6daedecae3fe7f0d7a5"
+        },
+        {
+          "path": "src/common/isd_stations.py",
+          "sha256": "ad13e4a572707a793c327a524b73ea55ed32e12457f794a26dd14cd0370621ae"
+        },
+        {
+          "path": "src/common/jrc_gsw_bands.py",
+          "sha256": "ed511bce87ec51d68ad28d0b81bd952cf568c4c4c4d333d1aa0260a1d58133f3"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "c63a6483989bbbaef6e91fdc00dd88e80195044ff2ac1e23ec7922fec0ad9dd1"
+        },
+        {
+          "path": "src/common/lst_emissivity_plan.py",
+          "sha256": "7da684c7b2bd454274af41c3bbdc7c9f171f882214cbfaa03cf53f74c03b038a"
+        },
+        {
+          "path": "src/common/lulc_classes.py",
+          "sha256": "7fec3eead8dc6d4f79bba843e154a6f00e6c9d44313ae922940def69c8b0ac8c"
+        },
+        {
+          "path": "src/common/model_metrics.py",
+          "sha256": "0df25c384203ef29a9ee28864418d7beba9b742523a929231cfd3367df70e237"
+        },
+        {
+          "path": "src/common/paired_stats.py",
+          "sha256": "b2befef86a1d57aef35fc6ced4f4b97dc10a03792af7fe10221d9ae41ff57cd7"
+        },
+        {
+          "path": "src/common/paths.py",
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
+        },
+        {
+          "path": "src/common/raster_area.py",
+          "sha256": "d618e1e18bbd039853711f3d488b42fa880209942bcb9afefb6be30e2b408f31"
+        },
+        {
+          "path": "src/common/raster_classes.py",
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
+        },
+        {
+          "path": "src/common/raster_grid.py",
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
+        },
+        {
+          "path": "src/common/raster_stats.py",
+          "sha256": "d852e97ed1664b81586d4fd1cc30427a70a6530d52000f8cac1ab14ec8e4e86e"
+        },
+        {
+          "path": "src/common/regression_models.py",
+          "sha256": "d1a33476a29dd44c8759b2ea3b0d355de7207f774e78910da97eb58f6aabef13"
+        },
+        {
+          "path": "src/common/residual_autocorrelation.py",
+          "sha256": "ff381822f6e11cd4db5f176c2b6124089a7bcc0b47bd075d9c231850ce32ac99"
+        },
+        {
+          "path": "src/common/roi.py",
+          "sha256": "9bdfa87c01aeb3da8465172b32b7c8f8ea86394fdd79b44d09da20b8474b3463"
+        },
+        {
+          "path": "src/common/rq3_defaults.py",
+          "sha256": "5b9e330f75ea89062b948a7585d08434e754f3886ab150f991d4b41ed011688e"
+        },
+        {
+          "path": "src/common/rq3_limited.py",
+          "sha256": "1f193d1436dd7d4b08fa0879468a313b6736d9a1ca2d79f92fe8a079f9a9690b"
+        },
+        {
+          "path": "src/common/rq3_satellite_only.py",
+          "sha256": "a1cf7c376ddcc93bb785c020ee45e1a6b979659455d60dc0cd78460cee94dc80"
+        },
+        {
+          "path": "src/common/run_comparison.py",
+          "sha256": "59d9a8cc15807ce67b5bffb08a08973c881aa1cdbfeb90eeb9ff695092ca5532"
+        },
+        {
+          "path": "src/common/run_parameters.py",
+          "sha256": "f65402615ed2bb7f4efaf0d906db7030d1d918d4ab61fd42cbaf0d5636b16a30"
+        },
+        {
+          "path": "src/common/run_summary_tables.py",
+          "sha256": "70fe3dd1dee5c03b59bad98e50826580874ee306ceb8e267468ff22e241dbbbe"
+        },
+        {
+          "path": "src/common/semivariogram.py",
+          "sha256": "5dea1ec80b3eb611b24075ccc5f96236a43947caf1195cb01be2c7b145ce81ea"
+        },
+        {
+          "path": "src/common/shap_report.py",
+          "sha256": "b183e72a076d0760b62b0ab2346ef2b6d61c49c4f0030538591e796a2f6717cc"
+        },
+        {
+          "path": "src/common/spatial_cv.py",
+          "sha256": "84a35bb413179285d217a6410722d9879bff321fbe8aea5cee3604169e30dfd5"
+        },
+        {
+          "path": "src/common/spatial_points.py",
+          "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
+        },
+        {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
+          "path": "src/common/summary.py",
+          "sha256": "fc17b0d1b4782b0d62e4b9d172ad889b0b5cbae70ac5d2193c32f110484b38d3"
+        },
+        {
+          "path": "src/common/water_comparison.py",
+          "sha256": "d094d5f4afcb9ad0a7b68ca30f744ad123b3b5ba102a4aeb74faed36c20aee3a"
+        }
+      ]
+    },
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.9.0",
+      "shap": "0.48.0",
+      "geopandas": "1.0.1",
+      "rasterio": "1.4.3",
+      "shapely": "2.1.1",
+      "pyproj": "3.7.2",
+      "pyogrio": "0.11.0"
+    },
+    "inputs": [
+      {
+        "path": "data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg",
+        "sha256": "c89cde173cef9895b8af92d0f241fd60e21d18c7b2f4accfe00b5ea4e4c2339a"
+      },
+      {
+        "path": "data/output/datasets/dataset_limited_20220906_032358_bf5_hanoi_30m.gpkg",
+        "sha256": "bb288b961fae6bab280e654cc4ddc127c2972c22d7badd16f63fe12017ef641f"
+      },
+      {
+        "path": "data/gis/buildings/hanoi_gba_buildings.gpkg",
+        "sha256": "59db24224b3c8c14d23a3a292fb59bb1cb6d4e231cb9963876bcd5085ad3092e"
+      }
+    ]
+  }
+}

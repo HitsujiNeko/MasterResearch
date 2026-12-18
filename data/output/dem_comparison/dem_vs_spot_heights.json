@@ -4,6 +4,7 @@
   "parameters": {
     "survey_crs": "EPSG:5897",
     "note_level": 8,
+    "note_type": 17,
     "circle_level": 7,
     "circle_type": 15,
     "max_pair_distance_m": 15.0,
@@ -182,8 +183,8 @@
     "bshorizon_extent": {
       "description": "円の中心・双線形補間・BSHorizon DEM の範囲内の点だけ",
       "resampling": "bilinear",
-      "candidate_point_count": 39364,
-      "point_count": 39364,
+      "candidate_point_count": 39462,
+      "point_count": 39462,
       "points_without_value": {
         "fabdem": 0,
         "nasadem": 0,
@@ -191,59 +192,59 @@
         "copernicus_glo30": 0
       },
       "spot_height": {
-        "mean": 7.288445788029672,
-        "std": 1.7857757512832753,
+        "mean": 7.287971973037351,
+        "std": 1.786442665158865,
         "min": 0.91,
         "max": 16.85
       },
       "dems": {
         "fabdem": {
-          "mean_difference": 3.238786120510616,
-          "median_difference": 2.9574732854995105,
-          "mae": 3.317303308190041,
-          "rmse": 3.9600319026044604,
-          "std_difference": 2.2786217622134854,
-          "p05_difference": 0.16305602284461,
-          "p95_difference": 7.153437909269415,
+          "mean_difference": 3.2364332749558216,
+          "median_difference": 2.9544547476731515,
+          "mae": 3.3151839412022728,
+          "rmse": 3.9575697822575435,
+          "std_difference": 2.2776870369295157,
+          "p05_difference": 0.1636152042892036,
+          "p95_difference": 7.151591224698559,
           "min_difference": -7.934928144448694,
           "max_difference": 14.671938164788298,
-          "correlation": 0.46660837150234846
+          "correlation": 0.4670490720079961
         },
         "nasadem": {
-          "mean_difference": 3.0829459366792555,
-          "median_difference": 3.142370545417996,
-          "mae": 3.8867587354404813,
-          "rmse": 4.774085917469984,
-          "std_difference": 3.6451804754906285,
-          "p05_difference": -3.01283945713095,
-          "p95_difference": 8.830580228268017,
+          "mean_difference": 3.0806780098454274,
+          "median_difference": 3.141030579452598,
+          "mae": 3.884576660048338,
+          "rmse": 4.771407225908615,
+          "std_difference": 3.643590250715324,
+          "p05_difference": -3.0166677302888973,
+          "p95_difference": 8.828650923506908,
           "min_difference": -15.912758372807716,
           "max_difference": 29.58439072358577,
-          "correlation": 0.3649505577347188
+          "correlation": 0.3654114812809034
         },
         "srtmgl1": {
-          "mean_difference": 4.966537264879266,
-          "median_difference": 5.036343930667444,
-          "mae": 5.276681212761706,
-          "rmse": 6.186445024506868,
-          "std_difference": 3.6885782678169323,
-          "p05_difference": -1.1542834361776142,
-          "p95_difference": 10.733149493736036,
+          "mean_difference": 4.964155778152756,
+          "median_difference": 5.033185277952342,
+          "mae": 5.274241885816525,
+          "rmse": 6.183558644253801,
+          "std_difference": 3.6869438451322396,
+          "p05_difference": -1.154331431318044,
+          "p95_difference": 10.729676673093891,
           "min_difference": -15.594165087090772,
           "max_difference": 33.240404136243235,
-          "correlation": 0.3428554202763883
+          "correlation": 0.34329710009518233
         },
         "copernicus_glo30": {
-          "mean_difference": 5.884048857596865,
-          "median_difference": 5.342641245923795,
-          "mae": 5.925093202385129,
-          "rmse": 7.115616171946176,
-          "std_difference": 4.001245124692434,
-          "p05_difference": 0.8686752099751144,
-          "p95_difference": 12.731072875335583,
+          "mean_difference": 5.881750921157693,
+          "median_difference": 5.33919253606126,
+          "mae": 5.9228271599065945,
+          "rmse": 7.113079691755386,
+          "std_difference": 4.000113598727356,
+          "p05_difference": 0.8704770530239511,
+          "p95_difference": 12.730542671887182,
           "min_difference": -6.762900847896259,
           "max_difference": 23.391271933463234,
-          "correlation": 0.31884289115304326
+          "correlation": 0.3192650236784735
         }
       }
     },
@@ -888,11 +889,11 @@
   },
   "provenance": {
     "script": "src.analysis.compare_dem_to_spot_heights",
-    "executed_at": "2026-12-18T14:20:13.119914+00:00",
+    "executed_at": "2026-12-18T15:10:14.535475+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "ec73f8cf3e179882424b41e10e7810be52e1c53a",
+      "commit": "45c59fa29f9d60ff406d4c29e4fa96e9c6341c27",
       "dirty": false
     },
     "code": {
@@ -904,7 +905,7 @@
       "files": [
         {
           "path": "src/analysis/compare_dem_to_spot_heights.py",
-          "sha256": "27f5cd3c44effb833e13c19dc9aa7e83bdb3fa8cc2de44ccc0ee9e385f71c0dc"
+          "sha256": "7ccc8980a75fd6e1f43b4bba06cb55ca72dcc3958ce76b872864067631787e7a"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",

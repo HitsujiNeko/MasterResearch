@@ -169,12 +169,12 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     Returns:
         argparse.Namespace: 解析済み引数。
     """
-    parser = argparse.ArgumentParser(description="オープンDEMを取得してROIポリゴンでクリップする。")
+    parser = argparse.ArgumentParser(description="公開DEMを取得してROIポリゴンでクリップする。")
     parser.add_argument(
         "--dataset",
         choices=sorted(DATASET_CONFIGS.keys()),
         default="copernicus_glo30",
-        help="取得対象のオープンDEMデータセット。",
+        help="取得対象の公開DEMデータセット。",
     )
     parser.add_argument(
         "--roi-path",

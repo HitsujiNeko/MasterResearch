@@ -2,14 +2,14 @@
 
 **最終更新**: 2026-12-17  
 **関連ドキュメント**: [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章, [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節・3.9節, [limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md) 6.4節, [limited_analysis_results.md](limited_analysis_results.md), [build_cov_fine_res_sensitivity_results.md](build_cov_fine_res_sensitivity_results.md), [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3.5節, [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節  
-**対象RQ**: RQ1（どの説明変数が LST に対して支配的か）。衛星＋公開GISデータの主結果（30 m・全域）を材料に用いる  
+**対象RQ**: RQ1（どの説明変数が LST に対して支配的か）。衛星＋オープンGISデータの主結果（30 m・全域）を材料に用いる  
 **前提知識**: 建物高さ列の0補完（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節）、建物パラメータの算出方式（[gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3章）、共通評価セル・補正 t 区間（[analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節）
 
 ---
 
 ## 1. 位置づけ
 
-衛星＋公開GISデータでは、高さが取れる建物の無いセルで建物高さ（`BUILD_H_MEAN`）が NULL になる。そのうち `BUILD_COV == 0 AND BUILD_DEN == 0` のセルは「建物が無い ⇒ 高さ 0 m」として0補完している（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節）。主結果の有効母集団では、この0補完のセルが約 7 割を占める（4章）。このため `BUILD_H_MEAN` の値には「建物が無い（0 m）」と「建物がある場合の高さ」が混ざり、主結果での `BUILD_H_MEAN` の寄与の小ささ（[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.4節）が「高さが効かない」ことによるのか、0補完という表現の副作用なのかを分けられなかった（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.9節「建物高さ0補完の構造的な従属」）。
+衛星＋オープンGISデータでは、高さが取れる建物の無いセルで建物高さ（`BUILD_H_MEAN`）が NULL になる。そのうち `BUILD_COV == 0 AND BUILD_DEN == 0` のセルは「建物が無い ⇒ 高さ 0 m」として0補完している（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節）。主結果の有効母集団では、この0補完のセルが約 7 割を占める（4章）。このため `BUILD_H_MEAN` の値には「建物が無い（0 m）」と「建物がある場合の高さ」が混ざり、主結果での `BUILD_H_MEAN` の寄与の小ささ（[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.4節）が「高さが効かない」ことによるのか、0補完という表現の副作用なのかを分けられなかった（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.9節「建物高さ0補完の構造的な従属」）。
 
 本ドキュメントは、建物の有無を表す 2 値の列 `BUILD_EXISTS` を分析時に導出し、次の 3 構成を主結果と同じ条件で比べた結果を記録する。**主結果・採用構成・既定値（`--building-existence none`）は変更しない。**
 

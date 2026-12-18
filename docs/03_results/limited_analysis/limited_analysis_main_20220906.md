@@ -73,7 +73,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 - **3つの指標がそろって `NDBI` を首位とする。** 032305 ではラン13でも不純度ベースの重要度だけが `LULC_BUILT_COV` を首位とし、他の指標と食い違っていた（5.1節・7節）。本観測ではこの食い違いが現れない
 - VIF の最大は `LULC_BUILT_COV` の 3.20 であり、危険水準（>10）を超える変数は無い
 - 線形回帰の標準化係数は `NDBI` +0.559 が最大で、`LULC_BUILT_COV` +0.213、`LULC_WATER_COV` −0.112、`ELEV_MEAN` −0.107 が続く。`NDVI` の係数は +0.026 とほぼ0であり、032305 の採用構成と同じ構造である（6.5.3節）
-- 建物高さ（`BUILD_H_MEAN`）の寄与の小ささが0補完による見かけの結果かどうかは、建物の有無と高さを分けた分析で検討した（[building_existence_separation_results.md](../building_existence_separation_results.md)。判断はたたき台）。建物ありセルだけで学習しても `BUILD_H_MEAN` は 7 位で、寄与は小さいままだった。線形回帰の高さの係数は、0補完で約半分に弱まっていた
+- 建物高さ（`BUILD_H_MEAN`）の寄与の小ささが0補完による見かけの結果かどうかは、建物の有無と高さを分けた分析で検討した（[building_existence_separation_results.md](../building_existence_separation_results.md)。判断はたたき台）。建物ありセルだけで学習しても `BUILD_H_MEAN` は 7 位で、寄与は小さいままだった。線形回帰では、建物の有無を加えると高さの係数の絶対値が約 2 倍になった（0補完の影響の可能性はあるが、この比較だけでは切り分けられない）
 
 ### 8.5 旧採用（ラン13）との比較
 

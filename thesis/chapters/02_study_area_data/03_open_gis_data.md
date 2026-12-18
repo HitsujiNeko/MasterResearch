@@ -4,7 +4,7 @@
 依拠する正本:
   - docs/01_planning/available_gis_data.md @ a711e4791b
   - docs/01_planning/urban_structure_parameters.md @ 1be3f1c700
-  - docs/01_planning/gis_data/ @ 90fca7bdf0
+  - docs/01_planning/gis_data/ @ 928e8bdbf2
 -->
 
 ## 2.3　オープンGISデータ
@@ -36,9 +36,9 @@ GIS データの時点は，2020 年（人口）から 2026 年（道路）ま�
 
 ![道路と建物の拡大図．(a) 都心部（ホアンキエム湖の北の旧市街），(b) 郊外](figures/roads_buildings_zoom.png){#fig:roads_buildings_zoom width=100%}
 
-**標高**には FABDEM を用いる（@fig:fabdem）．FABDEM は，Copernicus DEM から建物と森林による高さの偏りを機械学習で除いた，地表面に近い標高データ（準 DTM）である．4 つのオープンな標高データを，都心部の測量 GIS データに含まれる標高点 44,649 点と比べた結果，FABDEM は標高点との差の標準偏差が 2.27 m と最も小さく（他の 3 つは 3.59〜3.96 m），相関係数が 0.48 と最も高かった（他の 3 つは 0.34〜0.38）ため採用した．平方根平均二乗誤差（Root Mean Square Error: RMSE）は 3.82 m，平均絶対誤差（Mean Absolute Error: MAE）は 3.18 m であり，これらも 4 つの中で最も小さい．なお，標高点の位置には，測った地点を表すとみられる記号の中心を用いたが，この解釈はデータの作成者に確認していない．
+**標高**には FABDEM を用いる（@fig:fabdem）．FABDEM は，Copernicus DEM から建物と森林による高さの偏りを機械学習で除いた，地表面に近い標高データ（準 DTM）である．4 つの標高データを，都心部の測量 GIS データに含まれる標高点 44,649 点と比べた結果，FABDEM は標高点との差の標準偏差が 2.27 m と最も小さく（他の 3 つは 3.59〜3.96 m），相関係数が 0.48 と最も高かった（他の 3 つは 0.34〜0.38）ため採用した．平方根平均二乗誤差（Root Mean Square Error: RMSE）は 3.82 m，平均絶対誤差（Mean Absolute Error: MAE）は 3.18 m であり，これらも 4 つの中で最も小さい．なお，標高点の位置には，測った地点を表すとみられる記号の中心を用いたが，この解釈はデータの作成者に確認していない．
 
-ただし，FABDEM は標高点より平均で 3.1 m 高く，高密度の樹冠や急峻な地形では補正の残差が残る．この平均差には，高さの基準の違いも含まれる．標高点の高さの基準（Hòn Dấu の平均海面）は，世界共通の高さの基準より約 0.7 m 高いと報告されており[@vu2020_vietnam_offset]，FABDEM の平均差にもこの程度の基準の差が含まれると考えられる．なお，FABDEM の高さの基準である EGM2008 との，ハノイ市付近での差は確かめていない．FABDEM の利用条件に従い，次の帰属表示を記す．FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+ただし，FABDEM は標高点より平均で 3.1 m 高く，高密度の樹冠や急峻な地形では補正の残差が残る．この平均差には，標高 0 m とする基準面が異なることによるずれも含まれる．標高点は Hòn Dấu の平均海面を 0 m としており，この面は世界共通の基準面より約 0.7 m 高いと報告されている[@vu2020_vietnam_offset]．基準面が高い分だけ標高点の値は小さくなるため，FABDEM の平均差にもこの程度のずれが含まれると考えられる．なお，FABDEM の基準面である EGM2008 と Hòn Dấu の平均海面の，ハノイ市付近での差は確かめていない．FABDEM の利用条件に従い，次の帰属表示を記す．FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
 ![FABDEM の標高](images/gis_data/dem/dem_fabdem_hanoi.png){#fig:fabdem width=60%}
 

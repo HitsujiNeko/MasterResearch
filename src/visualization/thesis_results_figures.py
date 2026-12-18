@@ -10,7 +10,7 @@
 - RQ1: RF の平均絶対 SHAP（2 シナリオ・30 m・全域）
 - RQ2: Spatial CV の RF の RMSE ÷ LST の標準偏差と解像度（2 シナリオ × 全域・都心部）
 - RQ2: 平均絶対 SHAP の割合と解像度（都心部はシードを変えた反復の幅つき）
-- RQ3: 衛星＋公開GISデータ − 衛星データのみ の差と補正 t 区間（全域・都心部）
+- RQ3: 衛星＋オープンGISデータ − 衛星データのみ の差と補正 t 区間（全域・都心部）
 
 変数の日本語名は論文の第3章の説明変数の表の呼び方に合わせ、対応表を本モジュールの
 ``FEATURE_LABELS`` の 1 か所だけに置く。
@@ -46,7 +46,7 @@ from src.visualization.thesis_figure_parts import (
 logger = logging.getLogger(__name__)
 
 SCENARIOS = (SATELLITE_ONLY, LIMITED)
-SCENARIO_LABELS = {SATELLITE_ONLY: "衛星データのみ", LIMITED: "衛星＋公開GISデータ"}
+SCENARIO_LABELS = {SATELLITE_ONLY: "衛星データのみ", LIMITED: "衛星＋オープンGISデータ"}
 
 ROI = "roi"
 SURVEY = "survey"
@@ -328,7 +328,7 @@ def load_rq3_intervals(paths: dict[str, Path]) -> pd.DataFrame:
         paths: 範囲（``roi``・``survey``）→ ``repeated_comparison_*_results.json`` のパス。
     Returns:
         ``analysis_area``・``metric``・``mean_difference``・``lower``・``upper`` の列を持つ表。
-        差の向きは 衛星＋公開GISデータ − 衛星データのみ である。
+        差の向きは 衛星＋オープンGISデータ − 衛星データのみ である。
     Raises:
         ValueError: 範囲が足りない場合、ファイルの範囲が指定と違う場合、指標が無い場合。
     """
@@ -563,7 +563,7 @@ def build_shap_share_figure(table: pd.DataFrame) -> Figure:
     positions = _scale_positions()
     fig, axes = plt.subplots(2, 2, figsize=(8.0, 7.6), sharex=True, sharey=True)
     highlighted = {scenario: highlighted_features(table, scenario) for scenario in SCENARIOS}
-    # 凡例は変数の多いシナリオ（衛星＋公開GISデータ）の並びを先にする
+    # 凡例は変数の多いシナリオ（衛星＋オープンGISデータ）の並びを先にする
     legend_features: list[str] = []
     for scenario in reversed(SCENARIOS):
         legend_features += [f for f in highlighted[scenario] if f not in legend_features]
@@ -645,7 +645,7 @@ def build_shap_share_figure(table: pd.DataFrame) -> Figure:
 
 
 def build_scenario_difference_figure(table: pd.DataFrame) -> Figure:
-    """RQ3: シナリオの差（衛星＋公開GISデータ − 衛星データのみ）と補正 t 区間を描く。
+    """RQ3: シナリオの差（衛星＋オープンGISデータ − 衛星データのみ）と補正 t 区間を描く。
 
     Args:
         table: :func:`load_rq3_intervals` の戻り値。

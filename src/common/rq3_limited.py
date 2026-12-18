@@ -1,4 +1,4 @@
-"""RQ3 の衛星＋公開GISデータ（limited）の定義（列・構成・既定の入出力先・有効母集団）。"""
+"""RQ3 の衛星＋オープンGISデータ（limited）の定義（列・構成・既定の入出力先・有効母集団）。"""
 
 from __future__ import annotations
 

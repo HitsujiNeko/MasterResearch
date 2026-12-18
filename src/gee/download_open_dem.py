@@ -1,6 +1,6 @@
-"""公開DEM取得スクリプト。
+"""オープンDEM取得スクリプト。
 
-本スクリプトは公開DEMを取得し、指定したROIポリゴンで真にクリップした
+本スクリプトはオープンDEMを取得し、指定したROIポリゴンで真にクリップした
 GeoTIFFをローカルへ保存する。現在は以下に対応する。
 
 - Copernicus GLO-30  (GEE: COPERNICUS/DEM/GLO30)
@@ -51,7 +51,7 @@ CLIP_NODATA = -9999.0
 
 @dataclass(frozen=True)
 class DemDatasetConfig:
-    """公開DEMデータセットの設定を保持する。"""
+    """オープンDEMデータセットの設定を保持する。"""
 
     dataset_key: str
     gee_asset_id: str
@@ -169,12 +169,12 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     Returns:
         argparse.Namespace: 解析済み引数。
     """
-    parser = argparse.ArgumentParser(description="公開DEMを取得してROIポリゴンでクリップする。")
+    parser = argparse.ArgumentParser(description="オープンDEMを取得してROIポリゴンでクリップする。")
     parser.add_argument(
         "--dataset",
         choices=sorted(DATASET_CONFIGS.keys()),
         default="copernicus_glo30",
-        help="取得対象の公開DEMデータセット。",
+        help="取得対象のオープンDEMデータセット。",
     )
     parser.add_argument(
         "--roi-path",
@@ -487,7 +487,7 @@ def run(
     scale_m: float | None,
     overwrite: bool,
 ) -> tuple[Path, Path]:
-    """公開DEMのダウンロード処理全体を実行する。"""
+    """オープンDEMのダウンロード処理全体を実行する。"""
     dataset_config = DATASET_CONFIGS[dataset_key]
     resolved_output_path, resolved_metadata_path = resolve_output_paths(
         dataset_config=dataset_config,

@@ -1,6 +1,6 @@
 """人口密度パラメータ（POP_DEN / POP_VALID_RATIO）算出モジュール。
 
-公開人口グリッド（WorldPop / LandScan Global）の**密度バンド（人/km²）**を
+オープンな人口グリッド（WorldPop / LandScan Global）の**密度バンド（人/km²）**を
 coarseグリッドへ平均集約し、100で割ってセル平均人口密度（人/ha）と
 セル内の有効画素率（0-1）を求める。集約は標高・LSTと共通の ``params.raster``
 の集約関数を用いる。

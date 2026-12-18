@@ -276,7 +276,7 @@ def test_check_dataset_hash_rejects_missing_record(tmp_path: Path) -> None:
 def test_load_valid_cells_passes_recorded_conditions_limited(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """衛星＋公開GISデータでは、結果 JSON の条件で分析の関数を呼び、features の列を返す。"""
+    """衛星＋オープンGISデータでは、結果 JSON の条件で分析の関数を呼び、features の列を返す。"""
     calls: dict[str, object] = {}
     population = pd.DataFrame(
         {"lon": [1.0, 2.0], "lat": [3.0, 4.0], "NDVI": [0.1, 0.2], "LULC_BARE_COV": [0.0, 0.0]}

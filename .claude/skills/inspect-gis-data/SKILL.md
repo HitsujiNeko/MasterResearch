@@ -102,7 +102,7 @@ QGIS MCP で対象レイヤを読み込み、ROI と重ねて表示する。**QG
 聞き取った所見を [reference.md](reference.md) の「所見テンプレート」に整形して出力し、配置先を提案する。
 
 - 配置先は `docs/` のデータ調査ドキュメント形式に合わせる（測量データなら
-  `docs/03_results/survey_gis_data_preparation_status.md`、公開GISなら
+  `docs/03_results/survey_gis_data_preparation_status.md`、オープンGISなら
   `docs/01_planning/gis_data/gis_data_{カテゴリ}.md` 等。既存の該当ドキュメントを確認して提案）
 - 配置（ファイルへの追記・新規作成）はユーザーの承認を得てから行う
 

@@ -165,7 +165,7 @@ SKILL.md 本文から参照する詳細（提示フォーマット・チェッ�
 | データ種別 | 配置先候補 |
 |---|---|
 | 測量 GIS データ | `docs/03_results/survey_gis_data_preparation_status.md` |
-| 公開 GIS データ | `docs/01_planning/gis_data/gis_data_{カテゴリ}.md` |
+| オープン GIS データ | `docs/01_planning/gis_data/gis_data_{カテゴリ}.md` |
 | 衛星データ | 対応する `docs/` の結果・調査ドキュメント |
 
 - 既存の該当ドキュメントの構成を確認し、そのフォーマットに合わせて追記を提案する

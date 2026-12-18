@@ -702,11 +702,11 @@
   },
   "provenance": {
     "script": "src.analysis.building_existence_separation",
-    "executed_at": "2026-12-18T04:22:58.537304+00:00",
+    "executed_at": "2026-12-18T05:06:30.250651+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "7d4522a4bc242abda5a3c15f327e0ce4ed47ac0a",
+      "commit": "0a491bd7cbc71eca34128686694b1638c571c529",
       "dirty": false
     },
     "code": {
@@ -720,7 +720,7 @@
       "files": [
         {
           "path": "src/analysis/building_existence_separation.py",
-          "sha256": "ae9645d48fae97a6097c71c9f09a3390101289b431e58bfaef4b05148478bc70"
+          "sha256": "a06243ed4491a6c1af2649ca4a2e05302d4e06a11837030e12fc6d1ee7d73907"
         },
         {
           "path": "src/analysis/building_sensitivity_helpers.py",

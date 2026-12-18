@@ -132,6 +132,12 @@ RUN_PARAMETER_KEYS: tuple[str, ...] = (
     "requested_shap_sample_size",
     "requested_shap_background_size",
 )
+# 3 構成でそろっている必要がある空間 CV の設定（結果 JSON の中の位置）。層別は評価セルを
+# 使わないため、分割数・ブロックサイズの一致はここで確かめる
+SPATIAL_CV_KEYS: tuple[tuple[str, ...], ...] = (
+    ("spatial_cv", "cv_splits"),
+    ("spatial_cv", "block_definition", "block_size_m"),
+)
 # VIF の危険水準（limited_analysis_multicollinearity.md の判定基準と同じ値）
 VIF_DANGER_THRESHOLD = 10.0
 DIFFERENCE_DIRECTION = "フラグ投入 − ベースライン"
@@ -502,6 +508,31 @@ def run_diagnose_misses(
 # ---------------------------------------------------------------------------
 
 
+def _lookup_required(result: dict[str, Any], keys: Sequence[str], role: str) -> Any:
+    """結果 JSON から入れ子の項目を取り出す。項目が無ければ止める。
+
+    3 構成のすべてで項目が無いと、値がすべて None 同士になり一致の検査を素通りする
+    ため、無いこと自体を誤りとして扱う。
+
+    Args:
+        result: results.json の辞書。
+        keys: 取り出すキーの並び。
+        role: 役割（エラーの文面に使う）。
+
+    Returns:
+        Any: 取り出した値。
+
+    Raises:
+        ValueError: 項目が無い場合。
+    """
+    try:
+        return get_nested(result, keys)
+    except KeyError as error:
+        raise ValueError(
+            f"{role} の結果に {'.'.join(keys)} がありません（古い形式の結果の可能性）"
+        ) from error
+
+
 def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, Any]]:
     """3 構成の results.json を読み、同じ条件で回した組であることを確かめる。
 
@@ -513,7 +544,8 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
 
     Raises:
         ValueError: 役割が揃っていない、記録された構成が役割と違う、実行条件
-            （`RUN_CONDITION_KEYS`・`RUN_PARAMETER_KEYS`）が揃っていない、フラグ投入の変数が
+            （`RUN_CONDITION_KEYS`・`RUN_PARAMETER_KEYS`・`SPATIAL_CV_KEYS`）が記録されて
+            いない・揃っていない、フラグ投入の変数が
             ベースラインに `BUILD_EXISTS` を足したものでない、または層別の変数が
             ベースラインの変数（分散0で除いた列を除く）と違う場合。
     """
@@ -527,14 +559,15 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
         recorded = results[role].get("building_existence_mode")
         if recorded != mode:
             raise ValueError(f"{role} の結果の構成が {mode} ではありません: {recorded}")
-    for key in RUN_CONDITION_KEYS:
-        values = {role: results[role].get(key) for role in results}
+    condition_paths = [
+        *((key,) for key in RUN_CONDITION_KEYS),
+        *(("run_parameters", key) for key in RUN_PARAMETER_KEYS),
+        *SPATIAL_CV_KEYS,
+    ]
+    for keys in condition_paths:
+        values = {role: _lookup_required(results[role], keys, role) for role in results}
         if len({json.dumps(value, sort_keys=True) for value in values.values()}) != 1:
-            raise ValueError(f"3 構成の {key} が揃っていません: {values}")
-    for key in RUN_PARAMETER_KEYS:
-        values = {role: results[role].get("run_parameters", {}).get(key) for role in results}
-        if len({json.dumps(value, sort_keys=True) for value in values.values()}) != 1:
-            raise ValueError(f"3 構成の run_parameters.{key} が揃っていません: {values}")
+            raise ValueError(f"3 構成の {'.'.join(keys)} が揃っていません: {values}")
 
     baseline_features = list(results["baseline"]["features"])
     flag_features = list(results["flag"]["features"])

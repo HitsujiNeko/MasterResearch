@@ -231,7 +231,15 @@ def build_result(
     if "BUILD_EXISTS" in features:
         vif["BUILD_EXISTS"] = 12.5
     result: dict[str, Any] = {
+        "scenario": "Limited",
         "dataset_path": "data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg",
+        "variable_set": "both",
+        "building_height_mode": "mean",
+        "water_index_mode": "none",
+        "population_sources": ["worldpop2020"],
+        "lst_valid_ratio_threshold": 0.5,
+        "require_valid_gis_mask": False,
+        "analysis_area": "roi",
         "building_existence_mode": mode or separation.CONFIGURATION_MODES[role],
         "features": features,
         "sample_size": 100,
@@ -239,7 +247,17 @@ def build_result(
         "test_size": 20,
         "evaluation_cells": None if digest is None else {"digest": digest},
         "building_existence": {"mode": role},
-        "run_parameters": {"random_state": 42, "rf_trees": 300},
+        "run_parameters": {
+            "random_state": 42,
+            "rf_trees": 300,
+            "requested_sample_size": 100,
+            "scale_m": 30,
+            "random_split_test_fraction": 0.2,
+            "rf_min_samples_leaf": 5,
+            "permutation_n_repeats": 10,
+            "requested_shap_sample_size": 2000,
+            "requested_shap_background_size": 500,
+        },
         "random_split": {
             "linear_regression": {"metrics": metrics, "standardized_coefficients": coefficients},
             "random_forest": {
@@ -249,6 +267,8 @@ def build_result(
             },
         },
         "spatial_cv": {
+            "cv_splits": 5,
+            "block_definition": {"block_size_m": 2700, "n_blocks": 500},
             "linear_regression": {"r2_mean": 0.62 + r2_shift, "rmse_mean": 1.3, "mae_mean": 1.0},
             "random_forest": {"r2_mean": 0.72 + r2_shift, "rmse_mean": 1.1, "mae_mean": 0.8},
             "outputs": {"fold_metrics_csv": str(folds_path)},
@@ -354,31 +374,58 @@ def test_load_configuration_results_rejects_different_datasets(tmp_path: Path) -
 
 
 def update_result(path: Path, **changes: Any) -> None:
-    """results.json の項目を書き換える（入れ子の run_parameters は辞書ごと置き換える）。"""
+    """results.json の最上位の項目を書き換える。"""
     result = json.loads(path.read_text(encoding="utf-8"))
     result.update(changes)
     path.write_text(json.dumps(result), encoding="utf-8")
 
 
-def test_load_configuration_results_rejects_different_run_conditions(tmp_path: Path) -> None:
-    """層別だけ変数セットが違う組（取り違え）は止める。"""
-    paths = build_three_results(tmp_path)
-    for role, path in paths.items():
-        update_result(path, variable_set="satellite" if role == "stratify" else "both")
+def update_nested(path: Path, keys: tuple[str, ...], value: Any) -> None:
+    """results.json の入れ子の項目を 1 つだけ書き換える（ほかの項目は残す）。"""
+    result = json.loads(path.read_text(encoding="utf-8"))
+    target = result
+    for key in keys[:-1]:
+        target = target[key]
+    target[keys[-1]] = value
+    path.write_text(json.dumps(result), encoding="utf-8")
 
-    with pytest.raises(ValueError, match="variable_set"):
+
+def test_load_configuration_results_rejects_different_run_conditions(tmp_path: Path) -> None:
+    """層別だけ人口のデータが違う組（取り違え）は止める。"""
+    paths = build_three_results(tmp_path)
+    update_result(paths["stratify"], population_sources=["landscan2020"])
+
+    with pytest.raises(ValueError, match="population_sources が揃っていません"):
         separation.load_configuration_results(paths)
 
 
 def test_load_configuration_results_rejects_different_run_parameters(tmp_path: Path) -> None:
-    """層別だけ葉の最小サンプル数が違う組は止める。"""
+    """層別だけ葉の最小サンプル数の値が違う組は止める。"""
     paths = build_three_results(tmp_path)
-    update_result(
-        paths["stratify"],
-        run_parameters={"random_state": 42, "rf_trees": 300, "rf_min_samples_leaf": 1},
-    )
+    update_nested(paths["stratify"], ("run_parameters", "rf_min_samples_leaf"), 1)
 
-    with pytest.raises(ValueError, match="rf_min_samples_leaf"):
+    with pytest.raises(ValueError, match="rf_min_samples_leaf が揃っていません"):
+        separation.load_configuration_results(paths)
+
+
+def test_load_configuration_results_rejects_different_spatial_cv(tmp_path: Path) -> None:
+    """層別だけ空間 CV のブロックサイズが違う組は止める（層別は評価セルを使わない）。"""
+    paths = build_three_results(tmp_path)
+    update_nested(paths["stratify"], ("spatial_cv", "block_definition", "block_size_m"), 5400)
+
+    with pytest.raises(ValueError, match="block_size_m が揃っていません"):
+        separation.load_configuration_results(paths)
+
+
+def test_load_configuration_results_rejects_missing_condition(tmp_path: Path) -> None:
+    """3 構成のすべてで実行条件が記録されていなければ、素通りさせずに止める。"""
+    paths = build_three_results(tmp_path)
+    for path in paths.values():
+        result = json.loads(path.read_text(encoding="utf-8"))
+        del result["variable_set"]
+        path.write_text(json.dumps(result), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="variable_set がありません"):
         separation.load_configuration_results(paths)
 
 

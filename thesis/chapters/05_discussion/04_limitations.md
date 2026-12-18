@@ -2,11 +2,12 @@
 見出し: 5.4　研究の限界
 状態: 初稿
 依拠する正本:
-  - docs/02_methods/observation_selection.md @ ca0bd14795
-  - docs/01_planning/gis_data/gis_data_buildings.md @ 910b11b113
+  - docs/02_methods/observation_selection.md @ 49a64d1c9d
+  - docs/01_planning/gis_data/gis_data_buildings.md @ f3531b0e5f
   - docs/01_planning/gis_data/gis_data_dem.md @ 21a2589765
   - docs/01_planning/gis_data/gis_data_lulc.md @ 1604d048ee
   - docs/01_planning/gis_data/gis_data_population.md @ 03aa9ef16e
+  - docs/03_results/building_existence_separation_results.md @ 72a3d8a6e7
   - docs/03_results/spatial_cv_design_results.md @ 3de579caf4
   - docs/03_results/rq2_scale_area_results.md @ 01474d2770
 -->
@@ -19,7 +20,7 @@
 
 第一に，NDBI は市街地だけでなく植生や水分の少ない地表も表すが，NDBI の寄与のうち，市街地という都市構造によるもの，植生の量や土地の使い方によるもの，収穫や降雨など観測日の一時的な状態によるものを，本研究では区別していない（5.1.1 項）．このため，NDBI が支配的であったという結果のうち，どれだけが都市構造によるものかは定量できない．
 
-第二に，建物の変数の寄与は，NDBI と市街地の面積率を与えた後の追加分として評価しており，建物が LST に与える影響の全体を評価したものではない（5.1.2 項）．また，平均建物高さは建物の無いセルを 0 m としているため，その寄与には建物の有無と高さの情報が混ざっており，両者を分けて評価していない（4.2.2 項）．
+第二に，建物の変数の寄与は，NDBI と市街地の面積率を与えた後の追加分として評価しており，建物が LST に与える影響の全体を評価したものではない（5.1.2 項）．また，平均建物高さは建物の無いセルを 0 m としているため，その寄与には建物の有無と高さの情報が混ざる（3.3.1 項）．建物のあるセルだけで学習しても寄与は小さいままであったが，比べた標本が異なるため，0 m としたことの影響の大きさは定量できていない．この確認は主採用の観測の 30 m・全域に限られ，都心部，ほかの解像度，ほかの観測では行っていない（5.1.2 項）．
 
 第三に，強く相関する変数の間では寄与が分け合われるため，NDBI と市街地の面積率の個々の順位，および割合の拮抗した 2〜4 位の順位は確定的ではない（4.2.2 項・5.1.1 項）．RQ1 と RQ2 の全域の分析では乱数シードを変えた反復を行っておらず，全域の順位の揺れの大きさは確かめていない（4.3.5 項）．オープン GIS データの変数が位置の情報の代わりとして働いた程度も，分けて評価していない（5.3.2 項）．
 

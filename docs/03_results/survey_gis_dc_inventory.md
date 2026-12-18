@@ -1,7 +1,7 @@
 # 測量 GIS DC（建物）の Level 別確認と使える見込み
 
 **最終更新**: 2026-11-19
-**作成方法**: Level 別の集計、GBA 建物との重ね合わせ（4 図葉）、代表地点の目視（研究者と Claude、2026-11-11）と、測量範囲全体での公開データとの比較（一時集計、2026-11-18）による。もとは [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md) 2.7節にあった内容を移した
+**作成方法**: Level 別の集計、GBA 建物との重ね合わせ（4 図葉）、代表地点の目視（研究者と Claude、2026-11-11）と、測量範囲全体でのオープンデータとの比較（一時集計、2026-11-18）による。もとは [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md) 2.7節にあった内容を移した
 **関連ドキュメント**: [survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md)（共通: 方法・属性列・分かっていないこと・問い合わせ事項）, [survey_gis_gt_inventory.md](survey_gis_gt_inventory.md)（GT の確認）, [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md)（整備状況と結論）, [qgis_operation_guidelines.md](../02_methods/qgis_operation_guidelines.md)（図の生成手段）
 **前提知識**: 測量 GIS は CAD（DGN）由来で、何の地物かは Level（CAD の描画層の番号）から推測するしかない。Level のコード表と時点は [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md) 2.7.1節を参照する
 
@@ -60,7 +60,7 @@ Level 5 の面が全体の 95% を占める（面 430,232 件のうち 409,831 �
 ## 4. 再調査（2026-11-18）
 
 **確認日**: 2026-11-18  
-**目的**: 5章の判定は、いまある変数（建物被覆率・棟数密度・道路密度）に使えるかという見方で行った。地図の作成者への問い合わせ（[survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md) 5章）を具体的にするため、DC の注記の数字、施設の Level で描かれた建物、GT の面を、測量範囲の全体で公開データと比べた。  
+**目的**: 5章の判定は、いまある変数（建物被覆率・棟数密度・道路密度）に使えるかという見方で行った。地図の作成者への問い合わせ（[survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md) 5章）を具体的にするため、DC の注記の数字、施設の Level で描かれた建物、GT の面を、測量範囲の全体でオープンデータと比べた。  
 **方法**: 一時スクリプトによる集計（リポジトリには残していない）と、QGIS での目視（研究者と Claude）。測量範囲は `hanoi_survey_extent.gpkg`（99.9 km²）。GBA の建物・OSM の道路は、主採用の構成で使っている `data/gis/buildings/hanoi_gba_buildings.gpkg`・`data/gis/roads/hanoi_osm_roads.gpkg` を使った。
 
 ### 4.1 Level 5 の数字

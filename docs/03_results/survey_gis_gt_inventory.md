@@ -43,7 +43,7 @@ GT（道路）の Level ごとの中身を確かめ、道路密度の算出に�
 ## 3. 再調査: 面と OSM 道路（2026-11-18）
 
 **確認日**: 2026-11-18  
-**目的**: 4章の判定は、いまある変数（建物被覆率・棟数密度・道路密度）に使えるかという見方で行った。地図の作成者への問い合わせ（[survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md) 5章）を具体的にするため、DC の注記の数字、施設の Level で描かれた建物、GT の面を、測量範囲の全体で公開データと比べた。  
+**目的**: 4章の判定は、いまある変数（建物被覆率・棟数密度・道路密度）に使えるかという見方で行った。地図の作成者への問い合わせ（[survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md) 5章）を具体的にするため、DC の注記の数字、施設の Level で描かれた建物、GT の面を、測量範囲の全体でオープンデータと比べた。  
 **方法**: 一時スクリプトによる集計（リポジトリには残していない）と、QGIS での目視（研究者と Claude）。測量範囲は `hanoi_survey_extent.gpkg`（99.9 km²）。GBA の建物・OSM の道路は、主採用の構成で使っている `data/gis/buildings/hanoi_gba_buildings.gpkg`・`data/gis/roads/hanoi_osm_roads.gpkg` を使った。
 
 | Level | 面の数 | 和集合の面積 | OSM の道路から 5 m 以内にある割合 | DC の Level 5 の面と重なる割合 | 目視 |

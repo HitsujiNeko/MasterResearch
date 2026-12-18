@@ -29,7 +29,7 @@ agent: agent
 
 ## 調査結果（2026-05-27）
 
-### 利用可能な公開DEM候補
+### 利用可能なオープンDEM候補
 
 1. **Copernicus DEM GLO-30**
    - 解像度は約30m。
@@ -96,11 +96,11 @@ agent: agent
 
 ## 関連タスク
 - `.github/prompts/completed/20260513_convert_elevation_to_CSV.prompt.md`: 測量由来 `merge_DH.gpkg` から標高点CSVを作成した前提タスク。Fullシナリオ側のDEM作成準備に相当する。
-- `.github/prompts/active/consider_building_GISData.prompt.md`: Limitedシナリオで使う公開GIS整備タスク。今回取得した公開DEMも Limited シナリオ向け入力として整合を取る。
+- `.github/prompts/active/consider_building_GISData.prompt.md`: Limitedシナリオで使うオープンGIS整備タスク。今回取得したオープンDEMも Limited シナリオ向け入力として整合を取る。
 
 ## 関連ファイル
-- `src/gee/download_open_dem.py`: 公開DEMをGEEからROIクリップしてGeoTIFF保存する取得スクリプト。
-- `src/analysis/compare_dem_rasters.py`: 測量由来DEMと公開DEMを同一グリッドで比較するスクリプト。
+- `src/gee/download_open_dem.py`: オープンDEMをGEEからROIクリップしてGeoTIFF保存する取得スクリプト。
+- `src/analysis/compare_dem_rasters.py`: 測量由来DEMとオープンDEMを同一グリッドで比較するスクリプト。
 - `data/GISData/DEM/copernicus_glo30_hanoi_dem_clipped.tif`: ROIポリゴンで真にクリップした Copernicus DEM。
 - `data/GISData/DEM/copernicus_glo30_hanoi_dem_clipped_metadata.json`: Copernicus DEM の作成日情報・CRS・解像度・範囲・基本統計の記録。
 - `data/GISData/DEM/nasadem_hanoi_dem.tif`: ROIポリゴンで真にクリップした NASADEM。
@@ -127,9 +127,9 @@ completed に移す前に、**必ず** この欄を更新すること。
 **ステータス**: 一部完了（FABDEM比較追加・DEM選定更新済み）
 
 ### 実施内容
-- 公開DEM候補（Copernicus DEM GLO-30 / NASADEM / SRTMGL1 / FABDEM V1-2）を調査し、本prompt内へ整理した。
-- `src/gee/download_open_dem.py` を追加し、作成日系メタデータを記録しつつ、ROIポリゴンで真にクリップした公開DEMを自動取得できるようにした。
-- `src/analysis/compare_dem_rasters.py` を追加し、測量由来DEMと公開DEMの差分比較をJSON/GeoTIFFで記録できるようにした。
+- オープンDEM候補（Copernicus DEM GLO-30 / NASADEM / SRTMGL1 / FABDEM V1-2）を調査し、本prompt内へ整理した。
+- `src/gee/download_open_dem.py` を追加し、作成日系メタデータを記録しつつ、ROIポリゴンで真にクリップしたオープンDEMを自動取得できるようにした。
+- `src/analysis/compare_dem_rasters.py` を追加し、測量由来DEMとオープンDEMの差分比較をJSON/GeoTIFFで記録できるようにした。
 - Copernicus DEM GLO-30 / NASADEM / SRTMGL1 v003 を取得し、ROIポリゴンで真にクリップしたGeoTIFFとメタデータJSONを保存した。
 - FABDEM は取得処理を試行したが、実行時間制約により本ターンでは見送った。
 - 比較対象の測量由来DEM `data/GISData/DEM/BSHorizon/DEM_10m_m05_a100_M200.tif` を基準DEMとして、Copernicus / NASADEM / SRTMGL1 の3種類との比較を実行した。
@@ -161,8 +161,8 @@ completed に移す前に、**必ず** この欄を更新すること。
 - BSHorizon を基準に比較した結果、誤差指標では `NASADEM` が最も近く、`RMSE=4.8549m`, `MAE=3.8518m`, `mean_difference=-3.0410m` だった。
 - `Copernicus DEM GLO-30` は `RMSE=6.9933m`, `MAE=5.6739m`, `mean_difference=-5.4801m`、`SRTMGL1 v003` は `RMSE=6.2397m`, `MAE=5.2208m`, `mean_difference=-4.9496m` だった。
 - 相関係数は `Copernicus=0.4766`, `NASADEM=0.4629`, `SRTMGL1=0.4480` で、3種類とも中程度以下の一致にとどまった。
-- `difference_definition = base_dem - target_dem` なので、平均差が負であることは公開DEMの方が BSHorizon より高めであることを示す。
-- BSHorizon DEM は河川部分もカバーしているため、水面付近の低標高セルが比較結果に含まれる。公開DEM側の水域処理や表層高の性質が、平均差と分散差に影響している可能性がある。
+- `difference_definition = base_dem - target_dem` なので、平均差が負であることはオープンDEMの方が BSHorizon より高めであることを示す。
+- BSHorizon DEM は河川部分もカバーしているため、水面付近の低標高セルが比較結果に含まれる。オープンDEM側の水域処理や表層高の性質が、平均差と分散差に影響している可能性がある。
 
 ### 追加実施内容（2026-06-02）
 - TanDEM-X・ASTER GDEM v3・FABDEM v1.2 を追加候補として調査し、`docs/01_planning/dem_selection_guide.md` に詳細な特性比較を記録した。
@@ -180,7 +180,7 @@ completed に移す前に、**必ず** この欄を更新すること。
 - `data/GISData/DEM/comparison/bshorizon_vs_fabdem_diff.tif`
 - `docs/01_planning/dem_selection_guide.md`（新規作成）
 
-### 全4候補の比較結果（BSHorizon基準、差分 = BSHorizon - 公開DEM）
+### 全4候補の比較結果（BSHorizon基準、差分 = BSHorizon - オープンDEM）
 
 | DEM | RMSE (m) | MAE (m) | 平均差 (m) | 相関係数 |
 |---|---|---|---|---|

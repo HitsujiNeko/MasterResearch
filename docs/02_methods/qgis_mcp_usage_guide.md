@@ -50,7 +50,7 @@ Claude Codeは`add_vector_layer`でレイヤーを読み込み、`get_layer_feat
 
 ## ユースケース4: Map Theme切り替え
 
-研究のデータシナリオ（衛星データのみ／衛星＋公開GISデータ、付録の測量建物置き換え）に対応したMap Theme（テーマ名は `Satellite Only` / `Limited` / `Full`）が`hanoi.qgz`に設定済み。
+研究のデータシナリオ（衛星データのみ／衛星＋オープンGISデータ、付録の測量建物置き換え）に対応したMap Theme（テーマ名は `Satellite Only` / `Limited` / `Full`）が`hanoi.qgz`に設定済み。
 
 ```text
 「hanoi.qgz で `Limited` のMap Themeに切り替えて」

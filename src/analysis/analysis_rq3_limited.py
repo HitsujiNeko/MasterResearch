@@ -12,8 +12,11 @@
 投入し、`--building-height` で2列とも投入する構成・最大高さのみの構成・主成分へ
 合成する構成へ切り替えられる。分光指数の水指数ブロック（NDVI と強く負相関する
 `NDWI`）も同様に、`--water-index` で除外・主成分化・MNDWI への差し替えを選べる。
-多重共線性の診断のみを行いたい場合は `--diagnose-only` を指定すると、モデル学習・
-SHAPを実行せずに相関行列・VIF・フィルタ後母数だけを出力して終了する。
+0補完した建物高さの寄与を「建物の有無」と「高さ」に分けて読むため、`--building-existence`
+で建物の有無の2値列を説明変数に加える構成（flag）と、建物があるセルだけで学習・
+評価する構成（stratify）を選べる。多重共線性の診断のみを行いたい場合は
+`--diagnose-only` を指定すると、モデル学習・SHAPを実行せずに相関行列・VIF・
+フィルタ後母数だけを出力して終了する。
 """
 
 from __future__ import annotations
@@ -84,10 +87,15 @@ from src.common.rq3_defaults import (
 )
 from src.common.rq3_limited import (
     ALL_CANDIDATE_FEATURE_COLUMNS,
+    BUILD_EXISTS_COLUMN,
+    BUILDING_EXISTENCE_MODE_FLAG,
+    BUILDING_EXISTENCE_MODE_STRATIFY,
+    BUILDING_EXISTENCE_MODES,
     BUILDING_HEIGHT_COLUMNS,
     BUILDING_HEIGHT_FILLED_COLUMN,
     BUILDING_HEIGHT_MODE_PC1,
     BUILDING_HEIGHT_MODES,
+    DEFAULT_BUILDING_EXISTENCE_MODE,
     DEFAULT_BUILDING_HEIGHT_MODE,
     DEFAULT_DATASET_PATH,
     DEFAULT_OUTPUT_DIR,
@@ -112,6 +120,8 @@ from src.common.rq3_limited import (
     resolve_filter_columns,
     resolve_output_stem,
     resolve_required_mask_columns,
+    select_building_existence_stratum,
+    summarize_building_existence,
 )
 from src.common.run_parameters import build_run_parameters_from_args
 from src.common.shap_report import compute_shap_outputs
@@ -243,6 +253,17 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--building-existence",
+        choices=BUILDING_EXISTENCE_MODES,
+        default=DEFAULT_BUILDING_EXISTENCE_MODE,
+        help=(
+            "建物の有無（BUILD_COV > 0 OR BUILD_DEN > 0 から分析時に導出する BUILD_EXISTS）"
+            "の扱い。none は従来どおり（建物高さの0補完のみ）、flag は BUILD_EXISTS を"
+            "説明変数に加える、stratify は BUILD_EXISTS == 1 のセルだけで学習・評価する。"
+            "stratify は母集団が変わるため --evaluation-cells とは併用できない。"
+        ),
+    )
+    parser.add_argument(
         "--population-source",
         nargs="+",
         choices=[*POPULATION_SOURCE_COLUMNS, POPULATION_SOURCE_NONE],
@@ -309,6 +330,18 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
             )
     elif args.water_index is None:
         args.water_index = DEFAULT_WATER_INDEX_MODE
+
+    # 共通の評価セルは建物なしのセル（0補完のセル）を含むため、建物があるセルに
+    # 絞る stratify では評価セルの一部が母集団から外れる（select_evaluation_rows が
+    # 停止する）。原因の分かる形で、データを読む前に拒否する。
+    if (
+        args.building_existence == BUILDING_EXISTENCE_MODE_STRATIFY
+        and args.evaluation_cells is not None
+    ):
+        parser.error(
+            "--building-existence stratify は --evaluation-cells と併用できません"
+            "（共通の評価セルは建物なしのセルを含むため）。"
+        )
     return args
 
 
@@ -410,6 +443,9 @@ class FilteredSampleResult:
         filter_dropout: `summarize_filter_dropout` が返すフィルタ脱落診断
             （`src.common.analysis_dataset` 参照）。基準段階（target_available）
             からの脱落の内訳を要因グループ別に持つ。
+        building_existence: 建物の有無の記録（`build_building_existence_record` の
+            戻り値）。stratify でも `population_size` は層に絞る前の母数のままで、
+            層の大きさはこちらに残す。
     """
 
     sampled: pd.DataFrame
@@ -418,6 +454,46 @@ class FilteredSampleResult:
     population_filled_cell_count: int
     sample_filled_cell_count: int
     filter_dropout: dict[str, object]
+    building_existence: dict[str, object]
+
+
+def build_building_existence_record(
+    building_existence_mode: str,
+    filled: pd.DataFrame,
+    population: pd.DataFrame,
+    analysis_population_size: int,
+    sampled: pd.DataFrame,
+) -> dict[str, object]:
+    """建物の有無の構成と、段階ごとの建物があるセルの数・平均建物高さの要約を組み立てる。
+
+    構成（none・flag・stratify）の間で結果を並べるとき、標本に建物があるセルが
+    どれだけ入り、そのセルの高さがどう分布するかを結果JSONから読めるようにする。
+
+    Args:
+        building_existence_mode: `BUILDING_EXISTENCE_MODES` のいずれか。
+        filled: 建物高さ0補完の後・品質列フィルタの前の全行。
+        population: 有効母集団（層に絞る前）。
+        analysis_population_size: 標本を抽出した母集団の行数（stratify では層の行数、
+            それ以外は `population` の行数）。
+        sampled: 分析サンプル。
+    Returns:
+        結果JSON・診断JSONの `building_existence` に入れる辞書。
+    """
+    return {
+        "mode": building_existence_mode,
+        "definition": f"{BUILD_EXISTS_COLUMN} = 1 if BUILD_COV > 0 OR BUILD_DEN > 0 else 0",
+        "dataset_exists_cell_count": int((filled[BUILD_EXISTS_COLUMN] == 1.0).sum()),
+        "population": summarize_building_existence(population),
+        "stratified": building_existence_mode == BUILDING_EXISTENCE_MODE_STRATIFY,
+        "analysis_population_size": analysis_population_size,
+        "sample": summarize_building_existence(sampled),
+        "note": (
+            "population は非NULL要求・品質列フィルタの後で、stratify の層に絞る前の"
+            "有効母集団。analysis_population_size は標本を抽出した母集団の行数"
+            "（stratify では BUILD_EXISTS = 1 の層の行数）。height_mean_summary は"
+            "BUILD_EXISTS = 1 のセルでの BUILD_H_MEAN（0補完を含まない）。"
+        ),
+    }
 
 
 def build_filtered_sample(
@@ -430,8 +506,9 @@ def build_filtered_sample(
     block_size_m: int = DEFAULT_BLOCK_SIZE_M,
     scale: int = DEFAULT_SCALE_M,
     evaluation_cells: pd.DataFrame | None = None,
+    building_existence_mode: str = DEFAULT_BUILDING_EXISTENCE_MODE,
 ) -> FilteredSampleResult:
-    """建物高さの補完→品質列フィルタ→サンプリング→フィルタ脱落診断の順に適用する。
+    """建物高さの補完→品質列フィルタ→（層別）→サンプリング→フィルタ脱落診断の順に適用する。
 
     補完とフィルタの順序依存は `build_valid_population` に閉じ込めてあり、本関数は
     その戻り値（有効母集団と補完後の全行）を使う。呼び出し側（`build_analysis_sample`）に
@@ -482,9 +559,21 @@ def build_filtered_sample(
             渡した場合は `sample_dataset` で抽出せず、有効母集団から評価セルの
             cell_id を評価セルの行順で選ぶ（`select_evaluation_rows`。1件でも
             有効母集団に無ければ停止する）。`None`（既定）なら従来どおり抽出する。
+        building_existence_mode: `BUILDING_EXISTENCE_MODES` のいずれか。stratify なら
+            有効母集団を `BUILD_EXISTS == 1` の層に絞ってから抽出する（フィルタ脱落の
+            診断と `population_size` は絞る前の母集団のまま）。`BUILD_EXISTS_COLUMN`
+            は flag のときだけ分析サンプルに残し、それ以外では外す（none の分析
+            サンプルを構成を足す前と同じ列にするため）。
     Returns:
         `FilteredSampleResult`。
+    Raises:
+        ValueError: stratify と `evaluation_cells` を併用した場合。
     """
+    if building_existence_mode == BUILDING_EXISTENCE_MODE_STRATIFY and evaluation_cells is not None:
+        raise ValueError(
+            "建物の有無の stratify は共通の評価セルと併用できません"
+            "（共通の評価セルは建物なしのセルを含むため）。"
+        )
     valid_population = build_valid_population(
         dataframe,
         filter_columns=filter_columns,
@@ -504,11 +593,28 @@ def build_filtered_sample(
     population_size = len(filtered)
     population_filled_cell_count = int(filtered[BUILDING_HEIGHT_FILLED_COLUMN].sum())
 
+    # 層別では、非NULL要求・品質列フィルタの後の母集団を建物があるセルに絞り、
+    # その層から標本を抽出する（層の中の分割は run_models の GroupKFold が行う）。
+    analysis_population = (
+        select_building_existence_stratum(filtered)
+        if building_existence_mode == BUILDING_EXISTENCE_MODE_STRATIFY
+        else filtered
+    )
+
     if evaluation_cells is None:
-        sampled = sample_dataset(filtered, sample_size=sample_size, random_state=random_state)
+        sampled = sample_dataset(
+            analysis_population, sample_size=sample_size, random_state=random_state
+        )
     else:
-        sampled = select_evaluation_rows(filtered, evaluation_cells)
+        sampled = select_evaluation_rows(analysis_population, evaluation_cells)
     sample_filled_cell_count = int(sampled[BUILDING_HEIGHT_FILLED_COLUMN].sum())
+    building_existence = build_building_existence_record(
+        building_existence_mode,
+        filled,
+        filtered,
+        len(analysis_population),
+        sampled,
+    )
 
     filter_dropout = summarize_filter_dropout(
         filled,
@@ -523,7 +629,10 @@ def build_filtered_sample(
         required_mask_columns=required_mask_columns,
     )
 
-    sampled = sampled.drop(columns=[BUILDING_HEIGHT_FILLED_COLUMN])
+    internal_columns = [BUILDING_HEIGHT_FILLED_COLUMN]
+    if building_existence_mode != BUILDING_EXISTENCE_MODE_FLAG:
+        internal_columns.append(BUILD_EXISTS_COLUMN)
+    sampled = sampled.drop(columns=internal_columns)
     return FilteredSampleResult(
         sampled=sampled,
         dataset_filled_cell_count=dataset_filled_cell_count,
@@ -531,6 +640,7 @@ def build_filtered_sample(
         population_filled_cell_count=population_filled_cell_count,
         sample_filled_cell_count=sample_filled_cell_count,
         filter_dropout=filter_dropout,
+        building_existence=building_existence,
     )
 
 
@@ -659,7 +769,11 @@ def prepare_run(args: argparse.Namespace) -> RunSetup:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     validate_scale_matches_dataset(args.dataset_path, args.scale)
     feature_columns = resolve_feature_columns(
-        args.variable_set, args.population_source, args.building_height, args.water_index
+        args.variable_set,
+        args.population_source,
+        args.building_height,
+        args.water_index,
+        args.building_existence,
     )
     # フィルタ列は変数セット・建物高さ構成・水指数構成に依らず一定にして、構成間の
     # 母数を揃える（`resolve_filter_columns` の docstring に理由を記す）。
@@ -672,6 +786,7 @@ def prepare_run(args: argparse.Namespace) -> RunSetup:
         args.building_height,
         args.water_index,
         args.analysis_area,
+        args.building_existence,
     )
     plot_label = build_plot_label(output_stem, args.analysis_area)
     # 評価セルを使う場合は、重い読込より前に引数とメタデータの一致を確かめる。
@@ -739,6 +854,7 @@ def build_analysis_sample(args: argparse.Namespace, setup: RunSetup) -> Analysis
         block_size_m=args.block_size_m,
         scale=args.scale,
         evaluation_cells=None if setup.evaluation_set is None else setup.evaluation_set.cells,
+        building_existence_mode=args.building_existence,
     )
     sampled = filtered_sample_result.sampled
     if sampled.empty:
@@ -821,6 +937,9 @@ def build_run_conditions(
     run_conditions: dict[str, object] = {
         "variable_set": args.variable_set,
         "building_height_mode": args.building_height,
+        # 建物の有無の扱い（none・flag・stratify）。セル数・高さの要約は
+        # building_existence キーに別に残す。
+        "building_existence_mode": args.building_existence,
         # 分光指数を投入しない coverage では None（水指数の構成を持たない）。
         "water_index_mode": args.water_index,
         "population_sources": list(args.population_source),
@@ -886,6 +1005,7 @@ def save_diagnose_only_result(
         **run_conditions,
         "population_size": sample.filtered.population_size,
         "sample_size": int(len(sample.sampled)),
+        "building_existence": sample.filtered.building_existence,
         "diagnostics_scope": diagnostics_scope,
         "filter_dropout": sample.filtered.filter_dropout,
         **sanitize_vif_for_json(vif),
@@ -1189,6 +1309,7 @@ def build_result(
             "population_filled_cell_count": filtered.population_filled_cell_count,
             "sample_filled_cell_count": filtered.sample_filled_cell_count,
         },
+        "building_existence": filtered.building_existence,
         "filter_dropout": build_limited_filter_dropout(filtered.filter_dropout),
         "random_split": {
             "linear_regression": random_split.linear_result,

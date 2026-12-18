@@ -55,15 +55,20 @@ import shapely
 from pyproj import CRS, Transformer
 from rasterio.transform import Affine
 
+from src.analysis.building_sensitivity_helpers import (
+    BUILDING_FEATURE_PREFIX,
+    extract_polygons,
+    summarize_feature_group_share,
+    to_absolute,
+)
 from src.analysis.urban_params.config import CITY_CONFIG
 from src.analysis.urban_params.grid import GridSpec, build_grid
 from src.analysis.urban_params.io import LayerResource, get_layer_resource
 from src.analysis.urban_params.params import buildings
-from src.common.config import PROJECT_ROOT
 from src.common.geo_metadata import BBox
 from src.common.log_setup import configure_logging
 from src.common.paths import resolve_existing_path, to_project_relative_string
-from src.common.run_comparison import compare_run_pair, get_nested, rank_features
+from src.common.run_comparison import compare_run_pair, get_nested
 from src.common.summary import build_provenance, save_summary
 
 logger = logging.getLogger(__name__)
@@ -77,8 +82,6 @@ MASK_COLUMN = "IN_ANALYSIS_AREA"
 COVERAGE_COLUMN = "BUILD_COV"
 DENSITY_COLUMN = "BUILD_DEN"
 BUILDING_COLUMNS: tuple[str, ...] = ("BUILD_COV", "BUILD_DEN", "BUILD_H_MEAN", "BUILD_H_MAX")
-# 建物の変数とみなす説明変数名の接頭辞（BUILD_COV・BUILD_DEN・BUILD_H_MEAN など）
-BUILDING_FEATURE_PREFIX = "BUILD_"
 
 # 集計範囲の名前。ROI の全セルと、有効域（IN_ANALYSIS_AREA = 1）のセル
 SCOPE_ALL = "roi_all"
@@ -97,24 +100,15 @@ DIFFERENCE_DIRECTION = "比較 − 基準"
 # 来歴の監視対象に加えるコード。建物テーブルの算出（buildings.py）とグリッドの構築は
 # `src/analysis/urban_params/` にあり、test-area はそれを直接呼ぶ。compare-tables の
 # 入力もそのコードで作るため、変更されたら比較を計算し直す側で監視する
-EXTRA_WATCH_PATHS: tuple[str, ...] = ("src/analysis/urban_params",)
+EXTRA_WATCH_PATHS: tuple[str, ...] = (
+    "src/analysis/urban_params",
+    "src/analysis/building_sensitivity_helpers.py",
+)
 
 
 # ---------------------------------------------------------------------------
 # 共通
 # ---------------------------------------------------------------------------
-
-
-def to_absolute(path: Path) -> Path:
-    """相対パスをプロジェクトルート基準の絶対パスにする（シンボリックリンクはたどらない）。
-
-    Args:
-        path: 変換するパス。
-
-    Returns:
-        Path: 絶対パス。
-    """
-    return path if path.is_absolute() else PROJECT_ROOT / path
 
 
 def finite_or_none(value: float) -> float | None:
@@ -443,36 +437,6 @@ def grid_extent_polygon(grid_spec: GridSpec) -> shapely.Polygon:
     )
 
 
-def extract_polygons(geometries: np.ndarray) -> np.ndarray:
-    """ジオメトリから面（ポリゴン）だけを取り出す。不正なジオメトリは修復してから使う。
-
-    Args:
-        geometries: shapely のジオメトリの配列。
-
-    Returns:
-        np.ndarray: 空でないポリゴンの配列（マルチポリゴン・ジオメトリコレクションは、
-        入れ子になったものも含めて構成ポリゴンまで分ける）。
-    """
-    geometries = np.asarray(geometries, dtype=object)
-    present = ~shapely.is_missing(geometries)
-    geometries = geometries[present]
-    invalid = ~shapely.is_valid(geometries)
-    if invalid.any():
-        geometries = geometries.copy()
-        geometries[invalid] = shapely.make_valid(geometries[invalid])
-    # 修復の結果は GeometryCollection(MultiPolygon, LineString) のように入れ子になることが
-    # あるため、集合型が残らなくなるまで分解する
-    collection_types = [shapely.GeometryType.MULTIPOLYGON, shapely.GeometryType.GEOMETRYCOLLECTION]
-    parts = shapely.get_parts(geometries)
-    nested = np.isin(shapely.get_type_id(parts), collection_types)
-    while nested.any():
-        parts = np.concatenate([parts[~nested], shapely.get_parts(parts[nested])])
-        nested = np.isin(shapely.get_type_id(parts), collection_types)
-    is_polygon = shapely.get_type_id(parts) == shapely.GeometryType.POLYGON
-    parts = parts[is_polygon]
-    return parts[~shapely.is_empty(parts)]
-
-
 def compute_exact_coverage(
     building_geometries: np.ndarray, cell_polygons: np.ndarray
 ) -> tuple[np.ndarray, dict[str, Any]]:
@@ -762,45 +726,6 @@ def run_test_area(
 # ---------------------------------------------------------------------------
 # compare-runs: 分析ランの比較
 # ---------------------------------------------------------------------------
-
-
-def summarize_feature_group_share(
-    importance: dict[str, float], prefix: str = BUILDING_FEATURE_PREFIX
-) -> dict[str, Any]:
-    """接頭辞で選んだ変数群の寄与・順位と、全変数の寄与の合計に占める割合を求める。
-
-    Args:
-        importance: 特徴量 -> 寄与（平均絶対 SHAP など、0 以上の値）。
-        prefix: 変数群を選ぶ接頭辞。
-
-    Returns:
-        dict[str, Any]: `features`（変数 -> 寄与・順位・割合）・`group_share`（群の割合の
-            合計）・`total`（全変数の寄与の合計）・`n_features`。
-
-    Raises:
-        ValueError: 接頭辞に当たる変数が無い場合、または寄与の合計が正でない場合。
-    """
-    selected = sorted(name for name in importance if name.startswith(prefix))
-    if not selected:
-        raise ValueError(f"接頭辞 {prefix} の変数がありません: {sorted(importance)}")
-    total = float(sum(importance.values()))
-    if total <= 0:
-        raise ValueError(f"寄与の合計が正ではありません: {total}")
-    ranks = rank_features(importance, by_abs=False)
-    features = {
-        name: {
-            "value": float(importance[name]),
-            "rank": ranks[name],
-            "share": float(importance[name]) / total,
-        }
-        for name in selected
-    }
-    return {
-        "features": features,
-        "group_share": sum(item["share"] for item in features.values()),
-        "total": total,
-        "n_features": len(importance),
-    }
 
 
 def run_compare_runs(baseline_path: Path, variant_path: Path, output_dir: Path) -> Path:

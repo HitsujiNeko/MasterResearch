@@ -290,6 +290,41 @@ BUILD_DENSITY_COLUMN = "BUILD_DEN"
 BUILDING_HEIGHT_FILLED_COLUMN = "_BUILDING_HEIGHT_FILLED"
 
 
+# 建物の有無を表す2値列（1.0: 建物あり、0.0: 建物なし）。入力データセットには無く、
+# `compute_building_existence` が分析時に `BUILD_COV > 0 OR BUILD_DEN > 0` から導出する
+# （`build_valid_population` が補完後の全行へ付ける）。
+# 建物高さの0補完（`fill_missing_building_heights`）が「建物が無い」とみなす条件の
+# ちょうど否定であり、有効母集団では「補完したセル ⇔ BUILD_EXISTS == 0」が成り立つ
+# （`validate_building_existence_matches_fill` が検査する）。
+BUILD_EXISTS_COLUMN = "BUILD_EXISTS"
+
+
+# 建物の有無の扱いの構成。0補完した建物高さ0mには「建物が無い」ことと「低い建物」
+# が混ざって入るため、`BUILD_H_MEAN` の寄与を「建物の有無」と「高さ」に分けて読む
+# ための構成を切り替えられるようにする。
+# none は従来どおり（0補完のみ・有無の列を投入しない）、flag は `BUILD_EXISTS` を
+# 説明変数に加える、stratify は `BUILD_EXISTS == 1` のセルだけで学習・評価する。
+BUILDING_EXISTENCE_MODE_NONE = "none"
+
+
+BUILDING_EXISTENCE_MODE_FLAG = "flag"
+
+
+BUILDING_EXISTENCE_MODE_STRATIFY = "stratify"
+
+
+BUILDING_EXISTENCE_MODES = (
+    BUILDING_EXISTENCE_MODE_NONE,
+    BUILDING_EXISTENCE_MODE_FLAG,
+    BUILDING_EXISTENCE_MODE_STRATIFY,
+)
+
+
+# 既定は none（主結果のランと同じ構成）。出力名の省略基準も none という値であり
+# （`resolve_output_stem` 参照）、既存ランの出力ファイル名は動かない。
+DEFAULT_BUILDING_EXISTENCE_MODE = BUILDING_EXISTENCE_MODE_NONE
+
+
 def resolve_population_columns(population_sources: Sequence[str]) -> list[str]:
     """人口密度のデータソース指定を列名へ変換する。
 
@@ -418,13 +453,29 @@ def resolve_spectral_columns(water_index_mode: str) -> list[str]:
     return [VEGETATION_INDEX_COLUMN, BUILT_UP_INDEX_COLUMN, MNDWI_COLUMN]
 
 
+def validate_building_existence_mode(building_existence_mode: str) -> None:
+    """建物の有無の扱いの構成が対応する値かを確かめる。
+
+    Args:
+        building_existence_mode: `BUILDING_EXISTENCE_MODES` のいずれか。
+    Raises:
+        ValueError: `building_existence_mode` が対応外の場合。
+    """
+    if building_existence_mode not in BUILDING_EXISTENCE_MODES:
+        raise ValueError(
+            f"対応していない建物の有無の構成です: {building_existence_mode}"
+            f"（対応: {', '.join(BUILDING_EXISTENCE_MODES)}）。"
+        )
+
+
 def resolve_feature_columns(
     variable_set: str,
     population_sources: Sequence[str],
     building_height_mode: str = DEFAULT_BUILDING_HEIGHT_MODE,
     water_index_mode: str | None = DEFAULT_WATER_INDEX_MODE,
+    building_existence_mode: str = DEFAULT_BUILDING_EXISTENCE_MODE,
 ) -> list[str]:
-    """変数セット・建物高さ構成・水指数構成・人口ソースの指定から、モデルへ投入する説明変数の列名を組み立てる。
+    """変数セット・建物高さ構成・水指数構成・人口ソース・建物の有無の構成から、モデルへ投入する説明変数の列名を組み立てる。
 
     共通ベース（建物・道路・標高・人口・夜間光）を先に並べ、差し替え対象の
     ブロック（分光指数・土地被覆クラス別面積率）を後ろに置く。列順は
@@ -433,6 +484,13 @@ def resolve_feature_columns(
     差し替えるため、`building_height_mode` を変えても他の列の並びは動かない。
     分光指数ブロックの中身は `water_index_mode` で差し替える
     （`resolve_spectral_columns` 参照）。
+
+    `building_existence_mode` が flag のときは、建物ブロックの末尾（建物高さ列の後ろ）に
+    `BUILD_EXISTS_COLUMN` を加える。他の列の相対的な並びは変えない。この列は入力
+    データセットに無い導出列であり（`build_valid_population` が
+    `compute_building_existence` で付ける）、非NULL要求のフィルタ列には使わない。
+    stratify は投入列を変えない（`BUILD_EXISTS == 1` のセルに絞るため、加えても定数列に
+    なる）。
 
     Args:
         variable_set: `VARIABLE_SETS` のいずれか。
@@ -443,21 +501,28 @@ def resolve_feature_columns(
             `DEFAULT_WATER_INDEX_MODE`。分光指数ブロックを投入しない `coverage` では
             参照しない（CLIでは `coverage` との明示的な併用を `parse_arguments` が拒否し、
             `None` を渡す）。
+        building_existence_mode: `BUILDING_EXISTENCE_MODES` のいずれか。既定は
+            `DEFAULT_BUILDING_EXISTENCE_MODE`。
     Returns:
         説明変数の列名リスト。
     Raises:
         ValueError: `variable_set`・`building_height_mode`・`water_index_mode`
-            （分光指数ブロックを投入する場合）が対応外の場合、または
-            `population_sources` に未知のデータソース識別子が含まれる場合。
+            （分光指数ブロックを投入する場合）・`building_existence_mode` が対応外の
+            場合、または `population_sources` に未知のデータソース識別子が含まれる場合。
     """
     if variable_set not in VARIABLE_SETS:
         raise ValueError(
             f"対応していない変数セットです: {variable_set}（対応: {', '.join(VARIABLE_SETS)}）。"
         )
+    validate_building_existence_mode(building_existence_mode)
 
+    existence_columns = (
+        [BUILD_EXISTS_COLUMN] if building_existence_mode == BUILDING_EXISTENCE_MODE_FLAG else []
+    )
     feature_columns = [
         *BUILDING_FOOTPRINT_FEATURE_COLUMNS,
         *resolve_building_height_columns(building_height_mode),
+        *existence_columns,
         *OTHER_BASE_FEATURE_COLUMNS,
         *resolve_population_columns(population_sources),
         *NIGHTLIGHT_FEATURE_COLUMNS,
@@ -605,11 +670,12 @@ def resolve_output_stem(
     building_height_mode: str = DEFAULT_BUILDING_HEIGHT_MODE,
     water_index_mode: str | None = DEFAULT_WATER_INDEX_MODE,
     analysis_area: str = ANALYSIS_AREA_ROI,
+    building_existence_mode: str = DEFAULT_BUILDING_EXISTENCE_MODE,
 ) -> str:
     """データセットパスと実行条件から出力ファイル名の接頭辞を求める。
 
     構成の異なるランを同一ディレクトリへ出力しても上書きしないよう、
-    `{データセットstem}_{変数セット}[_bh_{建物高さ}][_wi_{水指数}][_pop_{ソース}...][_gismask][_area_{範囲}]`
+    `{データセットstem}_{変数セット}[_bh_{建物高さ}][_wi_{水指数}][_be_{建物の有無}][_pop_{ソース}...][_gismask][_area_{範囲}]`
     の順で組み立てる。これにより出力ファイル名自体が実行条件を示す。
 
     **省略の基準が人口ソースと建物高さ・水指数で異なる。**
@@ -626,6 +692,8 @@ def resolve_output_stem(
     - **水指数も同じ理由で、既定ではなく `WATER_INDEX_MODE_NDWI` という値の場合に
       付けない。** 水指数を持たない `coverage`（`water_index_mode` が `None`）にも
       付けない。
+    - **建物の有無も値を基準にし、`BUILDING_EXISTENCE_MODE_NONE` の場合に付けない。**
+      none は構成を足す前の主結果のランと同じ処理であり、既存の出力名を動かさない。
     - **`_gismask` は末尾に置く。** 感度分析の印を末尾に付ける既存の規約を保つ。
     - **分析対象範囲は `roi` という値の場合に付けず、それ以外は `_gismask` の後ろに
       `_area_{範囲}` を付ける。** 建物高さ・水指数と同じく値を基準に省略し、
@@ -642,14 +710,21 @@ def resolve_output_stem(
         water_index_mode: `WATER_INDEX_MODES` のいずれか、または水指数を持たない
             構成での `None`。既定は `DEFAULT_WATER_INDEX_MODE`。
         analysis_area: `ANALYSIS_AREAS` のいずれか。既定は `ANALYSIS_AREA_ROI`。
+        building_existence_mode: `BUILDING_EXISTENCE_MODES` のいずれか。既定は
+            `DEFAULT_BUILDING_EXISTENCE_MODE`。
     Returns:
         出力ファイル名の接頭辞。
+    Raises:
+        ValueError: `building_existence_mode` が対応外の場合。
     """
+    validate_building_existence_mode(building_existence_mode)
     parts = [dataset_path.stem, variable_set]
     if building_height_mode != BUILDING_HEIGHT_MODE_BOTH:
         parts.append(f"bh_{building_height_mode}")
     if water_index_mode is not None and water_index_mode != WATER_INDEX_MODE_NDWI:
         parts.append(f"wi_{water_index_mode}")
+    if building_existence_mode != BUILDING_EXISTENCE_MODE_NONE:
+        parts.append(f"be_{building_existence_mode}")
     if list(population_sources) != list(DEFAULT_POPULATION_SOURCES):
         parts.extend(f"pop_{source}" for source in population_sources)
     if require_valid_gis_mask:
@@ -731,6 +806,156 @@ def fill_missing_building_heights(dataframe: pd.DataFrame) -> tuple[pd.DataFrame
     # 分析サンプルに残った補完セル数を集計するために使う）。
     filled[BUILDING_HEIGHT_FILLED_COLUMN] = fillable_mask
     return filled, int(fillable_mask.sum())
+
+
+def compute_building_existence(dataframe: pd.DataFrame) -> pd.Series:
+    """建物被覆率と建物密度から、建物の有無の2値列（`BUILD_EXISTS_COLUMN`）を求める。
+
+    `BUILD_COV > 0 OR BUILD_DEN > 0` を「建物あり」（1.0）、両方が0を「建物なし」
+    （0.0）とする。建物高さの0補完の条件（`fill_missing_building_heights` の
+    `BUILD_COV == 0 AND BUILD_DEN == 0`）のちょうど否定であり、2つの判定を
+    食い違わせないため、条件をここ以外で書き直さない。判定の取りこぼし
+    （両方0だが実際には小さい建物があるセル）は `fill_missing_building_heights` の
+    docstring にあるとおり残る。
+
+    **`BUILD_COV`・`BUILD_DEN` のどちらかが NULL のセルは NaN にする。** 片方が
+    NULL では「両方0」かどうかを決められないためである。これらのセルは非NULL要求の
+    フィルタ（`resolve_filter_columns` は両列を含む）で母集団から外れるため、有効
+    母集団には NaN は残らない（主採用の観測の 10 m 版・5 m 版のデータセットでは、
+    どちらかが NULL のセルは 0 件だった）。
+
+    Args:
+        dataframe: `BUILD_COVERAGE_COLUMN`・`BUILD_DENSITY_COLUMN` を含むデータフレーム。
+    Returns:
+        `dataframe` と同じインデックスを持つ float の Series（1.0・0.0・NaN）。
+        名前は `BUILD_EXISTS_COLUMN`。
+    Raises:
+        ValueError: `BUILD_COVERAGE_COLUMN`・`BUILD_DENSITY_COLUMN` のいずれかが無い場合。
+    """
+    required_columns = [BUILD_COVERAGE_COLUMN, BUILD_DENSITY_COLUMN]
+    missing_columns = [column for column in required_columns if column not in dataframe.columns]
+    if missing_columns:
+        raise ValueError(f"次の列がデータセットに存在しません: {missing_columns}")
+
+    coverage = dataframe[BUILD_COVERAGE_COLUMN]
+    density = dataframe[BUILD_DENSITY_COLUMN]
+    exists = ((coverage > 0) | (density > 0)).astype(float)
+    exists = exists.mask(coverage.isna() | density.isna())
+    return exists.rename(BUILD_EXISTS_COLUMN)
+
+
+def validate_building_existence_matches_fill(population: pd.DataFrame) -> None:
+    """有効母集団で「建物高さを補完したセル ⇔ 建物なし」が成り立つかを検査する。
+
+    建物の有無を分けて読む構成（flag・stratify）は、「0補完した建物高さ0mのセルが
+    ちょうど建物なしのセルである」ことを前提にする。建物高さは建物が1つも無い
+    セルでだけ NULL になり補完されるため、非NULL要求のフィルタの後では両者が
+    一致するはずである。崩れる例は、建物なしのセルに高さの値が入っているデータ
+    （高さ0mで保存された等）や、判定の条件を片方だけ書き換えた場合である。
+
+    Args:
+        population: 有効母集団（`BUILDING_HEIGHT_FILLED_COLUMN`・`BUILD_EXISTS_COLUMN`
+            を含む）。
+    Raises:
+        ValueError: 列が無い場合、`BUILD_EXISTS_COLUMN` に NaN がある場合、または
+            補完の印と建物の有無が食い違うセルがある場合。
+    """
+    required_columns = [BUILDING_HEIGHT_FILLED_COLUMN, BUILD_EXISTS_COLUMN]
+    missing_columns = [column for column in required_columns if column not in population.columns]
+    if missing_columns:
+        raise ValueError(f"次の列が有効母集団に存在しません: {missing_columns}")
+
+    exists = population[BUILD_EXISTS_COLUMN]
+    missing_count = int(exists.isna().sum())
+    if missing_count:
+        raise ValueError(
+            f"有効母集団に建物の有無を決められないセルが {missing_count} 件あります"
+            "（BUILD_COV・BUILD_DEN の非NULL要求がフィルタ列から外れていないか確認してください）。"
+        )
+    filled = population[BUILDING_HEIGHT_FILLED_COLUMN].astype(bool)
+    # 補完したのに建物あり、または補完していないのに建物なしのセルが食い違い。
+    mismatch = filled == (exists == 1.0)
+    mismatch_count = int(mismatch.sum())
+    if mismatch_count:
+        filled_with_building = int((filled & (exists == 1.0)).sum())
+        kept_without_building = int((~filled & (exists == 0.0)).sum())
+        raise ValueError(
+            "有効母集団で、建物高さの補完の印と建物の有無が食い違うセルが "
+            f"{mismatch_count} 件あります（補完したのに建物あり: {filled_with_building} 件、"
+            f"補完していないのに建物なし: {kept_without_building} 件）。"
+            "建物なしのセルに高さの値が入っていないか、データセットを確認してください。"
+        )
+
+
+def select_building_existence_stratum(population: pd.DataFrame) -> pd.DataFrame:
+    """有効母集団から、建物があるセル（`BUILD_EXISTS == 1`）だけを取り出す。
+
+    stratify 構成で使う。非NULL要求のフィルタの後に絞るため、フィルタ脱落の診断
+    （`summarize_filter_dropout`）は絞る前の母集団のまま集計される。
+
+    Args:
+        population: 有効母集団（`BUILD_EXISTS_COLUMN` を含む）。
+    Returns:
+        `BUILD_EXISTS == 1` の行（インデックスと行の並びは入力のまま）。
+    Raises:
+        ValueError: `BUILD_EXISTS_COLUMN` が無い場合。
+    """
+    if BUILD_EXISTS_COLUMN not in population.columns:
+        raise ValueError(f"次の列が有効母集団に存在しません: {[BUILD_EXISTS_COLUMN]}")
+    return population.loc[population[BUILD_EXISTS_COLUMN] == 1.0]
+
+
+def _finite_or_none(value: float) -> float | None:
+    """有限値なら float、非有限（NaN・Inf）なら None を返す（結果JSONへ書くため）。
+
+    Args:
+        value: 変換する値。
+    Returns:
+        有限なら `float`、非有限なら `None`。
+    """
+    return float(value) if math.isfinite(value) else None
+
+
+def summarize_building_existence(dataframe: pd.DataFrame) -> dict[str, object]:
+    """建物があるセルの数と、そのセルでの平均建物高さの要約統計を求める。
+
+    0補完したセルを除いた `BUILD_H_MEAN` の分布を、構成間で並べて読めるようにする
+    ための記録である。分位点は線形補間（pandas の既定）で求める。
+
+    Args:
+        dataframe: 集計対象（有効母集団または分析サンプル）。
+            `BUILD_EXISTS_COLUMN`・`BUILDING_HEIGHT_MEAN_COLUMN` を含む。
+    Returns:
+        `cell_count`（全セル数）・`exists_cell_count`（`BUILD_EXISTS == 1` のセル数）・
+        `height_mean_summary`（建物があるセルでの `BUILD_H_MEAN` の件数・平均・
+        標準偏差（不偏）・最小・25%点・中央値・75%点・最大。値が定義できない場合は
+        None）の辞書。
+    Raises:
+        ValueError: 必要な列が無い場合。
+    """
+    required_columns = [BUILD_EXISTS_COLUMN, BUILDING_HEIGHT_MEAN_COLUMN]
+    missing_columns = [column for column in required_columns if column not in dataframe.columns]
+    if missing_columns:
+        raise ValueError(f"次の列が集計対象に存在しません: {missing_columns}")
+
+    heights = dataframe.loc[dataframe[BUILD_EXISTS_COLUMN] == 1.0, BUILDING_HEIGHT_MEAN_COLUMN]
+    heights = heights.dropna()
+    quantiles = heights.quantile([0.25, 0.5, 0.75]) if len(heights) else None
+    height_mean_summary = {
+        "count": int(len(heights)),
+        "mean": _finite_or_none(heights.mean()) if len(heights) else None,
+        "std": _finite_or_none(heights.std()) if len(heights) else None,
+        "min": _finite_or_none(heights.min()) if len(heights) else None,
+        "q25": _finite_or_none(quantiles.loc[0.25]) if quantiles is not None else None,
+        "median": _finite_or_none(quantiles.loc[0.5]) if quantiles is not None else None,
+        "q75": _finite_or_none(quantiles.loc[0.75]) if quantiles is not None else None,
+        "max": _finite_or_none(heights.max()) if len(heights) else None,
+    }
+    return {
+        "cell_count": int(len(dataframe)),
+        "exists_cell_count": int((dataframe[BUILD_EXISTS_COLUMN] == 1.0).sum()),
+        "height_mean_summary": height_mean_summary,
+    }
 
 
 def load_scenario_dataset(
@@ -816,8 +1041,9 @@ class ValidPopulationResult:
     Attributes:
         population: 有効母集団（建物高さ0補完の後に品質列フィルタを適用した行。
             行の並びは入力のまま）。補完セルの印 `BUILDING_HEIGHT_FILLED_COLUMN`
-            （内部用の列）を持つ。
-        filled: 建物高さ0補完の後・品質列フィルタの前の全行。
+            （内部用の列）と、建物の有無 `BUILD_EXISTS_COLUMN`（導出列）を持つ。
+        filled: 建物高さ0補完の後・品質列フィルタの前の全行（`BUILD_EXISTS_COLUMN`
+            を持つ）。
         dataset_filled_cell_count: `filled` での建物高さ補完セル数。
     """
 
@@ -840,6 +1066,12 @@ def build_valid_population(
     と、シナリオ間で共通の評価セル集合を作る処理の両方から呼ぶ
     （有効母集団の定義を呼び出し側で書き直さないため）。
 
+    建物の有無の列（`BUILD_EXISTS_COLUMN`）も補完後の全行へここで付け、品質列
+    フィルタの後に「補完したセル ⇔ 建物なし」を検査する
+    （`validate_building_existence_matches_fill`）。補完で作った写し（`filled`）へ
+    列を足すため、データフレームの写しを余分に作らない。列は投入列ではないため、
+    構成（none 等）に依らず有効母集団の行の集合は変わらない。
+
     Args:
         dataframe: `load_scenario_dataset` の戻り値（未加工。補完前でよい）。
         filter_columns: 非NULLを要求する列名（`resolve_filter_columns` の戻り値）。
@@ -848,8 +1080,13 @@ def build_valid_population(
             （`resolve_required_mask_columns` の戻り値）。
     Returns:
         `ValidPopulationResult`。
+    Raises:
+        ValueError: 有効母集団で補完の印と建物の有無が食い違う場合
+            （`validate_building_existence_matches_fill` 参照）。
     """
     filled, dataset_filled_cell_count = fill_missing_building_heights(dataframe)
+    # filled は fill_missing_building_heights が作った写しのため、その場で列を足してよい。
+    filled[BUILD_EXISTS_COLUMN] = compute_building_existence(filled)
     population = filter_valid_rows(
         filled,
         feature_columns=list(filter_columns),
@@ -857,6 +1094,7 @@ def build_valid_population(
         lst_valid_ratio_threshold=lst_valid_ratio_threshold,
         required_mask_columns=required_mask_columns,
     )
+    validate_building_existence_matches_fill(population)
     return ValidPopulationResult(
         population=population,
         filled=filled,

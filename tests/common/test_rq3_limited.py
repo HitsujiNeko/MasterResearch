@@ -28,8 +28,11 @@ from src.common.rq3_limited import (
     BASE_FEATURE_COLUMNS,
     BUILD_COVERAGE_COLUMN,
     BUILD_DENSITY_COLUMN,
+    BUILD_EXISTS_COLUMN,
+    BUILDING_EXISTENCE_MODES,
     BUILDING_FOOTPRINT_FEATURE_COLUMNS,
     BUILDING_HEIGHT_COLUMNS,
+    BUILDING_HEIGHT_FILLED_COLUMN,
     BUILDING_HEIGHT_MAX_COLUMN,
     BUILDING_HEIGHT_MEAN_COLUMN,
     BUILDING_HEIGHT_MODES,
@@ -57,6 +60,7 @@ from src.common.rq3_limited import (
     add_standardized_pc1,
     add_vegetation_water_pc1,
     build_valid_population,
+    compute_building_existence,
     drop_constant_features,
     fill_missing_building_heights,
     load_scenario_dataset,
@@ -67,6 +71,9 @@ from src.common.rq3_limited import (
     resolve_output_stem,
     resolve_required_mask_columns,
     resolve_spectral_columns,
+    select_building_existence_stratum,
+    summarize_building_existence,
+    validate_building_existence_matches_fill,
 )
 from tests.helpers_rq3_limited import DEFAULT_FILTER_COLUMNS, _quality_dataframe
 
@@ -1520,3 +1527,291 @@ class TestBuildValidPopulation:
 
         assert len(worldpop.population) == 6
         assert list(landscan.population["cell_id"]) == [1, 2, 3, 4, 5]
+
+
+def _building_existence_frame() -> pd.DataFrame:
+    """建物の有無の4通り（被覆率・密度の片方だけ正・両方正・両方0）を持つ合成データ。
+
+    行0: 被覆率だけ正、行1: 密度だけ正、行2: 両方正、行3: 両方0（建物なし）。
+    """
+    dataframe = _quality_dataframe(n=4)
+    dataframe[BUILD_COVERAGE_COLUMN] = [0.3, 0.0, 0.5, 0.0]
+    dataframe[BUILD_DENSITY_COLUMN] = [0.0, 2.0, 4.0, 0.0]
+    dataframe.loc[3, BUILDING_HEIGHT_COLUMNS] = np.nan
+    return dataframe
+
+
+class TestComputeBuildingExistence:
+    """compute_building_existence のテスト（BUILD_COV > 0 OR BUILD_DEN > 0）。"""
+
+    def test_either_positive_means_building_exists(self) -> None:
+        """被覆率・密度のどちらかが正なら1、両方0なら0になる。"""
+        exists = compute_building_existence(_building_existence_frame())
+
+        assert exists.name == BUILD_EXISTS_COLUMN
+        assert exists.tolist() == [1.0, 1.0, 1.0, 0.0]
+
+    def test_is_the_negation_of_the_fill_condition(self) -> None:
+        """建物高さを0補完するセルと、建物なし（0）のセルがちょうど一致する。"""
+        dataframe = _building_existence_frame()
+        filled, _ = fill_missing_building_heights(dataframe)
+
+        exists = compute_building_existence(filled)
+
+        assert (filled[BUILDING_HEIGHT_FILLED_COLUMN] == (exists == 0.0)).all()
+
+    def test_null_input_gives_nan(self) -> None:
+        """被覆率・密度のどちらかが NULL のセルは、有無を決めず NaN にする。"""
+        dataframe = _building_existence_frame()
+        # 行0は被覆率が正だが、密度が NULL なら有無を決めない（片方 NULL の扱いを固定する）
+        dataframe.loc[0, BUILD_DENSITY_COLUMN] = np.nan
+        dataframe.loc[3, BUILD_COVERAGE_COLUMN] = np.nan
+
+        exists = compute_building_existence(dataframe)
+
+        assert np.isnan(exists.iloc[0])
+        assert np.isnan(exists.iloc[3])
+        assert exists.iloc[1:3].tolist() == [1.0, 1.0]
+
+    def test_keeps_index(self) -> None:
+        """入力と同じインデックスを持つ（フィルタ後の行にそのまま対応づけられる）。"""
+        dataframe = _building_existence_frame()
+        dataframe.index = [10, 20, 30, 40]
+
+        exists = compute_building_existence(dataframe)
+
+        assert exists.index.tolist() == [10, 20, 30, 40]
+
+    def test_missing_column_raises(self) -> None:
+        """被覆率・密度の列が無ければ、列名の分かる例外にする。"""
+        dataframe = _building_existence_frame().drop(columns=[BUILD_DENSITY_COLUMN])
+
+        with pytest.raises(ValueError, match=BUILD_DENSITY_COLUMN):
+            compute_building_existence(dataframe)
+
+
+class TestValidateBuildingExistenceMatchesFill:
+    """validate_building_existence_matches_fill のテスト（補完の印 ⇔ 建物なし）。"""
+
+    @staticmethod
+    def _population(filled: list[bool], exists: list[float]) -> pd.DataFrame:
+        """補完の印と建物の有無だけを持つ母集団を作る。"""
+        return pd.DataFrame({BUILDING_HEIGHT_FILLED_COLUMN: filled, BUILD_EXISTS_COLUMN: exists})
+
+    def test_consistent_population_passes(self) -> None:
+        """補完したセルがちょうど建物なしのセルなら、例外にしない。"""
+        validate_building_existence_matches_fill(
+            self._population([False, True, False], [1.0, 0.0, 1.0])
+        )
+
+    def test_building_free_cell_with_height_raises(self) -> None:
+        """建物なしなのに補完していない（高さの値が入っている）セルがあれば停止する。"""
+        with pytest.raises(ValueError, match="補完していないのに建物なし: 1 件"):
+            validate_building_existence_matches_fill(self._population([False, True], [0.0, 0.0]))
+
+    def test_filled_cell_with_building_raises(self) -> None:
+        """補完したのに建物ありのセルがあれば停止する。"""
+        with pytest.raises(ValueError, match="補完したのに建物あり: 1 件"):
+            validate_building_existence_matches_fill(self._population([True], [1.0]))
+
+    def test_undetermined_cell_raises(self) -> None:
+        """建物の有無が NaN のセルが残っていれば停止する。"""
+        with pytest.raises(ValueError, match="決められないセルが 1 件"):
+            validate_building_existence_matches_fill(self._population([False], [np.nan]))
+
+
+class TestSelectBuildingExistenceStratum:
+    """select_building_existence_stratum のテスト。"""
+
+    def test_keeps_only_cells_with_buildings_in_order(self) -> None:
+        """建物があるセルだけを、インデックスと並びを保って残す。"""
+        population = pd.DataFrame(
+            {"cell_id": [5, 6, 7, 8], BUILD_EXISTS_COLUMN: [1.0, 0.0, 1.0, 0.0]},
+            index=[50, 60, 70, 80],
+        )
+
+        stratum = select_building_existence_stratum(population)
+
+        assert stratum["cell_id"].tolist() == [5, 7]
+        assert stratum.index.tolist() == [50, 70]
+
+    def test_missing_column_raises(self) -> None:
+        """建物の有無の列が無ければ例外にする（導出の前に呼んだ誤りを検出する）。"""
+        with pytest.raises(ValueError, match=BUILD_EXISTS_COLUMN):
+            select_building_existence_stratum(pd.DataFrame({"cell_id": [1]}))
+
+
+class TestSummarizeBuildingExistence:
+    """summarize_building_existence のテスト。"""
+
+    def test_counts_and_height_summary_exclude_building_free_cells(self) -> None:
+        """建物があるセルの数を数え、高さの要約は0補完のセルを含めずに求める。"""
+        dataframe = pd.DataFrame(
+            {
+                BUILD_EXISTS_COLUMN: [1.0, 1.0, 1.0, 1.0, 0.0],
+                BUILDING_HEIGHT_MEAN_COLUMN: [2.0, 4.0, 6.0, 8.0, 0.0],
+            }
+        )
+
+        summary = summarize_building_existence(dataframe)
+
+        assert summary["cell_count"] == 5
+        assert summary["exists_cell_count"] == 4
+        heights = summary["height_mean_summary"]
+        assert heights["count"] == 4
+        assert heights["mean"] == pytest.approx(5.0)
+        assert heights["std"] == pytest.approx(np.std([2.0, 4.0, 6.0, 8.0], ddof=1))
+        assert heights["min"] == pytest.approx(2.0)
+        assert heights["q25"] == pytest.approx(3.5)
+        assert heights["median"] == pytest.approx(5.0)
+        assert heights["q75"] == pytest.approx(6.5)
+        assert heights["max"] == pytest.approx(8.0)
+        # 結果JSONへ書けること（save_summary は NaN を許さない）を、往復で確かめる
+        assert json.loads(json.dumps(summary, allow_nan=False)) == summary
+
+    def test_no_building_cells_gives_none(self) -> None:
+        """建物があるセルが無ければ、統計量は None（JSON に書ける形）にする。"""
+        dataframe = pd.DataFrame(
+            {BUILD_EXISTS_COLUMN: [0.0, 0.0], BUILDING_HEIGHT_MEAN_COLUMN: [0.0, 0.0]}
+        )
+
+        summary = summarize_building_existence(dataframe)
+
+        assert summary["exists_cell_count"] == 0
+        assert summary["height_mean_summary"]["count"] == 0
+        assert {
+            value for key, value in summary["height_mean_summary"].items() if key != "count"
+        } == {None}
+
+    def test_single_cell_has_no_standard_deviation(self) -> None:
+        """建物があるセルが1件なら、標準偏差は定義できず None にする。"""
+        dataframe = pd.DataFrame({BUILD_EXISTS_COLUMN: [1.0], BUILDING_HEIGHT_MEAN_COLUMN: [3.0]})
+
+        summary = summarize_building_existence(dataframe)
+
+        assert summary["height_mean_summary"]["std"] is None
+        assert summary["height_mean_summary"]["mean"] == pytest.approx(3.0)
+
+
+class TestResolveFeatureColumnsBuildingExistence:
+    """resolve_feature_columns の建物の有無の構成のテスト。"""
+
+    def test_none_and_stratify_keep_the_columns(self) -> None:
+        """none・stratify は投入列を変えない（none は構成を足す前と同じ列）。"""
+        baseline = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES)
+
+        assert BUILD_EXISTS_COLUMN not in baseline
+        assert (
+            resolve_feature_columns(
+                "both", DEFAULT_POPULATION_SOURCES, building_existence_mode="none"
+            )
+            == baseline
+        )
+        assert (
+            resolve_feature_columns(
+                "both", DEFAULT_POPULATION_SOURCES, building_existence_mode="stratify"
+            )
+            == baseline
+        )
+
+    def test_flag_appends_to_the_building_block(self) -> None:
+        """flag は建物ブロックの末尾（高さ列の後ろ）に加え、他の列の並びを変えない。"""
+        baseline = resolve_feature_columns("both", DEFAULT_POPULATION_SOURCES)
+
+        flagged = resolve_feature_columns(
+            "both", DEFAULT_POPULATION_SOURCES, building_existence_mode="flag"
+        )
+
+        position = flagged.index(BUILD_EXISTS_COLUMN)
+        assert flagged[position - 1] == BUILDING_HEIGHT_MEAN_COLUMN
+        assert flagged[position + 1] == OTHER_BASE_FEATURE_COLUMNS[0]
+        assert [column for column in flagged if column != BUILD_EXISTS_COLUMN] == baseline
+
+    def test_unknown_mode_raises(self) -> None:
+        """対応外の構成は例外にする。"""
+        with pytest.raises(ValueError, match="建物の有無"):
+            resolve_feature_columns(
+                "both", DEFAULT_POPULATION_SOURCES, building_existence_mode="unknown"
+            )
+
+    def test_filter_columns_do_not_include_the_derived_column(self) -> None:
+        """導出列は非NULL要求のフィルタ列に入らない（構成間で母数を揃える）。"""
+        assert BUILD_EXISTS_COLUMN not in resolve_filter_columns()
+
+
+class TestResolveOutputStemBuildingExistence:
+    """resolve_output_stem の建物の有無の部品のテスト。"""
+
+    _DATASET_PATH = Path("data/output/datasets/dataset_limited_20220906_032358_hanoi_30m.gpkg")
+
+    def _stem(self, building_existence_mode: str, **kwargs: object) -> str:
+        """採用構成（mean・水指数 none）で出力名を求める。"""
+        return resolve_output_stem(
+            self._DATASET_PATH,
+            "both",
+            kwargs.pop("population_sources", DEFAULT_POPULATION_SOURCES),
+            require_valid_gis_mask=kwargs.pop("require_valid_gis_mask", False),
+            building_height_mode="mean",
+            water_index_mode="none",
+            building_existence_mode=building_existence_mode,
+        )
+
+    def test_none_keeps_the_existing_name(self) -> None:
+        """none では部品を付けず、構成を足す前の主結果のランと同じ名前になる。"""
+        assert self._stem("none") == (
+            "dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none"
+        )
+
+    def test_flag_and_stratify_append_their_part(self) -> None:
+        """flag・stratify は水指数の後ろに `_be_{構成}` を付け、全構成で名前が分かれる。"""
+        stems = {mode: self._stem(mode) for mode in BUILDING_EXISTENCE_MODES}
+
+        assert stems["flag"].endswith("_wi_none_be_flag")
+        assert stems["stratify"].endswith("_wi_none_be_stratify")
+        assert len(set(stems.values())) == len(BUILDING_EXISTENCE_MODES)
+
+    def test_part_precedes_population_and_gismask(self) -> None:
+        """人口ソース・GIS マスクの部品より前に置く。"""
+        stem = self._stem("flag", population_sources=["landscan2020"], require_valid_gis_mask=True)
+
+        assert stem.endswith("_be_flag_pop_landscan2020_gismask")
+
+    def test_unknown_mode_raises(self) -> None:
+        """対応外の構成は例外にする。"""
+        with pytest.raises(ValueError, match="建物の有無"):
+            self._stem("unknown")
+
+
+class TestBuildValidPopulationBuildingExistence:
+    """build_valid_population の建物の有無の導出と検査のテスト。"""
+
+    def test_adds_building_existence_to_population_and_filled(self) -> None:
+        """補完後の全行と有効母集団に、建物の有無の列が付く。"""
+        result = build_valid_population(
+            _building_existence_frame(),
+            filter_columns=DEFAULT_FILTER_COLUMNS,
+            lst_valid_ratio_threshold=0.5,
+            required_mask_columns=resolve_required_mask_columns(DEFAULT_POPULATION_SOURCES),
+        )
+
+        assert result.filled[BUILD_EXISTS_COLUMN].tolist() == [1.0, 1.0, 1.0, 0.0]
+        assert result.population[BUILD_EXISTS_COLUMN].tolist() == [1.0, 1.0, 1.0, 0.0]
+        assert result.population[BUILDING_HEIGHT_FILLED_COLUMN].tolist() == [
+            False,
+            False,
+            False,
+            True,
+        ]
+
+    def test_stops_when_a_building_free_cell_has_a_height(self) -> None:
+        """建物なしのセルに高さの値が入っていれば、前提が崩れているため停止する。"""
+        dataframe = _building_existence_frame()
+        dataframe.loc[3, BUILDING_HEIGHT_COLUMNS] = 0.0
+
+        with pytest.raises(ValueError, match="補完していないのに建物なし: 1 件"):
+            build_valid_population(
+                dataframe,
+                filter_columns=DEFAULT_FILTER_COLUMNS,
+                lst_valid_ratio_threshold=0.5,
+                required_mask_columns=resolve_required_mask_columns(DEFAULT_POPULATION_SOURCES),
+            )

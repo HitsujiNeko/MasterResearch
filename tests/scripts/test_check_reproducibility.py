@@ -759,6 +759,8 @@ def test_shipped_config_matches_recorded_settings(item: object) -> None:
         assert values["variable_set"] == reference["variable_set"]
         assert values["building_height"] == reference["building_height_mode"]
         assert values["water_index"] == reference["water_index_mode"]
+        # 建物の有無の構成を足す前の結果には記録が無く、その処理は none と同じである
+        assert values["building_existence"] == reference.get("building_existence_mode", "none")
         assert values["population_source"] == reference["population_sources"]
         assert values["require_valid_gis_mask"] == reference["require_valid_gis_mask"]
     # 論文の結論に使う SHAP の順位・母数・実行条件も照合する

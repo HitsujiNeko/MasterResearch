@@ -26,6 +26,7 @@ import importlib
 import inspect
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -74,6 +75,10 @@ from src.common.rq3_defaults import (
 )
 from src.common.rq3_limited import (
     ALL_CANDIDATE_FEATURE_COLUMNS,
+    BUILD_COVERAGE_COLUMN,
+    BUILD_DENSITY_COLUMN,
+    BUILD_EXISTS_COLUMN,
+    BUILDING_EXISTENCE_MODES,
     BUILDING_HEIGHT_COLUMNS,
     BUILDING_HEIGHT_MAX_COLUMN,
     BUILDING_HEIGHT_MEAN_COLUMN,
@@ -1756,6 +1761,7 @@ def _analysis_sample(
         population_filled_cell_count=2,
         sample_filled_cell_count=1,
         filter_dropout={"stages": {}, "note": "共通の注記。"},
+        building_existence={"mode": "none"},
     )
     return AnalysisSample(
         filtered=filtered,
@@ -1792,6 +1798,7 @@ def _run_setup() -> RunSetup:
 RUN_CONDITION_KEYS = [
     "variable_set",
     "building_height_mode",
+    "building_existence_mode",
     "water_index_mode",
     "population_sources",
     "features",
@@ -1917,3 +1924,255 @@ class TestMainParts:
         assert result["stages"] == {"feature_complete": 5}
         assert result["note"].startswith("共通の注記。stages.feature_completeは")
         assert original["note"] == "共通の注記。"
+
+
+def _without_buildings(dataframe: pd.DataFrame, rows: Sequence[int]) -> pd.DataFrame:
+    """指定した行を建物なし（被覆率・密度とも0、高さ NULL）にした写しを返す。
+
+    Args:
+        dataframe: 元の合成データ。
+        rows: 建物なしにする行の位置。
+    Returns:
+        書き換えた写し。
+    """
+    result = dataframe.copy()
+    labels = result.index[list(rows)]
+    result.loc[labels, [BUILD_COVERAGE_COLUMN, BUILD_DENSITY_COLUMN]] = 0.0
+    result.loc[labels, BUILDING_HEIGHT_COLUMNS] = np.nan
+    return result
+
+
+class TestBuildingExistenceArguments:
+    """--building-existence の引数の解釈のテスト。"""
+
+    def test_default_is_none(self) -> None:
+        """既定は none（主結果のランと同じ構成）。"""
+        assert parse_arguments([]).building_existence == "none"
+
+    @pytest.mark.parametrize("mode", BUILDING_EXISTENCE_MODES)
+    def test_accepts_each_mode(self, mode: str) -> None:
+        """3つの構成をそれぞれ受け付ける。"""
+        assert parse_arguments(["--building-existence", mode]).building_existence == mode
+
+    def test_rejects_unknown_mode(self) -> None:
+        """対応外の構成は引数の段階で拒否する。"""
+        with pytest.raises(SystemExit):
+            parse_arguments(["--building-existence", "unknown"])
+
+    def test_stratify_with_evaluation_cells_is_rejected(
+        self, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        """stratify は共通の評価セルと併用できない（評価セルに建物なしのセルが入るため）。"""
+        with pytest.raises(SystemExit):
+            parse_arguments(["--building-existence", "stratify", "--evaluation-cells", "cells.csv"])
+
+        assert "--evaluation-cells と併用できません" in capsys.readouterr().err
+
+    def test_flag_with_evaluation_cells_is_accepted(self) -> None:
+        """flag は共通の評価セルと併用できる（ベースラインと同じセル・同じ fold で比べる）。"""
+        args = parse_arguments(["--building-existence", "flag", "--evaluation-cells", "cells.csv"])
+
+        assert args.building_existence == "flag"
+
+
+class TestBuildFilteredSampleBuildingExistence:
+    """build_filtered_sample の建物の有無の構成（列の残し方・層別・記録）のテスト。"""
+
+    @staticmethod
+    def _dataframe() -> pd.DataFrame:
+        """10行のうち先頭4行が建物なしの合成データ（全行が有効母集団に入る）。"""
+        return _without_buildings(_quality_dataframe(n=10), range(4))
+
+    @staticmethod
+    def _build(dataframe: pd.DataFrame, mode: str, sample_size: int = 0) -> FilteredSampleResult:
+        """既定のフィルタ列で build_filtered_sample を呼ぶ。"""
+        return build_filtered_sample(
+            dataframe,
+            filter_columns=DEFAULT_FILTER_COLUMNS,
+            lst_valid_ratio_threshold=0.5,
+            sample_size=sample_size,
+            random_state=42,
+            building_existence_mode=mode,
+        )
+
+    def test_none_keeps_the_sample_columns_unchanged(self) -> None:
+        """none の分析サンプルには導出列を残さない（構成を足す前と同じ列）。"""
+        result = self._build(self._dataframe(), "none")
+
+        assert BUILD_EXISTS_COLUMN not in result.sampled.columns
+        assert len(result.sampled) == 10
+        assert result.building_existence["mode"] == "none"
+        assert result.building_existence["stratified"] is False
+        assert result.building_existence["dataset_exists_cell_count"] == 6
+        assert result.building_existence["population"]["exists_cell_count"] == 6
+        assert result.building_existence["sample"]["exists_cell_count"] == 6
+        assert result.building_existence["analysis_population_size"] == 10
+
+    def test_flag_keeps_the_column_and_the_same_rows(self) -> None:
+        """flag は導出列を残し、none と同じ行を抽出する（同じセルで比べるため）。"""
+        dataframe = self._dataframe()
+        baseline = self._build(dataframe, "none", sample_size=5)
+
+        flagged = self._build(dataframe, "flag", sample_size=5)
+
+        assert flagged.sampled[BUILD_EXISTS_COLUMN].isin([0.0, 1.0]).all()
+        pd.testing.assert_frame_equal(
+            flagged.sampled.drop(columns=[BUILD_EXISTS_COLUMN]), baseline.sampled
+        )
+        assert flagged.population_size == baseline.population_size
+
+    def test_stratify_samples_only_cells_with_buildings(self) -> None:
+        """stratify は建物があるセルだけから抽出し、母数・フィルタ脱落は絞る前のまま残す。"""
+        dataframe = self._dataframe()
+        baseline = self._build(dataframe, "none")
+
+        result = self._build(dataframe, "stratify")
+
+        assert sorted(result.sampled["cell_id"]) == [4, 5, 6, 7, 8, 9]
+        assert BUILD_EXISTS_COLUMN not in result.sampled.columns
+        assert result.sample_filled_cell_count == 0
+        assert result.population_size == 10
+        assert result.population_filled_cell_count == 4
+        assert result.building_existence["stratified"] is True
+        assert result.building_existence["analysis_population_size"] == 6
+        assert result.building_existence["sample"]["cell_count"] == 6
+        # フィルタ脱落の段階は絞る前の母集団で数え、標本の段階だけが層の件数になる
+        stages = dict(result.filter_dropout["stages"])
+        baseline_stages = dict(baseline.filter_dropout["stages"])
+        assert stages.pop("sampled") == 6
+        assert baseline_stages.pop("sampled") == 10
+        assert stages == baseline_stages
+
+    def test_height_summary_excludes_filled_cells(self) -> None:
+        """高さの要約は0補完のセルを含めず、建物があるセルの平均建物高さで求める。"""
+        dataframe = self._dataframe()
+
+        result = self._build(dataframe, "none")
+
+        expected = dataframe.loc[4:, BUILDING_HEIGHT_MEAN_COLUMN]
+        summary = result.building_existence["sample"]["height_mean_summary"]
+        assert summary["count"] == 6
+        assert summary["mean"] == pytest.approx(expected.mean())
+        assert summary["min"] == pytest.approx(expected.min())
+
+    def test_stratify_with_evaluation_cells_raises(self) -> None:
+        """関数を直接呼んでも、stratify と評価セルの併用は拒否する。"""
+        dataframe = self._dataframe()
+
+        with pytest.raises(ValueError, match="stratify"):
+            build_filtered_sample(
+                dataframe,
+                filter_columns=DEFAULT_FILTER_COLUMNS,
+                lst_valid_ratio_threshold=0.5,
+                sample_size=0,
+                random_state=42,
+                evaluation_cells=pd.DataFrame({"cell_id": [0], "fold": [0]}),
+                building_existence_mode="stratify",
+            )
+
+
+class TestMainBuildingExistence:
+    """main() の --building-existence の結線（投入列・出力名・記録・評価セルとの対応）のテスト。"""
+
+    _install_loader = TestMainAnalysisArea._install_loader
+    _LIGHT_RUN_ARGS = TestMainEvaluationCells._LIGHT_RUN_ARGS
+
+    def _diagnose(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *extra_args: str
+    ) -> tuple[dict[str, object], str]:
+        """先頭5行が建物なしの合成データで診断のみを実行し、診断JSONとファイル名を返す。"""
+        self._install_loader(monkeypatch, _without_buildings(_quality_dataframe(n=20), range(5)))
+        output_dir = TestMainAnalysisArea._set_argv(
+            self, monkeypatch, tmp_path, "--diagnose-only", *extra_args
+        )
+
+        main()
+
+        path = next(output_dir.glob("*_diagnostics.json"))
+        return json.loads(path.read_text(encoding="utf-8")), path.name
+
+    def test_default_run_keeps_the_existing_name(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """既定（none）のランは出力名に `_be_` を付けず、構成と建物の記録を残す。"""
+        diagnostics, file_name = self._diagnose(monkeypatch, tmp_path)
+
+        assert "_be_" not in file_name
+        assert diagnostics["building_existence_mode"] == "none"
+        assert BUILD_EXISTS_COLUMN not in diagnostics["features"]
+        assert diagnostics["building_existence"]["population"]["exists_cell_count"] == 15
+
+    def test_flag_adds_the_column_to_the_model_and_vif(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """flag は導出列を投入列と VIF に加え、フィルタ列・母数は変えない。"""
+        diagnostics, file_name = self._diagnose(
+            monkeypatch, tmp_path, "--building-existence", "flag"
+        )
+
+        assert "_be_flag_" in file_name
+        assert diagnostics["building_existence_mode"] == "flag"
+        assert BUILD_EXISTS_COLUMN in diagnostics["features"]
+        assert BUILD_EXISTS_COLUMN in diagnostics["vif"]
+        assert BUILD_EXISTS_COLUMN not in diagnostics["filter_columns"]
+        assert diagnostics["population_size"] == 20
+
+    def test_stratify_samples_from_the_stratum(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """stratify は層から抽出し、母数は絞る前のまま、層の大きさを別に記録する。"""
+        diagnostics, file_name = self._diagnose(
+            monkeypatch, tmp_path, "--building-existence", "stratify", "--sample-size", "0"
+        )
+
+        assert "_be_stratify_" in file_name
+        assert diagnostics["population_size"] == 20
+        assert diagnostics["sample_size"] == 15
+        assert diagnostics["building_existence"]["analysis_population_size"] == 15
+        assert BUILD_EXISTS_COLUMN not in diagnostics["features"]
+
+    def test_flag_and_baseline_share_the_evaluation_cells(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """flag とベースラインは同じ評価セル・fold・学習行数で走る（対応のある差の前提）。"""
+        dataframe = _without_buildings(TestMainEvaluationCells._dataframe(), range(0, 200, 4))
+        cells_path = TestMainEvaluationCells._save_cells(tmp_path, dataframe["cell_id"].to_numpy())
+        self._install_loader(monkeypatch, dataframe)
+        results = {}
+        samples = {}
+        folds = {}
+        for mode in ("none", "flag"):
+            run_dir = tmp_path / mode
+            run_dir.mkdir()
+            output_dir = TestMainAnalysisArea._set_argv(
+                self,
+                monkeypatch,
+                run_dir,
+                *self._LIGHT_RUN_ARGS,
+                "--evaluation-cells",
+                str(cells_path),
+                "--building-existence",
+                mode,
+                dataset_name=TestMainEvaluationCells._DATASET_NAME,
+            )
+            main()
+            results[mode] = json.loads(next(output_dir.glob("*_results.json")).read_text("utf-8"))
+            samples[mode] = pd.read_csv(next(output_dir.glob("*_sample_0.csv")))
+            folds[mode] = pd.read_csv(next(output_dir.glob("*_spatial_cv_folds.csv")))
+
+        assert (
+            results["none"]["evaluation_cells"]["digest"]
+            == (results["flag"]["evaluation_cells"]["digest"])
+        )
+        for key in ("sample_size", "train_size", "test_size"):
+            assert results["none"][key] == results["flag"][key]
+        pd.testing.assert_frame_equal(
+            folds["none"][["fold", "train_size", "test_size"]],
+            folds["flag"][["fold", "train_size", "test_size"]],
+        )
+        assert list(samples["none"]["cell_id"]) == list(samples["flag"]["cell_id"])
+        assert BUILD_EXISTS_COLUMN not in samples["none"].columns
+        assert BUILD_EXISTS_COLUMN in samples["flag"].columns
+        assert BUILD_EXISTS_COLUMN in results["flag"]["features"]
+        assert results["flag"]["building_existence"]["sample"]["exists_cell_count"] == 150
+        assert results["none"]["building_existence_mode"] == "none"

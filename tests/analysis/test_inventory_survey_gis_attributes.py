@@ -8,20 +8,22 @@ CRS なし・ジオメトリ型の混在・`Text` に UTF-8 として不正な�
 from __future__ import annotations
 
 import json
-import sqlite3
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
-import pyogrio
 import pytest
 from shapely.geometry import LineString, Point, Polygon, box
 
 from src.analysis import inventory_survey_gis_attributes as inventory
+from src.common.survey_gis import read_survey_layer
+from tests.helpers_survey_gis import (
+    NON_UTF8_PLACEHOLDER,
+    NON_UTF8_TEXT_BYTES,
+    write_survey_gpkg,
+)
 
-# TCVN3 とみられるバイト列（実データの「H\xb5 N\xe9i」と同じ形）
-NON_UTF8_TEXT_BYTES = b"H\xb5 N\xe9i"
 # 実データにある ULink の形（DGN のリンク情報を JSON にしたもの）
 ULINK_ODBC = '{ "32047": [ { "size": 8, "raw": [ "0x1003" ], "type": "ODBC" } ] }'
 ULINK_TWO_KINDS = (
@@ -57,33 +59,12 @@ def _make_layer_frame() -> gpd.GeoDataFrame:
             "Style": [0, 0, 0, 0, 2, 2],
             "EntityNum": [None, None, None, None, 3, None],
             "MSLink": [None, None, None, None, 41, 41],
-            "Text": [None, None, None, "PLACEHOLDER", "28", "28"],
+            "Text": [None, None, None, NON_UTF8_PLACEHOLDER, "28", "28"],
             "ULink": [ULINK_ODBC, None, None, None, ULINK_TWO_KINDS, "not json"],
         },
         geometry=geometries,
         crs=None,
     )
-
-
-def _write_survey_gpkg(path: Path, frame: gpd.GeoDataFrame) -> None:
-    """合成レイヤを merge_*.gpkg と同じ形（型混在・CRS なし）で書き、Text を不正なバイト列にする。
-
-    空間索引のトリガーは SQLite 単体に無い関数（ST_IsEmpty）を呼ぶため、索引なしで書く。
-    """
-    pyogrio.write_dataframe(
-        frame,
-        path,
-        layer="elements",
-        geometry_type="Unknown",
-        promote_to_multi=False,
-        layer_options={"SPATIAL_INDEX": "NO"},
-    )
-    # GDAL は UTF-8 で書くため、実データと同じ不正なバイト列は SQLite で直接書き込む
-    with sqlite3.connect(path) as connection:
-        connection.execute(
-            "UPDATE elements SET Text = CAST(? AS TEXT) WHERE Text = 'PLACEHOLDER'",
-            (NON_UTF8_TEXT_BYTES,),
-        )
 
 
 @pytest.fixture
@@ -92,15 +73,15 @@ def survey_dir(tmp_path: Path) -> Path:
     directory = tmp_path / "survey"
     directory.mkdir()
     frame = _make_layer_frame()
-    _write_survey_gpkg(directory / "merge_DC.gpkg", frame)
-    _write_survey_gpkg(directory / "merge_TH.gpkg", frame.iloc[4:].reset_index(drop=True))
+    write_survey_gpkg(directory / "merge_DC.gpkg", frame)
+    write_survey_gpkg(directory / "merge_TH.gpkg", frame.iloc[4:].reset_index(drop=True))
     return directory
 
 
 @pytest.fixture
 def survey_layer(survey_dir: Path) -> gpd.GeoDataFrame:
     """合成の merge_DC.gpkg を読んだもの。"""
-    return inventory.read_survey_layer(survey_dir / "merge_DC.gpkg")
+    return read_survey_layer(survey_dir / "merge_DC.gpkg")
 
 
 def test_layer_path_builds_merge_file_name(tmp_path: Path) -> None:
@@ -112,27 +93,6 @@ def test_layer_path_rejects_unknown_code(tmp_path: Path) -> None:
     """未知のレイヤ略号は例外にする。"""
     with pytest.raises(ValueError, match="未知のレイヤ略号"):
         inventory.layer_path(tmp_path, "XX")
-
-
-def test_read_survey_layer_assigns_crs_and_keeps_bytes(survey_layer: gpd.GeoDataFrame) -> None:
-    """CRS の無いファイルに EPSG:5897 を付け、UTF-8 でない文字列もバイト列を保って読む。"""
-    assert survey_layer.crs.to_epsg() == 5897
-    # 不正なバイト列が失われず、latin-1 から元のバイト列に戻せる
-    text = survey_layer.loc[3, "Text"]
-    assert text.encode(inventory.TEXT_READ_ENCODING) == NON_UTF8_TEXT_BYTES
-    # 型の混在がそのまま読める
-    assert set(survey_layer.geometry.geom_type) == {"Polygon", "Point", "LineString"}
-
-
-def test_read_survey_layer_rejects_file_with_crs(tmp_path: Path) -> None:
-    """CRS が付いているファイルは前提と違うため例外にする。"""
-    path = tmp_path / "merge_DC.gpkg"
-    frame = _make_layer_frame().drop(index=3).set_crs("EPSG:5897")
-    pyogrio.write_dataframe(
-        frame, path, layer="elements", geometry_type="Unknown", promote_to_multi=False
-    )
-    with pytest.raises(ValueError, match="CRS"):
-        inventory.read_survey_layer(path)
 
 
 def test_classify_geometry_types_maps_to_classes() -> None:
@@ -472,14 +432,3 @@ def test_run_inventory_resolves_relative_output_dir(
     summary_path = inventory.run_inventory(survey_dir, Path("relative_out"), layers=["DC"])
     assert summary_path.parent == tmp_path / "relative_out"
     assert (tmp_path / "relative_out" / "levels.csv").is_file()
-
-
-def test_read_survey_layer_ignores_arrow_env(
-    survey_dir: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # PYOGRIO_USE_ARROW=1 の環境でも、UTF-8 として不正なバイト列を失わずに読める
-    """環境変数で Arrow 読み込みを指定されても、UTF-8 でない文字列を保って読む。"""
-    monkeypatch.setenv("PYOGRIO_USE_ARROW", "1")
-    gdf = inventory.read_survey_layer(survey_dir / "merge_DC.gpkg")
-    texts = gdf["Text"].dropna()
-    assert any(not inventory.is_valid_utf8(value) for value in texts)

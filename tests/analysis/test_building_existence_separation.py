@@ -11,12 +11,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pytest
 import shapely
+from pyproj import CRS
 
 from src.analysis import building_existence_separation as separation
 from src.analysis.urban_params.canonical_grid import make_cell_id
@@ -178,6 +181,135 @@ def test_run_diagnose_misses_rejects_scale_mismatch(tmp_path: Path) -> None:
         separation.run_diagnose_misses({"fine10": dataset}, tmp_path / "out", scale=30)
 
     assert not (tmp_path / "out").exists()
+
+
+def test_read_building_polygons_projects_and_splits_multipolygons(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """建物レイヤを解析用 CRS に投影し、マルチポリゴンを構成ポリゴンに分けて返す。"""
+    single = shapely.box(105.800, 21.020, 105.8005, 21.0205)
+    multi = shapely.MultiPolygon(
+        [
+            shapely.box(105.810, 21.030, 105.8105, 21.0305),
+            shapely.box(105.820, 21.040, 105.8205, 21.0405),
+        ]
+    )
+    layer_path = tmp_path / "buildings.gpkg"
+    gpd.GeoDataFrame({"name": ["a", "b"]}, geometry=[single, multi], crs="EPSG:4326").to_file(
+        layer_path, layer="buildings", driver="GPKG"
+    )
+    monkeypatch.setattr(
+        separation,
+        "get_layer_resource",
+        lambda config, key, crs: SimpleNamespace(
+            path=layer_path, layer_name="buildings", source_crs=CRS.from_epsg(4326)
+        ),
+    )
+    analysis_crs = CRS.from_epsg(5897)
+
+    polygons, record = separation.read_building_polygons(analysis_crs)
+
+    assert polygons.size == 3
+    assert record["layer"] == "buildings"
+    assert record["n_features"] == 2
+    assert record["n_polygons"] == 3
+    expected = gpd.GeoSeries([single], crs="EPSG:4326").to_crs(analysis_crs).iloc[0]
+    # 投影後の座標（m 単位）で、面積と重心が一致する
+    assert polygons[0].area == pytest.approx(expected.area, rel=1e-6)
+    assert polygons[0].centroid.distance(expected.centroid) < 1e-3
+    assert polygons[0].area > 1000.0
+
+
+def test_load_scope_cells_separates_roi_and_valid_population(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ROI の全セルはデータセットのまま、有効母集団は主結果と同じ条件で絞って返す。"""
+    frame = pd.DataFrame(
+        {
+            "cell_id": [1, 2, 3],
+            "BUILD_COV": [0.1, 0.0, 0.3],
+            "BUILD_DEN": [1.0, 0.0, 2.0],
+            "LST_MEAN": [30.0, 31.0, 32.0],
+        }
+    )
+    calls: dict[str, Any] = {}
+
+    def fake_load(path: Path, sources: list[str], analysis_area: str) -> pd.DataFrame:
+        calls["load"] = (path, list(sources), analysis_area)
+        return frame
+
+    def fake_population(dataframe: pd.DataFrame, **kwargs: Any) -> SimpleNamespace:
+        calls["population"] = kwargs
+        return SimpleNamespace(population=dataframe.iloc[[0, 2]])
+
+    monkeypatch.setattr(separation.limited, "load_scenario_dataset", fake_load)
+    monkeypatch.setattr(separation.limited, "build_valid_population", fake_population)
+
+    scopes = separation.load_scope_cells(tmp_path / "dataset.gpkg")
+
+    assert set(scopes) == {separation.SCOPE_ROI, separation.SCOPE_POPULATION}
+    for cells in scopes.values():
+        assert list(cells.columns) == ["cell_id", "BUILD_COV", "BUILD_DEN"]
+    assert scopes[separation.SCOPE_ROI]["cell_id"].tolist() == [1, 2, 3]
+    assert scopes[separation.SCOPE_POPULATION]["cell_id"].tolist() == [1, 3]
+    assert calls["load"][1:] == (
+        list(separation.limited.DEFAULT_POPULATION_SOURCES),
+        separation.ANALYSIS_AREA_ROI,
+    )
+    assert (
+        calls["population"]["lst_valid_ratio_threshold"]
+        == separation.DEFAULT_LST_VALID_RATIO_THRESHOLD
+    )
+
+
+def test_run_diagnose_misses_writes_csv_and_json(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """正常系では、データセットと範囲ごとの集計を CSV と結果 JSON に書く。"""
+    dataset = tmp_path / "dataset_limited_20220906_032358_hanoi_30m.gpkg"
+    dataset.write_bytes(b"dataset")
+    building_layer = tmp_path / "buildings.gpkg"
+    building_layer.write_bytes(b"buildings")
+    monkeypatch.setattr(
+        separation,
+        "read_building_polygons",
+        lambda crs: (
+            np.array([], dtype=object),
+            {
+                "path": building_layer.as_posix(),
+                "layer": "buildings",
+                "n_features": 1,
+                "n_polygons": 1,
+            },
+        ),
+    )
+    # セル 2 は建物がかかるのに BUILD_EXISTS = 0（見逃し）、セル 1 は BUILD_EXISTS = 1
+    monkeypatch.setattr(
+        separation,
+        "accumulate_footprint_area",
+        lambda *args: pd.DataFrame({"cell_id": [1, 2], "footprint_area_m2": [400.0, 50.0]}),
+    )
+    roi = pd.DataFrame(
+        {"cell_id": [1, 2, 3], "BUILD_COV": [0.4, 0.0, 0.0], "BUILD_DEN": [1.0, 0.0, 0.0]}
+    )
+    monkeypatch.setattr(
+        separation,
+        "load_scope_cells",
+        lambda path: {separation.SCOPE_ROI: roi, separation.SCOPE_POPULATION: roi.iloc[[0, 2]]},
+    )
+
+    result_path = separation.run_diagnose_misses({"fine10": dataset}, tmp_path / "out", scale=30)
+
+    table = pd.read_csv(tmp_path / "out" / "building_existence_misses.csv", encoding="utf-8")
+    assert sorted(zip(table["dataset"], table["scope"], strict=True)) == [
+        ("fine10", separation.SCOPE_ROI),
+        ("fine10", separation.SCOPE_POPULATION),
+    ]
+    result = json.loads(result_path.read_text(encoding="utf-8"))
+    assert result["datasets"]["fine10"][separation.SCOPE_ROI]["miss_count"] == 1
+    assert result["datasets"]["fine10"][separation.SCOPE_POPULATION]["miss_count"] == 0
+    assert result["buildings"]["footprint_cells_total"] == 2
+    assert "provenance" in result
 
 
 # ---------------------------------------------------------------------------

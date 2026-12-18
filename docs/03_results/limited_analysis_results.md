@@ -1,6 +1,6 @@
-# 衛星＋公開GISデータのシナリオ 分析結果
+# 衛星＋オープンGISデータのシナリオ 分析結果
 
-**最終更新**: 2026-12-17  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_selection.md](../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [build_cov_fine_res_sensitivity_results.md](build_cov_fine_res_sensitivity_results.md), [building_existence_separation_results.md](building_existence_separation_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis/limited_analysis_legacy_20230707.md), [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md), [limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md)  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 
@@ -92,7 +92,7 @@
 
 ## 1. 位置づけ
 
-RQ3 では衛星データのみと衛星＋公開GISデータの2シナリオを主軸として比較し、測量建物置き換えは付録で扱う（余裕があれば実施）。衛星データのみは cell_id結合の新経路で既に成立済み（[satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md)）であり、本ドキュメントは公開GISと衛星指標を組み合わせた **衛星＋公開GISデータ** シナリオの評価結果を記録する。付録の測量建物置き換え（建物の変数を測量GIS由来に置き換える）は本ドキュメントの対象外（未着手）。
+RQ3 では衛星データのみと衛星＋オープンGISデータの2シナリオを主軸として比較し、測量建物置き換えは付録で扱う（余裕があれば実施）。衛星データのみは cell_id結合の新経路で既に成立済み（[satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md)）であり、本ドキュメントはオープンGISと衛星指標を組み合わせた **衛星＋オープンGISデータ** シナリオの評価結果を記録する。付録の測量建物置き換え（建物の変数を測量GIS由来に置き換える）は本ドキュメントの対象外（未着手）。
 
 **主結果は、主採用の観測 `2022-09-06T03:23:58Z`（以下 032358）による8章である。** 2〜7章の全ラン（台帳のラン1〜15）は旧採用の観測 `2023-07-07T03:23:05Z`（以下 032305）に基づき、比較用の観測の結果として残す。2〜7章の数値と8章の数値は観測が異なるため、LST の絶対値・RMSE（°C）を直接比べず、相対的な量だけを比べる（8.5節）。**8章と比べてよいのは 032305 の新世代のラン（ラン12〜15、採用構成はラン13）に限る。** 旧世代のラン1〜11 は衛星指標の作り方が異なるため（1.4節）、相対的な量であっても8章とは比べない。**2〜7章の「主結果」（ラン1）という表記は、032305 の記録の中での基準ランを指す**（記録時の呼び方のまま残している）。現在の主結果は8章である。
 
@@ -111,7 +111,7 @@ RQ3 では衛星データのみと衛星＋公開GISデータの2シナリオを
 | 全結果の要約（母数・除外列・診断範囲を含む） | `{接頭辞}_results.json` |
 | fold別評価値 | `{接頭辞}_spatial_cv_folds.csv` |
 
-いずれも `data/output/limited/20230707_032305/` に置き、Git管理下にある（サンプルCSV `*_sample_*.csv` のみ管理外）。**8章（主採用の観測）の出力は `data/output/limited/20220906_032358/` に置く。** 8.6節（衛星データのみとの比較）の出力は、共通評価セルと比較・反復の結果を `data/output/common_evaluation/20220906_032358/` に、共通評価セルでの衛星＋公開GISデータの全工程ランを `data/output/limited/20220906_032358_common_evaluation/` に置く。8.7節（水域率の感度分析）の出力は、派生データセットの要約と GLC 版との比較を `data/output/limited/20220906_032358_water_sensitivity/` に、評価セルを `data/output/common_evaluation/20220906_032358_water_sensitivity/` に、7版の全工程ランを `data/output/limited/20220906_032358_water/` に置く。また、**ラン12〜15（水指数ブロックの構成比較）だけは `data/output/limited/20230707_032305_water_index/` に置く。** データセットの世代が異なり（1.4節）、同じ出力接頭辞のラン1の出力を上書きしないためである。
+いずれも `data/output/limited/20230707_032305/` に置き、Git管理下にある（サンプルCSV `*_sample_*.csv` のみ管理外）。**8章（主採用の観測）の出力は `data/output/limited/20220906_032358/` に置く。** 8.6節（衛星データのみとの比較）の出力は、共通評価セルと比較・反復の結果を `data/output/common_evaluation/20220906_032358/` に、共通評価セルでの衛星＋オープンGISデータの全工程ランを `data/output/limited/20220906_032358_common_evaluation/` に置く。8.7節（水域率の感度分析）の出力は、派生データセットの要約と GLC 版との比較を `data/output/limited/20220906_032358_water_sensitivity/` に、評価セルを `data/output/common_evaluation/20220906_032358_water_sensitivity/` に、7版の全工程ランを `data/output/limited/20220906_032358_water/` に置く。また、**ラン12〜15（水指数ブロックの構成比較）だけは `data/output/limited/20230707_032305_water_index/` に置く。** データセットの世代が異なり（1.4節）、同じ出力接頭辞のラン1の出力を上書きしないためである。
 
 **ラン1〜11 の `{接頭辞}_results.json`（`data/output/limited/20230707_032305/` の11件）は、結果JSONに来歴（`provenance`）を付ける前に生成した過去の結果であり、来歴を持たない。** 生成時のコード・入力を結果JSONからは遡れない。旧世代のデータセットは現行のスクリプトでは再実行できないため（1.4節）、作り直さずに記録時点の結果として残す。陳腐化検出では `scripts/legacy_results.json` に登録し、「過去の結果」として扱う（扱いの方針は [data_management_guide.md](../02_methods/data_management_guide.md) 7.5節）。
 

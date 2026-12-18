@@ -1,6 +1,6 @@
 # calc_urban_params 処理設計
 
-**最終更新**: 2026-12-11
+**最終更新**: 2026-12-18
 **関連ドキュメント**: [calc_urban_params_guide.md](../calc_urban_params_guide.md)（ハブ・索引）, [calc_urban_params_io_spec.md](calc_urban_params_io_spec.md), [calc_urban_params_cli_verification.md](calc_urban_params_cli_verification.md)
 **前提知識**: [calc_urban_params_guide.md](../calc_urban_params_guide.md) 1章・3章・4章、[calc_urban_params_io_spec.md](calc_urban_params_io_spec.md) 5章・6章（入出力仕様）
 
@@ -81,7 +81,7 @@ def compute(
 
 ### 7.2 Step B: GIS由来指標（一部は設計未確定、6.4節参照）
 
-> 建物・道路・標高（衛星＋公開GISデータ）は[calc_urban_params_io_spec.md](calc_urban_params_io_spec.md) 6.4節の通り**設計確定・実装済み**である。以下「設計未確定」に挙げるパラメータの列名・入力源は案であり、各パラメータを別途個別に確定する。  
+> 建物・道路・標高（衛星＋オープンGISデータ）は[calc_urban_params_io_spec.md](calc_urban_params_io_spec.md) 6.4節の通り**設計確定・実装済み**である。以下「設計未確定」に挙げるパラメータの列名・入力源は案であり、各パラメータを別途個別に確定する。  
 > 本節は**採用済みのパラメータのみ**を扱う（[calc_urban_params_guide.md](../calc_urban_params_guide.md) 1.1節）。
 
 **設計確定・実装済み**

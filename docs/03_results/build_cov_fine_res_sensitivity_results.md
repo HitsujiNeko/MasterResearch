@@ -1,8 +1,8 @@
 # 建物被覆率の補助解像度を 5 m にした感度分析 結果
 
-**最終更新**: 2026-12-17  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3.5節・3.6節, [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章, [limited_analysis_results.md](limited_analysis_results.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節, [building_existence_separation_results.md](building_existence_separation_results.md)  
-**対象RQ**: RQ1（どの説明変数が LST に対して支配的か）。衛星＋公開GISデータの主結果（30 m・全域）を材料に用いる  
+**対象RQ**: RQ1（どの説明変数が LST に対して支配的か）。衛星＋オープンGISデータの主結果（30 m・全域）を材料に用いる  
 **前提知識**: 建物パラメータの算出方式（[gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3章）、共通評価セル・補正 t 区間（[analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節）
 
 ---
@@ -19,7 +19,7 @@
 2. 同じコマンドで補助解像度 10 m の建物テーブルを現行コードから作り直し、本番テーブルと一致することを確かめた（対照。3.2節）
 3. 10 m 版（本番）と 5 m 版を `cell_id` で突き合わせ、差と「`BUILD_DEN > 0` かつ `BUILD_COV = 0`」のセル数を比べた（3.3節）
 4. テスト領域で、建物の和集合とセルの交差から求めた厳密な被覆率と、10 m 版・5 m 版の値を比べた（3.4節）
-5. 5 m 版の建物テーブルでデータセットを作り、主結果と同じ観測・評価セル・乱数シードで衛星＋公開GISデータの分析を回し直した（4章）
+5. 5 m 版の建物テーブルでデータセットを作り、主結果と同じ観測・評価セル・乱数シードで衛星＋オープンGISデータの分析を回し直した（4章）
 
 ## 3. 建物テーブルの比較
 
@@ -84,7 +84,7 @@ ROI の全セル（3,739,454）での比較である。差の向きは **5 m 版
 ### 4.1 実行条件
 
 - 評価セル: `data/output/common_evaluation/20220906_032358/evaluation_cells_seed42.csv`（10 万件・GroupKFold 5 分割）。主結果のラン（[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章、`data/output/limited/20220906_032358_common_evaluation/`）と同じセル・同じ fold・同じ乱数シード（42）・同じ決定木本数（300）。評価セルのダイジェストが一致することを比較の前に検査した
-- 衛星＋公開GISデータの採用構成（変数セット `both`・建物高さ `mean`・水指数 `none`・土地被覆 GLC・人口 WorldPop2020）
+- 衛星＋オープンGISデータの採用構成（変数セット `both`・建物高さ `mean`・水指数 `none`・土地被覆 GLC・人口 WorldPop2020）
 - 5 m 版のデータセットは、既存と行数（3,739,454）・列・`cell_id` が一致し、異なるのは `BUILD_COV`・`BUILD_H_MEAN`・`BUILD_H_MAX` と、そこから決まる `VALID_GIS_MASK`・`MISSING_REASON` だけである。高さの欠測が埋まったことで `VALID_GIS_MASK` は 32,948 セルで 0 → 1、37 セルで 1 → 0 になったが、建物の無いセルの高さを 0 m とする補完（`fill_missing_building_heights`）があるため、目的変数の母数の差は 3,446,608 → 3,446,610 の 2 セルにとどまる
 - 基準のランは 2026-12-02 の実行で、その後のコード変更により陳腐化チェックでは「要再実行（コード変更）」と判定される。そこで基準のデータセットを現在のコード（5 m 版のランと同じコミット）で回し直したところ、記録済みの結果 JSON の数値（評価指標・変数の寄与・目的変数の分布など）と fold ごとの指標がすべて一致した（違うのは出力先のパスだけ。確認用の実行で、出力はコミットしていない）。その後のコード変更は結果を変えておらず、以下の差は建物テーブルの違いだけによる
 - 差の向きは **5 m 版 − 10 m 版**
@@ -125,7 +125,7 @@ Spatial CV の値は fold 平均、区間は fold ごとの対応のある差の
 - 補助解像度を 5 m にすると、`BUILD_COV` の誤差 SD は約 3 分の 1 になり、希釈係数は 0.784 → 0.970、取りこぼしのセルは 14.0% → 2.3% に減った（3章）。離散化の誤差は実際に大きく減っている
 - それでも、建物の 3 変数の平均絶対 SHAP の合計に占める割合は 2.7% → 3.1%、`BUILD_COV` 単独では 0.14% → 0.25% にとどまり、Spatial CV の R² は +0.0003 しか変わらなかった（4章）
 - `BUILD_COV` の平均絶対 SHAP は約 1.8 倍になった。離散化が `BUILD_COV` の寄与をある程度小さく見せていた可能性がある。ただし 5 m 版では `BUILD_H_MEAN` も変わり、モデルも学習し直しているため（値の変わらない `BUILD_DEN` の SHAP も 0.0073 → 0.0064 と動いた）、この増加を離散化だけの効果として切り分けることはできない。いずれにしても、その変化は建物の変数が全体として小さいという結論を動かす大きさではない
-- このため、主結果の読み方「30 m のセルで `NDBI` と市街地の面積率を与えた後には、公開データの建物の変数が加える情報は小さかった」は、離散化を減らしても保たれる。第二・第三の理由（高さの精度・高さの 0 補完）と、`NDBI`・`LULC_BUILT_COV` との情報の重なりは、本分析では確かめていない（高さの 0 補完は [building_existence_separation_results.md](building_existence_separation_results.md) で検討した）
+- このため、主結果の読み方「30 m のセルで `NDBI` と市街地の面積率を与えた後には、オープンデータの建物の変数が加える情報は小さかった」は、離散化を減らしても保たれる。第二・第三の理由（高さの精度・高さの 0 補完）と、`NDBI`・`LULC_BUILT_COV` との情報の重なりは、本分析では確かめていない（高さの 0 補完は [building_existence_separation_results.md](building_existence_separation_results.md) で検討した）
 
 学術的な判断と論文での書き方は研究者が決める。
 

@@ -1,6 +1,6 @@
-# 衛星＋公開GISデータのシナリオ 分析結果：ラン間で共通の処理条件と診断
+# 衛星＋オープンGISデータのシナリオ 分析結果：ラン間で共通の処理条件と診断
 
-**最終更新**: 2026-12-17  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_main_20220906.md](limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md), [limited_analysis_multicollinearity.md](limited_analysis_multicollinearity.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md), [building_existence_separation_results.md](../building_existence_separation_results.md)  
 **前提知識**: [limited_analysis_results.md](../limited_analysis_results.md) 1章（位置づけ・数値の正本・現行の定義・データセットの世代）  
 **対象RQ**: RQ3（データ制約下での有効性評価）
@@ -337,7 +337,7 @@ LST は SMW 法で算出しており、地表面放射率を**同じシーンの
 
 **訂正（2026-11-13）**: 本項の旧記述は「USGS Level-2 の地表面温度プロダクト（`ST_B10`）をスケーリングして用いており、コード内で植生指数から放射率を算出してはいない」としていたが、誤りだった。確認した 2 観測（032305・032358）の LST の算出には、`ST_B10` のスケーリング（`calculate_lst_simple`）は使われていない（他の観測は未確認）。
 
-放射率を NDVI に依存させない対照（ASTER GEDv3 の静的な放射率）で LST を作り直して比べた結果、主採用の観測では**平均 |SHAP| の上位 5 変数の順位は変わらなかった**（下位の変数どうしの入れ替わりや、Permutation 重要度などでの一部の順位の変化はあった）が、植生域で冷却効果に見える NDVI の負の傾きは消えた（衛星＋公開GISデータの NDVI の平均 |SHAP| はほぼ変わらない）。RQ1 では順位の頑健性を記述し、植生域での NDVI の効き方は限界として扱う（同ドキュメント 6章）。
+放射率を NDVI に依存させない対照（ASTER GEDv3 の静的な放射率）で LST を作り直して比べた結果、主採用の観測では**平均 |SHAP| の上位 5 変数の順位は変わらなかった**（下位の変数どうしの入れ替わりや、Permutation 重要度などでの一部の順位の変化はあった）が、植生域で冷却効果に見える NDVI の負の傾きは消えた（衛星＋オープンGISデータの NDVI の平均 |SHAP| はほぼ変わらない）。RQ1 では順位の頑健性を記述し、植生域での NDVI の効き方は限界として扱う（同ドキュメント 6章）。
 
 #### 変数分布の性質
 

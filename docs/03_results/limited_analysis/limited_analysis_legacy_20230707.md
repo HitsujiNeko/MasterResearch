@@ -1,6 +1,6 @@
-# 衛星＋公開GISデータのシナリオ 分析結果：旧採用の観測（2023-07-07）の台帳と結果
+# 衛星＋オープンGISデータのシナリオ 分析結果：旧採用の観測（2023-07-07）の台帳と結果
 
-**最終更新**: 2026-12-04  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_main_20220906.md](limited_analysis_main_20220906.md), [limited_analysis_processing.md](limited_analysis_processing.md), [limited_analysis_multicollinearity.md](limited_analysis_multicollinearity.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md)  
 **前提知識**: [limited_analysis_results.md](../limited_analysis_results.md) 1章（位置づけ・数値の正本・現行の定義・データセットの世代）、[limited_analysis_processing.md](limited_analysis_processing.md) 3章（ラン間で共通の処理条件）  
 **対象RQ**: RQ3（データ制約下での有効性評価）
@@ -104,7 +104,7 @@ python -m src.analysis.analysis_rq3_limited --random-state 43 --output-dir <一�
 
 **20シードでの実測（主採用の観測・共通集合）**: 8.6節の比較のために、主採用の観測 032358 の共通評価セル集合（3,422,243セル・8.6節）から、乱数シード 42〜61 の20標本（各10万件）を抽出して Spatial CV だけを回した。シードは標本抽出と RF の乱数の両方に使っている（上の3標本の測定と同じ）。上の測定とは**母集団（ラン1の 3,274,665セル 対 共通集合）・観測（032305 対 032358）・構成（`ndwi` 対 `none`）・シード数（3 対 20）がいずれも異なる**。ランダム分割・VIF・SHAP は測っていない（反復では Spatial CV だけを回すため）。数値の正本は `data/output/common_evaluation/20220906_032358/repeated_comparison_evaluation_cells_seed42_results.json` である（fold間sd の範囲は同じディレクトリの `_folds.csv` から求めた）。LST・分光指数を本来の格子で出力し直したデータセットで 2026-12-03 に作り直した値である（[lst_native_grid_replacement_results.md](../lst_native_grid_replacement_results.md) 7.2節）。
 
-| 指標（Spatial CV） | 衛星＋公開GISデータの採用構成：平均 / シード間 sd / 範囲 | 衛星データのみ：平均 / シード間 sd / 範囲 |
+| 指標（Spatial CV） | 衛星＋オープンGISデータの採用構成：平均 / シード間 sd / 範囲 | 衛星データのみ：平均 / シード間 sd / 範囲 |
 |---|---|---|
 | RF R² | 0.8387 / 0.0018 / 0.8355〜0.8423（幅 0.0068） | 0.7559 / 0.0018 / 0.7530〜0.7606（幅 0.0076） |
 | 線形 R² | 0.7661 / 0.0020 / 0.7616〜0.7704（幅 0.0088） | 0.6947 / 0.0021 / 0.6896〜0.6993（幅 0.0097） |
@@ -321,8 +321,8 @@ WorldPop と LandScan の RF R² 差（0.0129 / 0.0122）は 2.1節で実測し�
 - **`NDVI` の線形効果と RF 上の寄与の食い違い**: 採用構成で `NDVI` の標準化係数がほぼ0になる一方、RF では SHAP 5位の寄与を持つ（6.5.3節）。非線形な関係か、線形部分を土地被覆率が吸収しているのかを SHAP 依存図等で確認する
 - **90m・300m の衛星指標テーブルの再生成**: 032305 の idx テーブルは30mのみ新世代へ作り直した（3.10節）。RQ2 のスケール検討で90m・300mを使う前に再生成する
 - **建物高さの「有無」と「高さ」の分離**: 3.9節のとおり `BUILD_H_MEAN` のゼロ部分は `BUILD_COV`・`BUILD_DEN` から完全に決まり、寄与を分離できない。「建物がある場合の高さ」を測る構成（非ゼロセルに限定した評価・有無を表す指示変数の分離）を別途検討する。**現状の寄与の小ささを高さの無影響と読まないこと**
-- **付録の測量建物置き換え（余裕があれば）**: 衛星＋公開GISデータの建物の変数を測量GIS由来に置き換えたときに結果がどう変わるかを、同じ共通モジュール（`src.common.*`, `src.common.analysis_runs`）を再利用して確認する
-- **採用構成の他シナリオへの波及**: 衛星＋公開GISデータで `mean` を採用したことを踏まえ、付録の測量建物置き換えでも同じ構成を用いるかを判断する（測量GISは高さ属性を持たないため、建物高さは公開GIS由来のまま）
+- **付録の測量建物置き換え（余裕があれば）**: 衛星＋オープンGISデータの建物の変数を測量GIS由来に置き換えたときに結果がどう変わるかを、同じ共通モジュール（`src.common.*`, `src.common.analysis_runs`）を再利用して確認する
+- **採用構成の他シナリオへの波及**: 衛星＋オープンGISデータで `mean` を採用したことを踏まえ、付録の測量建物置き換えでも同じ構成を用いるかを判断する（測量GISは高さ属性を持たないため、建物高さはオープンGIS由来のまま）
 - **ソース差し替え軸の標本統制**: 2.1節のとおり、土地被覆・人口のソース差し替えランは母数がわずかに違うだけで標本がほぼ別物になる（重なり 3.1%・偶然一致水準 3.05%）。**Esri `both` の +0.0102 と人口ソースの 0.0122〜0.0129 は標本変動（0.0025）を超えており、母集団差とソース効果を分離すれば実質的な差が残る可能性がある。** 共通するセルに限定して評価する仕組みは用意した（[analysis_workflow.md](../../02_methods/analysis_workflow.md) 5.3.3節）。032358 の共通評価セルは人口3版の有効条件を重ねて作っており、人口ソース間の比較にもそのまま使える（未実施）。ただし LandScan2020 と LandScan2023 の有効母集団は完全に一致する（8.6.2節）。土地被覆ソース軸は 032358 の Esri 版データセットが未生成で、共通集合に含めていない
 - **標本変動の測定範囲の拡張**: 2.1節に、032358 の共通集合での20シードの実測を加えた。単一ランの R² の範囲の幅は 0.007〜0.010 と、3標本の最大差（0.003程度）の2〜3倍あった。ただしどちらも母集団を固定した測定であり、母集団自体が変わる比較（ソース差し替え・フィルタ条件）に適用できる変動幅は測れていない。また、3標本の物差し（0.003）で判断した過去の記述（6.5.5節の事前基準など）は記録時のまま残しており、20シードの物差しで読み直すかは別途判断する
 - **モデル説明力の指標間の不一致**: 5.1節のとおり RF の不純度ベース重要度だけが `LULC_BUILT_COV` を首位とし、SHAP・Permutation と食い違う（032305 のラン13でも同じ）。主採用の観測（8.4節）ではこの食い違いが現れず、3指標とも `NDBI` を首位とする。取りうる値が少ない変数での不純度ベース重要度の挙動を確認し、報告する指標を明確に定める

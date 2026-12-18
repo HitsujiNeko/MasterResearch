@@ -1,4 +1,4 @@
-"""RQ3のLimitedシナリオ（衛星データ + 公開GIS）を、cell_id結合の新経路で評価するスクリプト。
+"""RQ3のLimitedシナリオ（衛星データ + オープンGIS）を、cell_id結合の新経路で評価するスクリプト。
 
 `analysis_rq3_satellite_only.py` と同じ「薄いエントリ」構成であり、実際の処理
 （フィルタ・サンプリング・モデル学習・Spatial CV・SHAP・プロット）はすべて

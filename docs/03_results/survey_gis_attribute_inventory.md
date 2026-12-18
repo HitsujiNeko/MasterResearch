@@ -1,6 +1,6 @@
 # 測量 GIS 7 レイヤの属性整理と地図の作成者への問い合わせ事項
 
-**最終更新**: 2026-11-19  
+**最終更新**: 2026-12-18  
 **作成方法**: `src/analysis/inventory_survey_gis_attributes.py` による 7 レイヤの属性の集計（出力は `data/output/survey_gis_attribute_inventory/`）と、DH・TH・TV の代表地点の目視（研究者と Claude）による。DC・GT の問い合わせ事項は、DC・GT の文書の再調査（2026-11-18）を踏まえる。地図履歴書（80 件）の記載は本文を取り出して比べた（4.1節）  
 **関連ドキュメント**: [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md)（整備状況）, [survey_gis_dc_inventory.md](survey_gis_dc_inventory.md)・[survey_gis_gt_inventory.md](survey_gis_gt_inventory.md)（DC・GT の Level 別確認）, [survey_gis_dh_inventory.md](survey_gis_dh_inventory.md)・[survey_gis_th_inventory.md](survey_gis_th_inventory.md)・[survey_gis_tv_inventory.md](survey_gis_tv_inventory.md)（DH・TH・TV の Level 別確認）, [qgis_operation_guidelines.md](../02_methods/qgis_operation_guidelines.md)（図の生成手段）  
 **節番号の表記**: 「整備状況 2.7節」などは [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md) の節を、文書名のない「4.1節」などは本ドキュメントの節を指す  
@@ -53,7 +53,7 @@
 
 各図の表示: 色付きの点・線・面 = Level（凡例を参照。同じ図の中では、同じ Level は点・線・面で同じ色）、灰色 = それ以外の Level、白い枠 = 確認範囲。背景は Esri World Imagery（出典: Esri, Maxar, Earthstar Geographics, and the GIS User Community）で、撮影時期は測量時点（2015〜2017年）より新しい。
 
-一時的な集計（スクリプトは残していない）で、TV の Level 2 の面の重複と重なりも数えた（[survey_gis_tv_inventory.md](survey_gis_tv_inventory.md)）。TV の記号は、公開土地被覆データ・NDVI・LST と比べ、区画への割り当ても調べた（同 4・5章）。TH の水面は、公開水域データと重ねて一致を数え、採否を判定した（[survey_gis_th_inventory.md](survey_gis_th_inventory.md) 4・5章）。
+一時的な集計（スクリプトは残していない）で、TV の Level 2 の面の重複と重なりも数えた（[survey_gis_tv_inventory.md](survey_gis_tv_inventory.md)）。TV の記号は、オープンな土地被覆データ・NDVI・LST と比べ、区画への割り当ても調べた（同 4・5章）。TH の水面は、オープンな水域データと重ねて一致を数え、採否を判定した（[survey_gis_th_inventory.md](survey_gis_th_inventory.md) 4・5章）。
 
 ---
 
@@ -140,8 +140,8 @@ CS の Level 20 の注記「Khoảng cao đều đường bình độ cơ bản 
 | レイヤ | 文書 | 要点 |
 |---|---|---|
 | DH（地形） | [survey_gis_dh_inventory.md](survey_gis_dh_inventory.md) | 等高線らしい線はない。Level 7 の円が標高点の記号、Level 8 の注記が標高値（m）。標高点の値・位置・グリッドの充足率の詳細を含む |
-| TH（水系） | [survey_gis_th_inventory.md](survey_gis_th_inventory.md) | 水面の面（Level 4・6・8・40）、水域の縁の線、堤防（Level 44）、砂州の模様（Level 24）。同じ湖が図葉の境目で別の Level に分かれる。公開水域データとの比較を踏まえ、説明変数の元データとしては不採用と判定した |
-| TV（植生・土地利用） | [survey_gis_tv_inventory.md](survey_gis_tv_inventory.md) | Level 2 の面が区画を区切り、区画の種類は中に置いた記号の Level で表すとみられる。Level 2 の面は重複・入れ子がある。公開の土地被覆データにない樹木・草地の区画を持ち、採否は保留とした |
+| TH（水系） | [survey_gis_th_inventory.md](survey_gis_th_inventory.md) | 水面の面（Level 4・6・8・40）、水域の縁の線、堤防（Level 44）、砂州の模様（Level 24）。同じ湖が図葉の境目で別の Level に分かれる。オープンな水域データとの比較を踏まえ、説明変数の元データとしては不採用と判定した |
+| TV（植生・土地利用） | [survey_gis_tv_inventory.md](survey_gis_tv_inventory.md) | Level 2 の面が区画を区切り、区画の種類は中に置いた記号の Level で表すとみられる。Level 2 の面は重複・入れ子がある。オープンな土地被覆データにない樹木・草地の区画を持ち、採否は保留とした |
 
 ---
 
@@ -193,7 +193,7 @@ CS の Level 20 の注記「Khoảng cao đều đường bình độ cơ bản 
 
 地図履歴書（4.1節）は、作成時に適用した規程として「Phụ lục 1（現地調査用の地物の分類表）」「Phụ lục 3（地物の分類）」「Phụ lục 5a（地形図の内容と記号）」「Phụ lục 5b（数値地形図の編集内容。付録 B・C）」「Thông tư 55/2014/TT-BTNMT（1:2,000・1:5,000 基盤地理データベースの構造・内容）」などを挙げる（10・11・12 番台の 8 件は Phụ lục を挙げない）。Level・色・線種・注記の割り当てはこれらの規程で決まっているとみられる（未確認）。そこで、**まず割り当て表（5.1節）を 1 つお願いし、それがあれば答えが出る質問（5.2節）は、表がない場合に限って個別に尋ねる**形にした。割り当て表とは関係のない質問は 5.3節にまとめた。座標系・高さの基準・標高点の精度・等高線の間隔は地図履歴書に書かれていたため、尋ねない（4.1節）。
 
-優先度は、付録の測量建物置き換え（DC の建物を使う）と、研究者が採用を検討している DH の標高点、採否を保留した GT の面（道路面積率）と TV の区画（緑地の面積率）に効くものを「研究に効く」、データの理解を助けるものを「あると助かる」とした。不採用と判定したレイヤ（TH）と、使わない GT の線の Level の意味は尋ねない（使わないデータについて相手に手間をかけないため）。施設の Level で描かれた建物（2-4）は、公開建物データ（GBA）の建物面積の 3.7% と少ないため「あると助かる」とした（[DC の確認](survey_gis_dc_inventory.md) 4.2節）。リンク先のデータベース（3-8）は、`ULink` に属性そのものが入っていないと分かり（2章）、あっても階数などを含む見込みが小さいため「あると助かる」とした。図の番号は、DH・TV の各文書の 3章（[DH](survey_gis_dh_inventory.md)・[TV](survey_gis_tv_inventory.md)）と DC・GT の各文書の目視確認の記録（[DC の確認](survey_gis_dc_inventory.md) 6章・[GT の確認](survey_gis_gt_inventory.md) 5章）の図を指す。
+優先度は、付録の測量建物置き換え（DC の建物を使う）と、研究者が採用を検討している DH の標高点、採否を保留した GT の面（道路面積率）と TV の区画（緑地の面積率）に効くものを「研究に効く」、データの理解を助けるものを「あると助かる」とした。不採用と判定したレイヤ（TH）と、使わない GT の線の Level の意味は尋ねない（使わないデータについて相手に手間をかけないため）。施設の Level で描かれた建物（2-4）は、オープンな建物データ（GBA）の建物面積の 3.7% と少ないため「あると助かる」とした（[DC の確認](survey_gis_dc_inventory.md) 4.2節）。リンク先のデータベース（3-8）は、`ULink` に属性そのものが入っていないと分かり（2章）、あっても階数などを含む見込みが小さいため「あると助かる」とした。図の番号は、DH・TV の各文書の 3章（[DH](survey_gis_dh_inventory.md)・[TV](survey_gis_tv_inventory.md)）と DC・GT の各文書の目視確認の記録（[DC の確認](survey_gis_dc_inventory.md) 6章・[GT の確認](survey_gis_gt_inventory.md) 5章）の図を指す。
 
 ### 5.1 まずお願いしたいもの（割り当て表）
 

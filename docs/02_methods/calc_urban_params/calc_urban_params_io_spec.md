@@ -1,6 +1,6 @@
 # calc_urban_params 入出力仕様
 
-**最終更新**: 2026-11-19
+**最終更新**: 2026-12-18
 **関連ドキュメント**: [calc_urban_params_guide.md](../calc_urban_params_guide.md)（ハブ・索引）, [calc_urban_params_processing_design.md](calc_urban_params_processing_design.md), [calc_urban_params_cli_verification.md](calc_urban_params_cli_verification.md), [urban_structure_parameters.md](../../01_planning/urban_structure_parameters.md), [available_gis_data.md](../../01_planning/available_gis_data.md)
 **前提知識**: [calc_urban_params_guide.md](../calc_urban_params_guide.md) 1章・3章・4章（本ガイドの位置づけ・用語・スコープ）
 
@@ -36,7 +36,7 @@
 
 ### 5.2 パラメータセット別入力（GIS）
 
-> **本節の位置づけ**: 建物・道路・標高（衛星＋公開GISデータ）は入力源・算出方法とも確定し、出力仕様（6章）に反映済みである。  
+> **本節の位置づけ**: 建物・道路・標高（衛星＋オープンGISデータ）は入力源・算出方法とも確定し、出力仕様（6章）に反映済みである。  
 > 採用済みで設計が未確定なパラメータは、入力データ・算出方法をパラメータ単位で確定したうえで出力仕様へ追加する。  
 > どのパラメータが採用済みかは [urban_structure_parameters.md](../../01_planning/urban_structure_parameters.md) を正本とする（[calc_urban_params_guide.md](../calc_urban_params_guide.md) 1.1節）。
 
@@ -71,7 +71,7 @@
 
 **範囲レイヤ（`mask_*` の入力）は面ジオメトリのみで構成されている必要がある。** 線・点は面積を持たず、被覆判定に寄与しないためである。`params/mask.py: validate_resource()` が入力解決の段階で面以外を含むレイヤを拒否する（RG・CS の生レイヤを指定すると、この検証で止まる）。
 
-#### 5.2.1 `limited`（衛星＋公開GISデータ）
+#### 5.2.1 `limited`（衛星＋オープンGISデータ）
 
 **確定済みの入力**
 
@@ -82,12 +82,12 @@
 - **夜間光ラスタ**: `data/gis/nighttime_lights/viirs_dnb/viirs_dnb_hanoi_2023.tif`（主候補）／`data/gis/nighttime_lights/black_marble/black_marble_vnp46a4_hanoi_2023.tif`（副候補）。いずれも **band 1**、EPSG:4326（6.4節）
 - **土地被覆ラスタ**: `data/gis/lulc/glc_fcs30d/glc_fcs30d_hanoi_2022.tif`（GLC_FCS30D 2022年、主ソース）／`data/gis/lulc/esri_10m/esri_lulc_hanoi_2022.tif`（Esri Sentinel-2 10m LULC 2022年、感度分析用の副ソース）。いずれも **band 1**、EPSG:4326。植生（植生被覆率）は独立入力を持たず、土地被覆クラス別面積率の樹林・草地低木クラスの読み替えである（6.4節）
 
-> 建物データの比較候補として Microsoft GlobalMLBuildingFootprints / Google Open Buildings / OSM `building=*` を検討したが、衛星＋公開GISデータのシナリオの採用は GlobalBuildingAtlas で確定している（詳細は [gis_data_buildings.md](../../01_planning/gis_data/gis_data_buildings.md)）。  
+> 建物データの比較候補として Microsoft GlobalMLBuildingFootprints / Google Open Buildings / OSM `building=*` を検討したが、衛星＋オープンGISデータのシナリオの採用は GlobalBuildingAtlas で確定している（詳細は [gis_data_buildings.md](../../01_planning/gis_data/gis_data_buildings.md)）。  
 > なお Hanoi ROI では Microsoft 建物データが西側行政区画を十分に覆っていない。比較用に用いる場合、建物データの有効カバレッジ外では被覆率・棟数密度の `0` が建物不存在を意味しない点に注意する。
 
 #### 5.2.2 `full`（測量建物置き換え・付録）
 
-本節は測量GISに固有の入力のみを列挙する。公開GISの入力は 5.2.1 節を参照する。測量建物置き換えでどの公開GISを組み合わせるかは未確定である（建物の変数だけを測量GISに置き換え、それ以外は公開GISを使う方針。6.6節）。
+本節は測量GISに固有の入力のみを列挙する。オープンGISの入力は 5.2.1 節を参照する。測量建物置き換えでどのオープンGISを組み合わせるかは未確定である（建物の変数だけを測量GISに置き換え、それ以外はオープンGISを使う方針。6.6節）。
 
 - `data/gis/survey/hanoi_survey_extent.gpkg`（レイヤ `survey_extent`。測量GIS有効域の単一ポリゴン、EPSG:5897、約99.9 km²。`整備データ/merge/merge_CS.gpkg` の図郭内枠から `python -m src.preprocessing.build_survey_extent_hanoi` で生成する。生成物は Git 追跡外）
 - `整備データ/merge/merge_DC.gpkg`（建物。付録では建物被覆率・棟数密度の算出に使う）
@@ -96,7 +96,7 @@
 - `整備データ/merge/merge_TV.gpkg`（植生・土地利用。参考在庫であり、付録では使わない）
 
 > DH / TV の利用方法と採否は、[DH の確認](../../03_results/survey_gis_dh_inventory.md)・[TV の確認](../../03_results/survey_gis_tv_inventory.md) を踏まえて今後検討する。付録の測量建物置き換えでは使わない。  
-> `merge_TH.gpkg`（水系）はデータの棚卸しとして掲げるにとどめる。公開水域データとの比較を踏まえて不採用と判定しており（[survey_gis_th_inventory.md](../../03_results/survey_gis_th_inventory.md) 5章）、算出対象ではない（[calc_urban_params_guide.md](../calc_urban_params_guide.md) 1.1節）。
+> `merge_TH.gpkg`（水系）はデータの棚卸しとして掲げるにとどめる。オープンな水域データとの比較を踏まえて不採用と判定しており（[survey_gis_th_inventory.md](../../03_results/survey_gis_th_inventory.md) 5章）、算出対象ではない（[calc_urban_params_guide.md](../calc_urban_params_guide.md) 1.1節）。
 
 ### 5.3 任意入力（衛星指標・LSTラスタ）
 
@@ -395,9 +395,9 @@ LSTは目的変数であり、`idx_*`（説明変数）とは別のテーブル�
 | `limited` | `mask_roi` / `build_gba` / `road_osm` / `elev_fabdem` / `lulc_glc2022` / `ntl_viirs2023` / `pop_worldpop2020` / `pop_landscan2020` / `pop_landscan2023` | 可 |
 | `full` | `mask_roi` / `mask_survey` / `build_dc` / `road_gt` | 可 |
 
-> **`full` の展開と測量建物置き換えの関係**: `full` が展開するのは `mask_roi` と測量GIS由来のテーブル・マスクだけであり、測量建物置き換えの定義（衛星＋公開GISデータの建物の変数を測量GISから算出したものに置き換える。CLAUDE.md 用語集）の全体ではない。公開GISと衛星指標のテーブルは `--tables` で追加する。ただし `build_gba` / `road_osm` は `build_dc` / `road_gt` と列名が同じため、同時には結合できない。測量建物置き換えの最終変数セットは未確定であり（[analysis_workflow.md](../analysis_workflow.md) 5.3.1節）、確定時に `SCENARIO_TABLES` の `full` と上表を見直す。
+> **`full` の展開と測量建物置き換えの関係**: `full` が展開するのは `mask_roi` と測量GIS由来のテーブル・マスクだけであり、測量建物置き換えの定義（衛星＋オープンGISデータの建物の変数を測量GISから算出したものに置き換える。CLAUDE.md 用語集）の全体ではない。オープンGISと衛星指標のテーブルは `--tables` で追加する。ただし `build_gba` / `road_osm` は `build_dc` / `road_gt` と列名が同じため、同時には結合できない。測量建物置き換えの最終変数セットは未確定であり（[analysis_workflow.md](../analysis_workflow.md) 5.3.1節）、確定時に `SCENARIO_TABLES` の `full` と上表を見直す。
 
-**`full` は `mask_survey` を結合し、`IN_ANALYSIS_AREA_SURVEY = 1` で測量GIS範囲内のセルを識別する。** 正準グリッドは他シナリオと共通（ROI 由来）のため、`full` のデータセットも ROI 全体の行を持つ。測量GIS範囲外のセルでは `build_dc` / `road_gt` の 0 が「地物が無い」ではなく「測量していない」を意味するため、分析時は必ず `IN_ANALYSIS_AREA_SURVEY = 1` で絞る。ただし `= 1` は「セル内の fine ピクセル中心が1つでも有効域に入る」ことを意味し、**境界にかかる部分被覆セルを含む**（面積換算の超過は 30m で約0.4%・300m で約8%。[calc_urban_params_cli_verification.md](calc_urban_params_cli_verification.md) 11.8節）。部分被覆セルでは有効域外の部分が 0 として集約されるため、測量GIS由来の値（`build_dc` / `road_gt`）が過小になりうる。`mask_survey` は他シナリオのデータセットにも `--tables` で追加でき、同じ範囲で衛星データのみと衛星＋公開GISデータを比較する用途に使える。
+**`full` は `mask_survey` を結合し、`IN_ANALYSIS_AREA_SURVEY = 1` で測量GIS範囲内のセルを識別する。** 正準グリッドは他シナリオと共通（ROI 由来）のため、`full` のデータセットも ROI 全体の行を持つ。測量GIS範囲外のセルでは `build_dc` / `road_gt` の 0 が「地物が無い」ではなく「測量していない」を意味するため、分析時は必ず `IN_ANALYSIS_AREA_SURVEY = 1` で絞る。ただし `= 1` は「セル内の fine ピクセル中心が1つでも有効域に入る」ことを意味し、**境界にかかる部分被覆セルを含む**（面積換算の超過は 30m で約0.4%・300m で約8%。[calc_urban_params_cli_verification.md](calc_urban_params_cli_verification.md) 11.8節）。部分被覆セルでは有効域外の部分が 0 として集約されるため、測量GIS由来の値（`build_dc` / `road_gt`）が過小になりうる。`mask_survey` は他シナリオのデータセットにも `--tables` で追加でき、同じ範囲で衛星データのみと衛星＋オープンGISデータを比較する用途に使える。
 
 **`limited` が土地被覆・夜間光の主ソースのみを列挙する理由**: `lulc_glc2022` と `lulc_esri2022`、`ntl_viirs2023` と `ntl_bm2023` は列名を共有する差し替え関係であり、同一データセットへ同時結合すると `join_tables()` が列名衝突として拒否する。副ソースでの感度分析は `--tables` に全テーブルを明示列挙した**別データセット**として生成する（`--scenario limited` を併用すると展開分の主ソースが混入して衝突するため、併用しない）。人口3版は列名に接尾辞が付いて衝突しないため、3版とも同時に結合する（6.4節）。
 

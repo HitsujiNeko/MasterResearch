@@ -16,9 +16,9 @@ def test_no_violations_for_canonical_terms(tmp_path: Path) -> None:
     """規約表記どおりであれば違反は検出しない。"""
     content = (
         "LSTは30°Cである。\n"
-        "分析シナリオは衛星データのみ／衛星＋公開GISデータ。\n"
+        "分析シナリオは衛星データのみ／衛星＋オープンGISデータ。\n"
         "英語表記は Satellite only / Satellite + open GIS。\n"
-        "GBAを衛星＋公開GISデータのシナリオの建物主ソースとする。\n"
+        "GBAを衛星＋オープンGISデータのシナリオの建物主ソースとする。\n"
         "CRSはEPSG:4326、WGS84、VN-2000を使用する。\n"
         "RQ1とRQ2とRQ3を検証する。\n"
     )

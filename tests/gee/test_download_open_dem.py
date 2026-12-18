@@ -1,4 +1,4 @@
-"""download_open_dem.py（公開 DEM を GEE から取得するスクリプト）のテスト。
+"""download_open_dem.py（オープン DEM を GEE から取得するスクリプト）のテスト。
 
 GEE の認証・画像の組み立て・ダウンロード（外部サービス）は差し替え、合成した小さな
 GeoTIFF を「ダウンロード結果」として渡して、ROI でのクリップとメタデータ JSON の保存までを

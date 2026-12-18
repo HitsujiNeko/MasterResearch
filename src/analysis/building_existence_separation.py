@@ -545,9 +545,9 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
     Raises:
         ValueError: 役割が揃っていない、記録された構成が役割と違う、実行条件
             （`RUN_CONDITION_KEYS`・`RUN_PARAMETER_KEYS`・`SPATIAL_CV_KEYS`）が記録されて
-            いない・揃っていない、フラグ投入の変数が
-            ベースラインに `BUILD_EXISTS` を足したものでない、または層別の変数が
-            ベースラインの変数（分散0で除いた列を除く）と違う場合。
+            いない・揃っていない、各ランの説明変数が要求した列から分散0で除いた列を
+            除いたものと合わない、フラグ投入の要求した列がベースラインに `BUILD_EXISTS` を
+            足したものでない、または層別の要求した列がベースラインと違う場合。
     """
     if set(paths) != set(CONFIGURATION_MODES):
         raise ValueError(f"3 構成の結果が揃っていません: {sorted(paths)}")
@@ -569,25 +569,54 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
         if len({json.dumps(value, sort_keys=True) for value in values.values()}) != 1:
             raise ValueError(f"3 構成の {'.'.join(keys)} が揃っていません: {values}")
 
-    baseline_features = list(results["baseline"]["features"])
-    flag_features = list(results["flag"]["features"])
-    if [name for name in flag_features if name != limited.BUILD_EXISTS_COLUMN] != (
-        baseline_features
-    ) or limited.BUILD_EXISTS_COLUMN not in flag_features:
+    # 分散0の列はランごとの標本で除かれる（層別は建物ありセルだけなので、ほかと除く列が
+    # 違いうる）。構成どうしは要求した列で比べ、使った列は各ランの中で確かめる
+    requested = {role: _validated_requested_features(results[role], role) for role in results}
+    baseline_requested = requested["baseline"]
+    flag_requested = requested["flag"]
+    if (
+        [name for name in flag_requested if name != limited.BUILD_EXISTS_COLUMN]
+        != baseline_requested
+        or limited.BUILD_EXISTS_COLUMN not in flag_requested
+        or limited.BUILD_EXISTS_COLUMN in baseline_requested
+    ):
         raise ValueError(
-            "フラグ投入の説明変数が、ベースラインに BUILD_EXISTS を足したものになっていません: "
-            f"{flag_features} / {baseline_features}"
+            "フラグ投入の要求した説明変数が、ベースラインに BUILD_EXISTS を足したものに"
+            f"なっていません: {flag_requested} / {baseline_requested}"
         )
-    # 層別は建物ありセルだけで学習するため、層の中で定数になった列は分散0として除かれうる
-    stratify = results["stratify"]
-    dropped = set(stratify.get("dropped_constant_features") or [])
-    expected = [name for name in baseline_features if name not in dropped]
-    if list(stratify["features"]) != expected:
+    if requested["stratify"] != baseline_requested:
         raise ValueError(
-            "層別の説明変数が、ベースラインの変数（分散0で除いた列を除く）と違います: "
-            f"{list(stratify['features'])} / {expected}"
+            "層別の要求した説明変数が、ベースラインと違います: "
+            f"{requested['stratify']} / {baseline_requested}"
         )
     return results
+
+
+def _validated_requested_features(result: dict[str, Any], role: str) -> list[str]:
+    """ランが要求した説明変数を返し、使った説明変数がそれと合うことを確かめる。
+
+    使った説明変数（`features`）は、要求した説明変数（`requested_features`）から
+    分散0で除いた列（`dropped_constant_features`）を、順序を保って除いたものになる。
+
+    Args:
+        result: results.json の辞書。
+        role: 役割（エラーの文面に使う）。
+
+    Returns:
+        list[str]: 要求した説明変数。
+
+    Raises:
+        ValueError: 要求した説明変数が記録されていない、または使った説明変数と合わない場合。
+    """
+    requested = list(_lookup_required(result, ("requested_features",), role))
+    dropped = set(result.get("dropped_constant_features") or [])
+    expected = [name for name in requested if name not in dropped]
+    if list(result["features"]) != expected:
+        raise ValueError(
+            f"{role} の説明変数が、要求した列から分散0で除いた列を除いたものと合いません: "
+            f"{list(result['features'])} / {expected}"
+        )
+    return requested
 
 
 def collect_metrics(results: dict[str, dict[str, Any]]) -> pd.DataFrame:

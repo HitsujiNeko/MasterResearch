@@ -241,7 +241,9 @@ def build_result(
         "require_valid_gis_mask": False,
         "analysis_area": "roi",
         "building_existence_mode": mode or separation.CONFIGURATION_MODES[role],
+        "requested_features": features,
         "features": features,
+        "dropped_constant_features": [],
         "sample_size": 100,
         "train_size": 80,
         "test_size": 20,
@@ -362,6 +364,29 @@ def test_load_configuration_results_rejects_unexpected_flag_features(tmp_path: P
         separation.load_configuration_results(paths)
 
 
+def test_load_configuration_results_accepts_run_specific_constant_drops(tmp_path: Path) -> None:
+    """分散0で除いた列がランごとに違っても、要求した列が対応していれば受け入れる。
+
+    共通の評価標本では定数で除かれた列が、建物ありセルの層では残る場合と、
+    フラグ投入の標本で BUILD_EXISTS 自体が定数で除かれた場合。
+    """
+    paths = build_three_results(tmp_path)
+    update_result(
+        paths["baseline"],
+        features=["BUILD_COV", "BUILD_DEN", "BUILD_H_MEAN"],
+        dropped_constant_features=["NDVI"],
+    )
+    update_result(
+        paths["flag"],
+        features=["BUILD_COV", "BUILD_DEN", "BUILD_H_MEAN"],
+        dropped_constant_features=["BUILD_EXISTS", "NDVI"],
+    )
+
+    results = separation.load_configuration_results(paths)
+
+    assert results["stratify"]["features"] == BASE_FEATURES
+
+
 def test_load_configuration_results_rejects_different_datasets(tmp_path: Path) -> None:
     """データセットが違う組（10 m 版と 5 m 版の取り違え）は止める。"""
     paths = build_three_results(tmp_path)
@@ -430,11 +455,20 @@ def test_load_configuration_results_rejects_missing_condition(tmp_path: Path) ->
 
 
 def test_load_configuration_results_checks_stratify_features(tmp_path: Path) -> None:
-    """層別の変数は、分散0で除いた列を除けばベースラインと同じでなければならない。"""
+    """層別の要求した変数はベースラインと同じで、使った変数は除いた列の記録と合う。"""
     paths = build_three_results(tmp_path)
-    update_result(paths["stratify"], features=["BUILD_COV", "BUILD_H_MEAN", "NDVI"])
+    update_result(
+        paths["stratify"],
+        requested_features=["BUILD_COV", "BUILD_H_MEAN", "NDVI"],
+        features=["BUILD_COV", "BUILD_H_MEAN", "NDVI"],
+    )
 
-    with pytest.raises(ValueError, match="層別の説明変数"):
+    with pytest.raises(ValueError, match="層別の要求した説明変数"):
+        separation.load_configuration_results(paths)
+
+    # 要求した列はそろっていても、除いた列の記録が無いまま列が減っていれば止める
+    update_result(paths["stratify"], requested_features=BASE_FEATURES)
+    with pytest.raises(ValueError, match="stratify の説明変数が"):
         separation.load_configuration_results(paths)
 
     update_result(paths["stratify"], dropped_constant_features=["BUILD_DEN"])

@@ -2,8 +2,8 @@
 見出し: 1.2　既往研究における本研究の位置づけ
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 2daae06da0
-  - docs/01_planning/research_positioning.md @ 62309675d1
+  - docs/01_planning/research_guide.md @ 78572485e6
+  - docs/01_planning/research_positioning.md @ 80397fa02e
 -->
 
 ## 1.2　既往研究における本研究の位置づけ

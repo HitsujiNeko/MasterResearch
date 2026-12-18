@@ -2,10 +2,10 @@
 見出し: 2.4　データの3層構造とシナリオ
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/research_guide.md @ 78572485e6
-  - docs/01_planning/urban_structure_parameters.md @ ad6616ada4
-  - docs/03_results/survey_gis_data_preparation_status.md @ 2d1e80c9f0
-  - docs/03_results/survey_gis_attribute_inventory.md @ f4db3c09c8
+  - docs/01_planning/research_guide.md @ 4f7f98d222
+  - docs/01_planning/urban_structure_parameters.md @ 1be3f1c700
+  - docs/03_results/survey_gis_data_preparation_status.md @ aae77c7a87
+  - docs/03_results/survey_gis_attribute_inventory.md @ 5ee93431e4
 -->
 
 ## 2.4　データの3層構造とシナリオ

@@ -1,6 +1,6 @@
 # 衛星＋オープンGISデータのシナリオ 分析結果：多重共線性と解釈上の注意
 
-**最終更新**: 2026-11-20  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_main_20220906.md](limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md), [limited_analysis_processing.md](limited_analysis_processing.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md)  
 **前提知識**: [limited_analysis_results.md](../limited_analysis_results.md) 1章（位置づけ・数値の正本・現行の定義・データセットの世代）、[limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md) 2章（台帳のラン番号）、[limited_analysis_processing.md](limited_analysis_processing.md) 3.9節（モデル前提の精査）  
 **対象RQ**: RQ3（データ制約下での有効性評価）

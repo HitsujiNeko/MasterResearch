@@ -1,6 +1,6 @@
 # 衛星＋オープンGISデータのシナリオ 分析結果
 
-**最終更新**: 2026-12-17  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_selection.md](../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [build_cov_fine_res_sensitivity_results.md](build_cov_fine_res_sensitivity_results.md), [building_existence_separation_results.md](building_existence_separation_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis/limited_analysis_legacy_20230707.md), [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md), [limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md)  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 

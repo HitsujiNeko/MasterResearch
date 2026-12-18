@@ -1,6 +1,6 @@
 # 研究の新規性・位置づけ
 
-**最終更新**: 2026-12-02  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [research_guide.md](research_guide.md)（研究計画書。分割元）, [previous_studies_report.md](../04_archive/previous_studies_report.md), [urban_structure_parameters.md](urban_structure_parameters.md), [analysis_workflow.md](../02_methods/analysis_workflow.md)  
 **前提知識**: RQ1〜3 の定義（[research_guide.md](research_guide.md) 3.2節）、都市構造パラメータの定義（[research_guide.md](research_guide.md) 5.3節）、データシナリオの呼び名（[CLAUDE.md](../../CLAUDE.md) 最小用語集）
 

@@ -1,6 +1,6 @@
 # 測量 GIS GT（道路）の Level 別確認と使える見込み
 
-**最終更新**: 2026-11-19
+**最終更新**: 2026-12-18
 **作成方法**: Level 別の集計、OSM 道路との重ね合わせ（4 図葉）、代表地点の目視（研究者と Claude、2026-11-11）と、測量範囲全体での面と OSM 道路の比較（一時集計、2026-11-18）による。もとは [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md) 2.7節にあった内容を移した
 **関連ドキュメント**: [survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md)（共通: 方法・属性列・分かっていないこと・問い合わせ事項）, [survey_gis_dc_inventory.md](survey_gis_dc_inventory.md)（DC の確認）, [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md)（整備状況と結論）, [qgis_operation_guidelines.md](../02_methods/qgis_operation_guidelines.md)（図の生成手段）
 **前提知識**: 測量 GIS は CAD（DGN）由来で、何の地物かは Level（CAD の描画層の番号）から推測するしかない。Level のコード表と時点は [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md) 2.7.1節を参照する

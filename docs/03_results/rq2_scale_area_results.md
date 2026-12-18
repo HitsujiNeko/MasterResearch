@@ -1,6 +1,6 @@
 # グリッド解像度と分析対象範囲による説明力・寄与順位の変化（RQ2・衛星データのみ・衛星＋オープンGISデータ）
 
-**最終更新**: 2026-12-04  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.2節・6.1.1節, [survey_area_comparison_results.md](survey_area_comparison_results.md) 3章・7章, [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 7.3節, [spatial_cv_design_results.md](spatial_cv_design_results.md) 5章, [calc_urban_params_cli_verification.md](../02_methods/calc_urban_params/calc_urban_params_cli_verification.md) 11.8節, [calc_urban_params_io_spec.md](../02_methods/calc_urban_params/calc_urban_params_io_spec.md) 6.6節, [research_guide.md](../01_planning/research_guide.md)  
 **前提知識**: 衛星データのみ・衛星＋オープンGISデータの処理条件（両結果ドキュメントの3節）、Spatial CV のブロック定義と判定基準（survey_area_comparison_results.md 3.5節）、分析対象範囲の指定（analysis_workflow.md 実装スケジュール表下の注記）  
 **対象RQ**: RQ2（空間集計単位・分析対象範囲による関係の変化）

@@ -1,6 +1,6 @@
 # LST・分光指数の本来の格子での出力し直しと旧版との比較 結果
 
-**最終更新**: 2026-12-17  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [gee_calc_LST.md](../02_methods/gee_calc_LST.md), [observation_selection.md](../02_methods/observation_selection.md) 8.4節・9.2節, [analysis_workflow.md](../02_methods/analysis_workflow.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md), [survey_area_comparison_results.md](survey_area_comparison_results.md), [rq2_scale_area_results.md](rq2_scale_area_results.md), [spatial_cv_design_results.md](spatial_cv_design_results.md), [observation_air_temperature_comparison.md](observation_air_temperature_comparison.md), [observation_comparison_results.md](observation_comparison_results.md), [gis_data_water.md](../01_planning/gis_data/gis_data_water.md)  
 **対象RQ**: RQ1〜RQ3 に共通する入力（目的変数 `LST` と分光指数）の作り直し  
 **前提知識**: 正準グリッドと `cell_id`、`urban_params` によるラスタの集計（`Resampling.average`）

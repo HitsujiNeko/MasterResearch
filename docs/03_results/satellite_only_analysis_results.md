@@ -1,6 +1,6 @@
 # 衛星データのみの分析結果
 
-**最終更新**: 2026-11-26  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [analysis_workflow.md](../02_methods/analysis_workflow.md), [research_guide.md](../01_planning/research_guide.md), [GIS_IDEAS_abstract.md](GIS_IDEAS_abstract.md), [observation_selection.md](../02_methods/observation_selection.md)  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 

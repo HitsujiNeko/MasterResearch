@@ -1,6 +1,6 @@
 # 3 観測の分析結果の比較（主採用・旧採用・比較用の観測）
 
-**最終更新**: 2026-12-15  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [observation_selection.md](../02_methods/observation_selection.md)（8.4・8.5・9.1・9.2節）, [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md)（10章）, [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md)（8.5節）, [satellite_only_analysis_results_cellbased.md](satellite_only_analysis_results_cellbased.md)（7.5節）, [survey_area_comparison_results.md](survey_area_comparison_results.md), [limited_analysis_legacy_20230707.md](limited_analysis/limited_analysis_legacy_20230707.md)（2.1節）, [analysis_workflow.md](../02_methods/analysis_workflow.md)  
 **前提知識**: [observation_selection.md](../02_methods/observation_selection.md) 8.5節（主採用と比較用の観測、観測どうしで比べる量）、[limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8.5節（主採用と旧採用の比較の読み方と物差し）  
 **対象RQ**: RQ1（支配的な説明変数）・RQ3（データ制約下での有効性評価）

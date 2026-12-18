@@ -1,6 +1,6 @@
 # 建物高さの寄与を「建物の有無」と「高さ」に分けた分析 結果
 
-**最終更新**: 2026-12-17  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章, [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節・3.9節, [limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md) 6.4節, [limited_analysis_results.md](limited_analysis_results.md), [build_cov_fine_res_sensitivity_results.md](build_cov_fine_res_sensitivity_results.md), [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3.5節, [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節  
 **対象RQ**: RQ1（どの説明変数が LST に対して支配的か）。衛星＋オープンGISデータの主結果（30 m・全域）を材料に用いる  
 **前提知識**: 建物高さ列の0補完（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節）、建物パラメータの算出方式（[gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3章）、共通評価セル・補正 t 区間（[analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節）

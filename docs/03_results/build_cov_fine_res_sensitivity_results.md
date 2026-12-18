@@ -1,6 +1,6 @@
 # 建物被覆率の補助解像度を 5 m にした感度分析 結果
 
-**最終更新**: 2026-12-17  
+**最終更新**: 2026-12-18  
 **関連ドキュメント**: [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3.5節・3.6節, [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章, [limited_analysis_results.md](limited_analysis_results.md), [lst_emissivity_sensitivity_results.md](lst_emissivity_sensitivity_results.md), [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節, [building_existence_separation_results.md](building_existence_separation_results.md)  
 **対象RQ**: RQ1（どの説明変数が LST に対して支配的か）。衛星＋オープンGISデータの主結果（30 m・全域）を材料に用いる  
 **前提知識**: 建物パラメータの算出方式（[gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3章）、共通評価セル・補正 t 区間（[analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節）

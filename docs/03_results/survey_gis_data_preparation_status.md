@@ -1,6 +1,6 @@
 # 測量由来 GIS データ整備状況レポート
 
-**最終更新**: 2026-11-20  
+**最終更新**: 2026-12-18  
 **作成方法**: `src/analysis/analyze_data_status.py` の自動分析結果と、QGIS での目視による確認をもとに整理。DC・GT の Level 別確認（2.7節）は、集計と QGIS での目視（研究者と Claude）による。DC・GT の詳細は [survey_gis_dc_inventory.md](survey_gis_dc_inventory.md)・[survey_gis_gt_inventory.md](survey_gis_gt_inventory.md) に移した  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [analysis_workflow.md](../02_methods/analysis_workflow.md), [CodingRule.md](../02_methods/CodingRule.md), [qgis_operation_guidelines.md](../02_methods/qgis_operation_guidelines.md), [survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md)（属性整理・問い合わせ事項。DH・TH・TV はレイヤ別の文書）
 

@@ -1,6 +1,6 @@
 # 測量 GIS 7 レイヤの属性整理と地図の作成者への問い合わせ事項
 
-**最終更新**: 2026-11-19  
+**最終更新**: 2026-12-18  
 **作成方法**: `src/analysis/inventory_survey_gis_attributes.py` による 7 レイヤの属性の集計（出力は `data/output/survey_gis_attribute_inventory/`）と、DH・TH・TV の代表地点の目視（研究者と Claude）による。DC・GT の問い合わせ事項は、DC・GT の文書の再調査（2026-11-18）を踏まえる。地図履歴書（80 件）の記載は本文を取り出して比べた（4.1節）  
 **関連ドキュメント**: [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md)（整備状況）, [survey_gis_dc_inventory.md](survey_gis_dc_inventory.md)・[survey_gis_gt_inventory.md](survey_gis_gt_inventory.md)（DC・GT の Level 別確認）, [survey_gis_dh_inventory.md](survey_gis_dh_inventory.md)・[survey_gis_th_inventory.md](survey_gis_th_inventory.md)・[survey_gis_tv_inventory.md](survey_gis_tv_inventory.md)（DH・TH・TV の Level 別確認）, [qgis_operation_guidelines.md](../02_methods/qgis_operation_guidelines.md)（図の生成手段）  
 **節番号の表記**: 「整備状況 2.7節」などは [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md) の節を、文書名のない「4.1節」などは本ドキュメントの節を指す  

@@ -1,6 +1,6 @@
 # 測量 GIS TV（植生・土地利用）の Level 別確認と使える見込み
 
-**最終更新**: 2026-11-19  
+**最終更新**: 2026-12-18  
 **作成方法**: `src/analysis/inventory_survey_gis_attributes.py` による属性の集計（`data/output/survey_gis_attribute_inventory/`）、代表地点の目視（研究者と Claude）、オープンな土地被覆データ・NDVI・LST との比較と区画への記号の割り当て（一時集計、2026-11-18）による  
 **関連ドキュメント**: [survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md)（共通: 方法・属性列・分かっていないこと・問い合わせ事項）, [survey_gis_data_preparation_status.md](survey_gis_data_preparation_status.md)（整備状況）, [urban_structure_parameters.md](../01_planning/urban_structure_parameters.md)（土地被覆クラス別面積率 P7・植生被覆率 P8・NDVI P16 の定義）  
 **前提知識**: 測量 GIS は CAD（DGN）由来で、何の地物かは Level（CAD の描画層の番号）から推測するしかない。集計・図の作り方・`Text` の読み方は [survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md) 1章を参照する

@@ -218,6 +218,30 @@ class TestSampleRaster:
 
         assert result.tolist() == [1.0, 5.0]
 
+    def test_nearest_reads_outer_half_of_edge_pixels(self) -> None:
+        """最近傍は、外周の画素の外側の半分も読み、ラスタの外は NaN にする。"""
+        grid = _survey_grid(np.array([[1.0, 2.0], [3.0, 5.0]]))
+
+        result = target.sample_raster(
+            grid,
+            np.array([BASE_X + 1.0, BASE_X + 19.0, BASE_X - 1.0, BASE_X + 21.0]),
+            np.array([BASE_Y - 1.0, BASE_Y - 19.0, BASE_Y - 5.0, BASE_Y - 5.0]),
+            "nearest",
+        )
+
+        assert result[:2].tolist() == [1.0, 5.0]
+        assert np.isnan(result[2:]).all()
+
+    def test_bilinear_gives_nan_in_outer_half_of_edge_pixels(self) -> None:
+        """双線形補間は、4 画素がそろわない外周の画素の外側の半分では NaN にする。"""
+        grid = _survey_grid(np.array([[1.0, 2.0], [3.0, 5.0]]))
+
+        result = target.sample_raster(
+            grid, np.array([BASE_X + 1.0]), np.array([BASE_Y - 1.0]), "bilinear"
+        )
+
+        assert np.isnan(result[0])
+
     def test_outside_and_nodata_give_nan(self) -> None:
         """範囲の外と、補間に使う画素に欠損を含む点は NaN になる。"""
         grid = _survey_grid(np.array([[1.0, 2.0, 2.0], [3.0, np.nan, 2.0], [3.0, 3.0, 2.0]]))
@@ -442,6 +466,7 @@ class TestRunComparison:
         assert fabdem["mean_difference"] == pytest.approx(3.0)
         assert fabdem["mae"] == pytest.approx(3.0)
         assert summary["dem_sources"]["nasadem"]["vertical_datum"] == "EGM96"
+        assert summary["parameters"]["note_type"] == target.NOTE_TYPE
         assert len(summary["provenance"]["inputs"]) == 4
 
     def test_datum_offset_applies_only_to_egm2008(self, comparison_inputs: dict) -> None:
@@ -457,6 +482,15 @@ class TestRunComparison:
         assert adjusted["dems"]["fabdem"]["std_difference"] == pytest.approx(
             before["std_difference"]
         )
+
+    def test_offset_source_follows_datum_offset(self, comparison_inputs: dict) -> None:
+        """既定値のときだけ既定値の出典を残し、別の値では出典が別であることを残す。"""
+        default = target.run_comparison(**comparison_inputs)
+        changed = target.run_comparison(**comparison_inputs, datum_offset=0.7)
+
+        key = "offset_source"
+        assert default["datum_adjusted_reference"][key] == target.DATUM_OFFSET_SOURCE
+        assert changed["datum_adjusted_reference"][key] == target.CUSTOM_DATUM_OFFSET_SOURCE
 
     def test_missing_input_raises(self, comparison_inputs: dict, tmp_path: Path) -> None:
         """入力が無いときは、出力を作らずに例外にする。"""

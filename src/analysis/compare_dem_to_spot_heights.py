@@ -80,7 +80,8 @@ SHIFT_STEPS_PER_SIDE = 2
 
 GLOBAL_DATUM = "EGM2008"
 # 標高点の基準（Hòn Dấu）で測った高さは、世界共通の基準（W0 = 62,636,853.4 m2/s2）の高さより
-# この値だけ小さい。EGM2008 に対するハノイ付近の値ではないため、補正の目安にとどめる
+# この値だけ小さいとみられる（向きは下の出典の W0 の値と式から導いた）。
+# EGM2008 に対するハノイ付近の値ではないため、補正の目安にとどめる
 DEFAULT_DATUM_OFFSET_M = 0.705
 DATUM_OFFSET_SOURCE = (
     "Vu et al. (2020), Remote Sensing 12(5), 817, Table 2: "
@@ -88,9 +89,13 @@ DATUM_OFFSET_SOURCE = (
     "（標準偏差 0.077 m）。"
     "重力準ジオイド GEOID_LSC に対する値であり、EGM2008 に対する値ではない"
 )
+CUSTOM_DATUM_OFFSET_SOURCE = "実行時に指定した値（既定値の出典とは別。出典は記録していない）"
 
 # 補間方法の名前と、scipy の補間の次数
 INTERPOLATION_ORDERS: dict[str, int] = {"nearest": 0, "bilinear": 1}
+# 補間方法の名前と、外周の画素の中心より外側の扱い。最近傍は画素の端まで値を読み、
+# 双線形は周りの 4 画素がそろわないため NaN にする
+INTERPOLATION_EDGE_MODES: dict[str, str] = {"nearest": "grid-constant", "bilinear": "constant"}
 
 PRIMARY_CONDITION = "circle_center"
 
@@ -366,7 +371,8 @@ def sample_raster(grid: RasterGrid, x: np.ndarray, y: np.ndarray, resampling: st
         resampling: `bilinear`（周りの 4 画素の中心からの双線形補間）または `nearest`。
 
     Returns:
-        各点の値。範囲外の点と、補間に使う画素に nodata を含む点は NaN。
+        各点の値。範囲外の点と、補間に使う画素に nodata を含む点は NaN。双線形補間では、
+        外周の画素の中心より外側の点も NaN。
     """
     transformer = Transformer.from_crs(SURVEY_CRS, grid.crs, always_xy=True)
     raster_x, raster_y = transformer.transform(x, y)
@@ -377,7 +383,7 @@ def sample_raster(grid: RasterGrid, x: np.ndarray, y: np.ndarray, resampling: st
         grid.values,
         coordinates,
         order=INTERPOLATION_ORDERS[resampling],
-        mode="constant",
+        mode=INTERPOLATION_EDGE_MODES[resampling],
         cval=np.nan,
     )
 
@@ -527,9 +533,10 @@ def compare_with_datum_offset(
         spots["circle_y"].to_numpy(),
         "bilinear",
     )
+    is_default_offset = datum_offset == DEFAULT_DATUM_OFFSET_M
     return {
         "offset_added_to_spot_heights_m": datum_offset,
-        "offset_source": DATUM_OFFSET_SOURCE,
+        "offset_source": DATUM_OFFSET_SOURCE if is_default_offset else CUSTOM_DATUM_OFFSET_SOURCE,
         "condition": PRIMARY_CONDITION,
         "point_count": result["point_count"],
         "dems": {
@@ -630,6 +637,7 @@ def run_comparison(
         "parameters": {
             "survey_crs": SURVEY_CRS,
             "note_level": NOTE_LEVEL,
+            "note_type": NOTE_TYPE,
             "circle_level": CIRCLE_LEVEL,
             "circle_type": CIRCLE_TYPE,
             "max_pair_distance_m": max_pair_distance,

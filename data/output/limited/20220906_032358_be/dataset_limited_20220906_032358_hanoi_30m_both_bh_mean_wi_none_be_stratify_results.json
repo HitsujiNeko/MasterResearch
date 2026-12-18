@@ -664,11 +664,11 @@
   },
   "provenance": {
     "script": "src.analysis.analysis_rq3_limited",
-    "executed_at": "2026-12-17T12:48:42.835285+00:00",
+    "executed_at": "2026-12-18T04:17:50.843643+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "443c97533ccc02a81fc7a18ff2756f7bf139aee9",
+      "commit": "1cffb424f0da78dfb5bf0aeedb5314d96d8fd2e4",
       "dirty": false
     },
     "code": {
@@ -856,7 +856,7 @@
         },
         {
           "path": "src/common/rq3_limited.py",
-          "sha256": "1f193d1436dd7d4b08fa0879468a313b6736d9a1ca2d79f92fe8a079f9a9690b"
+          "sha256": "af438b8fed4bf4afe84079194e8656667ff64f0eaf2a1333dcb85fc061e0c377"
         },
         {
           "path": "src/common/rq3_satellite_only.py",

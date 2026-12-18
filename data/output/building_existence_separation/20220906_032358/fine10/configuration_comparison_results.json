@@ -702,11 +702,11 @@
   },
   "provenance": {
     "script": "src.analysis.building_existence_separation",
-    "executed_at": "2026-12-17T14:00:53.373764+00:00",
+    "executed_at": "2026-12-18T04:17:54.873303+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "971ed9cb7467c6a90b92626f7f801f98749f6cf9",
+      "commit": "1cffb424f0da78dfb5bf0aeedb5314d96d8fd2e4",
       "dirty": false
     },
     "code": {
@@ -720,7 +720,7 @@
       "files": [
         {
           "path": "src/analysis/building_existence_separation.py",
-          "sha256": "93fe8438256df00ec54c93a709ba7a2e589e3082d35dcd1b31e1bb9196efc44d"
+          "sha256": "53344a8866a887706059376bf2714f911a664af4fa66a99b4f44643d6bbfac77"
         },
         {
           "path": "src/analysis/building_sensitivity_helpers.py",
@@ -900,7 +900,7 @@
         },
         {
           "path": "src/common/rq3_limited.py",
-          "sha256": "1f193d1436dd7d4b08fa0879468a313b6736d9a1ca2d79f92fe8a079f9a9690b"
+          "sha256": "af438b8fed4bf4afe84079194e8656667ff64f0eaf2a1333dcb85fc061e0c377"
         },
         {
           "path": "src/common/rq3_satellite_only.py",
@@ -962,15 +962,15 @@
     "inputs": [
       {
         "path": "data/output/limited/20220906_032358_be/dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_evaluation_cells_seed42_results.json",
-        "sha256": "7995aa7bae291c22fdb0d618826d0d62d06397a16d6194fc085ca76ff5df9717"
+        "sha256": "c672750af222ce0919fba78c1fcf0afabb0a24bac54d38279662f7ca8fe59efc"
       },
       {
         "path": "data/output/limited/20220906_032358_be/dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_be_flag_evaluation_cells_seed42_results.json",
-        "sha256": "9c0646b15e746531ce730e6c7d728937580939ea3fdd05870e5eda5d1b334216"
+        "sha256": "0103cc4e2099c47ea265999c3a0da30fd0545968e9cea4be02cee2d90773c585"
       },
       {
         "path": "data/output/limited/20220906_032358_be/dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_be_stratify_results.json",
-        "sha256": "cf48f78b823324ed30a731cf36d9a21b4ca4f294af7c35092c00881764b5ade1"
+        "sha256": "e80b6b7105beb3192aa4b5f16339d25c9f0b2026ee13670ec51356c8b0d8a803"
       },
       {
         "path": "data/output/limited/20220906_032358_be/dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_evaluation_cells_seed42_spatial_cv_folds.csv",

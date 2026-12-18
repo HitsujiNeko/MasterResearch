@@ -163,11 +163,11 @@
   },
   "provenance": {
     "script": "src.analysis.building_existence_separation",
-    "executed_at": "2026-12-17T14:00:47.958016+00:00",
+    "executed_at": "2026-12-18T02:26:16.055267+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "971ed9cb7467c6a90b92626f7f801f98749f6cf9",
+      "commit": "1cffb424f0da78dfb5bf0aeedb5314d96d8fd2e4",
       "dirty": false
     },
     "code": {
@@ -181,7 +181,7 @@
       "files": [
         {
           "path": "src/analysis/building_existence_separation.py",
-          "sha256": "93fe8438256df00ec54c93a709ba7a2e589e3082d35dcd1b31e1bb9196efc44d"
+          "sha256": "53344a8866a887706059376bf2714f911a664af4fa66a99b4f44643d6bbfac77"
         },
         {
           "path": "src/analysis/building_sensitivity_helpers.py",
@@ -361,7 +361,7 @@
         },
         {
           "path": "src/common/rq3_limited.py",
-          "sha256": "1f193d1436dd7d4b08fa0879468a313b6736d9a1ca2d79f92fe8a079f9a9690b"
+          "sha256": "af438b8fed4bf4afe84079194e8656667ff64f0eaf2a1333dcb85fc061e0c377"
         },
         {
           "path": "src/common/rq3_satellite_only.py",

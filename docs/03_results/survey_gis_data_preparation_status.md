@@ -1,6 +1,6 @@
 # 測量由来 GIS データ整備状況レポート
 
-**最終更新**: 2026-12-18  
+**最終更新**: 2026-12-19  
 **作成方法**: `src/analysis/analyze_data_status.py` の自動分析結果と、QGIS での目視による確認をもとに整理。DC・GT の Level 別確認（2.7節）は、集計と QGIS での目視（研究者と Claude）による。DC・GT の詳細は [survey_gis_dc_inventory.md](survey_gis_dc_inventory.md)・[survey_gis_gt_inventory.md](survey_gis_gt_inventory.md) に移した  
 **関連ドキュメント**: [research_guide.md](../01_planning/research_guide.md), [analysis_workflow.md](../02_methods/analysis_workflow.md), [CodingRule.md](../02_methods/CodingRule.md), [qgis_operation_guidelines.md](../02_methods/qgis_operation_guidelines.md), [survey_gis_attribute_inventory.md](survey_gis_attribute_inventory.md)（属性整理・問い合わせ事項。DH・TH・TV はレイヤ別の文書）
 
@@ -124,7 +124,7 @@ EPSG:5897を仮定してWGS84へ変換した結果（2026-11-20 測定。各地�
 |------|------|------|
 | CS | 測地・数学基盤（Level 5 が図郭内枠、Level 7 が図郭外枠） | 測量 GIS 有効域の定義（Level 5 の図郭内枠）。分析変数には使わない |
 | DC | 建物・住居。Level 5 の面が建物の外形、それ以外の Level の面は施設の敷地・記号（2.7節） | 建物被覆率・棟数密度（Level 5 の面のみ。条件つき） |
-| DH | 標高点（Level 7 の記号と Level 8 の標高値）と、区画を埋める小さな円の模様。等高線らしい線はない（[DH の確認](survey_gis_dh_inventory.md)） | 付録の測量建物置き換えでも使わない（標高関連の補助変数の候補。採否は未決） |
+| DH | 標高点（Level 7 の記号と Level 8 の標高値）と、区画を埋める小さな円の模様。等高線らしい線はない（[DH の確認](survey_gis_dh_inventory.md)） | 説明変数には、付録の測量建物置き換えでも使わない（標高関連の補助変数の候補。採否は未決）。標高点は、オープンな標高データの精度の比較に使った（[gis_data_dem.md](../01_planning/gis_data/gis_data_dem.md) 5章） |
 | GT | 道路。線は道路の両側の縁。面は Level 16・20・17 が路面（車道・交差点・路地）で、ほかの Level は街区・水域・公園・農地など（[GT の確認](survey_gis_gt_inventory.md) 2・3章） | 道路密度には使わない（OSM を使う）。面は道路面積率の候補（保留。説明変数の候補表にない。[GT の確認](survey_gis_gt_inventory.md) 3章） |
 | RG | 区・坊の行政界（線。測量範囲の縁で途切れて開いている） | 分析対象域の定義には使わない（面にならない） |
 | TH | 水系。水面の面（Level 4・6・8・40）、水域の縁の線、堤防（Level 44）、砂州の模様（Level 24）など（[TH の確認](survey_gis_th_inventory.md)） | **不採用**（2026-11-18 研究者判定）。オープンな水域データとの比較で、大きな水域の情報はオープンデータとほぼ同じで、測量後に水がなくなった所を含んだ（TH の確認 4・5章） |

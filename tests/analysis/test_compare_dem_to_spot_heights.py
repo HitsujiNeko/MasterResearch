@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+from functools import partial
 from pathlib import Path
 
 import geopandas as gpd
@@ -411,6 +412,44 @@ def test_horizontal_shift_finds_known_offset() -> None:
     assert len(result["a"]["all"]) == 25
 
 
+def test_horizontal_shift_records_positions_without_points() -> None:
+    """全点が DEM の外に出るずれは相関なしとして残し、残りのずれから最大を選ぶ。"""
+    rng = np.random.default_rng(42)
+    surface = rng.uniform(0.0, 10.0, size=(5, 5))
+    grid = _survey_grid(surface)
+    spots = pd.DataFrame(
+        {
+            "height": [surface[2, 1], surface[2, 2], surface[2, 3]],
+            "circle_x": BASE_X + np.array([15.0, 25.0, 35.0]),
+            "circle_y": np.full(3, BASE_Y - 25.0),
+        }
+    )
+
+    result = target.check_horizontal_shift({"a": grid}, spots)["a"]
+
+    assert len(result["all"]) == 25
+    assert result["all"][0] == {"east_m": -60.0, "north_m": -60.0, "correlation": None}
+    assert (result["best"]["east_m"], result["best"]["north_m"]) == (0.0, 0.0)
+
+
+@pytest.mark.filterwarnings("ignore::scipy.stats.ConstantInputWarning")
+def test_horizontal_shift_has_no_best_without_correlation() -> None:
+    """どのずれでも相関を定義できないときは、最大のずれを None にする。"""
+    grid = _survey_grid(np.random.default_rng(42).uniform(0.0, 10.0, size=(40, 40)))
+    spots = pd.DataFrame(
+        {
+            "height": [5.0, 5.0, 5.0],
+            "circle_x": BASE_X + np.array([150.0, 200.0, 250.0]),
+            "circle_y": np.full(3, BASE_Y - 200.0),
+        }
+    )
+
+    result = target.check_horizontal_shift({"a": grid}, spots)["a"]
+
+    assert result["best"] is None
+    assert len(result["all"]) == 25
+
+
 @pytest.fixture
 def comparison_inputs(tmp_path: Path) -> dict[str, object]:
     """4 点の標高点と、一定の高さの差を持つ 2 種の DEM・範囲の DEM を置いた入力。"""
@@ -499,6 +538,28 @@ class TestRunComparison:
         with pytest.raises(FileNotFoundError):
             target.run_comparison(**comparison_inputs)
         assert not comparison_inputs["summary_path"].exists()
+
+    def test_main_prints_result_tables(
+        self,
+        comparison_inputs: dict,
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        """コマンドライン引数を渡して実行し、条件ごとの表を出して JSON を保存する。"""
+        # 比較する DEM は引数で選べないため、テスト用の DEM に差し替える
+        run = partial(target.run_comparison, dem_sources=comparison_inputs["dem_sources"])
+        monkeypatch.setattr(target, "run_comparison", run)
+        arguments = ["--datum-offset", "0.5"]
+        for name in ("spot_height_path", "bshorizon_path", "summary_path"):
+            arguments += [f"--{name.replace('_', '-')}", str(comparison_inputs[name])]
+
+        target.main(arguments)
+
+        output = capsys.readouterr().out
+        for expected in ("[circle_center]", "[bshorizon_extent]", "std_difference", "fabdem"):
+            assert expected in output
+        summary = json.loads(comparison_inputs["summary_path"].read_text(encoding="utf-8"))
+        assert summary["datum_adjusted_reference"]["offset_added_to_spot_heights_m"] == 0.5
 
 
 def test_parse_arguments_defaults() -> None:

@@ -415,6 +415,10 @@ def calculate_difference_statistics(dem: np.ndarray, spot: np.ndarray) -> dict[s
     }
 
 
+class NoCommonPointError(ValueError):
+    """すべての DEM で値が得られた標高点が無いときの例外。"""
+
+
 def compare_at_points(
     grids: Mapping[str, RasterGrid],
     heights: np.ndarray,
@@ -435,12 +439,12 @@ def compare_at_points(
         点の数・DEM ごとに値が無かった点の数・標高点の値の統計・DEM ごとの差の統計。
 
     Raises:
-        ValueError: すべての DEM で値が得られた点が無い場合。
+        NoCommonPointError: すべての DEM で値が得られた点が無い場合。
     """
     sampled = {key: sample_raster(grid, x, y, resampling) for key, grid in grids.items()}
     is_valid = np.logical_and.reduce([np.isfinite(values) for values in sampled.values()])
     if not is_valid.any():
-        raise ValueError("すべての DEM で値が得られた標高点がありません。")
+        raise NoCommonPointError("すべての DEM で値が得られた標高点がありません。")
     spot = heights[is_valid]
     return {
         "resampling": resampling,
@@ -560,33 +564,41 @@ def check_horizontal_shift(
 
     Returns:
         DEM ごとの、相関が最大になるずれ（東・北を正とする m）と、すべてのずれの相関。
+        値が得られる点が無いずれの相関は None とし、どのずれでも相関を定義できない場合は、
+        相関が最大になるずれも None とする。
     """
     steps = np.arange(-SHIFT_STEPS_PER_SIDE, SHIFT_STEPS_PER_SIDE + 1) * SHIFT_STEP_M
     heights = spots["height"].to_numpy()
     correlations: dict[str, list[dict[str, float | None]]] = {key: [] for key in grids}
     for north in steps:
         for east in steps:
-            result = compare_at_points(
-                grids,
-                heights,
-                spots["circle_x"].to_numpy() + east,
-                spots["circle_y"].to_numpy() + north,
-                "bilinear",
-            )
-            for key, statistics in result["dems"].items():
-                correlations[key].append(
+            try:
+                statistics = compare_at_points(
+                    grids,
+                    heights,
+                    spots["circle_x"].to_numpy() + east,
+                    spots["circle_y"].to_numpy() + north,
+                    "bilinear",
+                )["dems"]
+            except NoCommonPointError:
+                # 狭い DEM では、ずらすと全点が範囲の外に出ることがある
+                statistics = {}
+            for key, rows in correlations.items():
+                correlation = statistics[key]["correlation"] if statistics else None
+                rows.append(
                     {
                         "east_m": float(east),
                         "north_m": float(north),
-                        "correlation": statistics["correlation"],
+                        "correlation": correlation,
                     }
                 )
     return {
         key: {
             # 相関を定義できない（None）ずれは、最大の候補にしない
             "best": max(
-                rows,
-                key=lambda row: -np.inf if row["correlation"] is None else row["correlation"],
+                (row for row in rows if row["correlation"] is not None),
+                key=lambda row: row["correlation"],
+                default=None,
             ),
             "all": rows,
         }

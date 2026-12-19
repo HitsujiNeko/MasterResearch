@@ -1,6 +1,6 @@
 # 04_archive - アーカイブ
 
-**最終更新**: 2026-12-02  
+**最終更新**: 2026-12-19  
 **関連ドキュメント**: [literature_management_guide.md](literature_management_guide.md)
 
 このフォルダには、参考資料や完了済みのドキュメント、先行研究の整理などを格納します。文献管理の思想・運用フローの詳細は上記を正本とし、本 README はフォルダ構成の案内に徹する。
@@ -80,7 +80,7 @@
 
 | パス | 元の場所 | 退避した理由 |
 |---|---|---|
-| `code/bs_horizon/bs_horizon.py`・`convert_elevation_to_csv.py`・`prepare_bs_horizon_input.py`・`terramodBS2geotiff.py` | `src/preprocessing/` | FABDEM を選ぶときの基準にした測量由来 DEM の生成に使った（[gis_data_dem.md](../01_planning/gis_data/gis_data_dem.md) 5章）。採用した FABDEM はこれらを使わずに取得・集計するため、現役のコードから外した |
+| `code/bs_horizon/bs_horizon.py`・`convert_elevation_to_csv.py`・`prepare_bs_horizon_input.py`・`terramodBS2geotiff.py` | `src/preprocessing/` | FABDEM を選ぶときの基準にした測量由来 DEM の生成に使った（[gis_data_dem.md](../01_planning/gis_data/gis_data_dem.md) 5.6節・5.7節）。採用した FABDEM はこれらを使わずに取得・集計するため、現役のコードから外した |
 | `code/bs_horizon/fortran/` | `src/fortran/` | BS-Horizon の原典（Fortran。第三者のコード）。`bs_horizon.py` はこれを Python に移植したもの |
 | `code/bs_horizon/tests/` | `tests/preprocessing/` | `prepare_bs_horizon_input.py` のテスト |
 | `code/bs_horizon/config/sample.yaml` | `data/BSHorizon/config/` | `bs_horizon.py` の設定ファイルの例 |

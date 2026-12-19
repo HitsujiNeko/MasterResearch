@@ -2,9 +2,9 @@
 見出し: 2.3　オープンGISデータ
 状態: 初稿
 依拠する正本:
-  - docs/01_planning/available_gis_data.md @ f19e46384a
-  - docs/01_planning/urban_structure_parameters.md @ 9dd24dbf7b
-  - docs/01_planning/gis_data/ @ 79d36565ab
+  - docs/01_planning/available_gis_data.md @ a711e4791b
+  - docs/01_planning/urban_structure_parameters.md @ 1be3f1c700
+  - docs/01_planning/gis_data/ @ 6f7d7b6491
 -->
 
 ## 2.3　オープンGISデータ
@@ -36,7 +36,9 @@ GIS データの時点は，2020 年（人口）から 2026 年（道路）ま�
 
 ![道路と建物の拡大図．(a) 都心部（ホアンキエム湖の北の旧市街），(b) 郊外](figures/roads_buildings_zoom.png){#fig:roads_buildings_zoom width=100%}
 
-**標高**には FABDEM を用いる（@fig:fabdem）．FABDEM は，Copernicus DEM から建物と森林による高さの偏りを機械学習で除いた，地表面に近い標高データ（準 DTM）である．ハノイ市の中心市街地の一部（約 8 km × 11 km）を覆う 10 m の標高データ（BSHorizon DEM）と比べた結果，比べた 4 つのオープンな標高データのうち，平方根平均二乗誤差（Root Mean Square Error: RMSE）が 3.88 m，平均絶対誤差（Mean Absolute Error: MAE）が 3.20 m と誤差が最も小さく，相関が最も高かった（相関係数 0.603．他の 3 つは 0.45〜0.48）ため採用した．ただし，偏りを除いた後も BSHorizon DEM より平均で約 3 m 高く，高密度の樹冠や急峻な地形では補正の残差が残る．高さの基準は EGM2008 であり，0 m は平均海面と一致しない．FABDEM の利用条件に従い，次の帰属表示を記す．FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+**標高**には FABDEM を用いる（@fig:fabdem）．FABDEM は，Copernicus DEM から建物と森林による高さの偏りを機械学習で除いた，地表面に近い標高データ（準 DTM）である．4 つの標高データを，都心部の測量 GIS データに含まれる標高点 44,649 点と比べた結果，FABDEM は標高点との差の標準偏差が最も小さく，相関係数が最も高かったため採用した．FABDEM の差の標準偏差は 2.27 m，相関係数は 0.48，平方根平均二乗誤差（Root Mean Square Error: RMSE）は 3.82 m，平均絶対誤差（Mean Absolute Error: MAE）は 3.18 m である．
+
+ただし，FABDEM は標高点より平均で 3.1 m 高く，高密度の樹冠や急峻な地形では補正の残差が残る．この平均差と，上の RMSE と MAE には，標高 0 m とする基準面が異なることによるずれも含まれる．標高点は Hòn Dấu の平均海面を 0 m としており，この面と世界共通の基準面の差は約 0.7 m と報告されている[@vu2020_vietnam_offset]．報告された重力ポテンシャルの値からは，Hòn Dấu の面の方が高いと読み取れる．基準面が高い分だけ標高点の値は小さくなるため，FABDEM の平均差にもこの程度のずれが含まれると考えられる．なお，FABDEM の基準面である EGM2008 と Hòn Dấu の平均海面の，ハノイ市付近での差は確かめていない．FABDEM の利用条件に従い，次の帰属表示を記す．FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 
 ![FABDEM の標高](images/gis_data/dem/dem_fabdem_hanoi.png){#fig:fabdem width=60%}
 

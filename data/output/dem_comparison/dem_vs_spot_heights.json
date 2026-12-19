@@ -889,11 +889,11 @@
   },
   "provenance": {
     "script": "src.analysis.compare_dem_to_spot_heights",
-    "executed_at": "2026-12-18T15:10:14.535475+00:00",
+    "executed_at": "2026-12-19T01:54:16.767224+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "45c59fa29f9d60ff406d4c29e4fa96e9c6341c27",
+      "commit": "beb86e16d0da2671107aff2a23d727499c887111",
       "dirty": false
     },
     "code": {
@@ -905,7 +905,7 @@
       "files": [
         {
           "path": "src/analysis/compare_dem_to_spot_heights.py",
-          "sha256": "7ccc8980a75fd6e1f43b4bba06cb55ca72dcc3958ce76b872864067631787e7a"
+          "sha256": "566583f8ebb50c1dd29135b32f67ed07a88f332a7caa2dca053aa62c935456d8"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",

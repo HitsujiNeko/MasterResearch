@@ -74,7 +74,7 @@ python -m src.analysis.analysis_rq3_limited --dataset-path data/output/datasets/
 - VIF の最大は `LULC_BUILT_COV` の 3.20 であり、危険水準（>10）を超える変数は無い
 - 線形回帰の標準化係数は `NDBI` +0.559 が最大で、`LULC_BUILT_COV` +0.213、`LULC_WATER_COV` −0.112、`ELEV_MEAN` −0.107 が続く。`NDVI` の係数は +0.026 とほぼ0であり、032305 の採用構成と同じ構造である（6.5.3節）
 - 建物高さ（`BUILD_H_MEAN`）の寄与の小ささが0補完による見かけの結果かどうかは、建物の有無と高さを分けた分析で検討した（[building_existence_separation_results.md](../building_existence_separation_results.md)。判断はたたき台）。建物ありセルだけで学習しても `BUILD_H_MEAN` は 7 位で、寄与は小さいままだった。線形回帰では、建物の有無を加えると高さの係数の絶対値が約 2 倍になった（0補完の影響の可能性はあるが、この比較だけでは切り分けられない）
-- 建物と道路の変数の寄与が小さい理由を、`NDBI` と `LULC_BUILT_COV` を除いた感度分析で検討した（[excluded_features_sensitivity_results.md](../excluded_features_sensitivity_results.md)。判断はたたき台）。両方を除くと、平均絶対 SHAP は建物の 3 変数の合計で 7.0 倍、`ROAD_DEN` で 6.5 倍になり、2 変数が建物・道路の情報を代わりに担っているという解釈を支持する。ただし `ROAD_DEN` の増えた量は小さい
+- 建物と道路の変数の寄与が小さい理由を、`NDBI` と `LULC_BUILT_COV` を除いた感度分析で検討した（[excluded_features_sensitivity_results.md](../excluded_features_sensitivity_results.md)。判断はたたき台）。両方を除くと、平均絶対 SHAP は建物の 3 変数の合計で 7.0 倍、`ROAD_DEN` で 6.5 倍になり、2 変数が建物・道路の情報を代わりに担っているという解釈を支持する。ただし、`NDVI` と `LULC_WATER_COV` も同じ基準を満たすため固有の証拠ではなく、`ROAD_DEN` の増えた量は小さい
 
 ### 8.5 旧採用（ラン13）との比較
 

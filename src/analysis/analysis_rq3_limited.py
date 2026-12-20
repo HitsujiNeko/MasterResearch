@@ -14,9 +14,10 @@
 `NDWI`）も同様に、`--water-index` で除外・主成分化・MNDWI への差し替えを選べる。
 0補完した建物高さの寄与を「建物の有無」と「高さ」に分けて読むため、`--building-existence`
 で建物の有無の2値列を説明変数に加える構成（flag）と、建物があるセルだけで学習・
-評価する構成（stratify）を選べる。多重共線性の診断のみを行いたい場合は
-`--diagnose-only` を指定すると、モデル学習・SHAPを実行せずに相関行列・VIF・
-フィルタ後母数だけを出力して終了する。
+評価する構成（stratify）を選べる。列を個別に除く感度分析には `--exclude-features` を
+使う（非NULLを要求するフィルタ列は変えないため、除いても母数は変わらない）。
+多重共線性の診断のみを行いたい場合は `--diagnose-only` を指定すると、モデル学習・
+SHAPを実行せずに相関行列・VIF・フィルタ後母数だけを出力して終了する。
 """
 
 from __future__ import annotations
@@ -143,6 +144,52 @@ logger = logging.getLogger(__name__)
 VEGETATION_COVERAGE_COLUMNS = ["LULC_TREE_COV", "LULC_RANGE_COV"]
 
 
+def order_excluded_features(
+    candidate_columns: Sequence[str], excluded_features: Sequence[str]
+) -> list[str]:
+    """`--exclude-features` の指定を検査し、投入列の順に並べ直す。
+
+    指定の順序で出力名・記録が変わらないよう、常に投入列の順にそろえる。
+
+    Args:
+        candidate_columns: 除く前の説明変数の列（`resolve_feature_columns` の戻り値）。
+        excluded_features: 除く列名。
+    Returns:
+        投入列の順に並べた、除く列名のリスト。
+    Raises:
+        ValueError: 重複した指定・投入列に無い列名がある場合、または除いた後の説明変数が
+            2列未満になる場合。
+    """
+    duplicated = sorted({name for name in excluded_features if excluded_features.count(name) > 1})
+    if duplicated:
+        raise ValueError(f"重複した指定があります: {duplicated}")
+    unknown = [name for name in excluded_features if name not in candidate_columns]
+    if unknown:
+        raise ValueError(
+            f"この構成で投入しない列が指定されています: {unknown}"
+            f"（投入列: {', '.join(candidate_columns)}）"
+        )
+    ordered = [column for column in candidate_columns if column in excluded_features]
+    if len(candidate_columns) - len(ordered) < 2:
+        raise ValueError(f"除いた後の説明変数が2列未満になります: {ordered}")
+    return ordered
+
+
+def append_excluded_features_part(output_stem: str, excluded_features: Sequence[str]) -> str:
+    """除いた説明変数の印を、出力ファイル名の接頭辞の末尾に付ける。
+
+    Args:
+        output_stem: `resolve_output_stem` の戻り値。
+        excluded_features: 除いた列名（`order_excluded_features` の戻り値）。
+    Returns:
+        `{output_stem}_ex_{列名の小文字}...`（例: `..._ex_ndbi_lulc_built_cov`）。
+        除く列が無い場合は `output_stem` のまま（既存の出力名を動かさない）。
+    """
+    if not excluded_features:
+        return output_stem
+    return "_".join([output_stem, "ex", *(name.lower() for name in excluded_features)])
+
+
 def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
     """コマンドライン引数を解析する。
 
@@ -264,6 +311,17 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
         ),
     )
     parser.add_argument(
+        "--exclude-features",
+        nargs="+",
+        default=[],
+        metavar="COLUMN",
+        help=(
+            "モデルへ投入する説明変数から除く列名（複数指定可。感度分析用）。他の引数で"
+            "決まる投入列に無い列名はエラーにする。非NULLを要求するフィルタ列は変えない"
+            "ため、除いても分析サンプルは同一になる。"
+        ),
+    )
+    parser.add_argument(
         "--population-source",
         nargs="+",
         choices=[*POPULATION_SOURCE_COLUMNS, POPULATION_SOURCE_NONE],
@@ -330,6 +388,21 @@ def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
             )
     elif args.water_index is None:
         args.water_index = DEFAULT_WATER_INDEX_MODE
+
+    # 水指数の構成が決まった後に、投入列との照合をデータを読む前に行う。
+    try:
+        args.exclude_features = order_excluded_features(
+            resolve_feature_columns(
+                args.variable_set,
+                args.population_source,
+                args.building_height,
+                args.water_index,
+                args.building_existence,
+            ),
+            args.exclude_features,
+        )
+    except ValueError as error:
+        parser.error(f"--exclude-features: {error}")
 
     # 共通の評価セルは建物なしのセル（0補完のセル）を含むため、建物があるセルに
     # 絞る stratify では評価セルの一部が母集団から外れる（select_evaluation_rows が
@@ -735,7 +808,8 @@ class RunSetup:
     """prepare_run の戻り値（データを読む前に決まる、実行ごとの設定）。
 
     Attributes:
-        feature_columns: 指定から組み立てた説明変数の列（分散0の列を除く前）。
+        feature_columns: 指定から組み立てた説明変数の列（`--exclude-features` の列を
+            除いた後、分散0の列を除く前）。
         filter_columns: 非NULLを要求する列（`resolve_filter_columns` の戻り値）。
         required_mask_columns: `== 1` を要求する品質列（`resolve_required_mask_columns`
             の戻り値）。
@@ -768,15 +842,19 @@ def prepare_run(args: argparse.Namespace) -> RunSetup:
     args.output_dir = args.output_dir.resolve()
     args.output_dir.mkdir(parents=True, exist_ok=True)
     validate_scale_matches_dataset(args.dataset_path, args.scale)
-    feature_columns = resolve_feature_columns(
-        args.variable_set,
-        args.population_source,
-        args.building_height,
-        args.water_index,
-        args.building_existence,
-    )
-    # フィルタ列は変数セット・建物高さ構成・水指数構成に依らず一定にして、構成間の
-    # 母数を揃える（`resolve_filter_columns` の docstring に理由を記す）。
+    feature_columns = [
+        column
+        for column in resolve_feature_columns(
+            args.variable_set,
+            args.population_source,
+            args.building_height,
+            args.water_index,
+            args.building_existence,
+        )
+        if column not in args.exclude_features
+    ]
+    # フィルタ列は変数セット・建物高さ構成・水指数構成・除いた列に依らず一定にして、
+    # 構成間の母数を揃える（`resolve_filter_columns` の docstring に理由を記す）。
     filter_columns = resolve_filter_columns()
     output_stem = resolve_output_stem(
         args.dataset_path,
@@ -788,6 +866,7 @@ def prepare_run(args: argparse.Namespace) -> RunSetup:
         args.analysis_area,
         args.building_existence,
     )
+    output_stem = append_excluded_features_part(output_stem, args.exclude_features)
     plot_label = build_plot_label(output_stem, args.analysis_area)
     # 評価セルを使う場合は、重い読込より前に引数とメタデータの一致を確かめる。
     evaluation_set = load_evaluation_set_for_run(args)
@@ -945,6 +1024,9 @@ def build_run_conditions(
         "population_sources": list(args.population_source),
         "features": sample.model_feature_columns,
         "requested_features": setup.feature_columns,
+        # --exclude-features で除いた列（requested_features には含まれない）。分散0のため
+        # 自動で除いた列は dropped_constant_features に分けて記録する。
+        "excluded_features": list(args.exclude_features),
         # フィルタ列は投入列と別で、変数セットに依らず一定にしている。構成間で
         # 母数が揃っていることを結果から検証できるよう、列そのものを記録する。
         "filter_columns": setup.filter_columns,

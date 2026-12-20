@@ -705,8 +705,11 @@ def test_main_uses_data_root(
 # --- リポジトリの設定ファイルと保存済み結果の記録の突き合わせ ---
 
 # 引数で明示しなくてよい分析スクリプトのオプション（出力先は本スクリプトが付ける。
-# 残りは真偽値のフラグで、保存済み結果の記録と一致することを別に確かめる）
-_IMPLICIT_OPTIONS = frozenset({"output_dir", "diagnose_only", "require_valid_gis_mask"})
+# 残りは真偽値のフラグと、「何も除かない」ことを付けないことでしか表せない
+# --exclude-features で、保存済み結果の記録と一致することを別に確かめる）
+_IMPLICIT_OPTIONS = frozenset(
+    {"output_dir", "diagnose_only", "require_valid_gis_mask", "exclude_features"}
+)
 
 
 def _shipped_targets() -> list[object]:
@@ -761,6 +764,8 @@ def test_shipped_config_matches_recorded_settings(item: object) -> None:
         assert values["water_index"] == reference["water_index_mode"]
         # 建物の有無の構成を足す前の結果には記録が無く、その処理は none と同じである
         assert values["building_existence"] == reference.get("building_existence_mode", "none")
+        # 列を除く引数を足す前の結果には記録が無く、その処理は何も除かないのと同じである
+        assert values["exclude_features"] == reference.get("excluded_features", [])
         assert values["population_source"] == reference["population_sources"]
         assert values["require_valid_gis_mask"] == reference["require_valid_gis_mask"]
     # 論文の結論に使う SHAP の順位・母数・実行条件も照合する

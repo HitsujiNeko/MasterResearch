@@ -1803,6 +1803,7 @@ RUN_CONDITION_KEYS = [
     "population_sources",
     "features",
     "requested_features",
+    "excluded_features",
     "filter_columns",
     "filter_columns_note",
     "dropped_constant_features",
@@ -2176,3 +2177,137 @@ class TestMainBuildingExistence:
         assert BUILD_EXISTS_COLUMN in results["flag"]["features"]
         assert results["flag"]["building_existence"]["sample"]["exists_cell_count"] == 150
         assert results["none"]["building_existence_mode"] == "none"
+
+
+class TestExcludeFeaturesArguments:
+    """--exclude-features の引数の解釈のテスト。"""
+
+    def test_default_is_empty(self) -> None:
+        """既定では何も除かない。"""
+        assert parse_arguments([]).exclude_features == []
+
+    def test_order_follows_the_feature_columns(self) -> None:
+        """指定の順序に依らず、投入列の順に並べ直す。"""
+        args = parse_arguments(["--exclude-features", "LULC_BUILT_COV", "NDBI"])
+
+        assert args.exclude_features == ["NDBI", "LULC_BUILT_COV"]
+
+    @pytest.mark.parametrize(
+        ("extra_args", "message"),
+        [
+            (["--exclude-features", "NDBI", "NDBI"], "重複した指定"),
+            (["--exclude-features", "UNKNOWN"], "投入しない列"),
+            # 参照クラスの農地は候補列だが、モデルへは投入しない
+            (["--exclude-features", LULC_REFERENCE_COLUMN], "投入しない列"),
+            (["--variable-set", "coverage", "--exclude-features", "NDBI"], "投入しない列"),
+            (["--exclude-features", *DEFAULT_FEATURE_COLUMNS[1:]], "2列未満"),
+        ],
+    )
+    def test_rejects_invalid_columns(
+        self, capsys: pytest.CaptureFixture[str], extra_args: list[str], message: str
+    ) -> None:
+        """重複・投入しない列・残りが2列未満になる指定は、データを読む前に拒否する。"""
+        with pytest.raises(SystemExit):
+            parse_arguments(extra_args)
+
+        assert message in capsys.readouterr().err
+
+    def test_accepts_when_two_columns_remain(self) -> None:
+        """残りがちょうど2列なら受け付ける。"""
+        args = parse_arguments(["--exclude-features", *DEFAULT_FEATURE_COLUMNS[2:]])
+
+        assert args.exclude_features == DEFAULT_FEATURE_COLUMNS[2:]
+
+
+class TestMainExcludeFeatures:
+    """main() の --exclude-features の結線（投入列・出力名・記録・標本の対応）のテスト。"""
+
+    _install_loader = TestMainAnalysisArea._install_loader
+    _LIGHT_RUN_ARGS = TestMainEvaluationCells._LIGHT_RUN_ARGS
+
+    def test_diagnose_only_removes_columns_without_changing_the_population(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """投入列と VIF から除き、フィルタ列・母数は変えない。
+
+        除いた列が NULL のセルを1つ混ぜ、除いた後もそのセルが母数から外れることを
+        確かめる（フィルタ列を投入列に合わせると母数が 20 になる）。
+        """
+        dataframe = _quality_dataframe(n=20)
+        dataframe.loc[dataframe.index[0], "NDBI"] = np.nan
+        self._install_loader(monkeypatch, dataframe)
+        output_dir = TestMainAnalysisArea._set_argv(
+            self,
+            monkeypatch,
+            tmp_path,
+            "--diagnose-only",
+            "--exclude-features",
+            "LULC_BUILT_COV",
+            "NDBI",
+        )
+
+        main()
+
+        path = next(output_dir.glob("*_diagnostics.json"))
+        diagnostics = json.loads(path.read_text(encoding="utf-8"))
+        excluded = ["NDBI", "LULC_BUILT_COV"]
+        assert path.name.endswith("_ex_ndbi_lulc_built_cov_diagnostics.json")
+        assert diagnostics["excluded_features"] == excluded
+        assert diagnostics["requested_features"] == [
+            column for column in DEFAULT_FEATURE_COLUMNS if column not in excluded
+        ]
+        assert not set(excluded) & set(diagnostics["features"])
+        assert not set(excluded) & set(diagnostics["vif"])
+        assert diagnostics["filter_columns"] == resolve_filter_columns()
+        assert diagnostics["population_size"] == 19
+
+    def test_full_run_shares_the_evaluation_cells_with_the_baseline(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """除いた構成と除かない構成が、同じ評価セル・fold・学習行数で走る。"""
+        dataframe = TestMainEvaluationCells._dataframe()
+        cells_path = TestMainEvaluationCells._save_cells(tmp_path, dataframe["cell_id"].to_numpy())
+        self._install_loader(monkeypatch, dataframe)
+        results = {}
+        samples = {}
+        folds = {}
+        for role, extra_args in (("base", ()), ("excluded", ("--exclude-features", "NDBI"))):
+            run_dir = tmp_path / role
+            run_dir.mkdir()
+            output_dir = TestMainAnalysisArea._set_argv(
+                self,
+                monkeypatch,
+                run_dir,
+                *self._LIGHT_RUN_ARGS,
+                "--evaluation-cells",
+                str(cells_path),
+                *extra_args,
+                dataset_name=TestMainEvaluationCells._DATASET_NAME,
+            )
+            main()
+            result_path = next(output_dir.glob("*_results.json"))
+            results[role] = json.loads(result_path.read_text("utf-8"))
+            results[role]["file_name"] = result_path.name
+            samples[role] = pd.read_csv(next(output_dir.glob("*_sample_0.csv")))
+            folds[role] = pd.read_csv(next(output_dir.glob("*_spatial_cv_folds.csv")))
+
+        assert "_ex_" not in results["base"]["file_name"]
+        assert results["base"]["excluded_features"] == []
+        assert results["excluded"]["file_name"].endswith(
+            "_ex_ndbi_evaluation_cells_seed42_results.json"
+        )
+        assert (
+            results["base"]["evaluation_cells"]["digest"]
+            == results["excluded"]["evaluation_cells"]["digest"]
+        )
+        for key in ("sample_size", "train_size", "test_size"):
+            assert results["base"][key] == results["excluded"][key]
+        # 標本は除いた列も含めて同じ（除くのはモデルへ投入する列だけ）
+        pd.testing.assert_frame_equal(samples["base"], samples["excluded"])
+        pd.testing.assert_frame_equal(
+            folds["base"][["fold", "train_size", "test_size"]],
+            folds["excluded"][["fold", "train_size", "test_size"]],
+        )
+        expected = [name for name in results["base"]["features"] if name != "NDBI"]
+        assert results["excluded"]["features"] == expected
+        assert set(results["excluded"]["shap"]["mean_abs_shap"]) == set(expected)

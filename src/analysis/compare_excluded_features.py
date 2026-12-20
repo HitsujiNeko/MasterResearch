@@ -302,7 +302,7 @@ def build_shap_shift(
 
 
 def build_target_table(targets: dict[str, Any]) -> pd.DataFrame:
-    """`summarize_targets` の平均絶対 SHAP・Permutation 重要度を、変数ごとの表にする。
+    """`summarize_targets` の寄与（`IMPORTANCE_FAMILIES` の全種類）を、変数ごとの表にする。
 
     Args:
         targets: `summarize_targets` の戻り値。
@@ -394,7 +394,7 @@ def run_comparison(paths: dict[str, Path], output_dir: Path) -> Path:
             group: judge_support(by_role[BASELINE], by_role[JUDGED_CONFIGURATION])
             for group, by_role in targets.items()
         },
-        # B・C は、どちらの変数が主に担っているかを読むための参考値（判断には使わない）
+        # B〜D の倍率。D は judgement と同じ値、B・C は判断に使わない参考値
         "ratios": {
             group: {
                 role: judge_support(by_role[BASELINE], item)["families"]

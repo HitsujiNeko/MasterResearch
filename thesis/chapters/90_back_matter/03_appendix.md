@@ -2,7 +2,6 @@
 見出し: 付録
 状態: 執筆中
 依拠する正本:
-  - docs/03_results/limited_analysis/limited_analysis_multicollinearity.md @ 5d2eaf93f2
   - docs/03_results/spatial_cv_design_results.md @ 3de579caf4
   - docs/03_results/rq2_scale_area_results.md @ 01474d2770
   - docs/02_methods/observation_selection.md @ ab0eb0bf4b
@@ -15,7 +14,7 @@
 [TBD:本文]
 
 <!--
-付録 A・B は第3章（3.5.2 項・3.3.3 項）から，付録 C は第4章（4.1.3 項・4.2.1 項）から，付録 D は第4章（4.5.4 項）から参照している．付録の項の番号と並びは付録の執筆時に決める．
+付録 A は第3章（3.5.2 項）から，付録 B は第4章（4.1.3 項・4.2.1 項）から，付録 C は第4章（4.5.4 項）から参照している．付録の項の番号と並びは付録の執筆時に決める．
 付録 A に書く内容: LST のセミバリオグラムの図と表，ブロックの大きさ × 緩衝帯の比較，学習量の対照，
 ブロック数と fold のばらつき，残差の Moran の I．正本は docs/03_results/spatial_cv_design_results.md の 4 章．
 セミバリオグラムの図は images/ に未作成（2026-11-24 時点）．
@@ -28,17 +27,7 @@
 
 [TBD:本文]
 
-## 付録 B　分光指数の間の関係
-
-正規化差分 $\mathrm{ND}(x, y) = (x - y)/(x + y)$ には，$\operatorname{atanh}(\mathrm{ND}) = \frac{1}{2}\ln(x/y)$ という性質がある．このため，緑（G）・赤（R）・近赤外（NIR）・短波赤外（SWIR1）の 4 つのバンドから作る指数の間には，画素ごとに @eq:ndwi_identity と @eq:mndwi_identity の関係が成り立つ．これは本研究で導いた関係である．
-
-$$ \operatorname{atanh}(\mathrm{NDWI}) = \frac{1}{2}\ln\frac{G}{R} - \operatorname{atanh}(\mathrm{NDVI}) $$ {#eq:ndwi_identity}
-
-$$ \operatorname{atanh}(\mathrm{MNDWI}) = \operatorname{atanh}(\mathrm{NDWI}) - \operatorname{atanh}(\mathrm{NDBI}) $$ {#eq:mndwi_identity}
-
-したがって，NDVI と NDBI をモデルに含めると，NDWI と MNDWI がそれ以上に加える情報は，いずれも緑と赤の反射率の比だけである．MNDWI が NIR を含まないことは，NDVI との 2 変数の相関を下げても，3 つの指数の組での共線性を断つ理由にはならない．セルで平均した値では近似になるが，比較用の観測（2023 年 7 月 7 日）の標本でほぼ成り立つことを確かめた．ただし，この関係が示すのは，NDWI を除くと失われる成分を緑と赤の比として書けることまでであり，その成分が水域の情報を含まないことは示さない．
-
-## 付録 C　第4章の各分析の標本
+## 付録 B　第4章の各分析の標本
 
 第4章の各分析で用いた標本の抽出元と乱数シードを @tbl:samples に示す（4.1.3 項）．
 
@@ -55,7 +44,7 @@ $$ \operatorname{atanh}(\mathrm{MNDWI}) = \operatorname{atanh}(\mathrm{NDWI}) - 
 
 : 第4章の各分析の標本の抽出元と乱数シード {#tbl:samples}
 
-## 付録 D　比較用の観測の LST
+## 付録 C　比較用の観測の LST
 
 観測を比べる感度分析（4.5.4 項）に用いた比較用の 2 つの観測の LST の分布を @fig:lst_map_20230707 と @fig:lst_map_20241130 に示す．主採用の観測の図（@fig:lst_map）と同じ配色を用いるが，比較用の観測の図では，色の段階を観測ごとに LST の平均を中心として標準偏差に合わせた範囲に割り当てた．乾季の観測は LST が低く分布の幅も狭いため，主採用の観測と同じ範囲では空間の違いが読み取れないためである．色の段階の範囲は図ごとに異なるため，図の間で色は比べない（観測間で °C の値を比べないことは 4.5.4 項と同じ）．どちらの観測も，主採用の観測と同じく ROI の南部はシーンの範囲外にあたる．2023 年 7 月 7 日の観測では，このほか ROI の北部などにも LST の無い部分がある（実効 ROI カバー率は 88.7%．@tbl:observations）．
 

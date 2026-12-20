@@ -1443,11 +1443,11 @@
   },
   "provenance": {
     "script": "src.analysis.compare_excluded_features",
-    "executed_at": "2026-12-20T01:52:13.314416+00:00",
+    "executed_at": "2026-12-20T11:50:33.567719+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "9e17dbd17c5b1140242f5c92cadaaad1ace1087b",
+      "commit": "65b74f6b5144b70a1ff5fcd5225bf619e68f9ed6",
       "dirty": false
     },
     "code": {
@@ -1464,7 +1464,7 @@
         },
         {
           "path": "src/analysis/compare_excluded_features.py",
-          "sha256": "71f2e98d13202cab655ab8e6d0d4687b5093f3af21976932586f236c1e6e7b9c"
+          "sha256": "cdb09727c28a257c6db7033f977140e4326caf192c3bfbd721371e60c1ffcc57"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",

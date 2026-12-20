@@ -15,7 +15,7 @@
 
 ### 2.2.1　使用する衛星データ
 
-LST と衛星由来の指標は，Landsat 8/9 の観測から算出する．本研究では，米国地質調査所（USGS）が配布する Collection 2 の Tier 1 のうち，大気補正済みの地表面反射率（Level-2）[@usgs_landsat89_c2_l2]と，熱赤外バンド（バンド 10）の大気上端の輝度温度（Level-1）[@usgs_landsat89_c2_l1]を，Google Earth Engine（GEE）上で用いる．
+LST と衛星由来の指標は，Landsat 8/9 の観測から算出する．本研究では，米国地質調査所（USGS）が配布する Collection 2 の Tier 1 のうち，大気補正済みの地表面反射率（Level-2）[@usgs_landsat89_c2_l2]と，熱赤外バンド（バンド 10）の大気上端の輝度温度（Level-1）[@usgs_landsat89_c2_l1]を，Google Earth Engine（GEE）[@gorelick2017_gee]上で用いる．
 
 LST は SMW 法で算出する．SMW 法は，Climate Monitoring Satellite Application Facility（CM-SAF）が Meteosat の LST の気候データ記録を作るために開発した，単一の熱赤外チャンネルによる経験的な手法である[@S1]．Ermida らは，この手法の係数を Landsat の各センサ向けに求め，GEE 上で LST を算出するコードとして公開しており[@S1]，本研究はこれを用いる．放射率の算出には ASTER Global Emissivity Dataset（ASTER GED）v3[@hulley2015_aster_ged]を，水蒸気量には NCEP/NCAR の再解析データ[@kalnay1996_ncep_ncar]を用いる．算出式，放射率と水蒸気量の求め方，雲・影のマスクの条件は第3章で述べる．
 

@@ -1,7 +1,7 @@
 # 衛星＋オープンGISデータのシナリオ 分析結果：ラン間で共通の処理条件と診断
 
-**最終更新**: 2026-12-18  
-**関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_main_20220906.md](limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md), [limited_analysis_multicollinearity.md](limited_analysis_multicollinearity.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md), [building_existence_separation_results.md](../building_existence_separation_results.md)  
+**最終更新**: 2026-12-20  
+**関連ドキュメント**: [limited_analysis_results.md](../limited_analysis_results.md)（ハブ・索引）, [limited_analysis_main_20220906.md](limited_analysis_main_20220906.md), [limited_analysis_legacy_20230707.md](limited_analysis_legacy_20230707.md), [limited_analysis_multicollinearity.md](limited_analysis_multicollinearity.md), [analysis_workflow.md](../../02_methods/analysis_workflow.md), [research_guide.md](../../01_planning/research_guide.md), [satellite_only_analysis_results_cellbased.md](../satellite_only_analysis_results_cellbased.md), [survey_area_comparison_results.md](../survey_area_comparison_results.md), [spatial_cv_design_results.md](../spatial_cv_design_results.md), [observation_selection.md](../../02_methods/observation_selection.md), [lst_emissivity_sensitivity_results.md](../lst_emissivity_sensitivity_results.md), [building_existence_separation_results.md](../building_existence_separation_results.md), [excluded_features_sensitivity_results.md](../excluded_features_sensitivity_results.md)  
 **前提知識**: [limited_analysis_results.md](../limited_analysis_results.md) 1章（位置づけ・数値の正本・現行の定義・データセットの世代）  
 **対象RQ**: RQ3（データ制約下での有効性評価）
 
@@ -128,7 +128,7 @@ GLC を土地被覆ソースとするラン（1・2・4〜9）では `LULC_BARE_
 
 `data/output/limited/20230707_032305/`（ラン12〜15 は `data/output/limited/20230707_032305_water_index/`）に、台帳の「出力接頭辞」ごとに次を保持する（1.1節）。
 
-**出力接頭辞の組み立て規則**: `{データセットstem}_{変数セット}[_bh_{建物高さ}][_wi_{水指数}][_pop_{人口ソース}...][_gismask]`。角括弧の部分は条件付きで付く。人口ソースは**既定（WorldPop2020単独）と同じなら付けない**。建物高さは**`both` という値のときだけ付けない**（既定を基準にすると、採用構成の変更にあわせて既定を変えた瞬間に新しい既定の出力名が `_bh_` 無しの形へ移り、`both` で実行済みのランの出力ファイルと衝突するため）。水指数も同じ理由で **`ndwi` という値のときだけ付けない**（既定の `none` で実行したランには `_wi_none` が付く）。`_gismask` は感度分析の印として末尾に置く。
+**出力接頭辞の組み立て規則**: `{データセットstem}_{変数セット}[_bh_{建物高さ}][_wi_{水指数}][_pop_{人口ソース}...][_gismask]`。角括弧の部分は条件付きで付く。人口ソースは**既定（WorldPop2020単独）と同じなら付けない**。建物高さは**`both` という値のときだけ付けない**（既定を基準にすると、採用構成の変更にあわせて既定を変えた瞬間に新しい既定の出力名が `_bh_` 無しの形へ移り、`both` で実行済みのランの出力ファイルと衝突するため）。水指数も同じ理由で **`ndwi` という値のときだけ付けない**（既定の `none` で実行したランには `_wi_none` が付く）。`_gismask` は感度分析の印として末尾に置く。`--exclude-features` で説明変数を除いたランは、さらに後ろに `_ex_{除いた列名の小文字}` が付く（例: `_ex_ndbi_lulc_built_cov`。除かないランには付けない）。
 
 - `*_sample_100000.csv`: サンプリング結果（**Git管理外**）
 - `*_feature_importance.csv`: 係数・重要度・VIF

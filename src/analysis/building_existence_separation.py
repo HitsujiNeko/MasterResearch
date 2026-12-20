@@ -51,9 +51,14 @@ from pyproj import CRS
 
 from src.analysis.building_sensitivity_helpers import (
     BUILDING_FEATURE_PREFIX,
+    build_importance_table,
+    collect_metrics,
     extract_polygons,
     summarize_feature_group_share,
+    summarize_vif,
     to_absolute,
+    validate_run_conditions,
+    validated_requested_features,
 )
 from src.analysis.urban_params.canonical_grid import (
     GRID_ORIGIN_X_M,
@@ -74,14 +79,7 @@ from src.common.evaluation_results import resolve_recorded_path, validate_same_e
 from src.common.log_setup import configure_logging
 from src.common.paths import resolve_existing_path, to_project_relative_string
 from src.common.rq3_defaults import DEFAULT_LST_VALID_RATIO_THRESHOLD, DEFAULT_SCALE_M
-from src.common.run_comparison import (
-    IMPORTANCE_FAMILIES,
-    RANDOM_SPLIT_METRICS,
-    RANDOM_SPLIT_MODELS,
-    SPATIAL_CV_METRICS,
-    get_nested,
-    rank_features,
-)
+from src.common.run_comparison import get_nested
 from src.common.summary import build_provenance, save_summary
 
 logger = logging.getLogger(__name__)
@@ -108,42 +106,10 @@ CONFIGURATION_MODES: dict[str, str] = {
     "flag": limited.BUILDING_EXISTENCE_MODE_FLAG,
     "stratify": limited.BUILDING_EXISTENCE_MODE_STRATIFY,
 }
-# 3 構成でそろっている必要がある実行条件（結果 JSON の最上位の項目）
-RUN_CONDITION_KEYS: tuple[str, ...] = (
-    "scenario",
-    "dataset_path",
-    "variable_set",
-    "building_height_mode",
-    "water_index_mode",
-    "population_sources",
-    "lst_valid_ratio_threshold",
-    "require_valid_gis_mask",
-    "analysis_area",
-)
-# 3 構成でそろっている必要がある実行パラメータ（結果 JSON の run_parameters）
-RUN_PARAMETER_KEYS: tuple[str, ...] = (
-    "random_state",
-    "rf_trees",
-    "requested_sample_size",
-    "scale_m",
-    "random_split_test_fraction",
-    "rf_min_samples_leaf",
-    "permutation_n_repeats",
-    "requested_shap_sample_size",
-    "requested_shap_background_size",
-)
-# 3 構成でそろっている必要がある空間 CV の設定（結果 JSON の中の位置）。層別は評価セルを
-# 使わないため、分割数・ブロックサイズの一致はここで確かめる
-SPATIAL_CV_KEYS: tuple[tuple[str, ...], ...] = (
-    ("spatial_cv", "cv_splits"),
-    ("spatial_cv", "block_definition", "block_size_m"),
-)
-# VIF の危険水準（limited_analysis_multicollinearity.md の判定基準と同じ値）
-VIF_DANGER_THRESHOLD = 10.0
 DIFFERENCE_DIRECTION = "フラグ投入 − ベースライン"
 
 # 来歴の監視対象に加えるコード。有効母集団と BUILD_EXISTS の定義は rq3_limited にあり、
-# 建物の変数の SHAP の割合・ポリゴンの取り出しは共有モジュールにある
+# 実行条件の検査・指標や寄与の表・ポリゴンの取り出しは共有モジュールにある
 EXTRA_WATCH_PATHS: tuple[str, ...] = (
     "src/common/rq3_limited.py",
     "src/analysis/building_sensitivity_helpers.py",
@@ -508,31 +474,6 @@ def run_diagnose_misses(
 # ---------------------------------------------------------------------------
 
 
-def _lookup_required(result: dict[str, Any], keys: Sequence[str], role: str) -> Any:
-    """結果 JSON から入れ子の項目を取り出す。項目が無ければ止める。
-
-    3 構成のすべてで項目が無いと、値がすべて None 同士になり一致の検査を素通りする
-    ため、無いこと自体を誤りとして扱う。
-
-    Args:
-        result: results.json の辞書。
-        keys: 取り出すキーの並び。
-        role: 役割（エラーの文面に使う）。
-
-    Returns:
-        Any: 取り出した値。
-
-    Raises:
-        ValueError: 項目が無い場合。
-    """
-    try:
-        return get_nested(result, keys)
-    except KeyError as error:
-        raise ValueError(
-            f"{role} の結果に {'.'.join(keys)} がありません（古い形式の結果の可能性）"
-        ) from error
-
-
 def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, Any]]:
     """3 構成の results.json を読み、同じ条件で回した組であることを確かめる。
 
@@ -544,7 +485,7 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
 
     Raises:
         ValueError: 役割が揃っていない、記録された構成が役割と違う、実行条件
-            （`RUN_CONDITION_KEYS`・`RUN_PARAMETER_KEYS`・`SPATIAL_CV_KEYS`）が記録されて
+            （`validate_run_conditions` が見る項目）が記録されて
             いない・揃っていない、各ランの説明変数が要求した列から分散0で除いた列を
             除いたものと合わない、フラグ投入の要求した列がベースラインに `BUILD_EXISTS` を
             足したものでない、または層別の要求した列がベースラインと違う場合。
@@ -559,19 +500,11 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
         recorded = results[role].get("building_existence_mode")
         if recorded != mode:
             raise ValueError(f"{role} の結果の構成が {mode} ではありません: {recorded}")
-    condition_paths = [
-        *((key,) for key in RUN_CONDITION_KEYS),
-        *(("run_parameters", key) for key in RUN_PARAMETER_KEYS),
-        *SPATIAL_CV_KEYS,
-    ]
-    for keys in condition_paths:
-        values = {role: _lookup_required(results[role], keys, role) for role in results}
-        if len({json.dumps(value, sort_keys=True) for value in values.values()}) != 1:
-            raise ValueError(f"3 構成の {'.'.join(keys)} が揃っていません: {values}")
+    validate_run_conditions(results)
 
     # 分散0の列はランごとの標本で除かれる（層別は建物ありセルだけなので、ほかと除く列が
     # 違いうる）。構成どうしは要求した列で比べ、使った列は各ランの中で確かめる
-    requested = {role: _validated_requested_features(results[role], role) for role in results}
+    requested = {role: validated_requested_features(results[role], role) for role in results}
     baseline_requested = requested["baseline"]
     flag_requested = requested["flag"]
     if (
@@ -590,70 +523,6 @@ def load_configuration_results(paths: dict[str, Path]) -> dict[str, dict[str, An
             f"{requested['stratify']} / {baseline_requested}"
         )
     return results
-
-
-def _validated_requested_features(result: dict[str, Any], role: str) -> list[str]:
-    """ランが要求した説明変数を返し、使った説明変数がそれと合うことを確かめる。
-
-    使った説明変数（`features`）は、要求した説明変数（`requested_features`）から
-    分散0で除いた列（`dropped_constant_features`）を、順序を保って除いたものになる。
-
-    Args:
-        result: results.json の辞書。
-        role: 役割（エラーの文面に使う）。
-
-    Returns:
-        list[str]: 要求した説明変数。
-
-    Raises:
-        ValueError: 要求した説明変数が記録されていない、または使った説明変数と合わない場合。
-    """
-    requested = list(_lookup_required(result, ("requested_features",), role))
-    dropped = set(result.get("dropped_constant_features") or [])
-    expected = [name for name in requested if name not in dropped]
-    if list(result["features"]) != expected:
-        raise ValueError(
-            f"{role} の説明変数が、要求した列から分散0で除いた列を除いたものと合いません: "
-            f"{list(result['features'])} / {expected}"
-        )
-    return requested
-
-
-def collect_metrics(results: dict[str, dict[str, Any]]) -> pd.DataFrame:
-    """3 構成の評価指標（ランダム分割・Spatial CV）を縦長の表に並べる。
-
-    Args:
-        results: 役割 -> results.json。
-
-    Returns:
-        pd.DataFrame: `configuration`・`evaluation`・`model`・`metric`・`value`。
-    """
-    rows: list[dict[str, Any]] = []
-    for role, result in results.items():
-        for model in RANDOM_SPLIT_MODELS:
-            for metric in RANDOM_SPLIT_METRICS:
-                rows.append(
-                    {
-                        "configuration": role,
-                        "evaluation": "random_split",
-                        "model": model,
-                        "metric": metric,
-                        "value": float(
-                            get_nested(result, ("random_split", model, "metrics", metric))
-                        ),
-                    }
-                )
-            for metric in SPATIAL_CV_METRICS:
-                rows.append(
-                    {
-                        "configuration": role,
-                        "evaluation": "spatial_cv",
-                        "model": model,
-                        "metric": metric,
-                        "value": float(get_nested(result, ("spatial_cv", model, metric))),
-                    }
-                )
-    return pd.DataFrame(rows)
 
 
 def compare_baseline_and_flag(
@@ -691,70 +560,6 @@ def compare_baseline_and_flag(
         "spatial_cv_paired": summarize_metric_differences(folds),
     }
     return summary, folds, fold_paths
-
-
-def build_importance_table(results: dict[str, dict[str, Any]]) -> pd.DataFrame:
-    """3 構成の変数の寄与と順位を縦長の表に並べる。
-
-    フラグ投入は変数が 1 つ多いため、構成ごとに順位を付ける（変数の集合が同じことを
-    前提にする `compare_importance` は使わない）。
-
-    Args:
-        results: 役割 -> results.json。
-
-    Returns:
-        pd.DataFrame: `family`・`configuration`・`feature`・`value`・`rank`。
-    """
-    rows: list[dict[str, Any]] = []
-    for family, (keys, by_abs) in IMPORTANCE_FAMILIES.items():
-        for role, result in results.items():
-            values = get_nested(result, keys)
-            ranks = rank_features(values, by_abs)
-            for feature, value in values.items():
-                rows.append(
-                    {
-                        "family": family,
-                        "configuration": role,
-                        "feature": feature,
-                        "value": float(value),
-                        "rank": ranks[feature],
-                    }
-                )
-    return pd.DataFrame(rows)
-
-
-def summarize_vif(results: dict[str, dict[str, Any]]) -> tuple[dict[str, Any], pd.DataFrame]:
-    """3 構成の VIF を並べ、危険水準を超える変数を挙げる。
-
-    Args:
-        results: 役割 -> results.json。
-
-    Returns:
-        tuple[dict[str, Any], pd.DataFrame]: 構成ごとの最大値・危険水準を超える変数・
-            非有限の変数の要約と、`configuration`・`feature`・`vif` の表。
-    """
-    rows = []
-    summary: dict[str, Any] = {"threshold": VIF_DANGER_THRESHOLD}
-    for role, result in results.items():
-        vif = result.get("vif", {})
-        finite = {name: value for name, value in vif.items() if value is not None}
-        summary[role] = {
-            "max": max(finite.values()) if finite else None,
-            "max_feature": max(finite, key=finite.get) if finite else None,
-            "above_threshold": sorted(
-                name for name, value in finite.items() if value > VIF_DANGER_THRESHOLD
-            ),
-            "non_finite": list(result.get("vif_non_finite_features", [])),
-            "building": {
-                name: value
-                for name, value in vif.items()
-                if name.startswith(BUILDING_FEATURE_PREFIX)
-            },
-        }
-        rows.extend(
-            {"configuration": role, "feature": name, "vif": value} for name, value in vif.items()
-        )
-    return summary, pd.DataFrame(rows)
 
 
 def summarize_building_coefficients(results: dict[str, dict[str, Any]]) -> dict[str, Any]:

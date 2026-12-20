@@ -1,7 +1,7 @@
 # 建物高さの寄与を「建物の有無」と「高さ」に分けた分析 結果
 
-**最終更新**: 2026-12-18  
-**関連ドキュメント**: [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章, [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節・3.9節, [limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md) 6.4節, [limited_analysis_results.md](limited_analysis_results.md), [build_cov_fine_res_sensitivity_results.md](build_cov_fine_res_sensitivity_results.md), [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3.5節, [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節  
+**最終更新**: 2026-12-20  
+**関連ドキュメント**: [limited_analysis_main_20220906.md](limited_analysis/limited_analysis_main_20220906.md) 8章, [limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節・3.9節, [limited_analysis_multicollinearity.md](limited_analysis/limited_analysis_multicollinearity.md) 6.4節, [limited_analysis_results.md](limited_analysis_results.md), [build_cov_fine_res_sensitivity_results.md](build_cov_fine_res_sensitivity_results.md), [excluded_features_sensitivity_results.md](excluded_features_sensitivity_results.md), [gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3.5節, [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節  
 **対象RQ**: RQ1（どの説明変数が LST に対して支配的か）。衛星＋オープンGISデータの主結果（30 m・全域）を材料に用いる  
 **前提知識**: 建物高さ列の0補完（[limited_analysis_processing.md](limited_analysis/limited_analysis_processing.md) 3.2節）、建物パラメータの算出方式（[gis_data_buildings.md](../01_planning/gis_data/gis_data_buildings.md) 3章）、共通評価セル・補正 t 区間（[analysis_workflow.md](../02_methods/analysis_workflow.md) 5.3.3節）
 
@@ -197,6 +197,6 @@ python -m src.analysis.building_existence_separation compare-runs --baseline dat
 ## 8. 次のステップ
 
 - 6.1節の判断と論文（考察 5.1.2 項の「第三」の理由・建物高さの0補完）への反映を研究者が判断する。原稿は本分析では変更していない
-- フラグ投入では、RF の `BUILD_EXISTS` の寄与は最下位だった一方、線形回帰では標準化係数が 6 位（+0.08）だった。RF では `BUILD_H_MEAN` の低い閾値の分割が建物の有無とほぼ同じ分け方になるため、`BUILD_EXISTS` の寄与が小さくても、有無の情報が使われていないとは言えない（5.3節）。`NDBI` と市街地の面積率を説明変数から除いた感度分析で `--building-existence flag` を組み合わせた場合に `BUILD_EXISTS` の寄与が表に出るかは、確かめていない。RF で有無と高さを分けるには、本分析の層別のように建物ありセルだけで比べる設計が要る
+- フラグ投入では、RF の `BUILD_EXISTS` の寄与は最下位だった一方、線形回帰では標準化係数が 6 位（+0.08）だった。RF では `BUILD_H_MEAN` の低い閾値の分割が建物の有無とほぼ同じ分け方になるため、`BUILD_EXISTS` の寄与が小さくても、有無の情報が使われていないとは言えない（5.3節）。`NDBI` と市街地の面積率を説明変数から除いた感度分析（[excluded_features_sensitivity_results.md](excluded_features_sensitivity_results.md)）で `--building-existence flag` を組み合わせた場合に `BUILD_EXISTS` の寄与が表に出るかは、確かめていない。RF で有無と高さを分けるには、本分析の層別のように建物ありセルだけで比べる設計が要る
 - 判定を厳密にして見逃しのセルを「建物あり」へ移すと、それらのセルは高さが NULL のため非NULL要求のフィルタで母数から外れる。本分析では現行の定義のまま見逃しの規模を記録するにとどめた
 - 都心部・他の解像度・他の観測では確かめていない

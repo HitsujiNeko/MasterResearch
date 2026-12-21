@@ -6,8 +6,9 @@
 （`src.analysis.grouped_importance`）を求める。主結果の SHAP を置き換えるものではなく、
 順位を読むための補足である。
 
-results.json は複数渡せる。観測・分析対象範囲・解像度が同じでシードだけが違う結果は
-1 つの条件としてまとめ、順位がシードによって変わるかを調べる。
+results.json は複数渡せる。観測・分析対象範囲・解像度が同じ結果は 1 つの条件としてまとめ、
+順位がシードによって変わるかを調べる。同じ条件の中でシード以外の設定（標本数・木の本数など）が
+違う結果は、計算を始める前にエラーにする。
 
 使い方（プロジェクトルートで実行）:
 
@@ -265,6 +266,80 @@ def build_feature_table(result: dict[str, Any]) -> pd.DataFrame:
     return add_ranks(table, "feature", FEATURE_MEASURES)
 
 
+def build_condition(result: dict[str, Any]) -> dict[str, Any]:
+    """ランを区別する条件（`CONDITION_KEYS`）とシードを取り出す。
+
+    Args:
+        result: results.json の辞書。
+
+    Returns:
+        dict[str, Any]: データセット名・分析対象範囲・解像度（m）・乱数シード。
+    """
+    return {
+        "dataset": Path(result["dataset_path"]).stem,
+        "analysis_area": result["analysis_area"],
+        "scale_m": get_nested(result, ("run_parameters", "scale_m")),
+        "random_state": get_nested(result, ("run_parameters", "random_state")),
+    }
+
+
+def build_shared_settings(result: dict[str, Any]) -> dict[str, Any]:
+    """同じ条件のランで揃っている必要がある、シード以外の設定を取り出す。
+
+    評価セルの CSV はシードごとに違うため、使ったかどうかだけを比べる。
+
+    Args:
+        result: results.json の辞書。
+
+    Returns:
+        dict[str, Any]: 説明変数・標本の作り方と数・SHAP の標本数・シード以外の実行パラメータ。
+    """
+    parameters = {
+        key: value for key, value in result["run_parameters"].items() if key != "random_state"
+    }
+    return {
+        "features": result["features"],
+        "sample_size": result["sample_size"],
+        "lst_valid_ratio_threshold": result["lst_valid_ratio_threshold"],
+        "uses_evaluation_cells": result.get("evaluation_cells") is not None,
+        "shap_sample_size": get_nested(result, ("shap", "sample_size")),
+        "shap_background_size": get_nested(result, ("shap", "background_size")),
+        **parameters,
+    }
+
+
+def validate_runs(results: Sequence[dict[str, Any]]) -> None:
+    """同じ条件のランが、重複せず、シード以外の設定が揃っていることを確かめる。
+
+    時間のかかる学習の前に、results.json の記録だけで検査する。
+
+    Args:
+        results: results.json の辞書のリスト。
+
+    Raises:
+        ValueError: 同じ条件・同じシードのランが重複しているか、同じ条件の中で
+            シード以外の設定が違う場合（シードの間の幅に、設定の違いが混ざるため）。
+    """
+    seen_runs: set[tuple[Any, ...]] = set()
+    settings_by_condition: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for result in results:
+        condition = build_condition(result)
+        key = tuple(condition[name] for name in CONDITION_KEYS)
+        run = (*key, condition["random_state"])
+        if run in seen_runs:
+            raise ValueError(f"同じ条件・同じシードの結果が重複しています: {run}")
+        seen_runs.add(run)
+        settings = build_shared_settings(result)
+        reference = settings_by_condition.setdefault(key, settings)
+        different = sorted(
+            name
+            for name in reference.keys() | settings.keys()
+            if reference.get(name) != settings.get(name)
+        )
+        if different:
+            raise ValueError(f"同じ条件の結果の間で、シード以外の設定が違います: {run} {different}")
+
+
 def evaluate_result(result_path: Path) -> dict[str, Any]:
     """1 つの分析ランの RF を再現し、グループ単位の重要度を求める。
 
@@ -303,10 +378,7 @@ def evaluate_result(result_path: Path) -> dict[str, Any]:
     y_test = sample.loc[random_split.x_test.index, TARGET_COLUMN]
     return {
         "condition": {
-            "dataset": Path(result["dataset_path"]).stem,
-            "analysis_area": result["analysis_area"],
-            "scale_m": parameters["scale_m"],
-            "random_state": random_state,
+            **build_condition(result),
             "result_path": to_project_relative_string(result_path),
             "test_size": len(random_split.x_test),
             "shap_sample_size": len(shap_values),
@@ -464,22 +536,6 @@ def summarize_conditions(groups: pd.DataFrame, features: pd.DataFrame) -> list[d
     return summary
 
 
-def validate_unique_runs(evaluations: list[dict[str, Any]]) -> None:
-    """同じ条件・同じシードのランが重複していないことを確かめる。
-
-    Args:
-        evaluations: `evaluate_result` の戻り値のリスト。
-
-    Raises:
-        ValueError: 重複がある場合（シードの間の幅を正しくまとめられないため）。
-    """
-    labels = [*CONDITION_KEYS, "random_state"]
-    runs = [tuple(item["condition"][label] for label in labels) for item in evaluations]
-    duplicated = sorted({run for run in runs if runs.count(run) > 1})
-    if duplicated:
-        raise ValueError(f"同じ条件・同じシードの結果が重複しています: {duplicated}")
-
-
 def run_evaluation(result_paths: Sequence[Path], output_dir: Path, jobs: int) -> Path:
     """分析ランごとにグループ単位の重要度を求め、結果を保存する。
 
@@ -492,8 +548,9 @@ def run_evaluation(result_paths: Sequence[Path], output_dir: Path, jobs: int) ->
         Path: 結果 JSON のパス。
     """
     validate_feature_groups(URBAN_BREAKDOWN, FEATURE_GROUPS["urban"])
-    evaluations = evaluate_results([resolve_existing_path(path) for path in result_paths], jobs)
-    validate_unique_runs(evaluations)
+    resolved_paths = [resolve_existing_path(path) for path in result_paths]
+    validate_runs([json.loads(path.read_text(encoding="utf-8")) for path in resolved_paths])
+    evaluations = evaluate_results(resolved_paths, jobs)
 
     output_root = resolve_recorded_path(str(output_dir))
     output_root.mkdir(parents=True, exist_ok=True)
@@ -519,8 +576,10 @@ def run_evaluation(result_paths: Sequence[Path], output_dir: Path, jobs: int) ->
         "reproduction_tolerance": REPRODUCTION_TOLERANCE,
         "conditions": summarize_conditions(tables["groups"], tables["features"]),
         "note": (
-            "グループをまたぐ相関は残るため、Permutation 重要度と SHAP は実際には現れない値の"
-            "組み合わせをグループの間で含みうる。グループの変数の数は揃っていない。"
+            "並べ替えで実際には現れない値の組み合わせができる問題は、グループの "
+            "Permutation 重要度ではグループ内で避けられるが、グループの間では残る。"
+            "SHAP は変数ごとに計算してから足すため、グループ内でも残る。"
+            "グループの変数の数は揃っていない。"
             "shap_sum_of_mean_abs は変数ごとの平均絶対 SHAP の単純合計で、"
             "shap_mean_abs_of_sum の上限に当たる。permutation_std は並べ替えの反復の間の"
             "標準偏差で、標本やシードによるばらつきではない。"

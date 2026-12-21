@@ -52,6 +52,7 @@ def write_run(directory: Path, seed: int) -> Path:
         "sample_size": N_ROWS,
         "features": FEATURES,
         "analysis_area": "survey",
+        "lst_valid_ratio_threshold": 0.5,
         "run_parameters": build_run_parameters(
             random_state=seed,
             rf_trees=N_TREES,
@@ -192,16 +193,94 @@ def test_verify_reproduction_rejects_nan():
         target.verify_reproduction({"metrics": {"r2": 0.5}}, {"metrics": {"r2": float("nan")}})
 
 
-def test_validate_unique_runs_rejects_duplicates():
-    """同じ条件・同じシードの結果が重複していればエラーにする。"""
-    condition = {
-        "dataset": "dataset_x",
-        "analysis_area": "roi",
-        "scale_m": 30,
-        "random_state": 42,
-    }
+def test_rejects_duplicated_run_before_evaluation(run_paths, tmp_path, monkeypatch):
+    """同じ条件・同じシードの結果を 2 回渡すと、計算を始める前に止める。"""
+    monkeypatch.setattr(target, "evaluate_results", lambda *_: pytest.fail("計算が始まった"))
     with pytest.raises(ValueError, match="重複しています"):
-        target.validate_unique_runs([{"condition": condition}, {"condition": dict(condition)}])
+        target.run_evaluation([run_paths[0], run_paths[0]], tmp_path / "out", jobs=1)
+
+
+@pytest.mark.parametrize(
+    ("edit", "name"),
+    [
+        (lambda result: result["run_parameters"].update(rf_trees=N_TREES + 1), "rf_trees"),
+        (lambda result: result.update(sample_size=N_ROWS + 1), "sample_size"),
+        (lambda result: result.update(evaluation_cells={"digest": "x"}), "uses_evaluation_cells"),
+        (lambda result: result["shap"].update(sample_size=10), "shap_sample_size"),
+    ],
+)
+def test_validate_runs_rejects_different_settings(run_paths, edit, name):
+    """同じ条件の中で、シード以外の設定が違う結果をエラーにする。"""
+    first, second = (json.loads(path.read_text(encoding="utf-8")) for path in run_paths)
+    target.validate_runs([first, second])
+    edit(second)
+    with pytest.raises(ValueError, match=f"設定が違います.*'{name}'"):
+        target.validate_runs([first, second])
+
+
+def test_validate_runs_allows_different_settings_between_conditions(run_paths):
+    """条件（解像度）が違えば、シードが同じでも設定が違ってもよい。"""
+    first = json.loads(run_paths[0].read_text(encoding="utf-8"))
+    second = json.loads(run_paths[0].read_text(encoding="utf-8"))
+    second["run_parameters"].update(scale_m=30, rf_trees=N_TREES + 1)
+    target.validate_runs([first, second])
+
+
+def test_summarize_conditions_keeps_conditions_apart():
+    """シードの間の平均・最小・最大・順位の幅を条件ごとに求め、条件を混ぜない。"""
+    base = {"dataset": "d", "analysis_area": "survey", "scale_m": 90}
+    other = {"dataset": "d", "analysis_area": "roi", "scale_m": 30}
+    rows = [
+        # 条件・シード・（a の重要度と順位）・（b の重要度と順位）
+        (base, 42, (1.0, 1), (0.5, 2)),
+        (base, 43, (2.0, 2), (3.0, 1)),
+        (other, 42, (9.0, 1), (8.0, 2)),
+    ]
+    groups, features = [], []
+    for condition, seed, *items in rows:
+        for name, (value, rank) in zip(("a", "b"), items, strict=True):
+            common = {**condition, "random_state": seed, "permutation_rank": rank}
+            groups.append(
+                {
+                    **common,
+                    "level": "group",
+                    "group": name,
+                    "permutation_mean": value,
+                    "shap_mean_abs_of_sum": value * 10,
+                    "shap_rank": rank,
+                }
+            )
+            features.append(
+                {
+                    **common,
+                    "group": name,
+                    "feature": name.upper(),
+                    "permutation_importance": value,
+                    "mean_abs_shap": value * 10,
+                    "shap_rank": rank,
+                }
+            )
+    first, second = target.summarize_conditions(pd.DataFrame(groups), pd.DataFrame(features))
+
+    assert first["random_states"] == [42, 43]
+    assert first["groups"][0] == {
+        "level": "group",
+        "group": "a",
+        "permutation_mean": {"mean": 1.5, "min": 1.0, "max": 2.0, "rank_min": 1, "rank_max": 2},
+        "shap_mean_abs_of_sum": {
+            "mean": 15.0,
+            "min": 10.0,
+            "max": 20.0,
+            "rank_min": 1,
+            "rank_max": 2,
+        },
+    }
+    assert first["features"][1]["feature"] == "B"
+    assert first["features"][1]["mean_abs_shap"]["max"] == 30.0
+    assert first["top_group"]["same_for_all_seeds"] == {"permutation": False, "shap": False}
+    assert (second["analysis_area"], second["scale_m"]) == ("roi", 30)
+    assert second["random_states"] == [42]
+    assert second["groups"][0]["permutation_mean"]["mean"] == 9.0
 
 
 def test_summarize_top_detects_seed_change():

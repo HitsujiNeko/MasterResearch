@@ -180,4 +180,4 @@
 python -m src.analysis.evaluate_grouped_importance --results {R30} {R90_42} {R90_43} {R90_44} {R90_45} {R90_46} {R90_47} {R90_48} {R90_49} {R90_50} {R90_51} --output-dir data/output/grouped_importance/20220906_032358 --jobs 8
 ```
 
-`evaluate_grouped_importance` は、学習し直した RF が既存の結果と一致することを検査し、一致しなければ何も保存せずに止まる。同じ条件のランの間でシード以外の設定が違う場合は、計算を始める前に止まる。
+`evaluate_grouped_importance` は、学習し直した RF が既存の結果と一致することを検査し、一致しなければ何も保存せずに止まる。同じ条件のランの間で、シード以外の設定（説明変数・母集団を決める設定・標本数・木の本数・SHAP の標本数など）が違う場合は、計算を始める前に止まる。

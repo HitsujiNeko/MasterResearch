@@ -7,8 +7,8 @@
 順位を読むための補足である。
 
 results.json は複数渡せる。観測・分析対象範囲・解像度が同じ結果は 1 つの条件としてまとめ、
-順位がシードによって変わるかを調べる。同じ条件の中でシード以外の設定（標本数・木の本数など）が
-違う結果は、計算を始める前にエラーにする。
+順位がシードによって変わるかを調べる。同じ条件の中でシード以外の設定（母集団を決める設定・
+標本数・木の本数など。`build_shared_settings`）が違う結果は、計算を始める前にエラーにする。
 
 使い方（プロジェクトルートで実行）:
 
@@ -292,15 +292,22 @@ def build_shared_settings(result: dict[str, Any]) -> dict[str, Any]:
         result: results.json の辞書。
 
     Returns:
-        dict[str, Any]: 説明変数・標本の作り方と数・SHAP の標本数・シード以外の実行パラメータ。
+        dict[str, Any]: 説明変数・母集団を決める設定・標本の作り方と数・SHAP の標本数・
+            シード以外の実行パラメータ。
     """
     parameters = {
         key: value for key, value in result["run_parameters"].items() if key != "random_state"
     }
     return {
         "features": result["features"],
-        "sample_size": result["sample_size"],
+        # 標本を取り出す母集団を決める設定。母集団が違っても標本数は同じになりうるため、
+        # 標本数とは別に比べる。建物の有無の構成は、記録が無い結果では使われていない
+        "building_existence_mode": result.get("building_existence_mode", "none"),
+        "filter_columns": result["filter_columns"],
+        "required_mask_columns": result["required_mask_columns"],
+        "require_valid_gis_mask": result["require_valid_gis_mask"],
         "lst_valid_ratio_threshold": result["lst_valid_ratio_threshold"],
+        "sample_size": result["sample_size"],
         "uses_evaluation_cells": result.get("evaluation_cells") is not None,
         "shap_sample_size": get_nested(result, ("shap", "sample_size")),
         "shap_background_size": get_nested(result, ("shap", "background_size")),
@@ -309,7 +316,7 @@ def build_shared_settings(result: dict[str, Any]) -> dict[str, Any]:
 
 
 def validate_runs(results: Sequence[dict[str, Any]]) -> None:
-    """同じ条件のランが、重複せず、シード以外の設定が揃っていることを確かめる。
+    """各ランを再現できる設定か、同じ条件のランが重複せず設定が揃っているかを確かめる。
 
     時間のかかる学習の前に、results.json の記録だけで検査する。
 
@@ -317,12 +324,15 @@ def validate_runs(results: Sequence[dict[str, Any]]) -> None:
         results: results.json の辞書のリスト。
 
     Raises:
-        ValueError: 同じ条件・同じシードのランが重複しているか、同じ条件の中で
-            シード以外の設定が違う場合（シードの間の幅に、設定の違いが混ざるため）。
+        ValueError: 説明変数がグループ分けと合わない、固定値が現在のコードと違う、
+            同じ条件・同じシードのランが重複している、または同じ条件の中でシード以外の
+            設定が違う場合（シードの間の幅に、設定の違いが混ざるため）。
     """
     seen_runs: set[tuple[Any, ...]] = set()
     settings_by_condition: dict[tuple[Any, ...], dict[str, Any]] = {}
     for result in results:
+        validate_feature_groups(FEATURE_GROUPS, result["features"])
+        validate_fixed_parameters(result)
         condition = build_condition(result)
         key = tuple(condition[name] for name in CONDITION_KEYS)
         run = (*key, condition["random_state"])
@@ -343,6 +353,8 @@ def validate_runs(results: Sequence[dict[str, Any]]) -> None:
 def evaluate_result(result_path: Path) -> dict[str, Any]:
     """1 つの分析ランの RF を再現し、グループ単位の重要度を求める。
 
+    設定の検査は、全ランの計算の前に `validate_runs` で済ませておく。
+
     Args:
         result_path: results.json のパス。
 
@@ -351,11 +363,9 @@ def evaluate_result(result_path: Path) -> dict[str, Any]:
             （`groups`）・個々の変数の表（`features`）・読んだファイル（`inputs`）。
 
     Raises:
-        ValueError: 説明変数がグループ分けと合わない、または既存の結果を再現できない場合。
+        ValueError: 標本 CSV が記録と合わない、または既存の結果を再現できない場合。
     """
     result = json.loads(result_path.read_text(encoding="utf-8"))
-    validate_feature_groups(FEATURE_GROUPS, result["features"])
-    validate_fixed_parameters(result)
     parameters = result["run_parameters"]
     random_state = parameters["random_state"]
     sample = load_sample(result)

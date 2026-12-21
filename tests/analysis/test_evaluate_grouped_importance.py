@@ -52,6 +52,9 @@ def write_run(directory: Path, seed: int) -> Path:
         "sample_size": N_ROWS,
         "features": FEATURES,
         "analysis_area": "survey",
+        "filter_columns": FEATURES,
+        "required_mask_columns": ["IN_ANALYSIS_AREA_SURVEY"],
+        "require_valid_gis_mask": False,
         "lst_valid_ratio_threshold": 0.5,
         "run_parameters": build_run_parameters(
             random_state=seed,
@@ -164,17 +167,27 @@ def test_rejects_shap_that_is_not_reproduced(run_paths, tmp_path):
     ("edit", "message"),
     [
         (lambda result: result["features"].remove("ELEV_MEAN"), "対象の説明変数に無い"),
-        (lambda result: result.update(sample_size=N_ROWS + 1), "行数が記録と違います"),
         (
             lambda result: result["run_parameters"].update(permutation_n_repeats=3),
             "permutation_n_repeats が分析ランと現在のコードで違います",
         ),
     ],
 )
-def test_rejects_inconsistent_result(run_paths, tmp_path, edit, message):
-    """説明変数・標本の行数・固定値が合わない結果をエラーにする。"""
+def test_rejects_invalid_result_before_evaluation(run_paths, tmp_path, monkeypatch, edit, message):
+    """2 つ目の結果の説明変数・固定値が合わない場合も、計算を始める前に止める。"""
+    monkeypatch.setattr(target, "evaluate_results", lambda *_: pytest.fail("計算が始まった"))
+    edited = edit_result(run_paths[1], tmp_path, edit)
     with pytest.raises(ValueError, match=message):
-        target.evaluate_result(edit_result(run_paths[0], tmp_path, edit))
+        target.run_evaluation([run_paths[0], edited], tmp_path / "out", jobs=1)
+
+
+def test_rejects_sample_with_different_row_count(run_paths, tmp_path):
+    """標本 CSV の行数が記録と違う結果をエラーにする。"""
+    edited = edit_result(
+        run_paths[0], tmp_path, lambda result: result.update(sample_size=N_ROWS + 1)
+    )
+    with pytest.raises(ValueError, match="行数が記録と違います"):
+        target.evaluate_result(edited)
 
 
 def test_load_sample_rejects_missing_values(tmp_path):
@@ -207,6 +220,13 @@ def test_rejects_duplicated_run_before_evaluation(run_paths, tmp_path, monkeypat
         (lambda result: result.update(sample_size=N_ROWS + 1), "sample_size"),
         (lambda result: result.update(evaluation_cells={"digest": "x"}), "uses_evaluation_cells"),
         (lambda result: result["shap"].update(sample_size=10), "shap_sample_size"),
+        (
+            lambda result: result.update(building_existence_mode="stratify"),
+            "building_existence_mode",
+        ),
+        (lambda result: result["filter_columns"].remove("NDBI"), "filter_columns"),
+        (lambda result: result["required_mask_columns"].clear(), "required_mask_columns"),
+        (lambda result: result.update(require_valid_gis_mask=True), "require_valid_gis_mask"),
     ],
 )
 def test_validate_runs_rejects_different_settings(run_paths, edit, name):

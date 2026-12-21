@@ -1,0 +1,1455 @@
+{
+  "description": "既存の分析ランの RF を同じ条件で学習し直し、相関の強い変数をまとめたグループのPermutation 重要度と SHAP を、個々の変数の重要度と並べたもの。主結果の SHAP の補足。",
+  "feature_groups": {
+    "urban": [
+      "NDBI",
+      "LULC_BUILT_COV",
+      "BUILD_COV",
+      "BUILD_DEN",
+      "BUILD_H_MEAN",
+      "ROAD_DEN"
+    ],
+    "vegetation_water": [
+      "NDVI",
+      "LULC_TREE_COV",
+      "LULC_RANGE_COV",
+      "LULC_WATER_COV",
+      "LULC_WETLAND_COV"
+    ],
+    "terrain": [
+      "ELEV_MEAN"
+    ],
+    "population_activity": [
+      "POP_DEN_WORLDPOP2020",
+      "NTL_MEAN"
+    ]
+  },
+  "urban_breakdown": {
+    "urban_ndbi_built": [
+      "NDBI",
+      "LULC_BUILT_COV"
+    ],
+    "urban_buildings": [
+      "BUILD_COV",
+      "BUILD_DEN",
+      "BUILD_H_MEAN"
+    ],
+    "urban_roads": [
+      "ROAD_DEN"
+    ]
+  },
+  "permutation_n_repeats": 10,
+  "runs": [
+    {
+      "dataset": "dataset_limited_20220906_032358_hanoi_30m",
+      "analysis_area": "roi",
+      "scale_m": 30,
+      "random_state": 42,
+      "result_path": "data/output/limited/20220906_032358_ex/dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_evaluation_cells_seed42_results.json",
+      "test_size": 20000,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.8581125742852869,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 42,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9500784285024794,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 43,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9500580503692756,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 44,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9525134970542058,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 45,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9547897492335007,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 46,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9499064222681289,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 47,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9506403259004789,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 48,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9519367028318951,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 49,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9501790212232939,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 50,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9510341027111427,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_state": 51,
+      "result_path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+      "test_size": 2494,
+      "shap_sample_size": 2000,
+      "rf_r2": 0.9513232364277646,
+      "reproduction_max_abs_difference": {
+        "metrics": 0.0,
+        "permutation_importance": 0.0,
+        "mean_abs_shap": 0.0
+      }
+    }
+  ],
+  "reproduction_tolerance": 1e-06,
+  "conditions": [
+    {
+      "dataset": "dataset_limited_20220906_032358_hanoi_30m",
+      "analysis_area": "roi",
+      "scale_m": 30,
+      "random_states": [
+        42
+      ],
+      "top_group": {
+        "top_by_seed": {
+          "permutation": {
+            "42": "urban"
+          },
+          "shap": {
+            "42": "urban"
+          }
+        },
+        "same_for_all_seeds": {
+          "permutation": true,
+          "shap": true
+        },
+        "same_in_both_measures": true
+      },
+      "top_feature": {
+        "top_by_seed": {
+          "permutation": {
+            "42": "NDBI"
+          },
+          "shap": {
+            "42": "NDBI"
+          }
+        },
+        "same_for_all_seeds": {
+          "permutation": true,
+          "shap": true
+        },
+        "same_in_both_measures": true
+      },
+      "groups": [
+        {
+          "level": "group",
+          "group": "urban",
+          "permutation_mean": {
+            "mean": 0.9466535932315792,
+            "min": 0.9466535932315792,
+            "max": 0.9466535932315792,
+            "rank_min": 1,
+            "rank_max": 1
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 1.4475008090360764,
+            "min": 1.4475008090360764,
+            "max": 1.4475008090360764,
+            "rank_min": 1,
+            "rank_max": 1
+          }
+        },
+        {
+          "level": "group",
+          "group": "vegetation_water",
+          "permutation_mean": {
+            "mean": 0.10415352470368644,
+            "min": 0.10415352470368644,
+            "max": 0.10415352470368644,
+            "rank_min": 3,
+            "rank_max": 3
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.24002300538414392,
+            "min": 0.24002300538414392,
+            "max": 0.24002300538414392,
+            "rank_min": 4,
+            "rank_max": 4
+          }
+        },
+        {
+          "level": "group",
+          "group": "terrain",
+          "permutation_mean": {
+            "mean": 0.09402220621086234,
+            "min": 0.09402220621086234,
+            "max": 0.09402220621086234,
+            "rank_min": 4,
+            "rank_max": 4
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.3235475845676437,
+            "min": 0.3235475845676437,
+            "max": 0.3235475845676437,
+            "rank_min": 3,
+            "rank_max": 3
+          }
+        },
+        {
+          "level": "group",
+          "group": "population_activity",
+          "permutation_mean": {
+            "mean": 0.12579467847272124,
+            "min": 0.12579467847272124,
+            "max": 0.12579467847272124,
+            "rank_min": 2,
+            "rank_max": 2
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.45295683827994426,
+            "min": 0.45295683827994426,
+            "max": 0.45295683827994426,
+            "rank_min": 2,
+            "rank_max": 2
+          }
+        },
+        {
+          "level": "urban_breakdown",
+          "group": "urban_ndbi_built",
+          "permutation_mean": {
+            "mean": 0.9028719140357288,
+            "min": 0.9028719140357288,
+            "max": 0.9028719140357288,
+            "rank_min": 1,
+            "rank_max": 1
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 1.4051531605938907,
+            "min": 1.4051531605938907,
+            "max": 1.4051531605938907,
+            "rank_min": 1,
+            "rank_max": 1
+          }
+        },
+        {
+          "level": "urban_breakdown",
+          "group": "urban_buildings",
+          "permutation_mean": {
+            "mean": 0.007672305885880137,
+            "min": 0.007672305885880137,
+            "max": 0.007672305885880137,
+            "rank_min": 2,
+            "rank_max": 2
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.06035975095497763,
+            "min": 0.06035975095497763,
+            "max": 0.06035975095497763,
+            "rank_min": 2,
+            "rank_max": 2
+          }
+        },
+        {
+          "level": "urban_breakdown",
+          "group": "urban_roads",
+          "permutation_mean": {
+            "mean": 0.000748973607810599,
+            "min": 0.000748973607810599,
+            "max": 0.000748973607810599,
+            "rank_min": 3,
+            "rank_max": 3
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.010964575522526011,
+            "min": 0.010964575522526011,
+            "max": 0.010964575522526011,
+            "rank_min": 3,
+            "rank_max": 3
+          }
+        }
+      ],
+      "features": [
+        {
+          "group": "urban",
+          "feature": "BUILD_COV",
+          "permutation_importance": {
+            "mean": 0.00043437711858219653,
+            "min": 0.00043437711858219653,
+            "max": 0.00043437711858219653,
+            "rank_min": 13,
+            "rank_max": 13
+          },
+          "mean_abs_shap": {
+            "mean": 0.0036980546057976274,
+            "min": 0.0036980546057976274,
+            "max": 0.0036980546057976274,
+            "rank_min": 13,
+            "rank_max": 13
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "BUILD_DEN",
+          "permutation_importance": {
+            "mean": 0.0005854915651921533,
+            "min": 0.0005854915651921533,
+            "max": 0.0005854915651921533,
+            "rank_min": 12,
+            "rank_max": 12
+          },
+          "mean_abs_shap": {
+            "mean": 0.007269859316857511,
+            "min": 0.007269859316857511,
+            "max": 0.007269859316857511,
+            "rank_min": 12,
+            "rank_max": 12
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "BUILD_H_MEAN",
+          "permutation_importance": {
+            "mean": 0.005978471290288279,
+            "min": 0.005978471290288279,
+            "max": 0.005978471290288279,
+            "rank_min": 8,
+            "rank_max": 8
+          },
+          "mean_abs_shap": {
+            "mean": 0.06072785809535363,
+            "min": 0.06072785809535363,
+            "max": 0.06072785809535363,
+            "rank_min": 7,
+            "rank_max": 7
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "ROAD_DEN",
+          "permutation_importance": {
+            "mean": 0.000748973607810599,
+            "min": 0.000748973607810599,
+            "max": 0.000748973607810599,
+            "rank_min": 11,
+            "rank_max": 11
+          },
+          "mean_abs_shap": {
+            "mean": 0.010964575522526016,
+            "min": 0.010964575522526016,
+            "max": 0.010964575522526016,
+            "rank_min": 10,
+            "rank_max": 10
+          }
+        },
+        {
+          "group": "terrain",
+          "feature": "ELEV_MEAN",
+          "permutation_importance": {
+            "mean": 0.09402220621086234,
+            "min": 0.09402220621086234,
+            "max": 0.09402220621086234,
+            "rank_min": 2,
+            "rank_max": 2
+          },
+          "mean_abs_shap": {
+            "mean": 0.3235475845676435,
+            "min": 0.3235475845676435,
+            "max": 0.3235475845676435,
+            "rank_min": 4,
+            "rank_max": 4
+          }
+        },
+        {
+          "group": "population_activity",
+          "feature": "POP_DEN_WORLDPOP2020",
+          "permutation_importance": {
+            "mean": 0.07853504491399556,
+            "min": 0.07853504491399556,
+            "max": 0.07853504491399556,
+            "rank_min": 4,
+            "rank_max": 4
+          },
+          "mean_abs_shap": {
+            "mean": 0.34962067772611183,
+            "min": 0.34962067772611183,
+            "max": 0.34962067772611183,
+            "rank_min": 3,
+            "rank_max": 3
+          }
+        },
+        {
+          "group": "population_activity",
+          "feature": "NTL_MEAN",
+          "permutation_importance": {
+            "mean": 0.03175853664216334,
+            "min": 0.03175853664216334,
+            "max": 0.03175853664216334,
+            "rank_min": 6,
+            "rank_max": 6
+          },
+          "mean_abs_shap": {
+            "mean": 0.1419976825275738,
+            "min": 0.1419976825275738,
+            "max": 0.1419976825275738,
+            "rank_min": 6,
+            "rank_max": 6
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "NDVI",
+          "permutation_importance": {
+            "mean": 0.08538612854899127,
+            "min": 0.08538612854899127,
+            "max": 0.08538612854899127,
+            "rank_min": 3,
+            "rank_max": 3
+          },
+          "mean_abs_shap": {
+            "mean": 0.21031242038010958,
+            "min": 0.21031242038010958,
+            "max": 0.21031242038010958,
+            "rank_min": 5,
+            "rank_max": 5
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "NDBI",
+          "permutation_importance": {
+            "mean": 0.5489537154111064,
+            "min": 0.5489537154111064,
+            "max": 0.5489537154111064,
+            "rank_min": 1,
+            "rank_max": 1
+          },
+          "mean_abs_shap": {
+            "mean": 1.0977383126815208,
+            "min": 1.0977383126815208,
+            "max": 1.0977383126815208,
+            "rank_min": 1,
+            "rank_max": 1
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_WATER_COV",
+          "permutation_importance": {
+            "mean": 0.001450009262360441,
+            "min": 0.001450009262360441,
+            "max": 0.001450009262360441,
+            "rank_min": 9,
+            "rank_max": 9
+          },
+          "mean_abs_shap": {
+            "mean": 0.017258624068207364,
+            "min": 0.017258624068207364,
+            "max": 0.017258624068207364,
+            "rank_min": 9,
+            "rank_max": 9
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_TREE_COV",
+          "permutation_importance": {
+            "mean": 0.0014300982766005555,
+            "min": 0.0014300982766005555,
+            "max": 0.0014300982766005555,
+            "rank_min": 10,
+            "rank_max": 10
+          },
+          "mean_abs_shap": {
+            "mean": 0.025543178127369386,
+            "min": 0.025543178127369386,
+            "max": 0.025543178127369386,
+            "rank_min": 8,
+            "rank_max": 8
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "LULC_BUILT_COV",
+          "permutation_importance": {
+            "mean": 0.06888364387806621,
+            "min": 0.06888364387806621,
+            "max": 0.06888364387806621,
+            "rank_min": 5,
+            "rank_max": 5
+          },
+          "mean_abs_shap": {
+            "mean": 0.38881186302934523,
+            "min": 0.38881186302934523,
+            "max": 0.38881186302934523,
+            "rank_min": 2,
+            "rank_max": 2
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_RANGE_COV",
+          "permutation_importance": {
+            "mean": 0.0002102496141096144,
+            "min": 0.0002102496141096144,
+            "max": 0.0002102496141096144,
+            "rank_min": 14,
+            "rank_max": 14
+          },
+          "mean_abs_shap": {
+            "mean": 0.001559470323451858,
+            "min": 0.001559470323451858,
+            "max": 0.001559470323451858,
+            "rank_min": 14,
+            "rank_max": 14
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_WETLAND_COV",
+          "permutation_importance": {
+            "mean": 0.00622319683123429,
+            "min": 0.00622319683123429,
+            "max": 0.00622319683123429,
+            "rank_min": 7,
+            "rank_max": 7
+          },
+          "mean_abs_shap": {
+            "mean": 0.007879427106580919,
+            "min": 0.007879427106580919,
+            "max": 0.007879427106580919,
+            "rank_min": 11,
+            "rank_max": 11
+          }
+        }
+      ]
+    },
+    {
+      "dataset": "dataset_limited_masksurvey_20220906_032358_hanoi_90m",
+      "analysis_area": "survey",
+      "scale_m": 90,
+      "random_states": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "top_group": {
+        "top_by_seed": {
+          "permutation": {
+            "42": "urban",
+            "43": "urban",
+            "44": "urban",
+            "45": "urban",
+            "46": "urban",
+            "47": "urban",
+            "48": "urban",
+            "49": "urban",
+            "50": "urban",
+            "51": "urban"
+          },
+          "shap": {
+            "42": "urban",
+            "43": "urban",
+            "44": "urban",
+            "45": "urban",
+            "46": "urban",
+            "47": "urban",
+            "48": "urban",
+            "49": "urban",
+            "50": "urban",
+            "51": "urban"
+          }
+        },
+        "same_for_all_seeds": {
+          "permutation": true,
+          "shap": true
+        },
+        "same_in_both_measures": true
+      },
+      "top_feature": {
+        "top_by_seed": {
+          "permutation": {
+            "42": "NDBI",
+            "43": "NDBI",
+            "44": "NDBI",
+            "45": "NDBI",
+            "46": "NDBI",
+            "47": "NDBI",
+            "48": "LULC_BUILT_COV",
+            "49": "LULC_BUILT_COV",
+            "50": "NDBI",
+            "51": "LULC_BUILT_COV"
+          },
+          "shap": {
+            "42": "LULC_BUILT_COV",
+            "43": "LULC_BUILT_COV",
+            "44": "NDBI",
+            "45": "LULC_BUILT_COV",
+            "46": "NDBI",
+            "47": "LULC_BUILT_COV",
+            "48": "LULC_BUILT_COV",
+            "49": "LULC_BUILT_COV",
+            "50": "NDBI",
+            "51": "LULC_BUILT_COV"
+          }
+        },
+        "same_for_all_seeds": {
+          "permutation": false,
+          "shap": false
+        },
+        "same_in_both_measures": false
+      },
+      "groups": [
+        {
+          "level": "group",
+          "group": "urban",
+          "permutation_mean": {
+            "mean": 1.1219702051554252,
+            "min": 1.0934634055627446,
+            "max": 1.152177147604141,
+            "rank_min": 1,
+            "rank_max": 1
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 2.103611377879004,
+            "min": 2.023165867187058,
+            "max": 2.231767971314422,
+            "rank_min": 1,
+            "rank_max": 1
+          }
+        },
+        {
+          "level": "group",
+          "group": "vegetation_water",
+          "permutation_mean": {
+            "mean": 0.10614657105035555,
+            "min": 0.10211458417463568,
+            "max": 0.1122180090280384,
+            "rank_min": 2,
+            "rank_max": 2
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.5214234147426218,
+            "min": 0.43927481443513605,
+            "max": 0.6325946459742027,
+            "rank_min": 2,
+            "rank_max": 3
+          }
+        },
+        {
+          "level": "group",
+          "group": "terrain",
+          "permutation_mean": {
+            "mean": 0.008382132426093588,
+            "min": 0.007101737943094022,
+            "max": 0.01103389161646091,
+            "rank_min": 4,
+            "rank_max": 4
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.05742218459664709,
+            "min": 0.05071235974862049,
+            "max": 0.06984145649584365,
+            "rank_min": 4,
+            "rank_max": 4
+          }
+        },
+        {
+          "level": "group",
+          "group": "population_activity",
+          "permutation_mean": {
+            "mean": 0.0903188356086416,
+            "min": 0.08590830939833101,
+            "max": 0.09513246867607696,
+            "rank_min": 3,
+            "rank_max": 3
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.5977653371376177,
+            "min": 0.5671985331479348,
+            "max": 0.6237750254652433,
+            "rank_min": 2,
+            "rank_max": 3
+          }
+        },
+        {
+          "level": "urban_breakdown",
+          "group": "urban_ndbi_built",
+          "permutation_mean": {
+            "mean": 1.112668528816866,
+            "min": 1.0710201865879436,
+            "max": 1.1374624597378993,
+            "rank_min": 1,
+            "rank_max": 1
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 2.1118595513741,
+            "min": 2.016502185250791,
+            "max": 2.2521861733382846,
+            "rank_min": 1,
+            "rank_max": 1
+          }
+        },
+        {
+          "level": "urban_breakdown",
+          "group": "urban_buildings",
+          "permutation_mean": {
+            "mean": 0.012111413827735017,
+            "min": 0.011284996186840469,
+            "max": 0.013481331506665218,
+            "rank_min": 2,
+            "rank_max": 2
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.09833826031669123,
+            "min": 0.09200544076230534,
+            "max": 0.10405104837330229,
+            "rank_min": 2,
+            "rank_max": 2
+          }
+        },
+        {
+          "level": "urban_breakdown",
+          "group": "urban_roads",
+          "permutation_mean": {
+            "mean": 0.0016586934534631957,
+            "min": 0.0012943146351175106,
+            "max": 0.0021281875591971366,
+            "rank_min": 3,
+            "rank_max": 3
+          },
+          "shap_mean_abs_of_sum": {
+            "mean": 0.021337737430715844,
+            "min": 0.018875054398174433,
+            "max": 0.02401932764521156,
+            "rank_min": 3,
+            "rank_max": 3
+          }
+        }
+      ],
+      "features": [
+        {
+          "group": "urban",
+          "feature": "BUILD_COV",
+          "permutation_importance": {
+            "mean": 0.0006342092855244664,
+            "min": 0.0004957491310663808,
+            "max": 0.0007639781356782449,
+            "rank_min": 11,
+            "rank_max": 11
+          },
+          "mean_abs_shap": {
+            "mean": 0.012438466278621323,
+            "min": 0.011019829003869492,
+            "max": 0.013811964627131483,
+            "rank_min": 11,
+            "rank_max": 11
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "BUILD_DEN",
+          "permutation_importance": {
+            "mean": 0.00182970234857757,
+            "min": 0.001493051060062467,
+            "max": 0.0024227284043552453,
+            "rank_min": 9,
+            "rank_max": 10
+          },
+          "mean_abs_shap": {
+            "mean": 0.02959010962135906,
+            "min": 0.025425812640149488,
+            "max": 0.03492220998967551,
+            "rank_min": 9,
+            "rank_max": 9
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "BUILD_H_MEAN",
+          "permutation_importance": {
+            "mean": 0.010571327737848555,
+            "min": 0.009943505288233545,
+            "max": 0.0112593468454253,
+            "rank_min": 6,
+            "rank_max": 8
+          },
+          "mean_abs_shap": {
+            "mean": 0.09515824674407657,
+            "min": 0.08715468292069099,
+            "max": 0.10456911026350398,
+            "rank_min": 7,
+            "rank_max": 7
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "ROAD_DEN",
+          "permutation_importance": {
+            "mean": 0.0016586934534631957,
+            "min": 0.0012943146351175106,
+            "max": 0.0021281875591971366,
+            "rank_min": 9,
+            "rank_max": 10
+          },
+          "mean_abs_shap": {
+            "mean": 0.021337737430715854,
+            "min": 0.018875054398174423,
+            "max": 0.024019327645211558,
+            "rank_min": 10,
+            "rank_max": 10
+          }
+        },
+        {
+          "group": "terrain",
+          "feature": "ELEV_MEAN",
+          "permutation_importance": {
+            "mean": 0.008382132426093588,
+            "min": 0.007101737943094022,
+            "max": 0.01103389161646091,
+            "rank_min": 7,
+            "rank_max": 8
+          },
+          "mean_abs_shap": {
+            "mean": 0.057422184596647094,
+            "min": 0.05071235974862047,
+            "max": 0.06984145649584353,
+            "rank_min": 8,
+            "rank_max": 8
+          }
+        },
+        {
+          "group": "population_activity",
+          "feature": "POP_DEN_WORLDPOP2020",
+          "permutation_importance": {
+            "mean": 0.06758326765555436,
+            "min": 0.06386237512625077,
+            "max": 0.07038735930100468,
+            "rank_min": 3,
+            "rank_max": 3
+          },
+          "mean_abs_shap": {
+            "mean": 0.5169869430013943,
+            "min": 0.4742805708937898,
+            "max": 0.5528253595666428,
+            "rank_min": 3,
+            "rank_max": 3
+          }
+        },
+        {
+          "group": "population_activity",
+          "feature": "NTL_MEAN",
+          "permutation_importance": {
+            "mean": 0.011386676802700923,
+            "min": 0.009858446543592414,
+            "max": 0.013027457153110811,
+            "rank_min": 6,
+            "rank_max": 7
+          },
+          "mean_abs_shap": {
+            "mean": 0.12748533494857262,
+            "min": 0.10225470553323643,
+            "max": 0.14441705825149165,
+            "rank_min": 6,
+            "rank_max": 6
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "NDVI",
+          "permutation_importance": {
+            "mean": 0.05087356910886924,
+            "min": 0.045306410455525324,
+            "max": 0.05768222566034466,
+            "rank_min": 4,
+            "rank_max": 4
+          },
+          "mean_abs_shap": {
+            "mean": 0.3260552340717752,
+            "min": 0.2652548607894656,
+            "max": 0.43671968212581824,
+            "rank_min": 4,
+            "rank_max": 4
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "NDBI",
+          "permutation_importance": {
+            "mean": 0.23584130463810588,
+            "min": 0.22196148380123404,
+            "max": 0.25296750792860545,
+            "rank_min": 1,
+            "rank_max": 2
+          },
+          "mean_abs_shap": {
+            "mean": 1.0798445897305224,
+            "min": 1.0505939072606276,
+            "max": 1.1155010485089534,
+            "rank_min": 1,
+            "rank_max": 2
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_WATER_COV",
+          "permutation_importance": {
+            "mean": 0.01699682608301131,
+            "min": 0.014293014037909868,
+            "max": 0.020179211466832613,
+            "rank_min": 5,
+            "rank_max": 5
+          },
+          "mean_abs_shap": {
+            "mean": 0.22202659330975516,
+            "min": 0.193501597062237,
+            "max": 0.27162555052383036,
+            "rank_min": 5,
+            "rank_max": 5
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_TREE_COV",
+          "permutation_importance": {
+            "mean": 1.4387510017965787e-06,
+            "min": -7.145838633038082e-08,
+            "max": 3.0629211091870445e-06,
+            "rank_min": 13,
+            "rank_max": 14
+          },
+          "mean_abs_shap": {
+            "mean": 9.850821932981494e-06,
+            "min": 5.804076103959232e-06,
+            "max": 1.8446695355232805e-05,
+            "rank_min": 14,
+            "rank_max": 14
+          }
+        },
+        {
+          "group": "urban",
+          "feature": "LULC_BUILT_COV",
+          "permutation_importance": {
+            "mean": 0.22567951564016378,
+            "min": 0.19253276168060496,
+            "max": 0.2678859265113792,
+            "rank_min": 1,
+            "rank_max": 2
+          },
+          "mean_abs_shap": {
+            "mean": 1.1475421644609494,
+            "min": 1.0278048018462502,
+            "max": 1.3071100252667058,
+            "rank_min": 1,
+            "rank_max": 2
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_RANGE_COV",
+          "permutation_importance": {
+            "mean": 3.7523112830328834e-05,
+            "min": -5.665353985061517e-05,
+            "max": 7.916622898113124e-05,
+            "rank_min": 12,
+            "rank_max": 14
+          },
+          "mean_abs_shap": {
+            "mean": 0.0007906002266766337,
+            "min": 0.00048238854629242193,
+            "max": 0.0013996387995147959,
+            "rank_min": 12,
+            "rank_max": 13
+          }
+        },
+        {
+          "group": "vegetation_water",
+          "feature": "LULC_WETLAND_COV",
+          "permutation_importance": {
+            "mean": 1.516798339928016e-05,
+            "min": -8.667942923434869e-06,
+            "max": 5.1667401073196564e-05,
+            "rank_min": 12,
+            "rank_max": 14
+          },
+          "mean_abs_shap": {
+            "mean": 0.0008210014049528841,
+            "min": 0.00033592571639652304,
+            "max": 0.00138217622439508,
+            "rank_min": 12,
+            "rank_max": 13
+          }
+        }
+      ]
+    }
+  ],
+  "note": "グループをまたぐ相関は残るため、Permutation 重要度と SHAP は実際には現れない値の組み合わせをグループの間で含みうる。グループの変数の数は揃っていない。shap_sum_of_mean_abs は変数ごとの平均絶対 SHAP の単純合計で、shap_mean_abs_of_sum の上限に当たる。permutation_std は並べ替えの反復の間の標準偏差で、標本やシードによるばらつきではない。",
+  "outputs": {
+    "groups_csv": "data/output/grouped_importance/20220906_032358/grouped_importance_groups.csv",
+    "features_csv": "data/output/grouped_importance/20220906_032358/grouped_importance_features.csv"
+  },
+  "provenance": {
+    "script": "src.analysis.evaluate_grouped_importance",
+    "executed_at": "2026-12-21T06:04:01.919503+00:00",
+    "python_version": "3.11.15",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "git": {
+      "commit": "83147ee757ccbccf7cedb6771b086f0409a51468",
+      "dirty": false
+    },
+    "code": {
+      "watch_paths": [
+        "src/analysis/evaluate_grouped_importance.py",
+        "src/common",
+        "src/analysis/urban_params/canonical_grid.py",
+        "src/analysis/grouped_importance.py"
+      ],
+      "files": [
+        {
+          "path": "src/analysis/evaluate_grouped_importance.py",
+          "sha256": "7ef93beee65d9c21fcb85d44d9e754e818d2452399a14d9756fcb63a9eed5b81"
+        },
+        {
+          "path": "src/analysis/grouped_importance.py",
+          "sha256": "f1e8ae4cd363f919a808d66fa4ce58b33b2e3c8bcec171eb5ebf2afd5b622cf8"
+        },
+        {
+          "path": "src/analysis/urban_params/canonical_grid.py",
+          "sha256": "0d75e0d2f7a4fae085c4da9209e6eb57e0adedf5357220a403bb9b84863150f7"
+        },
+        {
+          "path": "src/common/__init__.py",
+          "sha256": "fcafc3f7af68130e9d75ab5f0477e718f8724ef543e0b4665e0e46d0a4001825"
+        },
+        {
+          "path": "src/common/agreement.py",
+          "sha256": "96c5b2db3b577d47fa59ac5cdda3086690d6d410db52eaa35fc70676897903a2"
+        },
+        {
+          "path": "src/common/analysis_dataset.py",
+          "sha256": "15ac6fd62c723d1f79ccfedb6b54668558dbc2c77393b2984b21a72c58ceb4f0"
+        },
+        {
+          "path": "src/common/analysis_plots.py",
+          "sha256": "4004fa79ad1205aad51931e4a47d149b86a8d225c5cedf03dd85a4b3184513d2"
+        },
+        {
+          "path": "src/common/analysis_runs.py",
+          "sha256": "1a0e38a5def99e7a2b7e40e3fcbbe1eff403751e5f585399cbdb7c8edd043e1b"
+        },
+        {
+          "path": "src/common/array_lookup.py",
+          "sha256": "b48824767dfad6e1ef909335d4dbeb240e3d5bd007ef404605a0bca5c065033a"
+        },
+        {
+          "path": "src/common/common_evaluation_repeat.py",
+          "sha256": "2ade0bc640fa99ab604595b5a1f20df2db783f01d20c6ae455f24055e4a79a60"
+        },
+        {
+          "path": "src/common/common_evaluation_set.py",
+          "sha256": "4b7d36698d3b86fa685bca9f6013d44c306f222424a0bc680b96c8add6fc3780"
+        },
+        {
+          "path": "src/common/config.py",
+          "sha256": "ac8caa489c13d1f7657a40ed6c22feaf27dc0ed4156a10de93c7f5e641a4c091"
+        },
+        {
+          "path": "src/common/console.py",
+          "sha256": "71104d1b15e1d4d8822f0f90e8b5d2c4c758792ee6abe81866b2b6d743be9371"
+        },
+        {
+          "path": "src/common/cv_paired_comparison.py",
+          "sha256": "f89c156fb9ea219fc028c9d20e700a7397bfed55e2a745da76a25be8a3553905"
+        },
+        {
+          "path": "src/common/dataset_tables.py",
+          "sha256": "48913bb5cb6e532c34cdbf4d4308795e441f3a5361b624aef87612fd4e14b3cc"
+        },
+        {
+          "path": "src/common/env_file.py",
+          "sha256": "73b3ab00b46f35d63afbc10fa7f5f8e466ef86130b102a49d7f53af40bb7ab98"
+        },
+        {
+          "path": "src/common/esri_lulc_classes.py",
+          "sha256": "2dca114b0aaef0a6c9efdc2bb55d549ae5fd3789168eb39c8bb402b8e32ae085"
+        },
+        {
+          "path": "src/common/evaluation_cells.py",
+          "sha256": "2d6aae87493504ced9a9ab16367af29240c7d7d973c397ffaec39f729edf4866"
+        },
+        {
+          "path": "src/common/evaluation_results.py",
+          "sha256": "8bc0ce10e334a73e917465b38a26e1fe29f0e8d0030022a917b229add48bb33a"
+        },
+        {
+          "path": "src/common/gdal_tools.py",
+          "sha256": "c679dab29478364bf2fb6f01628b6d8b49b7017b7d6965ffa3f62d82b9a1c183"
+        },
+        {
+          "path": "src/common/gee.py",
+          "sha256": "7e82e552a0056f63f5c50c0f2f45fa69a77e209c0091c347d7d4f62de2824ff6"
+        },
+        {
+          "path": "src/common/gee_indices.py",
+          "sha256": "65018d1abcbb55b13958c7f9c4919a141b607329ac40974f58824059ff43f9da"
+        },
+        {
+          "path": "src/common/gee_landsat.py",
+          "sha256": "79b9099ef005c063b10cce9238b5d3b6fbc2667b8cf26ec2becbccbfb635db32"
+        },
+        {
+          "path": "src/common/gee_raster.py",
+          "sha256": "19fbae04a1e5ae00a4d3c1d3ef7888063c5d94accf36616a21f0249f04fefc6a"
+        },
+        {
+          "path": "src/common/gee_scene_export.py",
+          "sha256": "12466c92ee40ef236c08a2920dcdd7d356e4140603434a5df1571df74c05c668"
+        },
+        {
+          "path": "src/common/geo_metadata.py",
+          "sha256": "6baf15d34cfca31986949c4b68624967d6610de1f183ba87524e805a003f0881"
+        },
+        {
+          "path": "src/common/geopackage.py",
+          "sha256": "ec6ac9c7f3cc82c22616e3520e3d6c51b0acf5cbaad5a16889c7d0446dd4bb5e"
+        },
+        {
+          "path": "src/common/glc_fcs30d_classes.py",
+          "sha256": "544adcc9656a006b6a0d2f8a48330deb7b1e6a36d99e2c0647d7558c23c27b2c"
+        },
+        {
+          "path": "src/common/http_fetch.py",
+          "sha256": "3bfa55faaabfb21986a396c7f25e0b87d09966e0c4fcc6daedecae3fe7f0d7a5"
+        },
+        {
+          "path": "src/common/isd_stations.py",
+          "sha256": "ad13e4a572707a793c327a524b73ea55ed32e12457f794a26dd14cd0370621ae"
+        },
+        {
+          "path": "src/common/jrc_gsw_bands.py",
+          "sha256": "ed511bce87ec51d68ad28d0b81bd952cf568c4c4c4d333d1aa0260a1d58133f3"
+        },
+        {
+          "path": "src/common/log_setup.py",
+          "sha256": "c63a6483989bbbaef6e91fdc00dd88e80195044ff2ac1e23ec7922fec0ad9dd1"
+        },
+        {
+          "path": "src/common/lst_emissivity_plan.py",
+          "sha256": "7da684c7b2bd454274af41c3bbdc7c9f171f882214cbfaa03cf53f74c03b038a"
+        },
+        {
+          "path": "src/common/lulc_classes.py",
+          "sha256": "7fec3eead8dc6d4f79bba843e154a6f00e6c9d44313ae922940def69c8b0ac8c"
+        },
+        {
+          "path": "src/common/model_metrics.py",
+          "sha256": "0df25c384203ef29a9ee28864418d7beba9b742523a929231cfd3367df70e237"
+        },
+        {
+          "path": "src/common/paired_stats.py",
+          "sha256": "b2befef86a1d57aef35fc6ced4f4b97dc10a03792af7fe10221d9ae41ff57cd7"
+        },
+        {
+          "path": "src/common/paths.py",
+          "sha256": "a8edf7a7bf83eef99e7752a27ea006c2cdaeb15fbe98f48e9e23c0e727904b1f"
+        },
+        {
+          "path": "src/common/raster_area.py",
+          "sha256": "d618e1e18bbd039853711f3d488b42fa880209942bcb9afefb6be30e2b408f31"
+        },
+        {
+          "path": "src/common/raster_classes.py",
+          "sha256": "210f58e8f5bc267f41a252320c0fca489a2ada1d8d32332a63b6f846fcf3d648"
+        },
+        {
+          "path": "src/common/raster_grid.py",
+          "sha256": "065d07f6db71a435878d93fb09bc04e07439640563ec97a69bfae99d3205d6b5"
+        },
+        {
+          "path": "src/common/raster_stats.py",
+          "sha256": "d852e97ed1664b81586d4fd1cc30427a70a6530d52000f8cac1ab14ec8e4e86e"
+        },
+        {
+          "path": "src/common/regression_models.py",
+          "sha256": "d1a33476a29dd44c8759b2ea3b0d355de7207f774e78910da97eb58f6aabef13"
+        },
+        {
+          "path": "src/common/residual_autocorrelation.py",
+          "sha256": "ff381822f6e11cd4db5f176c2b6124089a7bcc0b47bd075d9c231850ce32ac99"
+        },
+        {
+          "path": "src/common/roi.py",
+          "sha256": "9bdfa87c01aeb3da8465172b32b7c8f8ea86394fdd79b44d09da20b8474b3463"
+        },
+        {
+          "path": "src/common/rq3_defaults.py",
+          "sha256": "aacafbfefc52cdd2b41340868e4ddba1acfa010643304b3760e2a697e204dfae"
+        },
+        {
+          "path": "src/common/rq3_limited.py",
+          "sha256": "a6ffaebe5fb5992df9ddfca2dfafbe6f323cad216a540942bdc38345635683cc"
+        },
+        {
+          "path": "src/common/rq3_satellite_only.py",
+          "sha256": "a1cf7c376ddcc93bb785c020ee45e1a6b979659455d60dc0cd78460cee94dc80"
+        },
+        {
+          "path": "src/common/run_comparison.py",
+          "sha256": "59d9a8cc15807ce67b5bffb08a08973c881aa1cdbfeb90eeb9ff695092ca5532"
+        },
+        {
+          "path": "src/common/run_parameters.py",
+          "sha256": "f65402615ed2bb7f4efaf0d906db7030d1d918d4ab61fd42cbaf0d5636b16a30"
+        },
+        {
+          "path": "src/common/run_summary_tables.py",
+          "sha256": "70fe3dd1dee5c03b59bad98e50826580874ee306ceb8e267468ff22e241dbbbe"
+        },
+        {
+          "path": "src/common/semivariogram.py",
+          "sha256": "5dea1ec80b3eb611b24075ccc5f96236a43947caf1195cb01be2c7b145ce81ea"
+        },
+        {
+          "path": "src/common/shap_report.py",
+          "sha256": "b183e72a076d0760b62b0ab2346ef2b6d61c49c4f0030538591e796a2f6717cc"
+        },
+        {
+          "path": "src/common/spatial_cv.py",
+          "sha256": "84a35bb413179285d217a6410722d9879bff321fbe8aea5cee3604169e30dfd5"
+        },
+        {
+          "path": "src/common/spatial_points.py",
+          "sha256": "ba519494f533202a098bedace04d5ae65f14f1c96d45d4d500f4ef11ca5bf597"
+        },
+        {
+          "path": "src/common/staged_output.py",
+          "sha256": "2b0613bd1ee659d3a3d519c2af874716810305fc7af0ac5905d246e0df385233"
+        },
+        {
+          "path": "src/common/summary.py",
+          "sha256": "fc17b0d1b4782b0d62e4b9d172ad889b0b5cbae70ac5d2193c32f110484b38d3"
+        },
+        {
+          "path": "src/common/survey_gis.py",
+          "sha256": "064d059bf62596fedafae62f8ab5ae7cd8740203ab00881ca32d1ea3ef943484"
+        },
+        {
+          "path": "src/common/water_comparison.py",
+          "sha256": "d094d5f4afcb9ad0a7b68ca30f744ad123b3b5ba102a4aeb74faed36c20aee3a"
+        }
+      ]
+    },
+    "packages": {
+      "numpy": "1.26.4",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.9.0",
+      "shap": "0.48.0",
+      "geopandas": "1.0.1",
+      "rasterio": "1.4.3",
+      "shapely": "2.1.1",
+      "pyproj": "3.7.2",
+      "pyogrio": "0.11.0"
+    },
+    "inputs": [
+      {
+        "path": "data/output/limited/20220906_032358_ex/dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_evaluation_cells_seed42_results.json",
+        "sha256": "b6508f53e480ef34b92f63567e819ce5436f3194338e6bfc935b845b9681b76f"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_ex/dataset_limited_20220906_032358_hanoi_30m_both_bh_mean_wi_none_evaluation_cells_seed42_sample_100000.csv",
+        "sha256": "1e9dda43688e0a1afdcf1ef618406ec718b9775dc2a1a39cef92873af58b62bf"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "90041b8784b35488b43e01012efe7e171fa0f1add8d9e561a4fabe50cfcb3ace"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "64fcf5c766fe941d2416ac65decb50e482cc957c9a93d9c996e8b33cbb848775"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed43/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "4ec60ebd51072b4622c3bffae657568c015d2654e823c8c123e1f06d39074623"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed44/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "d7fce4b157135097d7fe403b84a815c7d035735613a6ef82ca02d0b62092b2f8"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed45/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "8bc602395327de3da0b173264cedd66059678a0c2c7a4c4437e8ccf38678a224"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed46/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "ae8ddc8fafeb9ebce625434f77213ec6c54737e7e6ac075d9559a3abaf5eab14"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed47/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "9c6264dbf768b2825be899ed88e7226d5f499663becb5610db974cf799d4ed79"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed48/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "ea6829a540ae4141b756cc8995fd9a1bebe41b3f84be68f04f2c38c444a725bd"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed49/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "994d22aa623b90c23655e4b7a3e4fad44ed25f2f560baf9e2a1e4eef6f1eb6c0"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed50/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_results.json",
+        "sha256": "9b7e50842fbf3d89d140e4778bbd6cbf92ba5eb787bdb0408ddaa3db13791724"
+      },
+      {
+        "path": "data/output/limited/20220906_032358_rq2_scale_seeds/seed51/dataset_limited_masksurvey_20220906_032358_hanoi_90m_both_bh_mean_wi_none_area_survey_sample_100000.csv",
+        "sha256": "54c95c5286ddde37f6d808518619beed6590e55b77a38ed35ae135128a6e8235"
+      }
+    ]
+  }
+}

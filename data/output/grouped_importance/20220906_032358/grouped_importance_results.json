@@ -1094,18 +1094,18 @@
       ]
     }
   ],
-  "note": "グループをまたぐ相関は残るため、Permutation 重要度と SHAP は実際には現れない値の組み合わせをグループの間で含みうる。グループの変数の数は揃っていない。shap_sum_of_mean_abs は変数ごとの平均絶対 SHAP の単純合計で、shap_mean_abs_of_sum の上限に当たる。permutation_std は並べ替えの反復の間の標準偏差で、標本やシードによるばらつきではない。",
+  "note": "並べ替えで実際には現れない値の組み合わせができる問題は、グループの Permutation 重要度ではグループ内で避けられるが、グループの間では残る。SHAP は変数ごとに計算してから足すため、グループ内でも残る。グループの変数の数は揃っていない。shap_sum_of_mean_abs は変数ごとの平均絶対 SHAP の単純合計で、shap_mean_abs_of_sum の上限に当たる。permutation_std は並べ替えの反復の間の標準偏差で、標本やシードによるばらつきではない。",
   "outputs": {
     "groups_csv": "data/output/grouped_importance/20220906_032358/grouped_importance_groups.csv",
     "features_csv": "data/output/grouped_importance/20220906_032358/grouped_importance_features.csv"
   },
   "provenance": {
     "script": "src.analysis.evaluate_grouped_importance",
-    "executed_at": "2026-12-21T06:04:01.919503+00:00",
+    "executed_at": "2026-12-21T06:46:14.557586+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "83147ee757ccbccf7cedb6771b086f0409a51468",
+      "commit": "db0c576f8174d65c04702e515bc066d3032b445a",
       "dirty": false
     },
     "code": {
@@ -1118,11 +1118,11 @@
       "files": [
         {
           "path": "src/analysis/evaluate_grouped_importance.py",
-          "sha256": "7ef93beee65d9c21fcb85d44d9e754e818d2452399a14d9756fcb63a9eed5b81"
+          "sha256": "6ac7bff2c37f3dd59e6630e074c3c688d34afebd811d0e7ee8f633a2474f9861"
         },
         {
           "path": "src/analysis/grouped_importance.py",
-          "sha256": "f1e8ae4cd363f919a808d66fa4ce58b33b2e3c8bcec171eb5ebf2afd5b622cf8"
+          "sha256": "345d518b7377038bd331ec918273fb633e903001e52e9b447acf33814fc7e124"
         },
         {
           "path": "src/analysis/urban_params/canonical_grid.py",

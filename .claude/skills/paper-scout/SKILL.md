@@ -62,7 +62,7 @@ python -m src.literature.paper_scout \
 
 ### Step 4: /add-paper への導線
 
-- ユーザーが精読したい候補を選んだら、claude.ai（Claude Projects）での精読 → 構造化要約生成 → [/add-paper](../add-paper/SKILL.md) での登録、という既存フローにつなぐ。
+- ユーザーが精読したい候補を選んだら、原典 PDF を用意して [/add-paper](../add-paper/SKILL.md) での登録につなぐ（構造化要約は `/add-paper` が原典から作成する。claude.ai 等で作った下書きはそのまま採用されない）。
 - 本スキルは登録を行わない。DOI を /add-paper に渡せば書誌照合（Crossref）から登録まで進められる。
 
 ## 月次自動実行モード

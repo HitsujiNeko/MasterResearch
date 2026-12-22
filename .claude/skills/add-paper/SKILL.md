@@ -77,7 +77,7 @@ curl -sS -f --connect-timeout 5 --max-time 20 --retry 3 --retry-delay 1 \
 
 ### Step 2: S番号の採番・要約ファイルの作成
 
-1. `docs/04_archive/02_structured_summaries/` の既存ファイル名（`S{番号}_{著者}_{年}.md`）から最大番号を取得し、次の番号を採番する
+1. `docs/04_archive/02_structured_summaries/` の既存ファイル名（`S{番号}_{著者}_{年}.md`）から最大番号を**数値として**取得し（文字列の並びでは S9 が S18 より後になるため）、次の番号を採番する
 2. `S{番号}_{筆頭著者姓}_{出版年}.md` として要約ファイルを作成する（例: `S9_Zhang_2023.md`）
    - 著者姓は英字表記・特殊文字は除去（例: Onačillová → Onacillova）
 3. テンプレートのセクション構成をすべて含める。空欄になるセクションは削除せず「該当なし」「未確認」と記載する
@@ -127,7 +127,7 @@ curl -sS -f --connect-timeout 5 --max-time 20 --retry 3 --retry-delay 1 \
 以下の記載箇所をすべて更新する（更新漏れがドキュメント整合性チェックで検出される）:
 
 1. `docs/README.md`
-   - 「先行研究一覧（S1-S8）」の一覧に追加（範囲表記 S1-S8 も S1-S{新番号} に更新）
+   - 「先行研究一覧（S1-S{現在の最大番号}）」の一覧に追加（見出しの範囲表記も S1-S{新番号} に更新）
    - 「構造化要約（現存ファイル）」のリンクリストに追加
 2. `docs/04_archive/README.md`
    - ディレクトリ構造図の `02_structured_summaries/` の記載を更新

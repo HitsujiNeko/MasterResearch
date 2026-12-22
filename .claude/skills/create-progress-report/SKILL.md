@@ -36,7 +36,8 @@ description: "個別ゼミ向け進捗報告パワポを自動生成する。Git
 2. **commit 履歴の収集（作業内容の補足）**:
 
    ```bash
-   git log --since="3 weeks ago" --date=short --pretty=format:"%h %ad %s" main
+   git fetch origin main   # 作業ツリーは変えない。手元の main は /task-done まで進まないため
+   git log --since="3 weeks ago" --date=short --pretty=format:"%h %ad %s" origin/main
    ```
 
 3. **報告履歴ログとの突き合わせ**: `.github/progress_report_history.json` を読み、前回までに報告済みの Issue 番号を確認する

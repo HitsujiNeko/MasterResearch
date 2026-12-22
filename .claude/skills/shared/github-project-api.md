@@ -51,8 +51,8 @@ Claude Code on the web などクラウドのセッションでは、GitHub の *
 - **Issue の読み書きは REST で行う**（本文は上記と同じく一時ファイルから渡す）
 
   ```bash
-  gh api "repos/HitsujiNeko/MasterResearch/issues?state=open&labels={ラベル}&per_page=100"   # 一覧（PR も混ざるため pull_request キーのあるものを除く）
-  gh api repos/HitsujiNeko/MasterResearch/issues -F title="..." -F body=@{一時ファイル} -f "labels[]={ラベル}"   # 起票
+  gh api --paginate "repos/HitsujiNeko/MasterResearch/issues?state=open&labels={ラベル}&per_page=100"   # 一覧（PR も混ざるため pull_request キーのあるものを除く）
+  gh api repos/HitsujiNeko/MasterResearch/issues -f title="..." -F body=@{一時ファイル} -f "labels[]={ラベル}"   # 起票
   gh api repos/HitsujiNeko/MasterResearch/issues/{番号}/comments -F body=@{一時ファイル}   # コメント
   gh api -X PATCH repos/HitsujiNeko/MasterResearch/issues/{番号} -f state=closed -f state_reason=completed   # クローズ
   ```

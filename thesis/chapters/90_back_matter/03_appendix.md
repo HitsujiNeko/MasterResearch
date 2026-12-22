@@ -4,6 +4,7 @@
 依拠する正本:
   - docs/03_results/spatial_cv_design_results.md @ a07e77c7b2
   - docs/03_results/rq2_scale_area_results.md @ 1a94173bde
+  - docs/03_results/grouped_importance_results.md @ a08f486671
   - docs/02_methods/observation_selection.md @ 1595d805ba
   - docs/03_results/observation_comparison_results.md @ 30a5813bb0
   - docs/02_methods/thesis_writing_guide.md @ 032212ce83
@@ -35,6 +36,8 @@
 |----------------------------------|------------------------------------|--------------|
 | 4.2 節・4.3 節（通常の分析） | 各シナリオ・各条件の有効セル | 42 |
 | 4.3.5 項（乱数シードの反復） | 都心部の各解像度の有効セル | 42〜51 |
+| 4.3.5 項（グループ単位の重要度．30 m・全域） | 共通評価セル（30 m・全域） | 42 |
+| 4.3.5 項（グループ単位の重要度．90 m・都心部） | 都心部の 90 m の有効セル | 42〜51 |
 | 4.2.1 項（13,500 m のブロック） | 共通評価セル（30 m・全域） | 42・43 |
 | 4.4 節（RQ3） | 共通評価セル（30 m・全域と都心部） | 42〜61 |
 | 4.5.1 項（放射率） | 共通評価セル（30 m・全域） | 42 |

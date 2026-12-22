@@ -38,6 +38,8 @@ data/output/satellite_only/*/*_dataset.csv
 data/output/satellite_only/*/*_sample_*.csv
 data/output/satellite_only_cellbased/*/*_sample_*.csv
 data/output/limited/*/*_sample_*.csv
+# 比較用の観測（20241130_032336）を元の格子で作り直す前に退避した、旧格子の版の標本 CSV
+data/output/samples_legacy_epsg4326/
 # RQ2 のシードを変えた反復（seed{S}/ の2階層下）。結果 JSON と CSV（fold・SHAP・
 # 重要度・相関）だけを追跡し、サンプル CSV と図は追跡しない（図はシード42の本体にある）
 data/output/satellite_only_cellbased/*_rq2_scale_seeds/*/*_sample_*.csv

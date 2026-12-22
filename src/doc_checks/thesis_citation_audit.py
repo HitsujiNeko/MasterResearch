@@ -8,7 +8,7 @@
 
 - 突き合わせ（既定）: 本文から引用を拾い、確認表と比べて、未確認の引用・本文にあって
   表に無い引用（新規）・表にあって本文から消えた引用（削除）を一覧にする。結果は
-  警告として表示し、終了コードは 0（確認表を読めないときは 2）
+  標準出力に要確認の一覧として出し、終了コードは 0（確認表を読めないときは 2）
 - 下書き（`--draft {章のディレクトリ名}`）: 確認表がまだ無い章について、本文側の列を
   埋めた表の下書きを書き出す。既に表があるときは上書きせずに中止する
 
@@ -97,6 +97,8 @@ _SENTENCE_END = "．"
 _OPEN_BRACKETS = "（(「『"
 _CLOSE_BRACKETS = "）)」』"
 _WHITESPACE_PATTERN = re.compile(r"\s+")
+# 段落として数えない行（図・数式の行と、表のキャプション「: … {#tbl:…}」）
+_NON_PARAGRAPH_PATTERN = re.compile(r"^\s*(!\[|\$\$|:\s)")
 # 表のセル区切り（`\|` はセルの中の文字として扱う）
 _CELL_SPLIT_PATTERN = re.compile(r"(?<!\\)\|")
 
@@ -154,8 +156,9 @@ class AuditResult:
 
     @property
     def confirmed_count(self) -> int:
-        """確認済みの行の数。"""
-        return sum(1 for row in self.rows if row.confirmed)
+        """本文と対応した行のうち確認済みの数（本文から消えた行は数えない）。"""
+        deleted_ids = {id(row) for row in self.deleted}
+        return sum(1 for row in self.rows if row.confirmed and id(row) not in deleted_ids)
 
 
 def normalize_sentence(sentence: str) -> str:
@@ -290,7 +293,8 @@ def extract_occurrences(
     """節ファイルから引用を拾う。
 
     本文の場所は、直前の見出しの番号と、その見出しの下で数えた段落の番号で表す。段落は
-    空行でない本文の行を 1 つずつ数える（箇条書きの 1 項目も 1 段落と数える）。表の中の
+    空行でない本文の行を 1 つずつ数える（箇条書きの 1 項目も 1 段落と数え、表・図・数式の
+    行と表のキャプションは数えない）。表の中の
     引用は「表『行の見出し』の行」と表し、文の代わりに「行の見出し: 引用を含む句」を使う。
     角括弧の外の引用キー（`@S7 によれば`）は拾わず、警告する。
 
@@ -326,7 +330,7 @@ def extract_occurrences(
         is_table = masked.lstrip().startswith("|")
         if is_table and _TABLE_SEPARATOR_PATTERN.match(masked.strip()):
             continue
-        if not is_table:
+        if not is_table and not _NON_PARAGRAPH_PATTERN.match(masked):
             paragraph += 1
 
         spans = [] if is_table else _sentence_spans(original)
@@ -428,7 +432,14 @@ def parse_audit_table(table_path: Path) -> list[AuditRow]:
             break
         if _TABLE_SEPARATOR_PATTERN.match(line.strip()):
             continue
-        cells = dict(zip(header, _split_cells(line), strict=False))
+        values = _split_cells(line)
+        if len(values) != len(header):
+            logger.warning(
+                "確認表の列の数が見出しと違います（セルの中の | は \\| と書く）: %s: %s",
+                table_path,
+                line.strip()[:60],
+            )
+        cells = dict(zip(header, values, strict=False))
         rows.append(
             AuditRow(
                 number=cells.get(COLUMN_NUMBER, ""),
@@ -649,13 +660,15 @@ def render_draft_table(
         "- 本文側の列（引用キー・本文の場所・本文で引用した文）は "
         "`python -m src.doc_checks.thesis_citation_audit --draft` で本文から作った．"
         "本文の場所の段落は，見出しの下で空行でない本文の行を数えている"
-        "（箇条書きの 1 項目も 1 段落と数える）．太字の印は突き合わせに使うため消さない",
+        "（箇条書きの 1 項目も 1 段落と数え，表・図・数式の行と表のキャプションは数えない）．"
+        "太字の印は突き合わせに使うため消さない",
         "- 原典側の列（原典のページ・原典の中の場所・原典の根拠の一節）は原典 PDF を見て埋める．"
         "場所は行番号ではなく「段落と書き出しの数語」で示す．根拠の一節は短く引き，長い抜粋は書かない",
         f"- 確認済みは研究者が原本で確かめたら「{'」「'.join(sorted(CONFIRMED_MARKS))}」"
         "のいずれかを書く．根拠が見つからない・本文と食い違う引用は「印・メモ」に書く",
         "- 本文を直したら `python -m src.doc_checks.thesis_citation_audit` で"
-        "未確認・新規・削除の引用を出し，表に反映する（新規の行は貼り付けられる形で表示される）",
+        "未確認・新規・削除の引用を出し，表に反映する（新規の行は表の 1 行の形で表示されるので，"
+        "先頭の空白と末尾の「← ファイル:行」を除いて貼る）",
         "",
         "## 文献一覧",
         "",

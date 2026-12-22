@@ -283,3 +283,44 @@ def test_parse_extra_bib_reads_entries_and_skips_comments() -> None:
         "jma_faq": ("気象庁 (参照 2026-12-03)", "よくある質問", "extra.bib"),
         "gee": ("Gorelick et al. (2017)", "Google Earth Engine", "extra.bib"),
     }
+
+
+def test_figure_equation_and_caption_lines_are_not_paragraphs(tmp_path: Path) -> None:
+    """図・数式の行と表のキャプションは段落として数えない。"""
+    _make_chapter(
+        tmp_path,
+        "## 3.1　方法\n\n$$ a = b $$ {#eq:a}\n\n![図](f.png){#fig:f}\n\n"
+        ": 表の題 {#tbl:t}\n\n係数は既往研究に従う[@S1]．\n",
+    )
+
+    assert _summary(tmp_path) == [("S1", "3.1 第1段落")]
+
+
+def test_row_with_wrong_column_count_is_warned(tmp_path: Path, caplog) -> None:
+    """列の数が見出しと違う行（セルの中の | の書き忘れ）は警告する。"""
+    table_path = tmp_path / "table.md"
+    _write(
+        table_path,
+        "| 引用キー | 本文で引用した文 | 確認済み |\n|---|---|---|\n| `S1` | A | B[@S1]． | 済 |\n",
+    )
+
+    rows = parse_audit_table(table_path)
+
+    assert rows[0].confirmed is False
+    assert "列の数" in caplog.text
+
+
+def test_confirmed_count_excludes_deleted_rows(tmp_path: Path) -> None:
+    """本文から消えた確認済みの行は確認済みの数に入れない。"""
+    _make_chapter(tmp_path, "## 1.1　背景\n\n言い直した文である[@S7]．\n")
+    table = (
+        "| No | 引用キー | 本文の場所 | 本文で引用した文 | 確認済み |\n"
+        "|---|---|---|---|---|\n"
+        "| 1 | `S7` | 1.1 第1段落 | 元の文である**[@S7]**． | 済 |\n"
+    )
+    _write(tmp_path / "thesis" / "citation_checks" / "01_intro.md", table)
+
+    result = audit_chapter("01_intro", tmp_path)
+
+    assert result.confirmed_count == 0
+    assert len(result.deleted) == 1

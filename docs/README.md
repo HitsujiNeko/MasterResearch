@@ -1,6 +1,6 @@
 # 📚 研究ドキュメント管理
 
-**最終更新**: 2026-12-21  
+**最終更新**: 2026-12-22  
 **管理方針**: Single Source of Truth - docs配下のファイル一覧は本README「全ドキュメントカタログ」に一本化する（変更の経緯は `git log --follow docs/README.md` で確認）
 
 > **このドキュメントの役割**  
@@ -288,7 +288,7 @@ MasterResearch/
 | ディレクトリ | 正本ドキュメント |
 |------------|----------------|
 | `.claude/skills/` | [skill_operation_rules.md](02_methods/skill_operation_rules.md) |
-| `.github/`（タスク管理） | [task-workflow.md](../.github/task-workflow.md) / [parallel-workflow.md](../.github/parallel-workflow.md) / [scheduled-tasks.md](../.github/scheduled-tasks.md)（定期実行） |
+| `.github/`（タスク管理） | [task-workflow.md](../.github/task-workflow.md) / [parallel-workflow.md](../.github/parallel-workflow.md) / [scheduled-tasks.md](../.github/scheduled-tasks.md)（定期実行） / [unattended-workflow.md](../.github/unattended-workflow.md)（クラウド・無人実行） |
 | `src/`・`tests/` | [CodingRule.md](02_methods/CodingRule.md)・`02_methods/` の各仕様書 |
 | `data/` | [data_management_guide.md](02_methods/data_management_guide.md) |
 | `qgis/` | [qgis_operation_guidelines.md](02_methods/qgis_operation_guidelines.md) / [qgis_data_acquisition_artifacts.md](02_methods/qgis_data_acquisition_artifacts.md)（スタイル成果物）/ [qgis_mcp_usage_guide.md](02_methods/qgis_mcp_usage_guide.md) |

@@ -21,7 +21,7 @@ GitHub Issues をタスク管理の正本とし、タスクの実行ライフサ
 | `/coderabbit {PR番号}` | CodeRabbit レビューの起動状態の確認（未起動なら承認を得て手動起動）・分類・対応・返信（区分 R の PR が対象） |
 | `/task-done` | マージ後処理（main復帰・ブランチ削除・完了記録） |
 
-> **環境に関する注記**: コマンド例は bash で記載する。ローカル Windows では PowerShell に読み替える。`gh` CLI が使えないリモート環境（Claude Code on the web 等）では GitHub MCP ツールで同等の操作を行う。
+> **環境に関する注記**: コマンド例は bash で記載する。ローカル Windows では PowerShell に読み替える。`gh` CLI が使えないリモート環境（Claude Code on the web 等）では GitHub MCP ツールで同等の操作を行う。クラウドのセッションでできないこと（`gh` の GraphQL が拒否される等）と、ユーザー不在時の承認ゲートの代わりの扱いは [unattended-workflow.md](./unattended-workflow.md) を参照する。
 
 ---
 

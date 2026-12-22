@@ -1,0 +1,40 @@
+name: Change category
+
+# PR 本文の「変更区分」欄（確定済みの区分）と差分パスを照合する。/create-pr の照合と同じ
+# scripts/change_category.py --expect を使い、/create-pr を通らずに作った PR（クラウドの
+# タスク・手作業）でも区分の取り違えに気付けるようにする。定義は .github/task-workflow.md
+# 本文だけを直したときも照合し直せるよう edited を含める。lint・テストまで動かさないため、
+# ci.yml とは別のワークフローにしている
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  change-category:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: 変更区分と差分パスの照合
+        env:
+          # 本文は信頼できない入力のため、式展開で run に埋め込まず環境変数で渡す
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          checked="$(printf '%s\n' "$PR_BODY" | tr -d '\r' | grep -oE '^- \[[xX]\] [RSD]:' | grep -oE '[RSD]:' | tr -d ':' || true)"
+          count="$(printf '%s' "$checked" | grep -c . || true)"
+          if [ "$count" != "1" ]; then
+            echo "::error::PR 本文の「変更区分」欄で R・S・D のいずれか 1 つだけをチェックしてください（現在 ${count} 個）"
+            exit 1
+          fi
+          echo "確定済みの区分: $checked"
+          python scripts/change_category.py --base "origin/$BASE_REF" --expect "$checked"

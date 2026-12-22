@@ -53,6 +53,7 @@
 
 **hook の前提と既知の限界**:
 
+- ローカルの変更を戻せない形で消す git 操作も拒否する: `git checkout -f`／`-B`・作業ツリー全体を指す `git checkout .`／`git checkout -- .`／`git restore .`（`--staged` だけの取り消しは許可）、`git switch -f`／`--discard-changes`／`-C`、`git stash clear`／`drop`、`git worktree remove --force`、`main`・`master` を対象にした `git branch -f`／`-D`／`-M`（テストは `tests/claude_hooks/test_guard_local_discard.py`）。ファイルを名指しした `git checkout -- <file>`・`git restore <file>` と、作業ブランチの `git branch -D` は許可する。`rm -rf` など git 以外のコマンドによる削除は対象外
 - Python の探索順は、環境変数 `CLAUDE_GUARD_PYTHON` → PATH 上の `python3`・`python`（Microsoft Store の仮エイリアス `WindowsApps` を除く）である。ローカル Windows では Bash ツールの PATH に Python が無いため、`.claude/settings.local.json` の `env` に `CLAUDE_GUARD_PYTHON`（conda 環境の `python.exe`）を設定する。Python を実行できない場合は危険語の有無による粗い判定で拒否側に倒すため、`echo "git push --force"` のような無害なコマンドも拒否しうる
 - 静的に判定できない単純コマンド（変数展開を含む git push・インタプリタのコード等）は、そのコマンド自身・同じコマンド内の代入・パイプの接続元（改行・グループをまたぐ場合を含む）に危険語の組があれば拒否する。Python のコード本文に危険語を書くだけでも拒否されるため、その場合はファイルに書き出してから実行する
 - `bash` 自体を起動できない場合や hook のタイムアウト（10 秒）では、Claude Code の仕様上ツールの実行は止まらない

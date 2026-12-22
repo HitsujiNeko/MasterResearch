@@ -1320,6 +1320,188 @@ def _check_reset(args: list[Word]) -> str | None:
     return None
 
 
+# 作業ツリー全体を指すパス指定（git checkout . / git restore :/ 等）
+_WHOLE_TREE_PATHSPECS = {".", "./", ":/", ":", "*", ":/*"}
+# 保護するブランチ名（強制的な付け替え・削除の対象にさせない）
+_PROTECTED_BRANCHES = {"main", "master"}
+
+
+def _split_options(
+    args: list[Word], value_letters: str = "", value_names: tuple[str, ...] = ()
+) -> tuple[str, list[str], list[str]]:
+    """引数を短縮オプション・長いオプション・位置引数に分ける（``--`` 以降はすべて位置引数）。
+
+    値を続けて書く短縮オプション（``-bfeature``・``-sHEAD``）の値は、オプションの文字として
+    扱わない（ブランチ名に含まれる ``f`` を ``-f`` と取り違えないため）。
+
+    Args:
+        args: サブコマンドより後ろの語。
+        value_letters: 値を取る短縮オプションの文字。
+        value_names: 次の語を値として取る長いオプション（``--`` つき）。
+
+    Returns:
+        (短縮オプションの文字をつないだ文字列, 長いオプションの列, 位置引数の列)。
+    """
+    letters = ""
+    long_options: list[str] = []
+    positional: list[str] = []
+    ended = False
+    skip_next = False
+    for w in args:
+        t = w.text
+        if skip_next:
+            skip_next = False
+        elif ended:
+            positional.append(t)
+        elif t == "--":
+            ended = True
+        elif t.startswith("--"):
+            long_options.append(t)
+            skip_next = t in value_names
+        elif t.startswith("-") and len(t) > 1:
+            found, skip_next = _short_letters(t, value_letters)
+            letters += found
+            # 値を取る文字そのものも、指定されたことが分かるよう残す
+            letters += t[1 + len(found) : 2 + len(found)]
+        else:
+            positional.append(t)
+    return letters, long_options, positional
+
+
+def _has_long(options: list[str], *names: str) -> bool:
+    """長いオプション（省略形を含む）のいずれかが含まれるか。
+
+    Args:
+        options: 長いオプションの列。
+        names: 探すオプション名（``--`` なし）。
+
+    Returns:
+        含まれれば True。
+    """
+    return any(_abbrev_of(_long_name(o), *names) for o in options)
+
+
+def _check_checkout(args: list[Word]) -> str | None:
+    """作業ツリーの変更を破棄する git checkout を検出する。
+
+    ``git checkout -f``、既存ブランチを付け替える ``git checkout -B``、作業ツリー全体を指す
+    ``git checkout .`` ``git checkout -- .`` を拒否する。
+    ブランチの切り替えや、ファイルを名指しした復元は対象外。
+
+    Args:
+        args: ``checkout`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    letters, options, positional = _split_options(args, "bB", ("--orphan", "--conflict"))
+    if "f" in letters or _has_long(options, "force"):
+        return "git checkout --force による変更の破棄"
+    if "B" in letters:
+        return "git checkout -B による既存ブランチの付け替え"
+    if any(p in _WHOLE_TREE_PATHSPECS for p in positional):
+        return "git checkout による作業ツリー全体の変更の破棄"
+    return None
+
+
+def _check_restore(args: list[Word]) -> str | None:
+    """作業ツリー全体の変更を破棄する git restore を検出する。
+
+    ``--staged`` だけ（ステージの取り消し）は作業ツリーを変えないため対象外。
+
+    Args:
+        args: ``restore`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    letters, options, positional = _split_options(args, "s", ("--source",))
+    staged = "S" in letters or _has_long(options, "staged")
+    worktree = "W" in letters or _has_long(options, "worktree")
+    if staged and not worktree:
+        return None
+    if any(p in _WHOLE_TREE_PATHSPECS for p in positional):
+        return "git restore による作業ツリー全体の変更の破棄"
+    return None
+
+
+def _check_switch(args: list[Word]) -> str | None:
+    """変更を破棄する、または既存ブランチを付け替える git switch を検出する。
+
+    Args:
+        args: ``switch`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    letters, options, _ = _split_options(args, "cC", ("--create", "--orphan", "--conflict"))
+    if "f" in letters or _has_long(options, "force", "discard-changes"):
+        return "git switch --discard-changes による変更の破棄"
+    if "C" in letters or _has_long(options, "force-create"):
+        return "git switch -C による既存ブランチの付け替え"
+    return None
+
+
+def _check_stash(args: list[Word]) -> str | None:
+    """退避した変更を消す git stash clear / drop を検出する。
+
+    Args:
+        args: ``stash`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    _, _, positional = _split_options(args, "m", ("--message",))
+    if positional[:1] in (["clear"], ["drop"]):
+        return f"git stash {positional[0]} による退避した変更の削除"
+    return None
+
+
+def _check_worktree(args: list[Word]) -> str | None:
+    """未コミットの変更ごと消す git worktree remove --force を検出する。
+
+    Args:
+        args: ``worktree`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    letters, options, positional = _split_options(args)
+    if positional[:1] == ["remove"] and ("f" in letters or _has_long(options, "force")):
+        return "git worktree remove --force による未コミットの変更の削除"
+    return None
+
+
+def _check_branch(args: list[Word]) -> str | None:
+    """main・master の強制的な付け替え・削除・改名を検出する。
+
+    作業ブランチの ``git branch -D`` はマージ後処理で使うため対象外とする。
+
+    Args:
+        args: ``branch`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    letters, options, positional = _split_options(args, "u", ("--set-upstream-to", "--contains"))
+    forceful = any(c in letters for c in "fDdMm") or _has_long(options, "force", "delete", "move")
+    targets = [p for p in positional if p in _PROTECTED_BRANCHES]
+    if forceful and targets:
+        return f"git branch による {targets[0]} の付け替え・削除・改名"
+    return None
+
+
+# ローカルの変更を破棄する操作の検査（リモート・履歴に関わる操作は _GIT_SUBCOMMAND_CHECKS）
+_GIT_LOCAL_DISCARD_CHECKS = {
+    "checkout": _check_checkout,
+    "restore": _check_restore,
+    "switch": _check_switch,
+    "stash": _check_stash,
+    "worktree": _check_worktree,
+    "branch": _check_branch,
+}
+
+
 def _check_clean(args: list[Word]) -> str | None:
     """git clean の実削除を検出する（-n / --dry-run を含む場合は許可）。
 
@@ -1457,7 +1639,8 @@ def _check_git(
             break
     if i >= len(args):
         return None
-    check = _GIT_SUBCOMMAND_CHECKS.get(args[i].text)
+    subcommand = args[i].text
+    check = _GIT_SUBCOMMAND_CHECKS.get(subcommand) or _GIT_LOCAL_DISCARD_CHECKS.get(subcommand)
     # サブコマンド自体、または検査対象のサブコマンドの引数が変数で決まる場合は静的に判定できない
     # （commit -m "$(…)" 等の無関係な展開は対象外とし、メッセージ中の語での誤検知を避ける）
     if args[i].has_expansion or (check and any(w.has_expansion for w in args[i + 1 :])):

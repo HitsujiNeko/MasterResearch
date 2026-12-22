@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -141,11 +142,18 @@ def verify_reproduction(
             raise ValueError(
                 f"{family} の項目が一致しません: {sorted(set(values) ^ set(reproduced[family]))}"
             )
-        differences[family] = max(
-            abs(float(reproduced[family][name]) - float(value)) for name, value in values.items()
+        pairs = [(float(reproduced[family][name]), float(value)) for name, value in values.items()]
+        # max は NaN を含む比較を偽として扱い、有限の値の後ろにある NaN を読み飛ばす。
+        # 差を集計する前に、項目ごとに両方の値が有限であることを確かめる
+        not_finite = sorted(
+            name
+            for name, (new, old) in zip(values, pairs, strict=True)
+            if not (math.isfinite(new) and math.isfinite(old))
         )
-        # NaN との比較は常に偽になるため、「範囲内でない」ことを条件にする
-        if not differences[family] <= REPRODUCTION_TOLERANCE:
+        if not_finite:
+            raise ValueError(f"{family} に有限でない値があります: {not_finite}")
+        differences[family] = max(abs(new - old) for new, old in pairs)
+        if differences[family] > REPRODUCTION_TOLERANCE:
             raise ValueError(
                 f"{family} が既存の結果と一致しません（絶対差の最大 {differences[family]:.3g}、"
                 f"許容 {REPRODUCTION_TOLERANCE}）。標本 CSV とパッケージの版を確認してください。"

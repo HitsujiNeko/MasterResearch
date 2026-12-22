@@ -200,10 +200,19 @@ def test_load_sample_rejects_missing_values(tmp_path):
         target.load_sample({"features": ["NDBI"], "sample_path": str(path), "sample_size": 2})
 
 
-def test_verify_reproduction_rejects_nan():
-    """学習し直した値が NaN の場合も一致しないとみなす。"""
-    with pytest.raises(ValueError, match="一致しません"):
-        target.verify_reproduction({"metrics": {"r2": 0.5}}, {"metrics": {"r2": float("nan")}})
+@pytest.mark.parametrize(
+    ("recorded", "reproduced", "name"),
+    [
+        ({"r2": 0.5}, {"r2": float("nan")}, "r2"),
+        # 有限の値の後ろの NaN は、max だけでは読み飛ばされる
+        ({"r2": 0.5, "rmse": 1.0}, {"r2": 0.5, "rmse": float("nan")}, "rmse"),
+        ({"r2": 0.5, "rmse": float("inf")}, {"r2": 0.5, "rmse": 1.0}, "rmse"),
+    ],
+)
+def test_verify_reproduction_rejects_non_finite(recorded, reproduced, name):
+    """記録・学習し直した値のどちらかが有限でなければ、項目の順によらず止める。"""
+    with pytest.raises(ValueError, match=f"有限でない値があります: \\['{name}'\\]"):
+        target.verify_reproduction({"metrics": recorded}, {"metrics": reproduced})
 
 
 def test_rejects_duplicated_run_before_evaluation(run_paths, tmp_path, monkeypatch):

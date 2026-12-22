@@ -1,6 +1,6 @@
 # Setup
 
-**最終更新**: 2026-11-28  
+**最終更新**: 2026-12-22  
 **関連ドキュメント**: [README.md](README.md), [setup/qgis_mcp_setup.md](setup/qgis_mcp_setup.md), [../.github/task-workflow.md](../.github/task-workflow.md)  
 **対象**: このリポジトリを新しい端末で再現可能にセットアップする人
 
@@ -335,35 +335,42 @@ markdownlint-cli2 の版は `.github/workflows/ci.yml` を正本とする。版�
 
 ## 13. リモートセッション（Claude Code on the web）
 
-Claude Code on the web のクラウドセッションには Python 3.x（pip / pytest / ruff 含む）が標準でプリインストールされているが、
+Claude Code on the web のクラウドセッションには Python（pip 含む）がプリインストールされているが、
 本プロジェクト固有の依存（geopandas・fiona・rasterio・pyproj・shapely・earthengine-api 等）は含まれない。
+また標準の `python3` は 3.13 のことがあり、`requirements.txt` がピンする numpy 1.26 には 3.13 用のホイールがない。
 このため `.claude/settings.json` の **SessionStart hook** から [`scripts/install_pkgs.sh`](../scripts/install_pkgs.sh) を実行し、
-クラウドセッション起動時にのみ依存を導入する。
+クラウドセッション起動時にのみ、CI と同じ Python 3.11 の仮想環境（`.venv/`）へ依存を導入する。
 
 ### 13.1 仕組み
 
 - `SessionStart` hook はセッション開始・resume のたびに実行される（Claude Code 起動後、リポジトリのクローンが確定した状態で走る）
 - `scripts/install_pkgs.sh` は環境変数 `CLAUDE_CODE_REMOTE` が `"true"` の場合のみ処理を行う。ローカル（Windows + Conda）では即座に `exit 0` し、何もしない
-- 主要パッケージが import 可能な場合はインストールをスキップし、起動レイテンシを抑える
-- 未導入の場合のみ `pip install -r requirements.txt pytest` を実行する
+- `python3.11` があればそれで `.venv/` を作る（なければ標準の `python3`）。`uv` があれば `uv` で、なければ `venv` と `pip` で導入する
+- 導入するのは `requirements.txt`・`pytest`・`ruff`（CI と同じ 0.16.0）
+- `requirements.txt` のハッシュを `.venv/.requirements.sha256` に記録し、変わっていなければ導入を省く（起動レイテンシを抑える）
+- `pip` の出力は `.venv/install.log` に書き、標準出力には要約 1 行だけを出す（SessionStart hook の標準出力はセッションのコンテキストに入るため）
+- `CLAUDE_ENV_FILE` に `.venv/bin` を `PATH` へ足す行を書き、以降の Bash で `python`・`pytest`・`ruff` が `.venv` のものになる
+- 導入に失敗してもセッションの開始は止めない。ログの末尾を標準エラーに出す
 
 依存リストは CI（[12章](#12-cigithub-actions)）と同じ `requirements.txt` を参照するため、二重管理にならない。
 
 ### 13.2 動作確認
 
 Claude Code on the web で新規セッションを開始すると自動的に hook が実行される。手動での設定は不要。
-セッション内で以下を実行し、テストが通ることを確認する。
+セッション内で以下を実行し、テストが通ることを確認する（`PATH` に載っていない場合は `.venv/bin/python -m pytest tests/`）。
 
 ```bash
+python --version   # 3.11 系であること
 pytest tests/
 ```
 
 ### 13.3 注意点
 
 - hook はリポジトリにコミットされているため、環境を再作成しても手動設定は不要
+- `.venv/` は `.gitignore` 済み
 - `scripts/install_pkgs.sh` は LF 改行を前提とする（`.gitattributes` で `*.sh` を `eol=lf` に固定済み。Windows 側の `core.autocrlf` によるコミット時の改行コード破壊を防止するため）
 - hook は `bash` 経由で明示的に起動する（`chmod +x` によるGit実行ビット管理は、ローカルがWindows・`core.fileMode=false`のため信頼できないための対応）
-- `cryptography`（`earthengine-api` → `google-auth` 経由の依存）がコンテナのシステム版 `cffi` と衝突し `ModuleNotFoundError: _cffi_backend` で失敗することが実測で確認されているため、`scripts/install_pkgs.sh` は `pip install --force-reinstall cffi cryptography` を自動実行する
+- `cryptography`（`earthengine-api` → `google-auth` 経由の依存）が `cffi` と衝突し `ModuleNotFoundError: _cffi_backend` で失敗した事例があるため、`scripts/install_pkgs.sh` は `cryptography` を import できない場合だけ `cffi`・`cryptography` を入れ直す
 
 ---
 

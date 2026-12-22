@@ -247,6 +247,16 @@ def test_validate_runs_rejects_different_settings(run_paths, edit, name):
         target.validate_runs([first, second])
 
 
+@pytest.mark.parametrize("seed", [43, 42])
+def test_validate_runs_rejects_same_named_dataset_in_other_folder(run_paths, seed):
+    """名前が同じで場所の違うデータセットは、シードが違っても同じでも止める。"""
+    first, second = (json.loads(path.read_text(encoding="utf-8")) for path in run_paths)
+    second["run_parameters"]["random_state"] = seed
+    second["dataset_path"] = second["dataset_path"].replace("datasets/", "datasets/other/")
+    with pytest.raises(ValueError, match="同じ名前で場所の違うデータセットがあります"):
+        target.validate_runs([first, second])
+
+
 def test_validate_runs_allows_different_settings_between_conditions(run_paths):
     """条件（解像度）が違えば、シードが同じでも設定が違ってもよい。"""
     first = json.loads(run_paths[0].read_text(encoding="utf-8"))

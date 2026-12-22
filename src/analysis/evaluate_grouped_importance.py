@@ -333,15 +333,25 @@ def validate_runs(results: Sequence[dict[str, Any]]) -> None:
 
     Raises:
         ValueError: 説明変数がグループ分けと合わない、固定値が現在のコードと違う、
-            同じ条件・同じシードのランが重複している、または同じ条件の中でシード以外の
-            設定が違う場合（シードの間の幅に、設定の違いが混ざるため）。
+            同じ名前で場所の違うデータセットがある、同じ条件・同じシードのランが重複している、
+            または同じ条件の中でシード以外の設定が違う場合（シードの間の幅に、設定の違いが
+            混ざるため）。
     """
+    dataset_paths: dict[str, str] = {}
     seen_runs: set[tuple[Any, ...]] = set()
     settings_by_condition: dict[tuple[Any, ...], dict[str, Any]] = {}
     for result in results:
         validate_feature_groups(FEATURE_GROUPS, result["features"])
         validate_fixed_parameters(result)
         condition = build_condition(result)
+        # 条件はデータセットを名前で区別するため、別の場所にある同名のデータセットが
+        # 同じ条件にまとまらないよう、名前ごとに場所が 1 つであることを確かめる
+        dataset_path = Path(result["dataset_path"]).as_posix()
+        known_path = dataset_paths.setdefault(condition["dataset"], dataset_path)
+        if known_path != dataset_path:
+            raise ValueError(
+                f"同じ名前で場所の違うデータセットがあります: {known_path} / {dataset_path}"
+            )
         key = tuple(condition[name] for name in CONDITION_KEYS)
         run = (*key, condition["random_state"])
         if run in seen_runs:

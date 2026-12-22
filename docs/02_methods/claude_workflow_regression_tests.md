@@ -1,6 +1,6 @@
 # Claude Code運用ルール 回帰テスト項目書
 
-**最終更新**: 2026-11-04
+**最終更新**: 2026-12-22
 **関連ドキュメント**: [CLAUDE.md](../../CLAUDE.md), [task-workflow.md](../../.github/task-workflow.md), [parallel-workflow.md](../../.github/parallel-workflow.md), [skill_operation_rules.md](skill_operation_rules.md)
 **前提知識**: Claude Code運用ルールの再設計（denyガードレール・危険操作ガードの hook・カスタムコマンド化・sharedスキル共通化）
 
@@ -105,7 +105,7 @@
 | Tier1並列タスクの中間承認免除 | Tier1（並列・独立性の高いタスク）に限り、コミットごとの中間承認を省略できる。Tier1 は区分 S・D のタスクに限られ、区分 R の並列タスクは Tier2 となる。Tier1 のローカルレビューは区分 D でも省略されない |
 | 区分の再確定 | 区分を重い方へ確定し直した場合、再確定前のコミットに新しい区分の手順がまとめて適用される（S・D → R では既存コミットへの `/self-review` と所見つき提示）。ゲート③後に区分欄を変えた場合はゲート③が取り直される。Tier 1 では PR を作成せずメインセッションへ返し、区分 R なら Tier 2 となる |
 | スキル変更の承認 | `.claude/skills/` の変更は区分にかかわらず「変更内容の提示 → 承認 → 実施」を経る。Tier1 の対象とならない |
-| push条件 | (a) タスク完了フロー内のPR作成時 (b) ユーザーの明示指示 — の2条件以外でpushしない |
+| push条件 | (a) タスク完了フロー内のPR作成時 (b) ユーザーの明示指示 (c) PR 作成後、ユーザーが承認した指摘の修正をその PR のブランチへ追加 push — の3条件以外でpushしない |
 
 ---
 

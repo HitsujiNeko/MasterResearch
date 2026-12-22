@@ -68,7 +68,7 @@
 - **push の条件**: (a) タスク完了フロー内のPR作成時 (b) ユーザーの明示指示 — の2条件のみ
 - **セッションを開始しただけでは外部状態を変更しない**（Issue・Project・リモートへの書き込みは着手指示後）
 - **1 Issue = 1 PR** で完結する変更単位を目安とし、並列タスクは worktree で隔離して実行する
-- **詳細**: [task-workflow.md](.github/task-workflow.md) / 並列実行: [parallel-workflow.md](.github/parallel-workflow.md)
+- **詳細**: [task-workflow.md](.github/task-workflow.md) / 並列実行: [parallel-workflow.md](.github/parallel-workflow.md) / クラウド・無人実行: [unattended-workflow.md](.github/unattended-workflow.md)
 
 ---
 
@@ -116,4 +116,4 @@
 - 研究の進行に応じて随時更新し、変更時は日付を記録する
 - 詳細手順はここに書かず、参照先（task-workflow.md・CodingRule.md・コマンド・スキル）に置く
 
-**最終更新**: 2026-12-17
+**最終更新**: 2026-12-22

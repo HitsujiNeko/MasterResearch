@@ -2,11 +2,11 @@
 見出し: 付録
 状態: 執筆中
 依拠する正本:
-  - docs/03_results/spatial_cv_design_results.md @ 3de579caf4
-  - docs/03_results/rq2_scale_area_results.md @ 01474d2770
-  - docs/02_methods/observation_selection.md @ ab0eb0bf4b
-  - docs/03_results/observation_comparison_results.md @ c4ef3aa54a
-  - docs/02_methods/thesis_writing_guide.md @ 875a0bb309
+  - docs/03_results/spatial_cv_design_results.md @ a07e77c7b2
+  - docs/03_results/rq2_scale_area_results.md @ 1a94173bde
+  - docs/02_methods/observation_selection.md @ 1595d805ba
+  - docs/03_results/observation_comparison_results.md @ 30a5813bb0
+  - docs/02_methods/thesis_writing_guide.md @ 032212ce83
 -->
 
 # 付録

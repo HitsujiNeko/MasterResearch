@@ -3,6 +3,7 @@
   // ルール設定自体は .markdownlint.json を参照する。
   "ignores": [
     ".conda/**",
+    ".claude/worktrees/**",
     ".pytest_cache/**",
     "node_modules/**",
     "SSD/**",

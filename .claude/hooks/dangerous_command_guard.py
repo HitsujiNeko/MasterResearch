@@ -1355,7 +1355,73 @@ def _check_clean(args: list[Word]) -> str | None:
     return f"git clean によるファイル削除（{dangerous}）" if dangerous else None
 
 
-_GIT_SUBCOMMAND_CHECKS = {"push": _check_push, "reset": _check_reset, "clean": _check_clean}
+def _alias_danger(value: str) -> str | None:
+    """git エイリアスの定義値が危険操作を含むかを粗く判定する。
+
+    ``alias.p='!git push -f'``（シェルエイリアス）と ``alias.p='push --force'``（git の
+    サブコマンドの別名）のどちらも、``git`` を前置した文字列として危険語の組を探す。
+
+    Args:
+        value: エイリアスの定義値。
+
+    Returns:
+        該当した操作名。該当しなければ None。
+    """
+    return coarse_danger("git " + value.lstrip("!"))
+
+
+def _check_config(args: list[Word]) -> str | None:
+    """git config によるエイリアスの登録を検査する。
+
+    登録した別名を後から実行する迂回（``git config alias.p '!git push -f'`` の後の
+    ``git p``）を、登録の時点で止める。
+
+    Args:
+        args: ``config`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    for k, w in enumerate(args):
+        if not w.text.lower().startswith("alias."):
+            continue
+        rest = [v.text for v in args[k + 1 :] if not v.text.startswith("-")]
+        if rest:
+            label = _alias_danger(rest[0])
+            if label:
+                return f"git エイリアスによる {label} の登録（{w.text}）"
+    return None
+
+
+_GIT_SUBCOMMAND_CHECKS = {
+    "push": _check_push,
+    "reset": _check_reset,
+    "clean": _check_clean,
+    "config": _check_config,
+}
+
+
+def _check_git_config_option(name: str, value: str) -> str | None:
+    """git のグローバルオプション ``-c`` / ``--config-env`` で渡す設定を検査する。
+
+    ``git -c alias.p='!git push -f' p`` のように、1 回のコマンドの中でエイリアスを
+    定義して実行する迂回を止める。
+
+    Args:
+        name: オプション名（``-c`` または ``--config-env``）。
+        value: オプションの値（``alias.p=...``）。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    key, _, definition = value.partition("=")
+    if not key.lower().startswith("alias."):
+        return None
+    if name == "--config-env":
+        # 値は環境変数の名前で、定義の中身を静的に読めないためエイリアスの定義自体を拒否する
+        return f"git {name} によるエイリアスの定義（{key}）"
+    label = _alias_danger(definition)
+    return f"git {name} のエイリアス経由の {label}（{key}）" if label else None
 
 
 def _check_git(
@@ -1375,6 +1441,14 @@ def _check_git(
     i = 0
     while i < len(args):
         t = args[i].text
+        if t in ("-c", "--config-env") and i + 1 < len(args):
+            reason = _check_git_config_option(t, args[i + 1].text)
+            if reason:
+                return reason
+        elif t.startswith("--config-env="):
+            reason = _check_git_config_option("--config-env", t.split("=", 1)[1])
+            if reason:
+                return reason
         if t in _GIT_GLOBAL_VALUE_OPTIONS:
             i += 2
         elif t.startswith("-") and t != "-":
@@ -1389,6 +1463,147 @@ def _check_git(
     if args[i].has_expansion or (check and any(w.has_expansion for w in args[i + 1 :])):
         _mark_dynamic(state, command, dialect)
     return check(args[i + 1 :]) if check else None
+
+
+# gh api の長いオプションのうち値を取るもの（次の語が値になる）
+_GH_API_LONG_VALUE_OPTIONS = {
+    "--method",
+    "--header",
+    "--raw-field",
+    "--field",
+    "--input",
+    "--jq",
+    "--template",
+    "--preview",
+    "--hostname",
+    "--cache",
+    # gh api 自体は受け付けないが、付けても終点の取り違えで見逃さないよう値つきとして扱う
+    "--repo",
+}
+# 値を取る短縮オプションと、対応する長いオプション（-R は上と同じ理由で含める）
+_GH_API_SHORT_VALUE_OPTIONS = {
+    "X": "--method",
+    "H": "--header",
+    "f": "--raw-field",
+    "F": "--field",
+    "q": "--jq",
+    "t": "--template",
+    "p": "--preview",
+    "R": "--repo",
+}
+# 所有者・リポジトリ名は変数 1 つ（repos/$R/…）で渡されることもあるため、区切りの数は問わない
+_GH_API_MERGE = re.compile(r"(?:^|/)repos/.+/pulls/[^/]+/merge/?$")
+_GH_API_BRANCH_MERGE = re.compile(r"(?:^|/)repos/.+/merges/?$")
+_GH_API_REPO = re.compile(r"(?:^|/)repos/(?:[^/]+/[^/]+|[^/]*\$[^/]*)/?$")
+_GH_API_REF = re.compile(r"(?:^|/)repos/.+/git/refs/")
+# 終点の全体が変数で決まる場合に、値の出どころを含むコマンド全体から探す形
+_GH_API_ENDPOINT_IN_TEXT = re.compile(r"/pulls/[^/\s]+/merge\b|/merges\b|/git/refs/")
+_GH_API_GRAPHQL_DANGER = re.compile(
+    r"mergePullRequest|enablePullRequestAutoMerge|mergeBranch|deleteRef|updateRef|"
+    r"updateRefs|deleteRepository",
+    re.IGNORECASE,
+)
+
+
+def _parse_gh_api_options(args: list[Word]) -> tuple[list[tuple[str, Word]], list[Word]]:
+    """gh api の引数を、値つきオプションと位置引数に分ける。
+
+    ``-X PUT``・``-XPUT``・``-X=PUT``・``-iX PUT``・``--method=PUT`` を同じ形にそろえる。
+
+    Args:
+        args: ``api`` より後ろの語。
+
+    Returns:
+        ((長いオプション名, 値の語) の列, 位置引数の列)。
+    """
+    options: list[tuple[str, Word]] = []
+    positional: list[Word] = []
+    empty = Word("")
+    k = 0
+    while k < len(args):
+        word = args[k]
+        t = word.text
+        following = args[k + 1] if k + 1 < len(args) else empty
+        if t.startswith("--"):
+            name, eq, inline = t.partition("=")
+            if name in _GH_API_LONG_VALUE_OPTIONS:
+                options.append(
+                    (name, Word(inline, has_expansion=word.has_expansion) if eq else following)
+                )
+                k += 0 if eq else 1
+        elif t.startswith("-") and len(t) > 1:
+            for j, letter in enumerate(t[1:], start=1):
+                if letter not in _GH_API_SHORT_VALUE_OPTIONS:
+                    continue
+                inline = t[j + 1 :]
+                value = (
+                    Word(inline.removeprefix("="), has_expansion=word.has_expansion)
+                    if inline
+                    else following
+                )
+                options.append((_GH_API_SHORT_VALUE_OPTIONS[letter], value))
+                k += 0 if inline else 1
+                break
+        else:
+            positional.append(word)
+        k += 1
+    return options, positional
+
+
+def _check_gh_api(
+    command: SimpleCommand, args: list[Word], dialect: Dialect, state: ScanState
+) -> str | None:
+    """gh api による、マージ・リポジトリ削除・リモートブランチの削除や書き換えを検査する。
+
+    gh pr merge / gh repo delete / git push --force と同じ操作を REST・GraphQL で直接
+    呼ぶ迂回を止める。読み取り（GET）や Issue・PR へのコメント（POST）は対象外。
+
+    Args:
+        command: 単純コマンド。
+        args: ``api`` より後ろの語。
+        dialect: 字句規則。
+        state: 検査全体の状態。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    options, positional = _parse_gh_api_options(args)
+    if not positional:
+        return None
+    endpoint = positional[0]
+    fields = [value for name, value in options if name in ("--raw-field", "--field")]
+    # gh はメソッドの指定がなくても、フィールドまたは --input があれば POST で送る
+    has_body = bool(fields) or any(name == "--input" for name, _ in options)
+    methods = [value.text for name, value in options if name == "--method"]
+    method = (methods[-1] if methods else "POST" if has_body else "GET").upper()
+
+    def may_be(*names: str) -> bool:
+        """メソッドが names のいずれかか（変数で決まる場合は該当しうるとみなす）。"""
+        return method in names or "$" in method
+
+    if endpoint.has_expansion:
+        _mark_dynamic(state, command, dialect)
+        if "/" not in endpoint.text and may_be("PUT", "POST", "PATCH", "DELETE"):
+            found = _GH_API_ENDPOINT_IN_TEXT.search(state.top_text)
+            if found:
+                return f"gh api によるマージ・ブランチの書き換え（{found.group(0)}）"
+    path = endpoint.text.split("?", 1)[0]
+    if path.strip("/").rsplit("/", 1)[-1] == "graphql":
+        texts = [value.text for value in fields]
+        if any(value.has_expansion for value in fields):
+            # 本文を変数で渡す形は、同じコマンド内の代入から探す
+            texts.append(state.top_text)
+        found = _GH_API_GRAPHQL_DANGER.search("\n".join(texts))
+        return f"gh api graphql による {found.group(0)}" if found else None
+    if may_be("PUT") and _GH_API_MERGE.search(path):
+        return "gh api による PR のマージ（マージはユーザーの専権）"
+    if may_be("POST") and _GH_API_BRANCH_MERGE.search(path):
+        return "gh api によるブランチの直接マージ（マージはユーザーの専権）"
+    if may_be("DELETE") and _GH_API_REPO.search(path):
+        return "gh api によるリポジトリの削除"
+    if may_be("DELETE", "PATCH") and _GH_API_REF.search(path):
+        return "gh api によるリモートブランチの削除・強制更新"
+    return None
 
 
 def _check_gh(
@@ -1423,6 +1638,12 @@ def _check_gh(
         return "gh pr merge（マージはユーザーの専権）"
     if subcommand == ["repo", "delete"]:
         return "gh repo delete"
+    if subcommand in (["alias", "set"], ["alias", "import"]):
+        # 別名（gh alias set pm "pr merge" の後の gh pm）による迂回を、登録の時点で止める
+        return "gh alias による別名の登録（別名経由で禁止操作を迂回できるため）"
+    if subcommand[:1] == ["api"]:
+        start = next(k for k, w in enumerate(args) if w is positional[0]) + 1
+        return _check_gh_api(command, args[start:], dialect, state)
     return None
 
 

@@ -88,7 +88,7 @@ QGIS-MCP が利用できない場合は、既存PNG（`data/output/satellite_onl
 
 1. 完成 pptx を `presentations/progress_report_YYYYMMDD_HHMM.pptx` として保存する（同日再生成での上書きを防ぐため時刻まで含める。フォルダが無ければ作成する。Git管理外）
 2. `.github/progress_report_history.json` に今回の報告を追記する（date / file / reported_issues / notes）
-3. 履歴ログの変更をユーザーに提示し、承認後にコミットする
+3. [../shared/finalize-steps.md](../shared/finalize-steps.md) の「Step C」の手順 0（作業ブランチと変更区分の確認）を行ったうえで、履歴ログの変更をユーザーに提示し、承認後にコミットする
    - コミットメッセージ: `docs: 個別ゼミ進捗報告（YYYY-MM-DD）の履歴を記録 (#{Issue番号})`（対応 Issue がない場合は番号を省略）
 
 ## 注意事項

@@ -18,7 +18,7 @@
 ## Step C: 承認・コミット
 
 0. コミットの前に、作業ブランチと変更区分を確かめる
-   - `git branch --show-current` が `main`（または空＝detached HEAD）の場合は**コミットしない**。変更はそのまま残し、`/task-start` で作業ブランチを作ってからコミットするようユーザーに案内する（[task-workflow.md](../../../.github/task-workflow.md) の基本方針「タスクごとに作業ブランチを作成」。`main` に積んだコミットは push の条件上リモートへ出せず、`/task-done` の `git pull` と食い違う）
+   - `git branch --show-current` が `main`（または空＝detached HEAD）の場合は**コミットしない**。変更はそのまま残し、`/task-start` で作業ブランチを作ってからコミットするようユーザーに案内する。対応する Issue がない場合は、作業ブランチを作ってよいかをユーザーに確認して作る（[task-workflow.md](../../../.github/task-workflow.md) の基本方針「タスクごとに作業ブランチを作成」。`main` に積んだコミットは push の条件上リモートへ出せず、`/task-done` の `git pull` と食い違う）
    - 変更したファイルを `python scripts/change_category.py {変更したファイル…}` で判定し、区分 R のパス（`docs/03_results/` 等）を含む場合は、区分 R の手順（`/self-review` の所見を同梱した提示＝承認ゲート②）を下記 1 に含める（[変更区分](../../../.github/task-workflow.md#変更区分唯一の定義)）
 1. 変更ファイル一覧をユーザーに提示し、承認を得る
 2. 承認後にコミットする。コミットメッセージは `{type}: {変更内容の要約} (#{Issue番号})` 形式（各スキルの指定に従う。対応する Issue がない場合はユーザーに確認のうえ番号を省略する）

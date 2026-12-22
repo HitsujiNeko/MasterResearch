@@ -1,7 +1,7 @@
 # グリッド解像度と分析対象範囲による説明力・寄与順位の変化（RQ2・衛星データのみ・衛星＋オープンGISデータ）
 
-**最終更新**: 2026-12-18  
-**関連ドキュメント**: [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.2節・6.1.1節, [survey_area_comparison_results.md](survey_area_comparison_results.md) 3章・7章, [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 7.3節, [spatial_cv_design_results.md](spatial_cv_design_results.md) 5章, [calc_urban_params_cli_verification.md](../02_methods/calc_urban_params/calc_urban_params_cli_verification.md) 11.8節, [calc_urban_params_io_spec.md](../02_methods/calc_urban_params/calc_urban_params_io_spec.md) 6.6節, [research_guide.md](../01_planning/research_guide.md)  
+**最終更新**: 2026-12-21  
+**関連ドキュメント**: [analysis_workflow.md](../02_methods/analysis_workflow.md) 5.2節・6.1.1節, [survey_area_comparison_results.md](survey_area_comparison_results.md) 3章・7章, [lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 7.3節, [spatial_cv_design_results.md](spatial_cv_design_results.md) 5章, [grouped_importance_results.md](grouped_importance_results.md) 3.2節, [calc_urban_params_cli_verification.md](../02_methods/calc_urban_params/calc_urban_params_cli_verification.md) 11.8節, [calc_urban_params_io_spec.md](../02_methods/calc_urban_params/calc_urban_params_io_spec.md) 6.6節, [research_guide.md](../01_planning/research_guide.md)  
 **前提知識**: 衛星データのみ・衛星＋オープンGISデータの処理条件（両結果ドキュメントの3節）、Spatial CV のブロック定義と判定基準（survey_area_comparison_results.md 3.5節）、分析対象範囲の指定（analysis_workflow.md 実装スケジュール表下の注記）  
 **対象RQ**: RQ2（空間集計単位・分析対象範囲による関係の変化）
 
@@ -279,7 +279,7 @@ python -m src.analysis.build_dataset --city hanoi --scale 300 --scenario satelli
 値は10シードでの最小〜最大である。表に無い変数は、すべてのシードで割合が 3.1% 未満だった。
 
 - **都心部の1位が1つの変数に定まるのは 30m だけで、その変数は NDBI である。** 30m では10シードすべてで NDBI が1位だった。90m では LULC_BUILT_COV が7シード・NDBI が3シード、300m では NDBI が6シード・LULC_BUILT_COV が4シードで1位だった。ただし 30m でも NDBI と2位の差は 2〜6 ポイントで、旧版では逆に10シードすべてで LULC_BUILT_COV が1位だった。30m の1位は、LST・分光指数の作り方の違いで入れ替わる程度の差で決まっている（[lst_native_grid_replacement_results.md](lst_native_grid_replacement_results.md) 7.3節）
-- **NDBI と LULC_BUILT_COV は寄与を分け合っている。** 2変数の割合の合計は、シードによらずほぼ一定である（30m 0.49〜0.51、90m 0.60〜0.62、300m 0.74〜0.76）。300m では LULC_BUILT_COV の割合が 16〜40% と大きく動くが、その分 NDBI が増減する。2変数は都心部で強く相関しており（Pearson の r が 30m 0.82・90m 0.87・300m 0.91。各ランの相関行列）、RF がどちらで分岐しても予測がほぼ同じになるためとみられる
+- **NDBI と LULC_BUILT_COV は寄与を分け合っている。** 2変数の割合の合計は、シードによらずほぼ一定である（30m 0.49〜0.51、90m 0.60〜0.62、300m 0.74〜0.76）。300m では LULC_BUILT_COV の割合が 16〜40% と大きく動くが、その分 NDBI が増減する。2変数は都心部で強く相関しており（Pearson の r が 30m 0.82・90m 0.87・300m 0.91。各ランの相関行列）、RF がどちらで分岐しても予測がほぼ同じになるためとみられる。90m では、2変数を含む市街地系の変数をまとめたグループ単位の重要度も求め、10シードすべてで市街地系が1位だった（[grouped_importance_results.md](grouped_importance_results.md) 3.2節）
 - **解像度による変化の向きは安定している。** 2変数の合計が解像度を粗くするほど増えることと、人口密度の寄与が 30m（22〜25%）→ 90m（13〜16%）→ 300m（6〜7%）と下がることは、全シードで共通である。上位2変数が NDBI と LULC_BUILT_COV の組になるのは、90m・300m では全シード、30m では10シード中3シードである（シード42・48・49。残る7シードでは人口密度が2位、LULC_BUILT_COV が3位）。30m では人口密度と LULC_BUILT_COV の割合が重なっている
 - 都心部 300m は、SHAP の評価が240セル（テスト側の全件）しかなく、順位の幅が最も大きい。2章の規則どおり参考値にとどめる
 

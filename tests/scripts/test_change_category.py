@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import load_script_module, log_messages
+from tests.helpers_common import load_script_module, log_messages
 
 SCRIPT_PATH = Path(__file__).resolve().parents[2] / "scripts" / "change_category.py"
 

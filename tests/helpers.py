@@ -2,9 +2,9 @@
 
 複数のテストファイルで同じ内容になる補助関数をここに集める。
 
-- `load_script_module`: パッケージ外のスクリプト（`scripts/`・`.claude/hooks/`）の読み込み
+- `load_script_module`: パッケージ外のスクリプト（`scripts/`・`.claude/hooks/`）の読み込み（再公開）
 - `write_test_raster`: テスト用の小さな GeoTIFF の書き出し
-- `log_messages`: 指定したレベルのログの本文の取り出し
+- `log_messages`: 指定したレベルのログの本文の取り出し（`helpers_common` から再公開）
 - `install_fake_ee_image_collection` ほか: 取得スクリプトの `ee` の差し替え
 - `make_fake_build_target_area`: 取得範囲の組み立ての代替（下記）
 - `write_gee_config_csv`・`forbid_authenticate_gee`: gee 系スクリプトのプロジェクト ID の検査
@@ -21,9 +21,6 @@
 
 from __future__ import annotations
 
-import importlib
-import importlib.util
-import sys
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
@@ -36,31 +33,13 @@ import rasterio
 from affine import Affine
 from shapely.geometry import box
 
+# 依存のないヘルパーは helpers_common に置き、既存の import のためにここから再公開する
+from tests.helpers_common import load_script_module, log_messages  # noqa: F401
+
 # ROI（hanoi_ROI_EPSG4326.shp）の実測 BBOX。取得スクリプトのテストで共通に使う。
 HANOI_ROI_BOUNDS = (105.28812456270636, 20.564469161724375, 106.02005052860555, 21.385222290909635)
 
 FakeBuildTargetArea = Callable[[Path, "list[float] | None"], "tuple[gpd.GeoDataFrame, bool, Path]"]
-
-
-def load_script_module(path: Path, name: str) -> ModuleType:
-    """パッケージに属さないスクリプトをモジュールとして読み込む。
-
-    `scripts/` や `.claude/hooks/` のスクリプトは `src` パッケージの外にあり、通常の
-    `import` では読めないため、ファイルパスから読み込む。`sys.modules` に登録するのは、
-    スクリプト内の `dataclass` などが自身のモジュールを名前で引けるようにするため。
-
-    Args:
-        path: スクリプトのパス。
-        name: 登録するモジュール名。
-
-    Returns:
-        読み込んだモジュール。
-    """
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
 
 
 def make_fake_build_target_area(
@@ -286,11 +265,3 @@ def forbid_authenticate_gee(monkeypatch: pytest.MonkeyPatch, module: ModuleType)
         raise AssertionError(f"authenticate_gee が呼ばれた: {project_id!r}")
 
     monkeypatch.setattr(module, "authenticate_gee", fail_if_called)
-
-
-def log_messages(caplog: pytest.LogCaptureFixture, level: int) -> str:
-    """取り込んだログのうち、指定したレベルの本文を改行でつないで返す。
-
-    文面だけを調べると、警告・エラーが INFO に下がっても気付けないために使う。
-    """
-    return "\n".join(r.getMessage() for r in caplog.records if r.levelno == level)

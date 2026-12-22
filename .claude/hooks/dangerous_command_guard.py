@@ -1355,7 +1355,188 @@ def _check_clean(args: list[Word]) -> str | None:
     return f"git clean によるファイル削除（{dangerous}）" if dangerous else None
 
 
-_GIT_SUBCOMMAND_CHECKS = {"push": _check_push, "reset": _check_reset, "clean": _check_clean}
+# 作業ツリー全体を指すパス指定（git checkout . / git restore :/ 等）
+_WHOLE_TREE_PATHSPECS = {".", "./", ":/", ":", "*", ":/*"}
+# 保護するブランチ名（強制的な付け替え・削除の対象にさせない）
+_PROTECTED_BRANCHES = {"main", "master"}
+
+
+def _split_options(args: list[Word], value_options: set[str]) -> tuple[list[str], list[str]]:
+    """引数をオプションと位置引数に分ける（``--`` 以降はすべて位置引数）。
+
+    Args:
+        args: サブコマンドより後ろの語。
+        value_options: 次の語を値として取るオプション。
+
+    Returns:
+        (オプションの列, 位置引数の列)。
+    """
+    options: list[str] = []
+    positional: list[str] = []
+    ended = False
+    skip_next = False
+    for w in args:
+        t = w.text
+        if skip_next:
+            skip_next = False
+        elif ended:
+            positional.append(t)
+        elif t == "--":
+            ended = True
+        elif t.startswith("-") and len(t) > 1:
+            options.append(t)
+            skip_next = t in value_options
+        else:
+            positional.append(t)
+    return options, positional
+
+
+def _has_short(options: list[str], letter: str) -> bool:
+    """結合された短縮オプション（``-fq`` 等）に指定の文字が含まれるか。
+
+    Args:
+        options: オプションの列。
+        letter: 探す文字。
+
+    Returns:
+        含まれれば True。
+    """
+    return any(o.startswith("-") and not o.startswith("--") and letter in o[1:] for o in options)
+
+
+def _has_long(options: list[str], *names: str) -> bool:
+    """長いオプション（省略形を含む）のいずれかが含まれるか。
+
+    Args:
+        options: オプションの列。
+        names: 探すオプション名（``--`` なし）。
+
+    Returns:
+        含まれれば True。
+    """
+    return any(o.startswith("--") and _abbrev_of(_long_name(o), *names) for o in options)
+
+
+def _check_checkout(args: list[Word]) -> str | None:
+    """作業ツリーの変更を破棄する git checkout を検出する。
+
+    ``git checkout -f`` と、作業ツリー全体を指す ``git checkout .`` ``git checkout -- .``
+    を拒否する。ブランチの切り替えや、ファイルを名指しした復元は対象外。
+
+    Args:
+        args: ``checkout`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    options, positional = _split_options(args, {"-b", "-B", "--orphan", "--conflict"})
+    if _has_short(options, "f") or _has_long(options, "force"):
+        return "git checkout --force による変更の破棄"
+    if any(p in _WHOLE_TREE_PATHSPECS for p in positional):
+        return "git checkout による作業ツリー全体の変更の破棄"
+    return None
+
+
+def _check_restore(args: list[Word]) -> str | None:
+    """作業ツリー全体の変更を破棄する git restore を検出する。
+
+    ``--staged`` だけ（ステージの取り消し）は作業ツリーを変えないため対象外。
+
+    Args:
+        args: ``restore`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    options, positional = _split_options(args, {"-s", "--source"})
+    staged = _has_short(options, "S") or _has_long(options, "staged")
+    worktree = _has_short(options, "W") or _has_long(options, "worktree")
+    if staged and not worktree:
+        return None
+    if any(p in _WHOLE_TREE_PATHSPECS for p in positional):
+        return "git restore による作業ツリー全体の変更の破棄"
+    return None
+
+
+def _check_switch(args: list[Word]) -> str | None:
+    """変更を破棄する、または既存ブランチを付け替える git switch を検出する。
+
+    Args:
+        args: ``switch`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    options, _ = _split_options(args, {"-c", "--create", "--orphan", "--conflict"})
+    if _has_short(options, "f") or _has_long(options, "force", "discard-changes"):
+        return "git switch --discard-changes による変更の破棄"
+    if _has_short(options, "C") or _has_long(options, "force-create"):
+        return "git switch -C による既存ブランチの付け替え"
+    return None
+
+
+def _check_stash(args: list[Word]) -> str | None:
+    """退避した変更を消す git stash clear / drop を検出する。
+
+    Args:
+        args: ``stash`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    _, positional = _split_options(args, {"-m", "--message"})
+    if positional[:1] in (["clear"], ["drop"]):
+        return f"git stash {positional[0]} による退避した変更の削除"
+    return None
+
+
+def _check_worktree(args: list[Word]) -> str | None:
+    """未コミットの変更ごと消す git worktree remove --force を検出する。
+
+    Args:
+        args: ``worktree`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    options, positional = _split_options(args, set())
+    if positional[:1] == ["remove"] and (_has_short(options, "f") or _has_long(options, "force")):
+        return "git worktree remove --force による未コミットの変更の削除"
+    return None
+
+
+def _check_branch(args: list[Word]) -> str | None:
+    """main・master の強制的な付け替え・削除・改名を検出する。
+
+    作業ブランチの ``git branch -D`` はマージ後処理で使うため対象外とする。
+
+    Args:
+        args: ``branch`` より後ろの語。
+
+    Returns:
+        拒否理由。該当しなければ None。
+    """
+    options, positional = _split_options(args, {"-u", "--set-upstream-to", "--contains"})
+    forceful = any(_has_short(options, c) for c in "fDdMm") or _has_long(
+        options, "force", "delete", "move"
+    )
+    targets = [p for p in positional if p in _PROTECTED_BRANCHES]
+    if forceful and targets:
+        return f"git branch による {targets[0]} の付け替え・削除・改名"
+    return None
+
+
+_GIT_SUBCOMMAND_CHECKS = {
+    "push": _check_push,
+    "reset": _check_reset,
+    "clean": _check_clean,
+    "checkout": _check_checkout,
+    "restore": _check_restore,
+    "switch": _check_switch,
+    "stash": _check_stash,
+    "worktree": _check_worktree,
+    "branch": _check_branch,
+}
 
 
 def _check_git(

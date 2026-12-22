@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.helpers import load_script_module
+from tests.helpers_common import load_script_module
 
 HOOK_DIR = Path(__file__).resolve().parents[2] / ".claude" / "hooks"
 SCRIPT_PATH = HOOK_DIR / "dangerous_command_guard.py"

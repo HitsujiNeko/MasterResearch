@@ -39,11 +39,13 @@
       "Bash(git log *)",
       "Bash(git diff *)",
       "Bash(git status *)",
+      "Bash(git branch)",
       "Bash(git branch --show-current)",
       "Bash(git branch --list*)",
-      "Bash(git branch -a*)",
-      "Bash(git branch -r*)",
-      "Bash(git branch -v*)",
+      "Bash(git branch -a)",
+      "Bash(git branch -r)",
+      "Bash(git branch -v)",
+      "Bash(git branch -vv)",
       "Bash(git branch --merged*)",
       "Bash(git branch --no-merged*)"
     ]

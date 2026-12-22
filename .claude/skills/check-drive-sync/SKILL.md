@@ -32,11 +32,17 @@ Google Drive MCP の `search_files` ツールを使う。
 
 ### Step 2: ローカル側インベントリの取得
 
-対象4ディレクトリを走査し、相対パス一覧を作る（存在しないディレクトリはスキップし、その旨を記録）。
+対象3ディレクトリを走査し、相対パス一覧を作る（存在しないディレクトリはスキップし、その旨を記録）。
 
 ```powershell
 Get-ChildItem -Recurse -File data/satellite, data/gis, data/BSHorizon |
   ForEach-Object { $_.FullName.Replace((Get-Location).Path + '\', '').Replace('\', '/') }
+```
+
+Bash ツール（Git Bash・Linux）の場合:
+
+```bash
+find data/satellite data/gis data/BSHorizon -type f 2>/dev/null | sort
 ```
 
 補助ファイル（`*.aux`, `*.aux.xml`, サムネイル等）は比較から除外する。

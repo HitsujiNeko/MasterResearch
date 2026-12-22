@@ -23,7 +23,8 @@ GitHub Project と git 履歴から過去7日間の進捗を集計し、専用Is
 3. **commit 履歴**:
 
    ```bash
-   git log --since="7 days ago" --date=short --pretty=format:"%h %ad %s" main
+   git fetch origin main   # 作業ツリーは変えない。手元の main は /task-done まで進まないため
+   git log --since="7 days ago" --date=short --pretty=format:"%h %ad %s" origin/main
    ```
 
 4. **新着文献検索**（OpenAlex）: 研究テーマ関連の過去7日の新着論文を検索し、`papers_database.csv` と突合して未登録候補を得る。出力先はスクラッチパッド（探索メモはリポジトリ非コミット）。

@@ -12,10 +12,12 @@
 - 下書き（`--draft {章のディレクトリ名}`）: 確認表がまだ無い章について、本文側の列を
   埋めた表の下書きを書き出す。既に表があるときは上書きせずに中止する
 
-引用の同一性は「引用キー」と「本文で引用した文」の組で判定する。文の比較では引用記法
-（`[@S1]` など）と空白を除くため、共引用の追加や空白の違いは差分にならない。文の言い回しを
-直すと、旧い行は削除・新しい行は新規として表示される（主張が変わった引用は原典で
-確かめ直すため）。
+引用の同一性は「引用キー」と「本文で引用した文の中の引用の位置」で判定する。確認表の
+「本文で引用した文」では、その行が扱う引用記法を `**[@S1]**` のように太字にする。比較では
+太字の引用記法を位置の印に置き換え、その他の引用記法と空白を除くため、共引用の追加や
+空白の違いは差分にならない。文の言い回しを直したり、引用を文の中の別の句へ動かしたりすると、
+旧い行は削除・新しい行は新規として表示される（主張が変わった引用は原典で確かめ直すため）。
+本文の場所（節・段落）だけが変わった行は「場所の変更」として表示する。
 
 実行例:
     python -m src.doc_checks.thesis_citation_audit
@@ -28,7 +30,7 @@ import argparse
 import csv
 import logging
 import re
-from collections import Counter
+from collections import defaultdict, deque
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -41,6 +43,7 @@ logger = logging.getLogger(__name__)
 CHAPTERS_DIR = "thesis/chapters"
 AUDIT_DIR = "thesis/citation_checks"
 PAPERS_DB_PATH = "docs/04_archive/01_metadata/papers_database.csv"
+PAPERS_BIBLIOGRAPHY_PATH = "docs/04_archive/01_metadata/papers_bibliography.csv"
 EXTRA_BIB_PATH = "thesis/references/extra.bib"
 
 # 確認表の列名（列の並びは自由。突き合わせは列名で読む）
@@ -66,7 +69,10 @@ TABLE_COLUMNS = (
 )
 
 # 「確認済み」の列にこの文字があれば確認済みとみなす
-CONFIRMED_MARKS = frozenset({"済", "✓", "☑"})
+CONFIRMED_MARKS = frozenset({"済", "済み", "✓", "✔", "☑"})
+
+# 見出しより前の本文の場所の表示
+NO_HEADING_LABEL = "（見出しの前）"
 
 # HTML コメント（節のメタ情報欄）・コードブロック・コードスパン（引用として扱わない）
 _HTML_COMMENT_PATTERN = re.compile(r"<!--.*?-->", re.DOTALL)
@@ -76,14 +82,20 @@ _INLINE_CODE_PATTERN = re.compile(r"`[^`\n]*`")
 # pandoc の引用記法（角括弧の中に @キー を含むもの）と、その中の引用キー
 _CITATION_BRACKET_PATTERN = re.compile(r"\[[^\[\]]*@[^\[\]]*\]")
 _CITATION_KEY_PATTERN = re.compile(r"(?<![\w@])@([A-Za-z0-9_]+(?:[:.\-/][A-Za-z0-9_]+)*)")
+# 確認表の文で、その行が扱う引用記法を示す太字（`**[@S1]**`）
+_TARGET_CITATION_PATTERN = re.compile(r"\*\*(\[[^\[\]]*@[^\[\]]*\])\*\*")
+# 比較用の文字列で、その行が扱う引用の位置を表す印
+_TARGET_MARK = "◆"
 # 図表・数式・節の相互参照（pandoc-crossref）は引用ではない
 _CROSSREF_PREFIXES = ("fig:", "tbl:", "eq:", "sec:", "lst:")
 
 # 見出し（先頭の番号「1.2.1」「第1章」を場所の表示に使う）
 _HEADING_PATTERN = re.compile(r"^(#{1,6})\s+(?P<title>.+?)\s*$")
 _TABLE_SEPARATOR_PATTERN = re.compile(r"^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$")
-# 文の区切り（論文の句点は全角の「．」。4 章の規約）
-_SENTENCE_PATTERN = re.compile(r"[^．]*(?:．|$)")
+# 文の区切り（論文の句点は全角の「．」。執筆規約 4 章）。括弧の中の「．」では区切らない
+_SENTENCE_END = "．"
+_OPEN_BRACKETS = "（(「『"
+_CLOSE_BRACKETS = "）)」』"
 _WHITESPACE_PATTERN = re.compile(r"\s+")
 # 表のセル区切り（`\|` はセルの中の文字として扱う）
 _CELL_SPLIT_PATTERN = re.compile(r"(?<!\\)\|")
@@ -91,7 +103,10 @@ _CELL_SPLIT_PATTERN = re.compile(r"(?<!\\)\|")
 
 @dataclass(frozen=True)
 class CitationOccurrence:
-    """本文中の 1 つの引用（引用キーと、それを付けた文の組）。"""
+    """本文中の 1 つの引用（引用キーと、それを付けた文の中の位置）。
+
+    sentence は、その引用の引用記法を `**[@S1]**` のように太字にした文である。
+    """
 
     key: str
     section_file: str
@@ -101,7 +116,7 @@ class CitationOccurrence:
 
     @property
     def identity(self) -> tuple[str, str]:
-        """突き合わせに使う同一性（引用キーと正規化した文）。"""
+        """突き合わせに使う同一性（引用キーと、引用の位置の印を入れて正規化した文）。"""
         return (self.key, normalize_sentence(self.sentence))
 
 
@@ -117,13 +132,16 @@ class AuditRow:
 
     @property
     def identity(self) -> tuple[str, str]:
-        """突き合わせに使う同一性（引用キーと正規化した文）。"""
+        """突き合わせに使う同一性（引用キーと、引用の位置の印を入れて正規化した文）。"""
         return (self.key, normalize_sentence(self.sentence))
 
 
 @dataclass(frozen=True)
 class AuditResult:
-    """1 章ぶんの突き合わせの結果。"""
+    """1 章ぶんの突き合わせの結果。
+
+    moved は、本文と対応したが本文の場所（節・段落）が表と変わった (表の行, 本文の引用)。
+    """
 
     chapter: str
     table_file: str | None
@@ -132,6 +150,7 @@ class AuditResult:
     unconfirmed: list[AuditRow]
     new: list[CitationOccurrence]
     deleted: list[AuditRow]
+    moved: list[tuple[AuditRow, CitationOccurrence]]
 
     @property
     def confirmed_count(self) -> int:
@@ -140,14 +159,17 @@ class AuditResult:
 
 
 def normalize_sentence(sentence: str) -> str:
-    """文から引用記法と空白を除き、比較用の文字列にする。
+    """文を比較用の文字列にする。
+
+    太字の引用記法（その行が扱う引用）を位置の印に置き換え、その他の引用記法と空白を除く。
 
     Args:
         sentence: 本文で引用した文
     Returns:
-        引用記法（`[@S1]` など）と空白を除いた文字列
+        比較用の文字列
     """
-    without_citations = _CITATION_BRACKET_PATTERN.sub("", sentence)
+    marked = _TARGET_CITATION_PATTERN.sub(_TARGET_MARK, sentence)
+    without_citations = _CITATION_BRACKET_PATTERN.sub("", marked)
     return _WHITESPACE_PATTERN.sub("", without_citations)
 
 
@@ -166,6 +188,24 @@ def extract_citation_keys(bracket_text: str) -> list[str]:
             continue
         keys.append(key)
     return keys
+
+
+def find_bare_citation_keys(masked_line: str) -> list[str]:
+    """角括弧の外にある引用キー（`@S7 によれば` の形）を返す（相互参照は除く）。
+
+    確認表は角括弧の引用記法だけを拾うため、この形の引用は警告して知らせる。
+
+    Args:
+        masked_line: HTML コメント・コードを空白にした本文の 1 行
+    Returns:
+        角括弧の外にある引用キーの一覧
+    """
+    outside = _CITATION_BRACKET_PATTERN.sub(" ", masked_line)
+    return [
+        match.group(1)
+        for match in _CITATION_KEY_PATTERN.finditer(outside)
+        if not match.group(1).startswith(_CROSSREF_PREFIXES)
+    ]
 
 
 def _blank_keep_newlines(match: re.Match[str]) -> str:
@@ -195,28 +235,53 @@ def _split_cells(line: str) -> list[str]:
     return [cell.strip() for cell in _CELL_SPLIT_PATTERN.split(stripped)]
 
 
-def _sentence_units(line: str) -> list[tuple[int, int, str]]:
-    """本文の 1 行を文に分け、(開始位置, 終了位置, 文) の一覧を返す。"""
-    units: list[tuple[int, int, str]] = []
-    for match in _SENTENCE_PATTERN.finditer(line):
-        if match.group(0).strip():
-            units.append((match.start(), match.end(), match.group(0).strip()))
-    return units
+def _sentence_spans(line: str) -> list[tuple[int, int]]:
+    """本文の 1 行を文に分け、(開始位置, 終了位置) の一覧を返す。
+
+    括弧の中の「．」（「（平均は 2.9 °C．2.2 項）」など）では区切らない。句点の後に
+    置かれた引用記法だけの断片（「．[@S1]」）は、直前の文に含める。
+    """
+    spans: list[tuple[int, int]] = []
+    start = 0
+    depth = 0
+    for index, char in enumerate(line):
+        if char in _OPEN_BRACKETS:
+            depth += 1
+        elif char in _CLOSE_BRACKETS:
+            depth = max(depth - 1, 0)
+        elif char == _SENTENCE_END and depth == 0:
+            spans.append((start, index + 1))
+            start = index + 1
+    if line[start:].strip():
+        spans.append((start, len(line)))
+
+    merged: list[tuple[int, int]] = []
+    for span_start, span_end in spans:
+        fragment = _CITATION_BRACKET_PATTERN.sub("", line[span_start:span_end])
+        if merged and not fragment.strip(" \t．"):
+            merged[-1] = (merged[-1][0], span_end)
+        elif line[span_start:span_end].strip():
+            merged.append((span_start, span_end))
+    return merged
 
 
-def _table_clause_unit(line: str, position: int) -> tuple[int, int, str]:
-    """表の行で、位置 position の引用を含む句を (開始位置, 終了位置, 「行の見出し: 句」) で返す。
+def _table_clause_span(line: str, position: int) -> tuple[int, int]:
+    """表の行で、位置 position の引用を含む句の (開始位置, 終了位置) を返す。
 
     表のセルは「ハノイ市[@S9]，ダナン[@S2; @S10]」のように項目を「，」で並べるため、
-    引用の直前の「，」（無ければセルの先頭）から引用記法の終わりまでを句とする。句だけでは
-    何を述べたかが分からないため、行の先頭のセル（行の見出し）を前に付ける。
+    引用の直前の「，」（無ければセルの先頭）から引用記法の終わりまでを句とする。
     """
     cell_start = line.rfind("|", 0, position) + 1
     clause_start = max(cell_start, line.rfind("，", cell_start, position) + 1)
     bracket_end = line.find("]", position) + 1
-    clause = line[clause_start:bracket_end].strip()
-    row_header = _split_cells(line)[0]
-    return (clause_start, bracket_end, f"{row_header}: {clause}")
+    return (clause_start, bracket_end)
+
+
+def _marked_text(line: str, span: tuple[int, int], bracket: re.Match[str]) -> str:
+    """span の範囲の文で、bracket の引用記法を太字にした文字列を返す。"""
+    start, end = span
+    text = line[start : bracket.start()] + f"**{bracket.group(0)}**" + line[bracket.end() : end]
+    return text.strip()
 
 
 def extract_occurrences(
@@ -224,10 +289,10 @@ def extract_occurrences(
 ) -> list[CitationOccurrence]:
     """節ファイルから引用を拾う。
 
-    本文の場所は、直前の見出しの番号と、その見出しの下で数えた段落の番号で表す
-    （段落は空行で区切った本文の 1 行。表の中の引用は「表『行の見出し』の行」と表す）。
-    1 つの文に同じ引用キーが 2 回あるとき（別々の句の根拠として引いたとき）は 2 件とし、
-    2 件目以降の場所に「文中の N か所目」を添える。
+    本文の場所は、直前の見出しの番号と、その見出しの下で数えた段落の番号で表す。段落は
+    空行でない本文の行を 1 つずつ数える（箇条書きの 1 項目も 1 段落と数える）。表の中の
+    引用は「表『行の見出し』の行」と表し、文の代わりに「行の見出し: 引用を含む句」を使う。
+    角括弧の外の引用キー（`@S7 によれば`）は拾わず、警告する。
 
     Args:
         section_path: 節ファイルのパス
@@ -236,12 +301,13 @@ def extract_occurrences(
         本文中の出現順の引用の一覧
     """
     text = section_path.read_text(encoding="utf-8")
-    masked_lines = _mask_non_text(text).splitlines()
-    original_lines = text.splitlines()
+    # 改行以外の文字の置き換えで行が増減しないよう、"\n" だけで行に分ける
+    masked_lines = _mask_non_text(text).split("\n")
+    original_lines = text.split("\n")
     relative = section_path.resolve().relative_to(project_root.resolve()).as_posix()
 
     occurrences: list[CitationOccurrence] = []
-    heading = ""
+    heading = NO_HEADING_LABEL
     paragraph = 0
     for line_number, (masked, original) in enumerate(
         zip(masked_lines, original_lines, strict=True), start=1
@@ -253,37 +319,39 @@ def extract_occurrences(
             heading = _heading_label(heading_match.group("title"))
             paragraph = 0
             continue
+        for key in find_bare_citation_keys(masked):
+            logger.warning(
+                "角括弧の無い引用は確認表に拾われません: %s:%d @%s", relative, line_number, key
+            )
         is_table = masked.lstrip().startswith("|")
         if is_table and _TABLE_SEPARATOR_PATTERN.match(masked.strip()):
             continue
         if not is_table:
             paragraph += 1
 
-        units = [] if is_table else _sentence_units(original)
-        seen: Counter[tuple[str, int]] = Counter()
+        spans = [] if is_table else _sentence_spans(original)
         for bracket in _CITATION_BRACKET_PATTERN.finditer(masked):
-            if is_table:
-                unit = _table_clause_unit(original, bracket.start())
-            else:
-                unit = next(
-                    (u for u in units if u[0] <= bracket.start() < u[1]),
-                    (0, len(original), original.strip()),
-                )
             if is_table:
                 row_header = _split_cells(original)[0]
                 location = f"{heading} 表「{row_header}」の行"
+                clause = _marked_text(
+                    original, _table_clause_span(original, bracket.start()), bracket
+                )
+                sentence = f"{row_header}: {clause}"
             else:
                 location = f"{heading} 第{paragraph}段落"
+                span = next(
+                    (s for s in spans if s[0] <= bracket.start() < s[1]), (0, len(original))
+                )
+                sentence = _marked_text(original, span, bracket)
             for key in extract_citation_keys(bracket.group(0)):
-                seen[(key, unit[0])] += 1
-                count = seen[(key, unit[0])]
                 occurrences.append(
                     CitationOccurrence(
                         key=key,
                         section_file=relative,
                         line=line_number,
-                        location=location if count == 1 else f"{location}・文中の{count}か所目",
-                        sentence=unit[2],
+                        location=location,
+                        sentence=sentence,
                     )
                 )
     return occurrences
@@ -381,7 +449,8 @@ def compare_occurrences(
 ) -> AuditResult:
     """本文の引用と確認表の行を突き合わせる。
 
-    同じ引用キーと文の組が本文・表に複数あるときは、件数の差を新規・削除として数える。
+    同一性（引用キーと引用の位置）が同じ行と引用を、表・本文それぞれの順に対応させる。
+    対応しない本文の引用は新規、対応しない表の行は削除とする。
 
     Args:
         chapter: 章のディレクトリ名
@@ -391,24 +460,25 @@ def compare_occurrences(
     Returns:
         突き合わせの結果
     """
-    remaining_rows = Counter(row.identity for row in rows)
-    new: list[CitationOccurrence] = []
-    for occurrence in occurrences:
-        if remaining_rows[occurrence.identity] > 0:
-            remaining_rows[occurrence.identity] -= 1
-        else:
-            new.append(occurrence)
+    pending: dict[tuple[str, str], deque[int]] = defaultdict(deque)
+    for index, occurrence in enumerate(occurrences):
+        pending[occurrence.identity].append(index)
 
-    remaining_occurrences = Counter(occurrence.identity for occurrence in occurrences)
+    matched: set[int] = set()
     deleted: list[AuditRow] = []
     unconfirmed: list[AuditRow] = []
+    moved: list[tuple[AuditRow, CitationOccurrence]] = []
     for row in rows:
-        if remaining_occurrences[row.identity] > 0:
-            remaining_occurrences[row.identity] -= 1
-            if not row.confirmed:
-                unconfirmed.append(row)
-        else:
+        if not pending[row.identity]:
             deleted.append(row)
+            continue
+        index = pending[row.identity].popleft()
+        matched.add(index)
+        if not row.confirmed:
+            unconfirmed.append(row)
+        if row.location != occurrences[index].location:
+            moved.append((row, occurrences[index]))
+    new = [occurrence for index, occurrence in enumerate(occurrences) if index not in matched]
 
     return AuditResult(
         chapter=chapter,
@@ -418,6 +488,7 @@ def compare_occurrences(
         unconfirmed=unconfirmed,
         new=new,
         deleted=deleted,
+        moved=moved,
     )
 
 
@@ -459,45 +530,81 @@ def format_table_row(number: int | str, occurrence: CitationOccurrence) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
+def format_authors(authors: str) -> str:
+    """BibTeX 形式の著者（`姓, 名 and 姓, 名`）を表示用に短くする。
+
+    1 名は姓のみ、2 名は「姓 & 姓」、3 名以上は「姓 et al.」とする。機関名など
+    「,」の無い著者は、その文字列のまま使う。
+
+    Args:
+        authors: BibTeX 形式の著者
+    Returns:
+        表示用の著者
+    """
+    names = [name.strip() for name in authors.split(" and ") if name.strip()]
+    families = [name.split(",", 1)[0].strip() for name in names]
+    if len(families) >= 3:
+        return f"{families[0]} et al."
+    return " & ".join(families)
+
+
 def load_reference_labels(project_root: Path = PROJECT_ROOT) -> dict[str, tuple[str, str, str]]:
     """引用キーごとの (著者・年, 題名, 書誌の置き場所) を読む。
 
-    S 番号は文献 DB（papers_database.csv）から、その他のキーは extra.bib から読む。
-    読めない書誌は空の辞書として扱う（確認表の文献一覧が空欄になるだけのため）。
+    S 番号は引用用書誌（papers_bibliography.csv。原典 PDF と照合済みの書誌）から読み、
+    原典 PDF の有無を文献 DB（papers_database.csv）から添える。その他のキーは extra.bib
+    から読む。読めない書誌は警告して空として扱う（確認表の文献一覧が空欄になるだけのため）。
 
     Args:
         project_root: プロジェクトルート
     Returns:
         引用キーから (著者・年, 題名, 書誌の置き場所) への辞書
     """
+    has_pdf = {
+        paper_id: bool((row.get("PDF有無") or "").strip())
+        for paper_id, row in _read_csv_by_id(project_root / PAPERS_DB_PATH).items()
+    }
     labels: dict[str, tuple[str, str, str]] = {}
-    papers_db = project_root / PAPERS_DB_PATH
-    if papers_db.exists():
-        with papers_db.open(encoding="utf-8-sig", newline="") as file:
-            for row in csv.DictReader(file):
-                paper_id = (row.get("ID") or "").strip()
-                if not paper_id:
-                    continue
-                author_year = f"{(row.get('著者') or '').strip()} ({(row.get('年') or '').strip()})"
-                pdf = "文献 DB（PDF あり）" if (row.get("PDF有無") or "").strip() else "文献 DB"
-                labels[paper_id] = (author_year, (row.get("タイトル") or "").strip(), pdf)
-    else:
-        logger.warning("文献 DB が見つかりません: %s", papers_db)
+    for paper_id, row in _read_csv_by_id(project_root / PAPERS_BIBLIOGRAPHY_PATH).items():
+        author_year = f"{format_authors(row.get('著者') or '')} ({(row.get('年') or '').strip()})"
+        source = "文献 DB（PDF あり）" if has_pdf.get(paper_id) else "文献 DB"
+        labels[paper_id] = (author_year, (row.get("題名") or "").strip(), source)
 
     extra_bib = project_root / EXTRA_BIB_PATH
     if extra_bib.exists():
-        labels.update(_parse_extra_bib(extra_bib.read_text(encoding="utf-8")))
+        labels.update(parse_extra_bib(extra_bib.read_text(encoding="utf-8")))
     else:
         logger.warning("手書きの書誌が見つかりません: %s", extra_bib)
     return labels
 
 
-def _parse_extra_bib(text: str) -> dict[str, tuple[str, str, str]]:
-    """extra.bib から引用キーごとの (著者・年, 題名, 書誌の置き場所) を読む（コメント行は除く）。"""
+def _read_csv_by_id(csv_path: Path) -> dict[str, dict[str, str]]:
+    """ID 列を持つ CSV を ID ごとの行の辞書として読む（無いときは警告して空を返す）。"""
+    if not csv_path.exists():
+        logger.warning("書誌の CSV が見つかりません: %s", csv_path)
+        return {}
+    with csv_path.open(encoding="utf-8-sig", newline="") as file:
+        return {
+            (row.get("ID") or "").strip(): row
+            for row in csv.DictReader(file)
+            if (row.get("ID") or "").strip()
+        }
+
+
+def parse_extra_bib(text: str) -> dict[str, tuple[str, str, str]]:
+    """extra.bib から引用キーごとの (著者・年, 題名, 書誌の置き場所) を読む。
+
+    `%` で始まるコメント行は読まない。発行年（year）の無い Web ページは、年の代わりに
+    参照日（urldate）を「参照 YYYY-MM-DD」として示す。
+
+    Args:
+        text: extra.bib の内容
+    Returns:
+        引用キーから (著者・年, 題名, "extra.bib") への辞書
+    """
     body = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("%"))
     labels: dict[str, tuple[str, str, str]] = {}
-    entries = re.split(r"(?m)^@", body)
-    for entry in entries[1:]:
+    for entry in re.split(r"(?m)^@", body)[1:]:
         key_match = re.match(r"\w+\{([^,\s]+),", entry)
         if not key_match:
             continue
@@ -505,12 +612,10 @@ def _parse_extra_bib(text: str) -> dict[str, tuple[str, str, str]]:
             name.lower(): value.replace("{", "").replace("}", "").strip()
             for name, value in re.findall(r"(?m)^\s*(\w+)\s*=\s*\{(.*)\},?\s*$", entry)
         }
-        year = fields.get("year") or fields.get("urldate", "")[:4]
-        authors = [name.strip() for name in fields.get("author", "").split(" and ")]
-        author = authors[0] if len(authors) <= 2 else f"{authors[0]} et al."
-        if len(authors) == 2:
-            author = f"{authors[0]} & {authors[1]}"
-        author_year = f"{author} ({year})"
+        when = fields.get("year") or (
+            f"参照 {fields['urldate']}" if fields.get("urldate") else "年不明"
+        )
+        author_year = f"{format_authors(fields.get('author', ''))} ({when})"
         labels[key_match.group(1)] = (author_year, fields.get("title", ""), "extra.bib")
     return labels
 
@@ -538,11 +643,13 @@ def render_draft_table(
         "",
         "本文の引用ごとに，原典のどこに根拠があるかを記録し，"
         "研究者が原本で確かめた引用に「確認済み」を付ける表．"
-        "1 行が本文中の 1 つの引用（引用キーと，それを付けた文の組）に当たる．",
+        "1 行が本文中の 1 つの引用に当たり，その行が扱う引用記法を"
+        "「本文で引用した文」の中で太字（`**[@S1]**`）にしている．",
         "",
         "- 本文側の列（引用キー・本文の場所・本文で引用した文）は "
         "`python -m src.doc_checks.thesis_citation_audit --draft` で本文から作った．"
-        "本文の場所の段落は，見出しの下で空行で区切った本文の行を数えている",
+        "本文の場所の段落は，見出しの下で空行でない本文の行を数えている"
+        "（箇条書きの 1 項目も 1 段落と数える）．太字の印は突き合わせに使うため消さない",
         "- 原典側の列（原典のページ・原典の中の場所・原典の根拠の一節）は原典 PDF を見て埋める．"
         "場所は行番号ではなく「段落と書き出しの数語」で示す．根拠の一節は短く引き，長い抜粋は書かない",
         f"- 確認済みは研究者が原本で確かめたら「{'」「'.join(sorted(CONFIRMED_MARKS))}」"
@@ -613,7 +720,8 @@ def format_result(result: AuditResult) -> list[str]:
     lines = [
         f"{result.chapter}: 本文の引用 {len(result.occurrences)} 件・表 {len(result.rows)} 行"
         f"（確認済み {result.confirmed_count}・未確認 {len(result.unconfirmed)}・"
-        f"新規 {len(result.new)}・削除 {len(result.deleted)}）［{result.table_file}］"
+        f"新規 {len(result.new)}・削除 {len(result.deleted)}・場所の変更 {len(result.moved)}）"
+        f"［{result.table_file}］"
     ]
     if result.unconfirmed:
         lines.append("  未確認:")
@@ -632,6 +740,12 @@ def format_result(result: AuditResult) -> list[str]:
         lines.extend(
             f"    - No.{row.number} {row.key}（{row.location}）: {row.sentence}"
             for row in result.deleted
+        )
+    if result.moved:
+        lines.append("  場所の変更（本文の場所の列を直す）:")
+        lines.extend(
+            f"    - No.{row.number} {row.key}: {row.location} → {occurrence.location}"
+            for row, occurrence in result.moved
         )
     return lines
 

@@ -8,9 +8,11 @@ from src.doc_checks.thesis_citation_audit import (
     audit_chapter,
     collect_chapter_occurrences,
     extract_citation_keys,
+    format_authors,
     main,
     normalize_sentence,
     parse_audit_table,
+    parse_extra_bib,
     render_draft_table,
 )
 
@@ -65,7 +67,7 @@ def test_occurrences_have_key_location_and_sentence(tmp_path: Path) -> None:
         ("S7", "1.1 第1段落"),
         ("S1", "1.1 第1段落"),
         ("jma_faq", "1.1 第1段落"),
-        ("S1", "1.1 第1段落・文中の2か所目"),
+        ("S1", "1.1 第1段落"),
         ("S9", "1.1.1 第1段落"),
         ("S9", "1.1.1 表「対象地域」の行"),
         ("S2", "1.1.1 表「対象地域」の行"),
@@ -74,21 +76,62 @@ def test_occurrences_have_key_location_and_sentence(tmp_path: Path) -> None:
 
 
 def test_sentence_is_the_sentence_or_table_clause(tmp_path: Path) -> None:
-    """本文では引用を含む文を，表では行の見出しと引用を含む句を「本文で引用した文」とする。"""
+    """本文では引用を含む文を，表では行の見出しと引用を含む句を使い，その引用を太字にする。"""
     _make_chapter(tmp_path)
 
-    sentences = {
-        (o.key, o.location): o.sentence for o in collect_chapter_occurrences("01_intro", tmp_path)
-    }
+    sentences = [o.sentence for o in collect_chapter_occurrences("01_intro", tmp_path)]
 
-    assert sentences[("S7", "1.1 第1段落")] == "都市の高温化は深刻である[@S7]．"
-    assert sentences[("S1", "1.1 第1段落")] == "要因は複数ある[@S1; @jma_faq]，影響も大きい[@S1]．"
-    assert sentences[("S2", "1.1.1 表「対象地域」の行")] == "対象地域: ダナン[@S2; @S10]"
+    assert sentences[0] == "都市の高温化は深刻である**[@S7]**．"
+    assert sentences[1] == "要因は複数ある**[@S1; @jma_faq]**，影響も大きい[@S1]．"
+    assert sentences[3] == "要因は複数ある[@S1; @jma_faq]，影響も大きい**[@S1]**．"
+    assert sentences[6] == "対象地域: ダナン**[@S2; @S10]**"
 
 
-def test_normalize_sentence_ignores_citations_and_spaces() -> None:
-    """文の比較では引用記法と空白の違いを無視する。"""
-    assert normalize_sentence("LST は 高い[@S1]．") == normalize_sentence("LST は高い[@S1; @S2]．")
+def test_normalize_sentence_ignores_co_citations_and_spaces_but_not_position() -> None:
+    """共引用の追加と空白の違いは無視し，太字の引用の位置の違いは区別する。"""
+    assert normalize_sentence("LST は 高い**[@S1]**．") == normalize_sentence(
+        "LST は高い**[@S1; @S2]**．"
+    )
+    assert normalize_sentence("A は生じ**[@S1]**，B に効く[@S1]．") != normalize_sentence(
+        "A は生じ[@S1]，B に効く**[@S1]**．"
+    )
+
+
+def test_sentence_is_not_split_inside_brackets_and_trailing_citation_joins(
+    tmp_path: Path,
+) -> None:
+    """括弧の中の「．」では文を区切らず，句点の後の引用は直前の文に含める。"""
+    _make_chapter(
+        tmp_path,
+        "## 1.1　背景\n\nLST は高い（平均は 2.9 °C．2.2 項）[@S2]．次の文である．[@S3]\n",
+    )
+
+    sentences = [o.sentence for o in collect_chapter_occurrences("01_intro", tmp_path)]
+
+    assert sentences == [
+        "LST は高い（平均は 2.9 °C．2.2 項）**[@S2]**．",
+        "次の文である．**[@S3]**",
+    ]
+
+
+def test_list_items_count_as_paragraphs(tmp_path: Path) -> None:
+    """箇条書きの 1 項目を 1 段落と数え，見出しより前の引用は「見出しの前」と表す。"""
+    _make_chapter(
+        tmp_path,
+        "前置きである[@S1]．\n\n## 2.3.2　データ\n\n"
+        "導入である．\n\n- **土地被覆**: 30 m である[@S4]．\n",
+    )
+
+    assert _summary(tmp_path) == [("S1", "（見出しの前） 第1段落"), ("S4", "2.3.2 第2段落")]
+
+
+def test_bare_citation_key_is_warned(tmp_path: Path, caplog) -> None:
+    """角括弧の無い引用キーは拾わずに警告し，相互参照は警告しない。"""
+    _make_chapter(tmp_path, "## 1.1　背景\n\n@S7 によれば暑い．@fig:map を見よ．\n")
+
+    assert collect_chapter_occurrences("01_intro", tmp_path) == []
+    assert "@S7" in caplog.text
+    assert "fig:map" not in caplog.text
 
 
 def test_draft_table_round_trips_without_differences(tmp_path: Path) -> None:
@@ -105,7 +148,43 @@ def test_draft_table_round_trips_without_differences(tmp_path: Path) -> None:
 
     assert result.new == []
     assert result.deleted == []
+    assert result.moved == []
     assert len(result.unconfirmed) == len(occurrences) == 8
+
+
+def test_removing_one_of_two_same_citations_drops_its_confirmation(tmp_path: Path) -> None:
+    """同じ文の中の同じ引用の片方を消すと，消えた側の確認済みの行が削除になる。"""
+    _make_chapter(tmp_path, "## 1.1　背景\n\nA は生じ，B に効く[@S1]．\n")
+    table = (
+        "| No | 引用キー | 本文の場所 | 本文で引用した文 | 確認済み |\n"
+        "|---|---|---|---|---|\n"
+        "| 1 | `S1` | 1.1 第1段落 | A は生じ**[@S1]**，B に効く[@S1]． | 済 |\n"
+        "| 2 | `S1` | 1.1 第1段落 | A は生じ[@S1]，B に効く**[@S1]**． |  |\n"
+    )
+    _write(tmp_path / "thesis" / "citation_checks" / "01_intro.md", table)
+
+    result = audit_chapter("01_intro", tmp_path)
+
+    assert [row.number for row in result.deleted] == ["1"]
+    assert [row.number for row in result.unconfirmed] == ["2"]
+    assert result.new == []
+
+
+def test_location_change_is_reported(tmp_path: Path) -> None:
+    """文が同じで本文の場所だけが変わった行は「場所の変更」になる。"""
+    _make_chapter(tmp_path, "## 1.1　背景\n\n前に足した段落である．\n\n都市は暑い[@S7]．\n")
+    table = (
+        "| No | 引用キー | 本文の場所 | 本文で引用した文 | 確認済み |\n"
+        "|---|---|---|---|---|\n"
+        "| 1 | `S7` | 1.1 第1段落 | 都市は暑い**[@S7]**． | 済 |\n"
+    )
+    _write(tmp_path / "thesis" / "citation_checks" / "01_intro.md", table)
+
+    result = audit_chapter("01_intro", tmp_path)
+
+    assert [(row.number, occ.location) for row, occ in result.moved] == [("1", "1.1 第2段落")]
+    assert result.new == []
+    assert result.deleted == []
 
 
 def test_audit_reports_confirmed_new_and_deleted_rows(tmp_path: Path) -> None:
@@ -115,8 +194,8 @@ def test_audit_reports_confirmed_new_and_deleted_rows(tmp_path: Path) -> None:
         "# 表\n\n"
         "| No | 引用キー | 本文の場所 | 本文で引用した文 | 確認済み |\n"
         "|---|---|---|---|---|\n"
-        "| 1 | `S7` | 1.1 第1段落 | 都市は暑い[@S7]． | 済 |\n"
-        "| 2 | `S5` | 1.1 第1段落 | 消えた文である[@S5]． |  |\n"
+        "| 1 | `S7` | 1.1 第1段落 | 都市は暑い**[@S7]**． | 済み |\n"
+        "| 2 | `S5` | 1.1 第1段落 | 消えた文である**[@S5]**． |  |\n"
     )
     _write(tmp_path / "thesis" / "citation_checks" / "01_intro.md", table)
 
@@ -156,7 +235,10 @@ def test_main_draft_refuses_to_overwrite(tmp_path: Path, capsys) -> None:
 
     assert main([], project_root=tmp_path) == 0
     output = capsys.readouterr().out
-    assert "01_intro: 本文の引用 8 件・表 8 行（確認済み 0・未確認 8・新規 0・削除 0）" in output
+    assert (
+        "01_intro: 本文の引用 8 件・表 8 行（確認済み 0・未確認 8・新規 0・削除 0・場所の変更 0）"
+        in output
+    )
 
 
 def test_main_reports_chapter_without_table(tmp_path: Path, capsys) -> None:
@@ -165,3 +247,39 @@ def test_main_reports_chapter_without_table(tmp_path: Path, capsys) -> None:
 
     assert main(["01_intro"], project_root=tmp_path) == 0
     assert "01_intro: 確認表なし（本文の引用 8 件）" in capsys.readouterr().out
+
+
+def test_main_returns_2_for_table_without_header_or_missing_chapter(tmp_path: Path) -> None:
+    """確認表の見出し行が無いとき・章が無いときは終了コード 2 を返す。"""
+    _make_chapter(tmp_path)
+    _write(
+        tmp_path / "thesis" / "citation_checks" / "01_intro.md", "# 表\n\n| a | b |\n|---|---|\n"
+    )
+
+    assert main(["01_intro"], project_root=tmp_path) == 2
+    assert main(["99_none"], project_root=tmp_path) == 2
+    assert main(["--draft", "99_none"], project_root=tmp_path) == 2
+
+
+def test_format_authors_shortens_bibtex_authors() -> None:
+    """1 名は姓，2 名は「姓 & 姓」，3 名以上は「姓 et al.」，機関名はそのまま。"""
+    assert format_authors("Ermida, Sofia L.") == "Ermida"
+    assert format_authors("Le, Ngoc Hanh and Tran, Thi An") == "Le & Tran"
+    assert format_authors("Sun, A and Gao, B and Li, C") == "Sun et al."
+    assert format_authors("気象庁") == "気象庁"
+
+
+def test_parse_extra_bib_reads_entries_and_skips_comments() -> None:
+    """コメント行の例は読まず，発行年の無い Web ページは参照日を示す。"""
+    text = (
+        "% @book{example, title = {例}}\n"
+        "@online{jma_faq,\n  author = {{気象庁}},\n  title = {よくある質問},\n"
+        "  urldate = {2026-12-03},\n}\n"
+        "@article{gee,\n  author = {Gorelick, Noel and Hancher, Matt and Dixon, Mike},\n"
+        "  title = {Google Earth Engine},\n  year = {2017},\n}\n"
+    )
+
+    assert parse_extra_bib(text) == {
+        "jma_faq": ("気象庁 (参照 2026-12-03)", "よくある質問", "extra.bib"),
+        "gee": ("Gorelick et al. (2017)", "Google Earth Engine", "extra.bib"),
+    }

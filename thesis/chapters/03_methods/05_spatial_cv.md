@@ -2,9 +2,9 @@
 見出し: 3.5　空間交差検証
 状態: 初稿
 依拠する正本:
-  - docs/03_results/spatial_cv_design_results.md @ 3de579caf4
-  - docs/02_methods/analysis_workflow.md @ 8ca1de52d1
-  - docs/03_results/satellite_only_analysis_results_cellbased.md @ ae500f4f08
+  - docs/03_results/spatial_cv_design_results.md @ a07e77c7b2
+  - docs/02_methods/analysis_workflow.md @ 03c47e33f7
+  - docs/03_results/satellite_only_analysis_results_cellbased.md @ d0b711ee6d
 -->
 
 ## 3.5　空間交差検証

@@ -2,11 +2,11 @@
 見出し: 4.1　分析データの概要
 状態: 初稿
 依拠する正本:
-  - docs/03_results/satellite_only_analysis_results_cellbased.md @ ae500f4f08
-  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ d3921da9bd
-  - docs/03_results/survey_area_comparison_results.md @ aa6943c2f2
-  - docs/03_results/rq2_scale_area_results.md @ 01474d2770
-  - docs/03_results/limited_analysis_results.md @ fb04a48fe4
+  - docs/03_results/satellite_only_analysis_results_cellbased.md @ d0b711ee6d
+  - docs/03_results/limited_analysis/limited_analysis_main_20220906.md @ fac82cf14f
+  - docs/03_results/survey_area_comparison_results.md @ 867a96dbfe
+  - docs/03_results/rq2_scale_area_results.md @ 1a94173bde
+  - docs/03_results/limited_analysis_results.md @ 0d1d67ae3e
 -->
 
 ## 4.1　分析データの概要

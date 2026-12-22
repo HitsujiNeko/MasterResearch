@@ -2,10 +2,10 @@
 見出し: 3.1　LST と分光指数の算出
 状態: 初稿
 依拠する正本:
-  - docs/02_methods/gee_calc_LST.md @ 72659c88f0
+  - docs/02_methods/gee_calc_LST.md @ 8aaf2d8b8a
   - docs/02_methods/calc_LST_report.md @ 20fe1daab8
   - docs/02_methods/gee_calc_satellite_indices.md @ 480391cc6b
-  - docs/02_methods/observation_selection.md @ ab0eb0bf4b
+  - docs/02_methods/observation_selection.md @ 1595d805ba
 -->
 
 ## 3.1　LST と分光指数の算出

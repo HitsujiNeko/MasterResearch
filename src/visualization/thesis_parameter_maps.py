@@ -169,9 +169,10 @@ ROI_LINE_WIDTH = 0.6
 # 縮尺の棒の長さ（m）
 SCALE_BAR_M = 10_000
 
-# 図の大きさ（インチ）と並べ方（行, 列）
-ALL_LAYOUT = (4, 4)
-ALL_FIGSIZE = (6.3, 7.6)
+# 図の大きさ（インチ）と並べ方（行, 列）。論文では本文の幅（15 cm）に縮めて載せるため、
+# 高さは図題と合わせて 1 ページに収まる大きさにする（縮めた後で約 21 cm）
+ALL_LAYOUT = (5, 3)
+ALL_FIGSIZE = (6.3, 8.8)
 
 
 @dataclass(frozen=True)
@@ -507,8 +508,16 @@ def draw_panel(
     ax.set_axis_off()
     # y を明示して題目の自動の位置調整を止め、同じ行の題目の高さをそろえる
     ax.set_title(panel_title(feature), fontsize=8, pad=2, y=1.0)
+    # カラーバーは地図の右に縦に置く（下に置くと行の高さを使い、地図が小さくなるため）。
+    # 単位つきの長い題目に触れないよう、地図より少し短くする
     colorbar = ax.figure.colorbar(
-        image, ax=ax, orientation="horizontal", fraction=0.05, pad=0.02, extend=scale.extend
+        image,
+        ax=ax,
+        orientation="vertical",
+        fraction=0.05,
+        pad=0.03,
+        shrink=0.9,
+        extend=scale.extend,
     )
     colorbar.ax.tick_params(labelsize=6, length=2)
     colorbar.outline.set_linewidth(0.4)
@@ -569,7 +578,7 @@ def build_parameter_figure(
         fontsize=7,
         frameon=False,
     )
-    fig.tight_layout(rect=(0, 0.04, 1, 1), h_pad=2.0, w_pad=0.4)
+    fig.tight_layout(rect=(0, 0.025, 1, 1), h_pad=0.5, w_pad=0.4)
     return fig
 
 

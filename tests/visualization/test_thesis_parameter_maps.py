@@ -362,6 +362,27 @@ def test_build_parameter_figure_draws_panels_with_titles() -> None:
         plt.close(fig)
 
 
+def test_all_figure_layout_holds_all_features_without_overlap() -> None:
+    """既定の並べ方で全変数が枠に収まり、縦のカラーバーが地図の右にあり題目に重ならない。"""
+    features = [feature for feature, _ in tpm.ALL_FEATURES]
+    cells = _cells(features)
+    panels = [(feature, cells) for feature in features]
+    fig = tpm.build_parameter_figure(panels, tpm.ALL_LAYOUT, tpm.ALL_FIGSIZE, _roi())
+    try:
+        fig.canvas.draw()
+        n_panels = len(features)
+        assert tpm.ALL_LAYOUT[0] * tpm.ALL_LAYOUT[1] == n_panels
+        maps, colorbars = fig.axes[:n_panels], fig.axes[n_panels:]
+        assert len(colorbars) == n_panels
+        for map_ax, colorbar_ax in zip(maps, colorbars, strict=True):
+            bar = colorbar_ax.get_window_extent()
+            assert bar.height > bar.width
+            assert bar.x0 > map_ax.get_window_extent().x1
+            assert not map_ax.title.get_window_extent().overlaps(colorbar_ax.get_tightbbox())
+    finally:
+        plt.close(fig)
+
+
 def test_build_parameter_figure_rejects_missing_feature_and_overflow() -> None:
     """有効セルの表に無い変数・枠に収まらない数の変数では止まる。"""
     cells = _cells(["NDVI"])

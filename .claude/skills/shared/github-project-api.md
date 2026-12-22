@@ -42,4 +42,20 @@ fi
 
 ## 認証エラー時
 
-`gh auth refresh -s project` の実行をユーザーに案内し、設定未完了を明示的に警告する。暗黙にスキップしない。
+`gh auth refresh -s project` の実行をユーザーに案内し、設定未完了を明示的に警告する。暗黙にスキップしない。クラウドのセッションでは下記「クラウドのセッションでの代替」を先に確認する（`gh auth refresh` はクラウドでは実行できない）。
+
+## クラウドのセッションでの代替
+
+Claude Code on the web などクラウドのセッションでは、GitHub の **GraphQL が 403 で拒否される**（`gh api graphql` だけでなく、内部で GraphQL を使う `gh issue list`・`gh issue create`・`gh issue comment`・`gh pr create`・`gh project *` も失敗する）。REST の `gh api` は使える（2026-12 時点の実測）。
+
+- **Issue の読み書きは REST で行う**（本文は上記と同じく一時ファイルから渡す）
+
+  ```bash
+  gh api "repos/HitsujiNeko/MasterResearch/issues?state=open&labels={ラベル}&per_page=100"   # 一覧（PR も混ざるため pull_request キーのあるものを除く）
+  gh api repos/HitsujiNeko/MasterResearch/issues -F title="..." -F body=@{一時ファイル} -f "labels[]={ラベル}"   # 起票
+  gh api repos/HitsujiNeko/MasterResearch/issues/{番号}/comments -F body=@{一時ファイル}   # コメント
+  gh api -X PATCH repos/HitsujiNeko/MasterResearch/issues/{番号} -f state=closed -f state_reason=completed   # クローズ
+  ```
+
+- **Project（ボード）の読み書きはできない**（GraphQL のみのため）。Project の取得・更新が要る手順は手元 PC のセッションで行う。クラウドで実行した場合は、Project を扱う手順を飛ばしたことを結果の報告（Issue に書く場合はその本文）に「Project 未更新（クラウドのセッションのため）」と明記する。黙って飛ばさない
+- 「`gh issue list --state open` を Project 集計の代用にしない」は REST でも同じ（Project 外の Issue が混ざる）

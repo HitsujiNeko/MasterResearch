@@ -1,6 +1,6 @@
 # Claude Code運用ルール 回帰テスト項目書
 
-**最終更新**: 2026-11-04
+**最終更新**: 2026-12-22
 **関連ドキュメント**: [CLAUDE.md](../../CLAUDE.md), [task-workflow.md](../../.github/task-workflow.md), [parallel-workflow.md](../../.github/parallel-workflow.md), [skill_operation_rules.md](skill_operation_rules.md)
 **前提知識**: Claude Code運用ルールの再設計（denyガードレール・危険操作ガードの hook・カスタムコマンド化・sharedスキル共通化）
 
@@ -56,7 +56,8 @@
 - Python の探索順は、環境変数 `CLAUDE_GUARD_PYTHON` → PATH 上の `python3`・`python`（Microsoft Store の仮エイリアス `WindowsApps` を除く）である。ローカル Windows では Bash ツールの PATH に Python が無いため、`.claude/settings.local.json` の `env` に `CLAUDE_GUARD_PYTHON`（conda 環境の `python.exe`）を設定する。Python を実行できない場合は危険語の有無による粗い判定で拒否側に倒すため、`echo "git push --force"` のような無害なコマンドも拒否しうる
 - 静的に判定できない単純コマンド（変数展開を含む git push・インタプリタのコード等）は、そのコマンド自身・同じコマンド内の代入・パイプの接続元（改行・グループをまたぐ場合を含む）に危険語の組があれば拒否する。Python のコード本文に危険語を書くだけでも拒否されるため、その場合はファイルに書き出してから実行する
 - `bash` 自体を起動できない場合や hook のタイムアウト（10 秒）では、Claude Code の仕様上ツールの実行は止まらない
-- 次の迂回は静的判定の範囲外であり、ブロックされない: `gh api` による操作（`gh api -X PUT repos/<owner>/<repo>/pulls/<N>/merge`、`gh api -X DELETE repos/<owner>/<repo>`）、git エイリアス（`git config alias.<名前>` で登録した別名）経由の実行。ファイルに書き出したスクリプトを後から別のコマンドで実行する形（`echo '…' > x.sh && bash x.sh` 等）と、変数の値をコマンドの出力・ファイルなど同じコマンド内の代入・パイプ以外から得る形も検出できない
+- `gh api` による同等の操作（PR のマージ `-X PUT …/pulls/<N>/merge`・ブランチの直接マージ `…/merges`・リポジトリの削除 `-X DELETE repos/<owner>/<repo>`・リモートブランチの削除や強制更新 `-X DELETE|PATCH …/git/refs/…`・GraphQL の `mergePullRequest`・`enablePullRequestAutoMerge`・`deleteRef` 等）と、別名による迂回（`gh alias set`／`gh alias import`・危険操作を中身に持つ git エイリアスの定義 `git config alias.<名前> …`・`git -c alias.<名前>=…`・`git --config-env=alias.<名前>=…`）も拒否する（テストは `tests/claude_hooks/test_guard_gh_api_and_alias.py`）
+- 次の迂回は静的判定の範囲外であり、ブロックされない: GraphQL の本文をファイルから渡す `gh api graphql --input <file>`・`-F query=@<file>`、ガードの導入前に登録済みの git エイリアス経由の実行。ファイルに書き出したスクリプトを後から別のコマンドで実行する形（`echo '…' > x.sh && bash x.sh` 等）と、変数の値をコマンドの出力・ファイルなど同じコマンド内の代入・パイプ以外から得る形も検出できない
 
 ---
 

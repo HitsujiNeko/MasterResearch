@@ -153,4 +153,4 @@ curl -sS -f --connect-timeout 5 --max-time 20 --retry 3 --retry-delay 1 \
 
 - 論文内容の解釈（RQ関連度・重要度・本研究への示唆）は提案にとどめ、最終判断はユーザーに委ねる
 - 同一論文の重複登録を防ぐため、Step 2 の前に papers_database.csv でタイトル・DOIの重複を確認する
-- claude.ai（Claude Projects）側での要約生成手順は `docs/04_archive/claude_project_instructions.md` を参照
+- claude.ai（Claude Projects）側での要約生成手順（下書きの作成。正規の要約は Step 1 のとおり原典から作り直す）は `docs/04_archive/claude_project_instructions.md` を参照

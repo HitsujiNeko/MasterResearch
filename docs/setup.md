@@ -345,8 +345,8 @@ Claude Code on the web のクラウドセッションには Python（pip 含む�
 
 - `SessionStart` hook はセッション開始・resume のたびに実行される（Claude Code 起動後、リポジトリのクローンが確定した状態で走る）
 - `scripts/install_pkgs.sh` は環境変数 `CLAUDE_CODE_REMOTE` が `"true"` の場合のみ処理を行う。ローカル（Windows + Conda）では即座に `exit 0` し、何もしない
-- `python3.11` があればそれで `.venv/` を作る（なければ標準の `python3`）。`uv` があれば `uv` で、なければ `venv` と `pip` で導入する
-- 導入するのは `requirements.txt`・`pytest`・`ruff`（CI と同じ 0.16.0）
+- `uv` があれば `uv` で Python 3.11 の `.venv/` を作る（3.11 が入っていなければ `uv` が取得する）。`uv` がなければ `python3.11` の `venv` と `pip` を使う。どちらでも 3.11 を用意できないときは標準の `python3` で作る
+- 導入するのは `requirements.txt`・`pytest`・`ruff`（版は `.github/workflows/ci.yml` から読む）
 - `requirements.txt` のハッシュを `.venv/.requirements.sha256` に記録し、変わっていなければ導入を省く（起動レイテンシを抑える）
 - `pip` の出力は `.venv/install.log` に書き、標準出力には要約 1 行だけを出す（SessionStart hook の標準出力はセッションのコンテキストに入るため）
 - `CLAUDE_ENV_FILE` に `.venv/bin` を `PATH` へ足す行を書き、以降の Bash で `python`・`pytest`・`ruff` が `.venv` のものになる

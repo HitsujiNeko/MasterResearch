@@ -20,7 +20,9 @@ cd "$project_dir" || exit 0
 venv_dir="$project_dir/.venv"
 stamp="$venv_dir/.requirements.sha256"
 log="$venv_dir/install.log"
-ruff_version="0.16.0"
+# ruff の版は CI の設定を正本として読む（読めないときは版を指定しない）
+ruff_version="$(sed -n 's/.*pip install ruff==\([0-9][0-9A-Za-z.]*\).*/\1/p' .github/workflows/ci.yml | head -n 1)"
+ruff_spec="ruff${ruff_version:+==$ruff_version}"
 
 # .venv の bin を以降の Bash 呼び出しの PATH に載せる（CLAUDE_ENV_FILE は SessionStart hook にだけ渡される）
 export_env() {
@@ -33,6 +35,7 @@ export_env() {
 }
 
 # CI に合わせて 3.11 を優先し、なければ標準の python3 を使う
+# （uv がある場合は、3.11 が入っていなくても uv に取得させる）
 if command -v python3.11 >/dev/null 2>&1; then
   base_python="python3.11"
 else
@@ -52,14 +55,15 @@ mkdir -p "$venv_dir"
 install_ok=true
 if command -v uv >/dev/null 2>&1; then
   {
-    uv venv --allow-existing --python "$base_python" "$venv_dir" &&
-      VIRTUAL_ENV="$venv_dir" uv pip install -r requirements.txt pytest "ruff==$ruff_version"
+    { uv venv --allow-existing --python 3.11 "$venv_dir" ||
+      uv venv --allow-existing --python "$base_python" "$venv_dir"; } &&
+      VIRTUAL_ENV="$venv_dir" uv pip install -r requirements.txt pytest "$ruff_spec"
   } >> "$log" 2>&1 || install_ok=false
 else
   {
     "$base_python" -m venv "$venv_dir" &&
       "$venv_dir/bin/python" -m pip install --no-input -q -r requirements.txt pytest \
-        "ruff==$ruff_version"
+        "$ruff_spec"
   } >> "$log" 2>&1 || install_ok=false
 fi
 

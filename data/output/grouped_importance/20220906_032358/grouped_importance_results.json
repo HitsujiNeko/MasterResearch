@@ -1101,11 +1101,11 @@
   },
   "provenance": {
     "script": "src.analysis.evaluate_grouped_importance",
-    "executed_at": "2026-12-21T07:16:16.421112+00:00",
+    "executed_at": "2026-12-22T03:16:59.143569+00:00",
     "python_version": "3.11.15",
     "platform": "Windows-10-10.0.26300-SP0",
     "git": {
-      "commit": "9b4f8d7215f51d7349557d3b95805592a0882f62",
+      "commit": "162a8a079b26e03f1007101c8d2aed4c7bdb1a67",
       "dirty": false
     },
     "code": {
@@ -1118,7 +1118,7 @@
       "files": [
         {
           "path": "src/analysis/evaluate_grouped_importance.py",
-          "sha256": "c670c1eacdd47e753d3b76578a9d3cebaa2674a26f3ad1caf8e415cf913a7155"
+          "sha256": "41a34a7f38e752180f6de9ae0d6fda79bb08f09272e9946dbed4bf9dfda84bcc"
         },
         {
           "path": "src/analysis/grouped_importance.py",

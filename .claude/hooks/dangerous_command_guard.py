@@ -1465,38 +1465,89 @@ def _check_git(
     return check(args[i + 1 :]) if check else None
 
 
-# gh api のオプションのうち値を取るもの（次の語が値になる）
-_GH_API_VALUE_OPTIONS = {
-    "-X",
+# gh api の長いオプションのうち値を取るもの（次の語が値になる）
+_GH_API_LONG_VALUE_OPTIONS = {
     "--method",
-    "-H",
     "--header",
-    "-f",
     "--raw-field",
-    "-F",
     "--field",
     "--input",
-    "-q",
     "--jq",
-    "-t",
     "--template",
-    "-p",
     "--preview",
     "--hostname",
     "--cache",
     # gh api 自体は受け付けないが、付けても終点の取り違えで見逃さないよう値つきとして扱う
-    "-R",
     "--repo",
 }
-_GH_API_MERGE = re.compile(r"(?:^|/)repos/[^/]+/[^/]+/pulls/[^/]+/merge/?$")
-_GH_API_BRANCH_MERGE = re.compile(r"(?:^|/)repos/[^/]+/[^/]+/merges/?$")
-_GH_API_REPO = re.compile(r"(?:^|/)repos/[^/]+/[^/]+/?$")
-_GH_API_REF = re.compile(r"(?:^|/)repos/[^/]+/[^/]+/git/refs/")
+# 値を取る短縮オプションと、対応する長いオプション（-R は上と同じ理由で含める）
+_GH_API_SHORT_VALUE_OPTIONS = {
+    "X": "--method",
+    "H": "--header",
+    "f": "--raw-field",
+    "F": "--field",
+    "q": "--jq",
+    "t": "--template",
+    "p": "--preview",
+    "R": "--repo",
+}
+# 所有者・リポジトリ名は変数 1 つ（repos/$R/…）で渡されることもあるため、区切りの数は問わない
+_GH_API_MERGE = re.compile(r"(?:^|/)repos/.+/pulls/[^/]+/merge/?$")
+_GH_API_BRANCH_MERGE = re.compile(r"(?:^|/)repos/.+/merges/?$")
+_GH_API_REPO = re.compile(r"(?:^|/)repos/(?:[^/]+/[^/]+|[^/]*\$[^/]*)/?$")
+_GH_API_REF = re.compile(r"(?:^|/)repos/.+/git/refs/")
+# 終点の全体が変数で決まる場合に、値の出どころを含むコマンド全体から探す形
+_GH_API_ENDPOINT_IN_TEXT = re.compile(r"/pulls/[^/\s]+/merge\b|/merges\b|/git/refs/")
 _GH_API_GRAPHQL_DANGER = re.compile(
     r"mergePullRequest|enablePullRequestAutoMerge|mergeBranch|deleteRef|updateRef|"
     r"updateRefs|deleteRepository",
     re.IGNORECASE,
 )
+
+
+def _parse_gh_api_options(args: list[Word]) -> tuple[list[tuple[str, Word]], list[Word]]:
+    """gh api の引数を、値つきオプションと位置引数に分ける。
+
+    ``-X PUT``・``-XPUT``・``-X=PUT``・``-iX PUT``・``--method=PUT`` を同じ形にそろえる。
+
+    Args:
+        args: ``api`` より後ろの語。
+
+    Returns:
+        ((長いオプション名, 値の語) の列, 位置引数の列)。
+    """
+    options: list[tuple[str, Word]] = []
+    positional: list[Word] = []
+    empty = Word("")
+    k = 0
+    while k < len(args):
+        word = args[k]
+        t = word.text
+        following = args[k + 1] if k + 1 < len(args) else empty
+        if t.startswith("--"):
+            name, eq, inline = t.partition("=")
+            if name in _GH_API_LONG_VALUE_OPTIONS:
+                options.append(
+                    (name, Word(inline, has_expansion=word.has_expansion) if eq else following)
+                )
+                k += 0 if eq else 1
+        elif t.startswith("-") and len(t) > 1:
+            for j, letter in enumerate(t[1:], start=1):
+                if letter not in _GH_API_SHORT_VALUE_OPTIONS:
+                    continue
+                inline = t[j + 1 :]
+                value = (
+                    Word(inline.removeprefix("="), has_expansion=word.has_expansion)
+                    if inline
+                    else following
+                )
+                options.append((_GH_API_SHORT_VALUE_OPTIONS[letter], value))
+                k += 0 if inline else 1
+                break
+        else:
+            positional.append(word)
+        k += 1
+    return options, positional
 
 
 def _check_gh_api(
@@ -1516,45 +1567,41 @@ def _check_gh_api(
     Returns:
         拒否理由。該当しなければ None。
     """
-    method = ""
-    has_fields = False
-    endpoint: Word | None = None
-    field_texts: list[str] = []
-    k = 0
-    while k < len(args):
-        t = args[k].text
-        name, eq, inline = t.partition("=") if t.startswith("--") else (t, "", "")
-        if t.startswith("-X") and len(t) > 2:
-            method = t[2:]
-        elif name in _GH_API_VALUE_OPTIONS:
-            value = inline if eq else (args[k + 1].text if k + 1 < len(args) else "")
-            if name in ("-X", "--method"):
-                method = value
-            elif name in ("-f", "--raw-field", "-F", "--field"):
-                has_fields = True
-                field_texts.append(value)
-            if not eq:
-                k += 1
-        elif not t.startswith("-") and endpoint is None:
-            endpoint = args[k]
-        k += 1
-    if endpoint is None:
+    options, positional = _parse_gh_api_options(args)
+    if not positional:
         return None
+    endpoint = positional[0]
+    fields = [value for name, value in options if name in ("--raw-field", "--field")]
+    # gh はメソッドの指定がなくても、フィールドまたは --input があれば POST で送る
+    has_body = bool(fields) or any(name == "--input" for name, _ in options)
+    methods = [value.text for name, value in options if name == "--method"]
+    method = (methods[-1] if methods else "POST" if has_body else "GET").upper()
+
+    def may_be(*names: str) -> bool:
+        """メソッドが names のいずれかか（変数で決まる場合は該当しうるとみなす）。"""
+        return method in names or "$" in method
+
     if endpoint.has_expansion:
         _mark_dynamic(state, command, dialect)
-        return None
+        if "/" not in endpoint.text and may_be("PUT", "POST", "PATCH", "DELETE"):
+            found = _GH_API_ENDPOINT_IN_TEXT.search(state.top_text)
+            if found:
+                return f"gh api によるマージ・ブランチの書き換え（{found.group(0)}）"
     path = endpoint.text.split("?", 1)[0]
-    method = (method or ("POST" if has_fields else "GET")).upper()
-    if path == "graphql":
-        found = _GH_API_GRAPHQL_DANGER.search("\n".join(field_texts))
+    if path.strip("/").rsplit("/", 1)[-1] == "graphql":
+        texts = [value.text for value in fields]
+        if any(value.has_expansion for value in fields):
+            # 本文を変数で渡す形は、同じコマンド内の代入から探す
+            texts.append(state.top_text)
+        found = _GH_API_GRAPHQL_DANGER.search("\n".join(texts))
         return f"gh api graphql による {found.group(0)}" if found else None
-    if method == "PUT" and _GH_API_MERGE.search(path):
+    if may_be("PUT") and _GH_API_MERGE.search(path):
         return "gh api による PR のマージ（マージはユーザーの専権）"
-    if method == "POST" and _GH_API_BRANCH_MERGE.search(path):
+    if may_be("POST") and _GH_API_BRANCH_MERGE.search(path):
         return "gh api によるブランチの直接マージ（マージはユーザーの専権）"
-    if method == "DELETE" and _GH_API_REPO.search(path):
+    if may_be("DELETE") and _GH_API_REPO.search(path):
         return "gh api によるリポジトリの削除"
-    if method in ("DELETE", "PATCH") and _GH_API_REF.search(path):
+    if may_be("DELETE", "PATCH") and _GH_API_REF.search(path):
         return "gh api によるリモートブランチの削除・強制更新"
     return None
 

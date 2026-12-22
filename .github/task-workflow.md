@@ -1,6 +1,6 @@
 # タスクワークフロー
 
-**最終更新**: 2026-11-03
+**最終更新**: 2026-12-22
 **関連ファイル**: [CLAUDE.md](../CLAUDE.md), [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md), [Issue テンプレート](./ISSUE_TEMPLATE/task.md), [parallel-workflow.md](./parallel-workflow.md)
 
 ## 目的
@@ -32,7 +32,7 @@ GitHub Issues をタスク管理の正本とし、タスクの実行ライフサ
 - タスクごとに作業ブランチを作成し、PRレビュー・squash merge を経て `main` に統合する
   - ブランチ作成・コミット・push・PR作成: Claude
   - レビュー・動作確認・squash merge の実行: ユーザー（`gh pr merge` は deny 対象であり Claude は実行できない）
-- `completed/` フォルダには新規ファイルを追加しない（過去の資産はそのまま残す）
+- `.github/prompts/completed/` フォルダには新規ファイルを追加しない（過去の資産はそのまま残す）
 - **セッションを開始しただけでは外部状態（Issue・Project・リモートブランチ）を変更しない**。書き込みは `/task-start` などユーザーの着手指示を起点とする
 
 ### 変更区分（唯一の定義）
@@ -357,4 +357,4 @@ Issue 作成後に削除する。`_` 始まりで他のファイルと区別す�
 
 ## 移行について
 
-2026-06-02 以前に作成された `completed/` 配下のファイルは旧運用のアーカイブとして残す。新規タスクはすべて本ルールに従い GitHub Issues で管理する。
+2026-06-02 以前に作成された `.github/prompts/completed/` 配下のファイルは旧運用のアーカイブとして残す。新規タスクはすべて本ルールに従い GitHub Issues で管理する。
